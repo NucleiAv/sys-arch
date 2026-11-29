@@ -19,6 +19,44 @@ idea: |
 
   !eli5 The root user is the master key to a building. You lock it in a safe and give everyone their own key card for daily use. You also put a meter on the door that warns you if the electricity bill gets too high.
 
+walk:
+  goals:
+  - Lock down the root user.
+  - Set up budgets, Identity Center and logging.
+  - Avoid the common beginner mistakes.
+  steps:
+  - t: The root user is the master key
+    b: |
+      The email you sign up with is the **root user**. It can do anything, including closing the account. Turn on MFA, do not create access keys for it, and use it almost never.
+    try:
+    - Should the root user have access keys?
+    - No.
+  - t: Set a budget first
+    b: |
+      Mistakes cost money, such as a forgotten large instance. Create an **AWS Budget** with an email alert at a small amount, such as 10 dollars, before you build anything.
+    try:
+    - Why set a budget alert before launching anything?
+    - So a mistake is noticed in hours, not on next month's bill.
+  - t: Daily sign in
+    b: |
+      Use **IAM Identity Center** to create your everyday admin user with MFA. Sign in through its portal. Apps use roles, not users.
+    try:
+    - What do you use for daily admin sign in instead of root?
+    - An IAM Identity Center user with MFA.
+  - t: Turn on the watchers
+    b: |
+      Make sure **CloudTrail** records API calls and turn on **GuardDuty** in every region. They show who did what and alert on threats, such as stolen keys.
+    try:
+    - Which service records who called which API?
+    - CloudTrail.
+  - t: Beginner mistakes
+    b: |
+      Access keys pasted into code, public S3 buckets, SSH open to the whole internet, and resources left running after a lab. Avoid all four from the first day.
+    try:
+    - Name two common beginner mistakes.
+    - Access keys in code, and leaving SSH open to `0.0.0.0/0`.
+  next: Level 2 goes deep on identity, starting with IAM.
+
 scenes:
   - title: The first hour in a new account
     stats: [Step, Root user, Daily access, Cost alerts]

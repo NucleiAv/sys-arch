@@ -23,6 +23,44 @@ idea: |
 
   !eli5 You rent a flat. The landlord fixes the roof, the pipes and the front door of the building. You lock your own door, choose who gets a key, and do not leave the windows open. Both of you must do your part.
 
+walk:
+  goals:
+  - Explain the shared responsibility model.
+  - Say who does what for EC2, RDS, Lambda and S3.
+  - Name the six Well-Architected pillars.
+  steps:
+  - t: Two owners
+    b: |
+      AWS secures the **cloud itself**, buildings, hardware, network and the software that runs its services. You secure what you put **in** the cloud, data, users, settings and code.
+    try:
+    - Who patches the physical servers that run EC2?
+    - AWS.
+  - t: It shifts with the service
+    b: |
+      On **EC2**, you patch the operating system. On **RDS**, AWS patches the database engine, you manage users and settings. On **Lambda**, AWS runs everything below your code.
+    try:
+    - Who patches the operating system of an EC2 instance?
+    - You, the customer.
+  - t: What is always yours
+    b: |
+      Whatever the service, these stay yours. Your **data** and its encryption choice. **Access**, who can do what. **Settings**, such as a bucket being public. And your **code**.
+    try:
+    - A bucket is left public. Whose responsibility?
+    - Yours. Settings are always the customer's job.
+  - t: Well-Architected
+    b: |
+      AWS's **Well-Architected Framework** has six pillars to review designs. Operational excellence, security, reliability, performance efficiency, cost optimization and sustainability.
+    try:
+    - Name the six pillars.
+    - Operational excellence, security, reliability, performance efficiency, cost optimization and sustainability.
+  - t: Use it as a checklist
+    b: |
+      For each pillar, ask questions such as "how do you recover from a zone failure" or "how do you know what you spend". The AWS Well-Architected Tool records answers and risks per workload.
+    try:
+    - Which pillar asks how you recover from failures?
+    - Reliability.
+  next: The next lesson sets up a new account safely.
+
 scenes:
   - title: Who owns what, from EC2 to S3
     stats: [Step, Service, AWS handles, You handle]

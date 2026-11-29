@@ -21,6 +21,44 @@ idea: |
 
   !eli5 Serverless is like ordering food delivery instead of running a kitchen. You choose the dish, they cook it when you order, and you pay per meal. SQS is a ticket rail, SNS is a loudspeaker, EventBridge is a post office sorting room, and Step Functions is the recipe card that says which step comes next.
 
+walk:
+  goals:
+  - Build an API with API Gateway and Lambda.
+  - Connect services with SQS, SNS and EventBridge.
+  - Orchestrate steps with Step Functions.
+  steps:
+  - t: Functions on demand
+    b: |
+      **Lambda** runs your code when an event happens and bills per millisecond. No servers to patch, and it scales by running more copies.
+    try:
+    - How does Lambda handle more traffic?
+    - It runs more copies at the same time, up to the concurrency limit.
+  - t: An API
+    b: |
+      **API Gateway** receives HTTP requests, checks auth and throttles, and invokes Lambda. Data often goes to DynamoDB.
+    try:
+    - Which service receives HTTP requests for Lambda?
+    - API Gateway.
+  - t: Queues and fan out
+    b: |
+      **SQS** buffers work for workers. **SNS** sends one message to many subscribers. **EventBridge** routes events by rules to targets.
+    try:
+    - One order event must reach three services. Which service?
+    - SNS, or EventBridge with several targets.
+  - t: Steps with Step Functions
+    b: |
+      **Step Functions** runs a workflow of steps with retries, waits and branches, and keeps state, good for long or multi step processes.
+    try:
+    - What keeps the state of a multi step order process?
+    - Step Functions.
+  - t: Watch the limits
+    b: |
+      Set timeouts and memory, give each function its own role, use dead letter queues, and cap concurrency in front of databases.
+    try:
+    - Why give each function its own role?
+    - Least privilege, so one function cannot touch another's data.
+  next: Level 5 covers running all of this.
+
 scenes:
   - title: An image upload flows through serverless services
     stats: [Step, Service, Servers you manage, Pay for]

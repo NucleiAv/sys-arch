@@ -15,6 +15,46 @@ idea: |
 
   !eli5 Block storage is your own desk drawer, fast but only yours. File storage is a shared filing cabinet in the office. Object storage is a huge warehouse where every box has a label, you ask for a box by name, and old boxes can move to a cheaper warehouse far away.
 
+walk:
+  goals:
+  - Tell object, block and file storage apart.
+  - Pick S3 storage classes and lifecycle rules.
+  - Share files safely with presigned URLs.
+  steps:
+  - t: Three kinds
+    b: |
+      - **Object**, S3. Files by key, over HTTP, unlimited.
+      - **Block**, EBS. A disk for one instance.
+      - **File**, EFS. A shared folder many instances mount.
+    try:
+    - Many servers need the same shared folder. Which?
+    - EFS, file storage.
+  - t: S3 basics
+    b: |
+      S3 stores objects in **buckets**, each with a key. It keeps copies across AZs and is designed for 11 nines of durability. New buckets block public access by default.
+    try:
+    - Are new S3 buckets public by default?
+    - No. Block Public Access is on by default.
+  - t: Storage classes
+    b: |
+      **Standard** for hot data. **Standard-IA** for data read rarely. **Glacier** classes for archives, cheap to store, slower and paid to read.
+    try:
+    - Which class fits logs read once a year?
+    - A Glacier class.
+  - t: Lifecycle rules
+    b: |
+      **Lifecycle rules** move objects to cheaper classes over time and delete them when no longer needed, such as Standard to IA after 30 days and delete after a year.
+    try:
+    - What moves old objects to cheaper classes automatically?
+    - Lifecycle rules.
+  - t: Presigned URLs
+    b: |
+      A **presigned URL** gives temporary access to one object, such as an upload link valid for 5 minutes, without making the bucket public.
+    try:
+    - How can a user upload to a private bucket?
+    - With a short lived presigned URL from your app.
+  next: The next lesson picks databases.
+
 scenes:
   - title: A photo's life in S3, from upload to archive
     stats: [Step, Storage class, Age, Relative cost]

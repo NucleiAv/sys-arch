@@ -16,6 +16,44 @@ idea: |
 
   !eli5 Peering is a private bridge between two neighbouring estates. Transit Gateway is a central bus station that every estate connects to. VPN is a secure tunnel through a busy public road. Direct Connect is your own private road. PrivateLink is a hatch in the wall that opens to one shop only, not the whole estate.
 
+walk:
+  goals:
+  - Connect VPCs with peering or Transit Gateway.
+  - Connect offices with VPN or Direct Connect.
+  - Plan IP ranges for the whole network.
+  steps:
+  - t: More than one network
+    b: |
+      Companies have many VPCs and offices or data centers. They need to talk privately, not over the open internet.
+    try:
+    - Why connect networks privately?
+    - For security and steady performance, instead of exposing services to the internet.
+  - t: Peering and Transit Gateway
+    b: |
+      **VPC peering** links two VPCs directly. It does not pass traffic onward, so many VPCs need many links. **Transit Gateway** is a hub that all VPCs and connections attach to.
+    try:
+    - Thirty VPCs must all talk. Peering or Transit Gateway?
+    - Transit Gateway, one hub instead of hundreds of peerings.
+  - t: Site-to-Site VPN
+    b: |
+      A **Site-to-Site VPN** creates encrypted tunnels over the internet between your office and AWS. Quick and cheap to set up, but speed varies with the internet.
+    try:
+    - What is a VPN's main weakness?
+    - It runs over the internet, so speed and latency vary.
+  - t: Direct Connect
+    b: |
+      **Direct Connect** is a private fibre link from your data center to AWS. Steady speed and lower data transfer cost. Use two connections, or a VPN as backup.
+    try:
+    - Why add a VPN as backup to one Direct Connect?
+    - So a broken fibre link does not cut you off.
+  - t: Private access to services
+    b: |
+      **PrivateLink** exposes a service in one VPC to others through interface endpoints, without opening whole networks to each other.
+    try:
+    - Which feature shares one service privately with another VPC?
+    - PrivateLink.
+  next: The next lesson speeds up and protects the edge.
+
 scenes:
   - title: A company connects offices, VPCs and S3 privately
     stats: [Step, Link, Path, Encrypted]

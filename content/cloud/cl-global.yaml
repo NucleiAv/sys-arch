@@ -15,6 +15,44 @@ idea: |
 
   !eli5 A region is a city where AWS has buildings. Each Availability Zone is a different neighbourhood with its own power plant. If one neighbourhood loses power, the others keep working. Edge locations are small shops on street corners all over the world that hand out copies of popular things fast.
 
+walk:
+  goals:
+  - Explain regions, availability zones and edge locations.
+  - Pick a region for a workload.
+  - Spread an app across zones.
+  steps:
+  - t: Regions
+    b: |
+      AWS runs in **regions** around the world, such as Mumbai, `ap-south-1`, and Hyderabad, `ap-south-2`. Each region is separate, and data stays in the region you choose unless you copy it.
+    try:
+    - What is the code for the Mumbai region?
+    - '`ap-south-1`.'
+  - t: Availability zones
+    b: |
+      Each region has several **availability zones**, AZs, usually three or more. An AZ is one or more data centers with its own power and network, a few kilometres from the others, linked by fast fibre.
+    try:
+    - Why are AZs kilometres apart?
+    - So a fire, flood or power cut in one does not hit the others.
+  - t: Choosing a region
+    b: |
+      Pick a region by four things. **Law**, where data may live. **Latency**, near your users. **Services**, not every service is in every region. **Price**, which differs by region.
+    try:
+    - An Indian bank must keep data in India. Which regions fit?
+    - Mumbai or Hyderabad.
+  - t: Spread across zones
+    b: |
+      Run app servers in at least two AZs behind a load balancer, and use databases with a standby in another AZ. Then losing one AZ is a non event.
+    try:
+    - Your app runs in one AZ and it fails. What happens?
+    - The app is down until the AZ recovers.
+  - t: The edge
+    b: |
+      **Edge locations** are hundreds of smaller sites near users, used by CloudFront and Route 53. They serve cached content and DNS fast, even far from your region.
+    try:
+    - Which services use edge locations?
+    - CloudFront and Route 53.
+  next: The next lesson splits security work between you and AWS.
+
 scenes:
   - title: One AZ fails, the app keeps running
     stats: [Step, Healthy AZs, Servers serving, Users affected]

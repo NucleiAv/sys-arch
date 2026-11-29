@@ -19,6 +19,44 @@ idea: |
 
   !eli5 A managed database is like a library with full time staff. They fix the shelves, keep a spare copy of every book in another building, and can open extra reading rooms when the library gets busy. You just bring readers and books.
 
+walk:
+  goals:
+  - Choose RDS, Aurora, DynamoDB or ElastiCache.
+  - Use Multi AZ, read replicas and backups.
+  - Design DynamoDB keys from access patterns.
+  steps:
+  - t: Managed databases
+    b: |
+      AWS runs the database server for you, patching, backups and failover. You choose the engine and size and manage data and access.
+    try:
+    - What does AWS handle in RDS?
+    - Patching, backups and failover of the database server.
+  - t: RDS and Aurora
+    b: |
+      **RDS** runs PostgreSQL, MySQL and others. **Aurora** is AWS's compatible engine with storage copied across three AZs and faster failover.
+    try:
+    - Which keeps six copies of data across three AZs?
+    - Aurora.
+  - t: Multi AZ and replicas
+    b: |
+      **Multi AZ** keeps a standby in another AZ for automatic failover, for availability. **Read replicas** take read traffic, for scale. They solve different problems.
+    try:
+    - Reads are overloading the database. Multi AZ or read replicas?
+    - Read replicas.
+  - t: DynamoDB
+    b: |
+      **DynamoDB** is a key value database that scales to huge loads with single digit millisecond reads. Design the **partition key** from your queries, such as `user_id`, because you cannot query freely like SQL.
+    try:
+    - What do you design first in DynamoDB?
+    - The access patterns, then the keys that serve them.
+  - t: Caches
+    b: |
+      **ElastiCache** runs Redis or Valkey for caching and sessions, taking read load off the database.
+    try:
+    - Where should sessions go for stateless servers?
+    - ElastiCache, or DynamoDB.
+  next: The next lesson runs code without servers.
+
 scenes:
   - title: RDS multi AZ failover and a read replica
     stats: [Step, Writer, Readers, Downtime]

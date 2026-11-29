@@ -20,6 +20,44 @@ idea: |
 
   !eli5 Your diary is locked with a small padlock. You put the padlock's key in a bank safety box. To open the diary, you must go to the bank, show your ID, and the bank writes down every visit. KMS is the bank.
 
+walk:
+  goals:
+  - Explain encryption at rest with KMS.
+  - Explain envelope encryption.
+  - Control and audit key use.
+  steps:
+  - t: Keys, not just encryption
+    b: |
+      Encrypting data is easy. Protecting the keys is the hard part. **AWS KMS** stores keys in hardware security modules and never lets them leave in plain form.
+    try:
+    - What is the hard part of encryption?
+    - Protecting and controlling the keys.
+  - t: Envelope encryption
+    b: |
+      KMS does not encrypt your big files directly. It gives you a **data key**. Your service encrypts the data with it, stores the data key encrypted by the KMS key next to the data, and throws away the plain data key.
+    try:
+    - Where is the encrypted data key stored?
+    - Next to the encrypted data.
+  - t: Decrypting
+    b: |
+      To read, the service sends the encrypted data key to KMS. If allowed, KMS returns the plain data key, which decrypts the data. Every request is logged in CloudTrail.
+    try:
+    - Who can see that a key was used to decrypt?
+    - Anyone with CloudTrail access, every use is logged.
+  - t: Key policies
+    b: |
+      A KMS key has a **key policy** that must allow access, as well as IAM. Separate **key admins**, who manage the key, from **key users**, who encrypt and decrypt.
+    try:
+    - Is an IAM policy alone enough to use a KMS key?
+    - No. The key policy must also allow it.
+  - t: Turn it on everywhere
+    b: |
+      S3, EBS, RDS and DynamoDB all support KMS encryption with a checkbox. Use customer managed keys for sensitive data, so you control the policy and rotation.
+    try:
+    - Why use a customer managed key for payment data?
+    - So you control who can use it, can audit it, and can rotate or disable it.
+  next: Level 3 builds the network.
+
 scenes:
   - title: Envelope encryption for an S3 object with SSE-KMS
     stats: [Step, Data key, Stored with object, Access check]

@@ -19,6 +19,50 @@ idea: |
 
   !eli5 IAM is the security desk of a huge building. Users are staff with permanent badges. Roles are visitor badges that work for an hour and then stop. Policies are the list on the guard's desk of which badge opens which door. If a door is not on the list, it stays shut.
 
+walk:
+  goals:
+  - Read an IAM policy.
+  - Use roles and temporary credentials.
+  - Explain how AWS decides allow or deny.
+  steps:
+  - t: Who, what, on which
+    b: |
+      Every AWS call is checked by **IAM**. Who is calling, the **principal**. What they want, the **action**, such as `s3:GetObject`. On which **resource**, such as one bucket.
+    try:
+    - In `s3:GetObject` on `arn:aws:s3:::photos/*`, what is the action?
+    - '`s3:GetObject`.'
+  - t: Policies are JSON
+    b: |
+      ```json
+      { "Effect": "Allow",
+        "Action": ["s3:GetObject"],
+        "Resource": "arn:aws:s3:::photos/*" }
+      ```
+
+      This allows reading objects in the `photos` bucket, nothing else. Write the smallest policy that works.
+    try:
+    - Does this policy allow deleting objects?
+    - No. Only `s3:GetObject` is allowed.
+  - t: Roles, not keys
+    b: |
+      A **role** is an identity that people or services **assume** to get temporary credentials from **STS**, which expire in an hour or so. EC2, Lambda and CI pipelines should all use roles. Long lived access keys leak.
+    try:
+    - Why are roles safer than access keys?
+    - Their credentials are temporary and expire, so a leak is short lived.
+  - t: Trust and permission
+    b: |
+      A role has two policies. The **trust policy** says who may assume it. The **permission policy** says what it can do once assumed.
+    try:
+    - Which policy decides that only Lambda may use a role?
+    - The trust policy.
+  - t: The decision
+    b: |
+      Every request starts as **deny**. An explicit deny anywhere wins. Otherwise it needs an allow, and must also pass SCPs and any permissions boundary. If any layer does not allow, the answer is deny.
+    try:
+    - One policy allows an action and another explicitly denies it. Result?
+    - Deny. Explicit deny always wins.
+  next: The next lesson manages many accounts with Organizations.
+
 scenes:
   - title: An app on EC2 reads one S3 bucket through a role
     stats: [Step, Credential, Expires, Decision]

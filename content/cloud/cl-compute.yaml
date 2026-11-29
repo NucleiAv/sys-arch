@@ -18,6 +18,46 @@ idea: |
 
   !eli5 EC2 is renting cars. On Demand is a taxi, pay per ride. Savings Plans are a yearly car lease, cheaper if you drive a lot. Spot is a cheap ride share that can drop you off early. Auto Scaling is a manager who calls more cars when the queue grows and sends them away when it shrinks.
 
+walk:
+  goals:
+  - Choose EC2 instance families and sizes.
+  - Pick a pricing model.
+  - Scale with Auto Scaling groups.
+  steps:
+  - t: Instance families
+    b: |
+      EC2 types have a family and size, such as `m7g.large`. **m** is general purpose, **c** compute optimized, **r** memory optimized, **g** in the name means AWS's own Graviton ARM chips, often cheaper.
+    try:
+    - Which family fits a memory heavy cache?
+    - An r family, memory optimized.
+  - t: Right size
+    b: |
+      Start small, watch CPU and memory, and change size with real data. Compute Optimizer suggests better sizes.
+    try:
+    - An instance uses 10 percent CPU all week. What should you do?
+    - Move it to a smaller size.
+  - t: Pricing
+    b: |
+      - **On Demand**, pay per second, no commitment.
+      - **Savings Plans**, commit for 1 or 3 years, big discount.
+      - **Spot**, spare capacity up to 90 percent off, can be reclaimed with 2 minutes notice.
+    try:
+    - Which model fits a batch job that can restart?
+    - Spot.
+  - t: Auto Scaling
+    b: |
+      An **Auto Scaling group** keeps a number of instances across AZs, replaces failed ones, and scales on a metric such as CPU or requests per instance.
+    try:
+    - What does an Auto Scaling group do when an instance fails its health check?
+    - It replaces it.
+  - t: Behind a load balancer
+    b: |
+      Put the group behind an **ALB**. New instances join it automatically, and health checks route around bad ones.
+    try:
+    - How does a new instance start getting traffic?
+    - The Auto Scaling group registers it with the load balancer's target group.
+  next: The next lesson picks storage.
+
 scenes:
   - title: Auto Scaling handles a lunch rush and a broken server
     stats: [Step, Instances, CPU average, Pricing mix]

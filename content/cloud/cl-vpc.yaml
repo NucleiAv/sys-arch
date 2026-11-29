@@ -21,6 +21,44 @@ idea: |
 
   !eli5 A VPC is a gated housing estate. Public subnets are the houses near the gate, where visitors are allowed. Private subnets are houses deep inside, where only residents go. The NAT gateway is a delivery hatch. Residents can send letters out and get replies, but strangers cannot walk in.
 
+walk:
+  goals:
+  - Plan a VPC with subnets in several zones.
+  - Use route tables, gateways and endpoints.
+  - Layer security groups and NACLs.
+  steps:
+  - t: Plan the address range
+    b: |
+      A VPC gets a range such as `10.0.0.0/16`, about 65 thousand addresses. Pick ranges that do not overlap with other VPCs or offices you may connect later.
+    try:
+    - Why avoid overlapping ranges?
+    - Overlapping networks cannot be routed to each other later.
+  - t: Three kinds of subnet
+    b: |
+      Create subnets in at least two AZs. **Public** for load balancers, **private** for app servers, **data** for databases. A subnet lives in one AZ.
+    try:
+    - Where do app servers go?
+    - In private subnets.
+  - t: Route tables decide the path
+    b: |
+      Each subnet has a **route table**. Public subnets send `0.0.0.0/0` to an **internet gateway**. Private subnets send it to a **NAT gateway**, for outbound only.
+    try:
+    - What makes a subnet public?
+    - A route to an internet gateway.
+  - t: Endpoints keep AWS traffic private
+    b: |
+      **VPC endpoints** let private subnets reach AWS services without the internet. Gateway endpoints for S3 and DynamoDB are free. Interface endpoints cover other services.
+    try:
+    - How can a private app read S3 without a NAT gateway?
+    - Through an S3 gateway endpoint.
+  - t: Two firewalls
+    b: |
+      **Security groups** are stateful allow lists on each resource. **NACLs** are stateless rules on subnets that can also deny. Most designs rely on security groups and keep NACLs simple.
+    try:
+    - Which firewall can block one bad IP address?
+    - A network ACL, since security groups cannot deny.
+  next: The next lesson connects VPCs and offices.
+
 scenes:
   - title: A three tier VPC across two AZs
     stats: [Step, Tier, Reachable from internet, Firewall]

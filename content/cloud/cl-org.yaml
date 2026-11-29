@@ -17,6 +17,44 @@ idea: |
 
   !eli5 A company is a block of flats. Each team gets its own flat with its own lock, so a fire in one does not spread. The building manager has rules that every flat must follow, like "no candles". And every resident has one key card that opens only their own flat and the shared gym.
 
+walk:
+  goals:
+  - Explain why companies use many accounts.
+  - Use OUs and SCPs.
+  - Give people access with Identity Center.
+  steps:
+  - t: Accounts are walls
+    b: |
+      An AWS account is the strongest boundary. A mistake or breach in one account does not reach others. So companies use many, such as one per team and environment.
+    try:
+    - Why separate production and development into different accounts?
+    - A mistake or breach in development cannot touch production.
+  - t: Organizations
+    b: |
+      **AWS Organizations** groups accounts under a **management account**. You get one bill and central control.
+    try:
+    - What does AWS Organizations give you?
+    - Central control of many accounts and one combined bill.
+  - t: OUs
+    b: |
+      **Organizational units**, OUs, group accounts, such as Security, Workloads Prod, Workloads Dev and Sandbox. Rules attached to an OU apply to all accounts in it.
+    try:
+    - Where do you attach a rule for all production accounts at once?
+    - On the production OU.
+  - t: SCPs set the ceiling
+    b: |
+      A **service control policy**, SCP, limits what anyone in an account can do, even admins. Examples are denying unused regions and denying turning off CloudTrail. SCPs never grant access, they only cap it.
+    try:
+    - Can an SCP grant permissions?
+    - No. It only limits what IAM policies may allow.
+  - t: People sign in once
+    b: |
+      **IAM Identity Center** connects your company directory to all accounts. People get **permission sets**, such as Developer in dev accounts and ReadOnly in prod.
+    try:
+    - How does a developer get access to 20 accounts?
+    - Through Identity Center permission sets, with one sign in.
+  next: The next lesson protects data with keys and encryption.
+
 scenes:
   - title: An SCP stops a risky action in a production account
     stats: [Step, Account, Who, Result]

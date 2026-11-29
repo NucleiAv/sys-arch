@@ -19,6 +19,47 @@ idea: |
 
   !eli5 Owning servers is like owning a car. You pay for it even when it sits in the garage. The cloud is like a taxi. You call one when you need it, pay for the trip, and never worry about oil changes.
 
+walk:
+  goals:
+  - Explain what the cloud is and the pay as you go idea.
+  - Tell IaaS, PaaS, SaaS and serverless apart.
+  - Say where the cloud helps and where it does not.
+  steps:
+  - t: Renting instead of buying
+    b: |
+      Before the cloud, a company bought servers, waited weeks for delivery, and paid for them even when idle. The **cloud** rents computing over the internet. You start servers in minutes and pay only while they run.
+    try:
+    - What is the biggest change the cloud brings to buying servers?
+    - You rent capacity in minutes and pay for use, instead of buying and waiting for hardware.
+  - t: Elastic means it stretches
+    b: |
+      A shop's traffic jumps 10 times during a festival sale. On owned hardware, it must buy for the peak and waste it the rest of the year. In the cloud, it adds servers for the sale and removes them after. This is **elasticity**.
+    try:
+    - Why does elasticity save money for a shop with yearly sales?
+    - It adds capacity only for the busy days and does not pay for it the rest of the year.
+  - t: Who manages what
+    b: |
+      - **IaaS**, such as EC2. You get virtual machines and manage the operating system up.
+      - **PaaS**, such as Elastic Beanstalk or RDS. The platform is managed, you bring code or data.
+      - **SaaS**, such as Gmail. You just use the software.
+      - **Serverless**, such as Lambda. You bring functions, AWS runs everything else.
+    try:
+    - Is Amazon RDS closer to IaaS or PaaS?
+    - PaaS. AWS manages the database server, patching and backups.
+  - t: Building blocks for architects
+    b: |
+      For system design, the cloud is a box of ready parts. Load balancers, queues, databases, caches and CDNs already exist as managed services. Your job is to choose and connect them well.
+    try:
+    - Name three managed building blocks you would use for a web app on AWS.
+    - An Application Load Balancer, RDS for the database and S3 for files.
+  - t: When the cloud is not cheaper
+    b: |
+      Steady, very large workloads can cost less on owned hardware, and data leaving the cloud costs money. Some rules require data in specific places. The cloud wins most for variable loads, speed and managed services.
+    try:
+    - Name one case where owning hardware can be cheaper.
+    - A huge, steady workload that runs at full use all year.
+  next: The next lesson shows where AWS runs, regions, zones and edge locations.
+
 scenes:
   - title: A shop before and after the cloud during a festival sale
     stats: [Step, Servers, Cost this hour, Site]
