@@ -55,7 +55,7 @@
       const fbName = iv ? "Feedback" : "Model answer";
       return `<div class="q open${iv ? " iv" : ""}" data-q="${qid}" data-work="ans"${sk ? ` data-sk="${sk}"` : ""}>${num}<p class="qq">${it.q}</p>${info}
         <div class="qt-tabs" role="tablist" aria-label="Answer, sketch and feedback">
-          <button type="button" role="tab" data-t="ans" aria-selected="true">Write</button>${sk ? '<button type="button" role="tab" data-t="sk" aria-selected="false">Sketch</button>' : ""}<button type="button" role="tab" data-t="fb" aria-selected="false">${fbName}</button>
+          <button type="button" role="tab" data-t="ans" aria-selected="true">Write</button>${sk ? '<button type="button" role="tab" data-t="sk" aria-selected="false">' + (sk === "api" ? "Endpoints" : "Sketch") + '</button>' : ""}<button type="button" role="tab" data-t="fb" aria-selected="false">${fbName}</button>
         </div>
         <div class="qt-pane" data-p="ans"><textarea rows="${iv ? 6 : 5}" placeholder="${iv ? "Answer as if you were in the interview." : "Write your answer here."} It saves in this browser." aria-label="Your answer">${saved}</textarea></div>
         ${sk ? '<div class="qt-pane sk-slot" data-p="sk"></div>' : ""}
@@ -142,11 +142,13 @@
         const view = t => {
           q.dataset.work = t;
           $$(".qt-tabs [data-t]", q).forEach(b => b.setAttribute("aria-selected", String(b.dataset.t === t)));
-          if (t === "sk" && window.SketchPad) window.SketchPad.mount($(".sk-slot", q), qid, () => { if (q.classList.contains("fb-open")) check(); }, q.dataset.sk);
+          const redo = () => { if (q.classList.contains("fb-open")) check(); };
+          if (t === "sk" && q.dataset.sk === "api" && window.EndpointPad) window.EndpointPad.mount($(".sk-slot", q), qid, redo);
+          else if (t === "sk" && window.SketchPad) window.SketchPad.mount($(".sk-slot", q), qid, redo, q.dataset.sk);
         };
         const check = () => {
           if (!iv) return;
-          const sketch = window.SketchPad && q.dataset.sk ? window.SketchPad.read(qid, null, q.dataset.sk) : null;
+          const sketch = !q.dataset.sk ? null : q.dataset.sk === "api" ? (window.EndpointPad ? window.EndpointPad.read(qid) : null) : (window.SketchPad ? window.SketchPad.read(qid, null, q.dataset.sk) : null);
           fbk.innerHTML = feedback(ta.value + " " + (sketch ? sketch.text : ""), it.keys || [], sketch);
           if (qid.startsWith("bank-") && ta.value.trim().split(/\s+/).length >= 4) store.set("ivfb." + qid, 1);
           q.classList.add("fb-open");
@@ -190,7 +192,7 @@
     let sk = "";
     if (sketch && sketch.checks.length) {
       const bad = sketch.checks.filter(c => !c[0]);
-      sk = `<p class="fb-sub"><b>Your sketch.</b> ${bad.length ? `${sketch.checks.length - bad.length} of ${sketch.checks.length} checks pass. Questions to think about.` : "It has every basic part. Its names count toward the key points above."}</p>
+      sk = `<p class="fb-sub"><b>${sketch.label || "Your sketch"}.</b> ${bad.length ? `${sketch.checks.length - bad.length} of ${sketch.checks.length} checks pass. Questions to think about.` : "Every check passes. Its words count toward the key points above."}</p>
         ${bad.length ? `<ul class="fb-list fb-grid">${bad.map(c => `<li class="miss"><span>${c[1]}</span> <button type="button" class="hint-btn" aria-expanded="false">Hint</button><span class="hint" hidden>${c[2]}</span></li>`).join("")}</ul>` : ""}`;
     }
     return `<p class="fb-line"><b>${n} of ${keys.length} key points.</b> ${line}</p><ul class="fb-list fb-grid">${keys.map(item).join("")}</ul>${sk}

@@ -240,7 +240,8 @@
   /* Questions about a system's shape get a sketch tab. API endpoint questions do not,
      because their answer is a list of calls, not boxes and arrows. */
   const ASK = /\b(design|draw|sketch|diagram|architecture|pipeline|platform|landing zone|account structure|walk through)\b/i;
-  const NOT = /\b(rest api|the api for|endpoints|graphql schema|\.proto)\b/i;
+  const API = /\b(rest api|the api for|endpoints)\b/i;
+  const NOT = /\b(graphql schema|\.proto)\b/i;
   const DATA = /\b(data model|schema|entities|database design|design the tables)\b/i;
   const STORE = /\b(db|database|store|storage|table|cache|redis|s3|bucket|queue|kafka|log|index|dynamodb|aurora|rds|postgres|mysql|ledger)\b/i;
   const ENTRY = /\b(client|user|users|browser|app|mobile|phone|web|partner|caller|device)\b/i;
@@ -274,9 +275,10 @@
     return { text, checks };
   }
   window.SketchPad = {
-    /* Returns "data", "system" or "" for no sketch. */
+    /* Returns "api" for an endpoints table, "data" for tables, "system" for boxes, or "" for nothing. */
     wants: (q, qid) => {
       const t = String(q).replace(/<[^>]+>/g, " ");
+      if (API.test(t)) return "api";
       if (NOT.test(t)) return "";
       if (DATA.test(t)) return "data";
       return (/-task\./.test(qid) || ASK.test(t)) ? "system" : "";

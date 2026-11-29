@@ -21,7 +21,7 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-V = "20261129i"
+V = "20261129k"
 E = lambda s: html.escape(str(s), quote=True)
 
 
@@ -395,6 +395,7 @@ HEAD = """<!doctype html>
 TAIL = """<footer id="foot"></footer>
 <script src="{r}assets/js/site.js?v={v}"></script>
 <script src="{r}assets/js/sketch.js?v={v}"></script>
+<script src="{r}assets/js/endpoints.js?v={v}"></script>
 <script src="{r}assets/js/learn.js?v={v}"></script>
 <script src="{r}assets/js/scene.js?v={v}"></script>{extra}
 </body>
