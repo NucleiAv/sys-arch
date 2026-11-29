@@ -16,6 +16,50 @@ idea: |
 
   !eli5 Five friends choose a movie by majority. Even if two fall asleep, three can still decide, and when the sleepers wake up they are told the choice. Nobody can decide alone, so two different movies can never both be chosen.
 
+walk:
+  goals:
+  - Explain consensus and why majorities matter.
+  - Explain two phase commit and its weak spot.
+  - Use sagas and the outbox pattern.
+  steps:
+  - t: Agreeing on one answer
+    b: |
+      Several machines must agree on things, such as who the leader is or what the config says. Messages get lost and machines crash. **Consensus** algorithms, such as **Raft** and Paxos, let a group agree even when some members fail.
+    try:
+    - Name one thing a cluster needs to agree on.
+    - Who the current leader is, or the latest config value.
+  - t: Majorities
+    b: |
+      A decision counts when a **majority**, a quorum, accepts it. With 5 nodes, 3 must agree. Two different majorities always share at least one node, so two conflicting decisions cannot both win. A 5 node cluster survives 2 failures, a 3 node cluster survives 1.
+    try:
+    - How many failures can a 5 node Raft cluster survive and keep working?
+    - 2. The remaining 3 are still a majority.
+  - t: You rarely write this yourself
+    b: |
+      You use consensus through tools such as etcd, ZooKeeper and Consul, and inside databases and Kafka. Kubernetes stores its state in etcd. Use these tools for leader election and config, never write your own.
+    try:
+    - Where does Kubernetes keep its cluster state?
+    - In etcd, which uses Raft.
+  - t: Two phase commit
+    b: |
+      To change two databases together, a coordinator asks both "can you commit?" That is phase one. If both say yes, it tells both to commit, phase two. The weak spot is the coordinator. If it dies between phases, participants hold locks and wait.
+    try:
+    - What is the main weakness of two phase commit?
+    - If the coordinator fails mid way, participants are stuck holding locks.
+  - t: Sagas, steps with undo
+    b: |
+      Between microservices, a **saga** runs local steps one by one, each with its own transaction, such as reserve stock, charge card, ship. If a step fails, earlier steps run **compensating** actions, such as release stock and refund. No global lock is held.
+    try:
+    - Charging the card fails after stock was reserved. What does the saga do?
+    - It runs the compensation for the stock step, releasing the reservation.
+  - t: The outbox pattern
+    b: |
+      A service must save an order and publish "order placed". If it saves and then crashes before publishing, the event is lost. With an **outbox**, it writes the order and the event into an outbox table in **one transaction**. A relay then reads the outbox and publishes. Nothing is lost.
+    try:
+    - Why write the event to an outbox table in the same transaction?
+    - So the order and the event are saved together or not at all, and the relay can publish later.
+  next: The next lesson looks closely at Kafka, the most used event stream.
+
 scenes:
   - title: Raft, electing a leader and committing a write
     stats: [Step, Leader, Votes or copies]

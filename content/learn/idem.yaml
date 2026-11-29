@@ -13,6 +13,44 @@ idea: |
 
   !eli5 You post a letter with a tracking number. If you are not sure it arrived and post a copy with the same tracking number, the post office sees it already delivered that number and throws the copy away.
 
+walk:
+  goals:
+  - Explain idempotency with everyday examples.
+  - Build idempotency keys on the server.
+  - Make consumers idempotent.
+  steps:
+  - t: Pressing the lift button twice
+    b: |
+      Pressing a lift button twice still calls the lift once. That is **idempotent**, doing it again has no extra effect. Adding 100 rupees twice adds 200, so it is not. Networks retry, so the second kind of action needs protection.
+    try:
+    - Is 'set my email to a@x.com' idempotent? Is 'add 1 to my points'?
+    - Setting the email is idempotent. Adding points is not.
+  - t: Why retries happen
+    b: |
+      A request times out. Did the server do the work and the answer got lost, or did the request never arrive? The client cannot tell, so it retries. Queues also deliver at least once. So any action may arrive twice.
+    try:
+    - Why can the client not tell whether a timed out payment went through?
+    - The answer may have been lost on the way back after the server did the work.
+  - t: Idempotency keys
+    b: |
+      The client makes a unique key per intended action and sends it, such as `Idempotency-Key: 7f3c...`. The server stores the key with the result. If the same key comes again, it returns the stored result and does nothing new.
+    try:
+    - What does the server return for a repeated key?
+    - The result it saved the first time.
+  - t: Make the check atomic
+    b: |
+      Two copies can arrive at the same moment. Check and save in **one step**. Insert the key into a table with a **unique constraint**, in the same transaction as the work. Only one insert can win. The other fails and returns the saved result.
+    try:
+    - Two retries arrive together. What lets only one of them do the work?
+    - A unique constraint on the key, inserted in the same transaction as the work.
+  - t: Idempotent consumers
+    b: |
+      For queue messages, use the message id. Before the work, insert it into a processed table in the same transaction as the work. If it is already there, skip. Or make the work naturally idempotent, such as `SET status = 'paid'` instead of `balance = balance + 100`.
+    try:
+    - Rewrite 'add 100 to balance' so a repeat is harmless.
+    - Record the payment with a unique payment id, and compute the balance from payments, or skip if that id was already applied.
+  next: The next lesson uses locks when only one worker may act at a time.
+
 scenes:
   - title: A lost reply and a retry
     stats: [Step, Charges made, Customer sees]

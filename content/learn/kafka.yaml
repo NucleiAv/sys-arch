@@ -15,6 +15,51 @@ idea: |
 
   !eli5 A partition is a long notebook where you only ever write on the next empty line, and every line has a number. Readers keep a bookmark. Two readers can be on different pages of the same notebook, and a new reader can start from page one.
 
+walk:
+  goals:
+  - Explain topics, partitions and offsets.
+  - Get order and parallelism with keys and consumer groups.
+  - Choose when to commit offsets and keep data safe.
+  before: Read the queues lesson first.
+  steps:
+  - t: A log you can read again
+    b: |
+      Kafka stores events in a **topic**, an append only log. Events are kept for a set **retention** time, even after being read. Many readers can read the same events, and a new reader can start from the beginning.
+    try:
+    - What happens to an event in Kafka after one consumer reads it?
+    - It stays until retention removes it, so other consumers can read it too.
+  - t: Partitions give parallelism
+    b: |
+      A topic is split into **partitions**, each a separate log on possibly different brokers. Each event lands in one partition. More partitions means more consumers can read at the same time.
+    try:
+    - A topic has 6 partitions. What is the most consumers in one group that can read at once?
+    - 6. Each partition goes to at most one consumer in a group.
+  - t: Keys keep order where it matters
+    b: |
+      Order is guaranteed only **within** a partition. Events with the same **key**, such as `order_id`, always go to the same partition, so all events for one order stay in order. Different orders can be processed in parallel.
+    try:
+    - Why use `order_id` as the key?
+    - All events for one order land in one partition and stay in order.
+  - t: Offsets and consumer groups
+    b: |
+      Each event has an **offset**, its position in the partition. A **consumer group** shares the partitions among its members and remembers the last offset each has finished. **Consumer lag** is how far behind the group is, the newest offset minus the committed one.
+    try:
+    - Lag is growing steadily. What does it mean?
+    - Consumers are slower than producers and falling further behind.
+  - t: When to commit
+    b: |
+      Commit the offset **after** the work is done. If the consumer crashes before committing, it reads the event again, at least once. So make the work idempotent. Committing before the work risks losing the event if the consumer crashes.
+    try:
+    - Why commit after processing, not before?
+    - Before risks losing events on a crash. After only risks repeats, which idempotency handles.
+  - t: Keeping data safe
+    b: |
+      Each partition has copies on several brokers, the **replication factor**, often 3. With `acks=all` and `min.insync.replicas=2`, a write counts only when at least 2 copies have it, so one broker can fail without losing data.
+    try:
+    - Replication factor 3 and min in sync replicas 2. How many brokers can fail without losing acknowledged writes?
+    - '1.'
+  next: The next lesson makes retries safe everywhere with idempotency.
+
 scenes:
   - title: A topic with 3 partitions and one consumer group
     stats: [Step, Consumers, Lag, What changed]

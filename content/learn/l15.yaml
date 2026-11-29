@@ -16,6 +16,44 @@ idea: |
 
   !eli5 Two cashiers numbering receipts would clash if both start at 1. Give cashier A the numbers ending in A and cashier B ending in B. Add the time in front, and you can also sort receipts by when they were printed.
 
+walk:
+  goals:
+  - Explain why auto increment ids break at scale.
+  - Compare UUIDs and Snowflake style ids.
+  - Explain why clocks cannot order events across machines.
+  steps:
+  - t: One database, one counter
+    b: |
+      With one database, `AUTO_INCREMENT` gives ids 1, 2, 3. Easy. With many databases or shards, each would count from 1 and ids would clash. Asking one central counter for every id makes it a bottleneck and a single point of failure.
+    try:
+    - Why do two shards with their own auto increment produce clashing ids?
+    - Each counts from 1, so both create id 1, 2, 3.
+  - t: UUIDs, random and unique
+    b: |
+      A **UUID** is a 128 bit random value, such as `550e8400-e29b-41d4-a716-446655440000`. Any server can make one with no coordination, and clashes are practically impossible. But random ids do not sort by time, which makes indexes slower and "newest first" harder.
+    try:
+    - What do you lose with random UUIDs as database keys?
+    - Time order. Inserts land all over the index, and ids do not sort by creation time.
+  - t: Ids that sort by time
+    b: |
+      A **Snowflake** style id packs a timestamp, a machine id and a sequence number into 64 bits. Ids from each server grow over time, roughly sort across servers, and need no central counter. **UUIDv7** does the same within a UUID.
+    try:
+    - What three parts make a Snowflake id?
+    - A timestamp, a machine id and a per machine sequence number.
+  - t: Each machine needs its own number
+    b: |
+      The machine id must be unique, or two servers can make the same id in the same millisecond. Assign it from config, or let each server lease a free number from a coordination service such as ZooKeeper or etcd.
+    try:
+    - What goes wrong if two servers share a machine id?
+    - They can create identical ids in the same millisecond.
+  - t: Clocks drift
+    b: |
+      Server clocks are kept close with **NTP**, but they still differ by milliseconds or more, and can jump. So two events on different servers can carry timestamps in the wrong order. Use time ids for rough order only. When exact order matters, use one sequence, such as one partition or one database, or logical clocks.
+    try:
+    - Server A says event X happened at 10:00:00.005, server B says Y at 10:00:00.003. Did Y happen first?
+    - Not necessarily. The clocks can differ by more than 2 ms.
+  next: The next lesson shows how machines agree on one answer, with consensus.
+
 scenes:
   - title: Building a Snowflake id
     stats: [Part, Bits, Value]

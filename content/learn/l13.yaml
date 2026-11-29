@@ -14,6 +14,52 @@ idea: |
 
   !eli5 A restaurant waiter does not cook your meal while you watch. They pin your order on the kitchen rail and go take the next order. Cooks take tickets from the rail at their own pace. The rail is the queue.
 
+walk:
+  goals:
+  - Explain producers, consumers and acknowledgements.
+  - Tell a queue from pub sub and a stream.
+  - Handle retries, dead letters and backpressure.
+  steps:
+  - t: Do the slow work later
+    b: |
+      When a user places an order, sending the email, updating stock and notifying the warehouse can take seconds, and any of them can fail. The user should not wait. Put a message on a **queue** and reply at once. Workers do the rest.
+    try:
+    - Why put the confirmation email on a queue instead of sending it during checkout?
+    - Checkout replies faster, and a slow or failing email service does not break checkout.
+  - t: Producers, consumers and acks
+    b: |
+      A **producer** sends messages. A **consumer** reads them and does the work. When done, the consumer **acknowledges**, an ack, and the message is removed. If the consumer crashes before acking, the message comes back for another try.
+    try:
+    - A worker crashes halfway through a message. What happens to the message?
+    - It was not acked, so it becomes visible again and another worker retries it.
+  - t: Queue, pub sub or stream
+    b: |
+      - A **queue** gives each message to **one** worker. Good for jobs.
+      - **Pub sub** gives each message to **every** subscriber. Good for "order placed" going to email, stock and analytics.
+      - A **stream**, such as Kafka, keeps an ordered log. Many readers read at their own pace and can **replay** old events.
+    try:
+    - Email, stock and analytics all need every order event. Queue or pub sub?
+    - Pub sub, so each subscriber gets its own copy.
+  - t: At least once means duplicates
+    b: |
+      Because unacked messages come back, a message can be handled twice, for example if the worker finished but crashed before acking. This is **at least once** delivery, the normal case. Consumers must be **idempotent**, so a repeat does no harm.
+    try:
+    - Why must queue consumers handle duplicates?
+    - At least once delivery can deliver the same message more than once.
+  - t: Poison messages and dead letters
+    b: |
+      A broken message fails every time and would retry forever. After a few tries, move it to a **dead letter queue**, a DLQ, so good messages keep flowing. Alert on the DLQ and fix the cause.
+    try:
+    - Where does a message go after failing five times?
+    - To the dead letter queue, for a person to inspect.
+  - t: Backpressure
+    b: |
+      If producers send faster than consumers can work, the queue grows. That is fine for a burst, and the queue is doing its job. But if it keeps growing, add consumers, slow producers, or shed less important work. Watch the **age** of the oldest message, not only the count.
+    try:
+    - Why watch the age of the oldest message?
+    - It shows how far behind users are, even if the count looks normal.
+  next: The next lesson protects services from too many requests with rate limits.
+
 scenes:
   - title: An order with a queue in the middle
     stats: [Step, User waiting, Queue length]

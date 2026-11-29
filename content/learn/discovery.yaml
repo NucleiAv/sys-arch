@@ -13,6 +13,44 @@ idea: |
 
   !eli5 A taxi stand keeps a board of which drivers are free. Drivers wave every minute to show they are still there. If a driver stops waving, the board removes them. But a customer who looked at the board two minutes ago may still walk to a car that already left.
 
+walk:
+  goals:
+  - Explain why services need discovery.
+  - Tell client side from server side discovery.
+  - Use health checks and graceful shutdown.
+  steps:
+  - t: Addresses keep changing
+    b: |
+      In the cloud, servers come and go, and each new one gets a new IP address. The orders service cannot keep a fixed list of payment servers. It needs a way to find healthy ones right now.
+    try:
+    - Why can a service not hard code the IP addresses of another service?
+    - Instances are replaced and scaled often, so the addresses change.
+  - t: A registry of who is where
+    b: |
+      A **service registry** keeps a live list. Each instance **registers** when it starts and sends a **heartbeat** every few seconds. If heartbeats stop, the registry removes it. Consul and etcd are examples. Kubernetes keeps this list for you.
+    try:
+    - What happens in the registry when an instance stops sending heartbeats?
+    - It is removed from the list, so nobody sends it traffic.
+  - t: Client side or server side
+    b: |
+      In **client side** discovery, the caller asks the registry and picks an instance itself. In **server side** discovery, the caller sends to one address, such as a load balancer or a Kubernetes Service, and that picks. Server side keeps clients simple.
+    try:
+    - A Kubernetes Service name such as `payments` is which style?
+    - Server side. The caller uses one name and Kubernetes picks a pod.
+  - t: Health checks that tell the truth
+    b: |
+      Separate two questions. **Liveness**, is the process stuck, so restart it. **Readiness**, can it take traffic right now, for example after warming its cache. Only ready instances should be in the list.
+    try:
+    - An app is up but still loading data. Which check should fail?
+    - Readiness, so it gets no traffic yet. Liveness should pass.
+  - t: Leave gracefully
+    b: |
+      When stopping, an instance should first mark itself not ready, wait for in flight requests to finish, then exit. Otherwise callers hit an instance that is already gone and see errors.
+    try:
+    - Why mark an instance not ready before stopping it?
+    - So no new requests arrive, and current ones can finish.
+  next: Level 4 is about running all of this for real, starting with failure.
+
 scenes:
   - title: A crash and a stale list
     stats: [Step, Healthy copies, Copies in caller cache, Errors]

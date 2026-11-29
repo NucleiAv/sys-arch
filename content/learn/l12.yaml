@@ -14,6 +14,61 @@ idea: |
 
   !eli5 Two shop branches share one stock list by phone. The phone line goes dead. A customer asks for the last blue jacket. Branch A can sell it and risk that branch B also sells it, available. Or it can say "please wait until the line is back", consistent. It cannot be both.
 
+walk:
+  goals:
+  - Explain what a network partition is.
+  - State CAP and PACELC in plain words.
+  - Choose a consistency level per feature.
+  before: Read the replication lesson first.
+  steps:
+  - t: Copies can disagree
+    b: |
+      Once data has copies on several machines, a write reaches some copies before others. For a moment, two readers can see different answers. The question is how much disagreement each feature can accept.
+    try:
+    - Why can two users see different like counts on the same post for a second?
+    - They read different copies, and one copy has not received the latest write yet.
+  - t: A partition cuts the network
+    b: |
+      A **partition** is when machines cannot reach each other, for example a broken link between two data centers. Both sides are alive, but they cannot talk. Partitions are rare but certain to happen eventually.
+    try:
+    - Are both sides of a partition still running?
+    - Yes. They are up, but cannot send messages to each other.
+  - t: CAP, the choice during a partition
+    b: |
+      During a partition, a system must choose.
+
+      - **Consistency**. Refuse some requests so nobody reads stale or conflicting data.
+      - **Availability**. Answer every request, even if some answers are stale.
+
+      You cannot have both while the partition lasts. That is the CAP theorem. A bank balance picks consistency. A like counter picks availability.
+    try:
+    - During a partition, should a shopping cart refuse adds or accept them and merge later?
+    - Usually accept them, availability, and merge the carts when the partition heals.
+  - t: PACELC, the choice the rest of the time
+    b: |
+      Partitions are rare, but a choice exists every day too. **Else**, with no partition, you choose between **latency** and **consistency**. Waiting for all copies to confirm is consistent but slower. Answering from the nearest copy is fast but may be stale.
+    try:
+    - With no partition, what does waiting for every replica to confirm cost you?
+    - Latency. Each write or read takes longer.
+  - t: A ladder of consistency
+    b: |
+      Between strong and eventual are useful middle steps.
+
+      - **Strong**. Every read sees the latest write.
+      - **Read your writes**. You always see your own changes.
+      - **Monotonic reads**. You never see time go backwards.
+      - **Eventual**. Copies agree if writes stop.
+    try:
+    - A user posts a comment and refreshes. Which guarantee makes sure they see it?
+    - Read your writes.
+  - t: Choose per feature
+    b: |
+      One app can mix levels. Payments and stock counts need strong consistency. Profile views and like counts can be eventual. Your own posts need read your writes. Pick the cheapest level each feature can live with.
+    try:
+    - Which needs stronger consistency, a seat booking or a view counter?
+    - The seat booking, so two people cannot book the same seat.
+  next: The next lesson moves work between services with queues and streams.
+
 scenes:
   - title: A partition forces a choice
     stats: [Mode, Answer to Bob, Risk]

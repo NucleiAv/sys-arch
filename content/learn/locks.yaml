@@ -15,6 +15,44 @@ idea: |
 
   !eli5 A shared meeting room has a booking that ends at 3 pm. If you fall asleep inside, someone else books it at 3. Fencing is a door code that changes with each booking. When you wake up at 3:10, your old code no longer opens the door.
 
+walk:
+  goals:
+  - Explain when you need a distributed lock.
+  - Use leases and fencing tokens.
+  - Know when to avoid locks.
+  steps:
+  - t: Only one may do it
+    b: |
+      Some jobs must run on one machine at a time, such as sending the daily report. If 10 servers run the same cron, the report goes out 10 times. A **distributed lock** lets one server take the job and others skip.
+    try:
+    - Ten servers run the same scheduled job. What do you need so it runs once?
+    - A distributed lock, or leader election, so only one server runs it.
+  - t: Locks must expire
+    b: |
+      If the lock holder crashes, the lock must not stay forever. So locks are **leases**, they expire after a time, such as 30 seconds, unless renewed. A crashed holder's lease runs out, and another server can take it.
+    try:
+    - Why do distributed locks have a time limit?
+    - So a crashed holder does not block everyone forever.
+  - t: The pause problem
+    b: |
+      A holder can pause, for a long garbage collection or a slow disk, past its lease. Another server takes the lock. Then the first wakes up and keeps writing, thinking it still holds the lock. Now two writers act at once.
+    try:
+    - How can two servers both act while holding the same lock?
+    - The first paused past its lease, the second took the lock, then the first resumed unaware.
+  - t: Fencing tokens
+    b: |
+      Each time the lock is granted, it comes with a number that always increases, a **fencing token**. The storage remembers the highest token it has seen and rejects writes with an older one. The paused server's token 33 is rejected after the new holder used 34.
+    try:
+    - The storage saw token 34. A write arrives with 33. What happens?
+    - It is rejected, because it comes from an older lock holder.
+  - t: Maybe you do not need a lock
+    b: |
+      Locks are easy to get wrong. Often a simpler tool works. A unique constraint, an atomic update, a single partition that orders the work, or an idempotent job can all remove the need for a lock.
+    try:
+    - Name one alternative to a distributed lock.
+    - A database unique constraint, an atomic update, or routing all work for a key to one partition.
+  next: The next lesson shows how services find each other.
+
 scenes:
   - title: A paused worker and a fencing token
     stats: [Step, Lock holder, Token, Storage accepts]

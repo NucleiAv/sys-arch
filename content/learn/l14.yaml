@@ -12,6 +12,44 @@ idea: |
 
   !eli5 A water park lets each child on the big slide only so many times an hour. A kid who tries to go 50 times is asked to wait, so everyone gets a turn and the slide is not overloaded.
 
+walk:
+  goals:
+  - Explain why rate limits exist.
+  - Explain token bucket and sliding window.
+  - Place a limiter and respond with 429.
+  steps:
+  - t: Protect the service and be fair
+    b: |
+      One client with a bug can send 10 thousand requests a second and slow the service for everyone. A **rate limit** caps how often each caller may ask, for example 100 requests a minute per user. It protects the service, blocks password guessing, and keeps things fair.
+    try:
+    - Name two reasons to add rate limits.
+    - To protect the service from overload, and to slow abuse such as password guessing or scraping.
+  - t: Fixed window, the simple start
+    b: |
+      Count requests per caller per minute. At 100, reject until the next minute. Simple, but a caller can send 100 at 0:59 and 100 at 1:00, so 200 in two seconds. A **sliding window** looks at the last 60 seconds instead, which smooths this out.
+    try:
+    - What burst does a fixed window allow at the edge of two windows?
+    - Up to twice the limit within a moment, at the end of one window and the start of the next.
+  - t: Token bucket allows short bursts
+    b: |
+      Picture a bucket that holds 20 tokens and refills at 10 tokens a second. Each request takes a token. No tokens, no request. A quiet client saves up tokens and can burst 20 at once, but the long run average stays at 10 a second.
+    try:
+    - Bucket size 20, refill 10 a second, empty bucket. How many requests can pass in the next second?
+    - About 10, as tokens refill.
+  - t: Where the limiter lives
+    b: |
+      Put a first limit at the edge, such as the API gateway or WAF, to stop floods early. Put business limits, such as 5 password tries, in the service. With many servers, keep counters in a shared fast store such as Redis, so all servers see the same count.
+    try:
+    - Why use Redis for counters when there are 20 API servers?
+    - Each server would count separately otherwise, so a caller could get 20 times the limit.
+  - t: Say slow down politely
+    b: |
+      Reject with status `429 Too Many Requests` and a `Retry-After` header that says when to try again. Document the limits, and send headers showing what remains. Good clients then back off instead of hammering.
+    try:
+    - Which status code means you hit a rate limit?
+    - '`429 Too Many Requests`.'
+  next: The next lesson gives every record a unique id across many machines.
+
 scenes:
   - title: The token bucket
     stats: [Time, Tokens left, Result]
