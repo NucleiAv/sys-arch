@@ -1245,3 +1245,15 @@ i.lg.k-req { background: var(--k-req); } i.lg.k-res { background: var(--k-res); 
 .qscore { border: 1px solid transparent; }
 .qscore.all { background: color-mix(in srgb, var(--ok) 16%, transparent); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
 .qscore.all b { color: var(--ok); }
+
+/* wide screens, sidebar pinned left and the content uses the rest of the width */
+@media (min-width: 1001px) {
+  .shell { max-width: none; margin: 0; }
+  .doc { padding-left: 48px; padding-right: 48px; }
+  .doc > *, .doc > .embed, .doc > .block, .doc > .lesson-list, .doc > .doc-toc, .doc > .pager, .doc > #interview, .doc > #task { max-width: none; }
+  .doc p, .doc li, .doc dd, .doc dt, .doc .block > h3, .doc-head .lede, .doc .plain { max-width: 1150px; }
+  .doc .q p, .doc .q li, .doc .qt-fb p, .doc .qt-fb li, .doc .fb-grid li, .doc .sk-slot p, .doc .ck li { max-width: none; }
+  .doc figure.diagram { max-width: 1040px; }
+  .doc .scene { max-width: 1400px; }
+  .iv-page.narrow { max-width: 1400px; }
+}
