@@ -12,7 +12,14 @@
     cache: { cls: "box-def", tag: "cache" },
     queue: { cls: "box-r", tag: "queue" },
     ext: { cls: "box-atk", tag: "external" },
-    note: { cls: "sk-note", tag: "note" }
+    note: { cls: "sk-note", tag: "note" },
+    table: { cls: "box-r", tag: "table" }
+  };
+  /* System questions draw parts of a system. Data model questions draw tables and how they relate. */
+  const SETS = { system: ["client", "service", "db", "cache", "queue", "ext", "note"], data: ["table", "note"] };
+  const MODE = {
+    system: { empty: "Pick a box type above to start drawing.", sample: "Or insert a sample layout to edit", sampleNote: "Client, load balancer, service, cache and database, already connected.", arrow: "such as HTTPS or SQL" },
+    data: { empty: "Add a table for each main thing the question talks about.", sample: "Or insert a two table example to edit", sampleNote: "Two tables linked one to many, to show the idea. Replace them with your own.", arrow: "such as 1 to many, or the key it uses, such as user_id" }
   };
   const all = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const load = id => all()[id] || { n: [], e: [] };
@@ -23,7 +30,9 @@
   const nid = () => "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   let seq = 0, clip = null;
 
-  function mount(slot, id, onChange) {
+  function mount(slot, id, onChange, mode) {
+    mode = MODE[mode] ? mode : "system";
+    const M = MODE[mode];
     if (slot.dataset.ready) return;
     slot.dataset.ready = "1";
     const uid = "sk" + (++seq);
@@ -31,7 +40,7 @@
     const past = [], future = [];
     slot.innerHTML = `
       <div class="sk-bar" role="toolbar" aria-label="Sketch tools">
-        <div class="sk-row"><span class="sk-lbl">Add</span>${Object.keys(KINDS).map(k => `<button type="button" class="sk-add" data-k="${k}">${KINDS[k].tag}</button>`).join("")}</div>
+        <div class="sk-row"><span class="sk-lbl">Add</span>${SETS[mode].map(k => `<button type="button" class="sk-add" data-k="${k}">${KINDS[k].tag}</button>`).join("")}</div>
         <div class="sk-row">
           <button type="button" class="sk-conn" aria-pressed="false">Connect two boxes</button>
           <button type="button" class="sk-undo" title="Undo, Ctrl+Z" disabled>Undo</button>
@@ -48,7 +57,7 @@
       <p class="sk-status" aria-live="polite"></p>
       <div class="sk-view">
         <div class="sk-scroll" tabindex="0" aria-label="Sketch canvas. Use the shortcuts listed under Shortcuts."><svg class="dg sk-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your sketch"></svg></div>
-        <div class="sk-empty"><p>Pick a box type above to start drawing.</p><button type="button" class="sk-start">Or insert a sample layout to edit</button><p class="small muted">Client, load balancer, service, cache and database, already connected.</p></div>
+        <div class="sk-empty"><p>${M.empty}</p><button type="button" class="sk-start">${M.sample}</button><p class="small muted">${M.sampleNote}</p></div>
       </div>`;
     const $ = s => slot.querySelector(s);
     const svg = $("svg"), scroller = $(".sk-scroll"), lab = $(".sk-label"), del = $(".sk-del"), conn = $(".sk-conn");
@@ -150,10 +159,15 @@
     clear.addEventListener("click", () => { if (confirm("Delete every box and arrow in this sketch? You can undo it with Ctrl+Z while this page is open.")) change(() => { d = { n: [], e: [] }; sel = new Set(); selE = null; }); });
     $(".sk-start").addEventListener("click", () => {
       change(() => {
-        const y = 200, c = add("client", "Client", 40, y), l = add("service", "Load balancer", 220, y), s = add("service", "App service", 420, y), b = add("db", "Database", 640, y), ca = add("cache", "Cache", 420, 60);
-        d.e.push({ a: c.id, b: l.id, t: "HTTPS" }, { a: l.id, b: s.id, t: "" }, { a: s.id, b: b.id, t: "SQL" }, { a: s.id, b: ca.id, t: "" });
+        if (mode === "data") {
+          const u = add("table", "users", 60, 120), o = add("table", "orders", 360, 120);
+          d.e.push({ a: u.id, b: o.id, t: "1 to many, user_id" });
+        } else {
+          const y = 200, c = add("client", "Client", 40, y), l = add("service", "Load balancer", 220, y), s = add("service", "App service", 420, y), b = add("db", "Database", 640, y), ca = add("cache", "Cache", 420, 60);
+          d.e.push({ a: c.id, b: l.id, t: "HTTPS" }, { a: l.id, b: s.id, t: "" }, { a: s.id, b: b.id, t: "SQL" }, { a: s.id, b: ca.id, t: "" });
+        }
       });
-      say("Sample layout added. Rename the boxes to fit the question.");
+      say(mode === "data" ? "Example added. Rename the tables and add the ones your design needs." : "Sample layout added. Rename the boxes to fit the question.");
     });
     $(".sk-png").addEventListener("click", () => { if (!d.n.length) say("Draw something first."); else png(svg, id, d); });
 
@@ -165,7 +179,7 @@
         const id2 = ng.dataset.n;
         if (connecting) {
           if (!connectFrom) { connectFrom = id2; draw(); say(connectMsg(), true); }
-          else if (connectFrom !== id2) { const a = connectFrom; change(() => d.e.push({ a, b: id2, t: "" })); connectFrom = null; select([], d.e.length - 1); say("Arrow added. Type a name for it, such as HTTPS or SQL."); lab.focus(); }
+          else if (connectFrom !== id2) { const a = connectFrom; change(() => d.e.push({ a, b: id2, t: "" })); connectFrom = null; select([], d.e.length - 1); say(`${mode === "data" ? "Line added" : "Arrow added"}. Type a name for it, ${M.arrow}.`); lab.focus(); }
           return;
         }
         if (ev.shiftKey) { const s = new Set(sel); if (s.has(id2)) s.delete(id2); else s.add(id2); select([...s]); return; }
@@ -226,11 +240,12 @@
   /* Questions about a system's shape get a sketch tab. API endpoint questions do not,
      because their answer is a list of calls, not boxes and arrows. */
   const ASK = /\b(design|draw|sketch|diagram|architecture|pipeline|platform|landing zone|account structure|walk through)\b/i;
-  const NOT = /\b(rest api|the api for|endpoints|graphql schema|data model for|\.proto)\b/i;
+  const NOT = /\b(rest api|the api for|endpoints|graphql schema|\.proto)\b/i;
+  const DATA = /\b(data model|schema|entities|database design|design the tables)\b/i;
   const STORE = /\b(db|database|store|storage|table|cache|redis|s3|bucket|queue|kafka|log|index|dynamodb|aurora|rds|postgres|mysql|ledger)\b/i;
   const ENTRY = /\b(client|user|users|browser|app|mobile|phone|web|partner|caller|device)\b/i;
   /* Read a sketch. Returns its words, for key point matching, and structure checks with a question to think about. */
-  function read(id, data) {
+  function read(id, data, mode) {
     const d = data || load(id);
     if (!d.n.length) return null;
     const text = d.n.map(n => (KINDS[n.k] ? KINDS[n.k].tag : "") + " " + n.t).concat(d.e.map(e => e.t || "")).join(" ");
@@ -238,6 +253,16 @@
     const boxes = d.n.filter(n => n.k !== "note");
     const named = boxes.filter(n => !/^(client|service|database|cache|queue|external|note)$/i.test(n.t.trim()));
     const lone = boxes.filter(n => !linked.has(n.id));
+    if (mode === "data") {
+      const tables = d.n.filter(n => n.k !== "note");
+      const loneT = tables.filter(n => !linked.has(n.id));
+      return { text, checks: [
+        [tables.length >= 2, "Enough tables", "What are the main things the question talks about? Each one usually needs its own table."],
+        [tables.length > 0 && !loneT.length, "Tables linked", loneT.length ? `${loneT.map(n => n.t).slice(0, 3).join(", ")} ${loneT.length > 1 ? "are" : "is"} not linked. Which table refers to ${loneT.length > 1 ? "them" : "it"}, and by which key?` : "Every table is linked."],
+        [tables.filter(n => !/^(table|note)$/i.test(n.t.trim())).length === tables.length, "Real names", "Name each table for what it holds, such as accounts or transfers."],
+        [d.e.length > 0 && d.e.every(e => (e.t || "").trim()), "Relationships named", "Label each line with how the tables relate, such as 1 to many, and the key that links them."]
+      ] };
+    }
     const checks = [
       [boxes.length >= 3, "Enough parts", "Most systems need at least who calls, what handles it, and where data lives."],
       [boxes.some(n => n.k === "client" || ENTRY.test(n.t)), "Who starts it", "Who sends the first request? Add the user, app or partner."],
@@ -249,9 +274,12 @@
     return { text, checks };
   }
   window.SketchPad = {
+    /* Returns "data", "system" or "" for no sketch. */
     wants: (q, qid) => {
       const t = String(q).replace(/<[^>]+>/g, " ");
-      return !NOT.test(t) && (/-task\./.test(qid) || ASK.test(t));
+      if (NOT.test(t)) return "";
+      if (DATA.test(t)) return "data";
+      return (/-task\./.test(qid) || ASK.test(t)) ? "system" : "";
     },
     mount,
     read

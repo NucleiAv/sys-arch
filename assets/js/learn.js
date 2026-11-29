@@ -13,7 +13,7 @@
   const TICK = '<span class="box"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13c2 1.4 3.7 3.2 5.2 5.4C11.6 12.6 15.4 7.4 21 3"/></svg>';
   const norm = s => String(s).toLowerCase().replace(/[^a-z0-9.]/g, "");
   /* Shuffle so the right answer is never in the same place. Returns a new list of indexes. */
-  const SK = (it, qid) => !!(window.SketchPad && window.SketchPad.wants(it.q, qid));
+  const SK = (it, qid) => (window.SketchPad && window.SketchPad.wants(it.q, qid)) || "";
   const mix = n => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   /* ---------- question sets ---------- */
@@ -53,7 +53,7 @@
       const iv = it.type === "iv", sk = SK(it, qid);
       const saved = (notes.get(qid) || "").replace(/</g, "&lt;");
       const fbName = iv ? "Feedback" : "Model answer";
-      return `<div class="q open${iv ? " iv" : ""}" data-q="${qid}" data-work="ans">${num}<p class="qq">${it.q}</p>${info}
+      return `<div class="q open${iv ? " iv" : ""}" data-q="${qid}" data-work="ans"${sk ? ` data-sk="${sk}"` : ""}>${num}<p class="qq">${it.q}</p>${info}
         <div class="qt-tabs" role="tablist" aria-label="Answer, sketch and feedback">
           <button type="button" role="tab" data-t="ans" aria-selected="true">Write</button>${sk ? '<button type="button" role="tab" data-t="sk" aria-selected="false">Sketch</button>' : ""}<button type="button" role="tab" data-t="fb" aria-selected="false">${fbName}</button>
         </div>
@@ -142,11 +142,11 @@
         const view = t => {
           q.dataset.work = t;
           $$(".qt-tabs [data-t]", q).forEach(b => b.setAttribute("aria-selected", String(b.dataset.t === t)));
-          if (t === "sk" && window.SketchPad) window.SketchPad.mount($(".sk-slot", q), qid, () => { if (q.classList.contains("fb-open")) check(); });
+          if (t === "sk" && window.SketchPad) window.SketchPad.mount($(".sk-slot", q), qid, () => { if (q.classList.contains("fb-open")) check(); }, q.dataset.sk);
         };
         const check = () => {
           if (!iv) return;
-          const sketch = window.SketchPad ? window.SketchPad.read(qid) : null;
+          const sketch = window.SketchPad && q.dataset.sk ? window.SketchPad.read(qid, null, q.dataset.sk) : null;
           fbk.innerHTML = feedback(ta.value + " " + (sketch ? sketch.text : ""), it.keys || [], sketch);
           if (qid.startsWith("bank-") && ta.value.trim().split(/\s+/).length >= 4) store.set("ivfb." + qid, 1);
           q.classList.add("fb-open");
