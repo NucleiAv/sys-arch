@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   const KEY = "sysarch.sketch.v1";
-  const W = 800, H = 400, G = 20;
+  const W = 1600, H = 1000, G = 20, HH = 52;
   const NS = "http://www.w3.org/2000/svg";
   const KINDS = {
     client: { cls: "box", tag: "client" },
@@ -20,32 +20,39 @@
   const snap = v => Math.round(v / G) * G;
   const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const width = n => Math.max(100, Math.min(260, Math.round(String(n.t).length * 7.4) + 28));
-  const HH = 52;
-  let seq = 0;
+  const nid = () => "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  let seq = 0, clip = null;
 
   function mount(slot, id, onChange) {
     if (slot.dataset.ready) return;
     slot.dataset.ready = "1";
     const uid = "sk" + (++seq);
-    let d = load(id), sel = null, connectFrom = null, connecting = false;
+    let d = load(id), sel = new Set(), selE = null, connectFrom = null, connecting = false;
+    const past = [], future = [];
     slot.innerHTML = `
       <div class="sk-bar" role="toolbar" aria-label="Sketch tools">
         <div class="sk-row"><span class="sk-lbl">Add</span>${Object.keys(KINDS).map(k => `<button type="button" class="sk-add" data-k="${k}">${KINDS[k].tag}</button>`).join("")}</div>
         <div class="sk-row">
           <button type="button" class="sk-conn" aria-pressed="false">Connect two boxes</button>
+          <button type="button" class="sk-undo" title="Undo, Ctrl+Z" disabled>Undo</button>
+          <button type="button" class="sk-redo" title="Redo, Ctrl+Y" disabled>Redo</button>
           <label class="sk-name" hidden><span>Name</span><input type="text" class="sk-label" aria-label="Name of the selected box or arrow"></label>
-          <button type="button" class="sk-del" hidden>Delete selected</button>
+          <button type="button" class="sk-del" hidden>Delete</button>
           <span class="sk-spacer"></span>
+          <button type="button" class="sk-keys" aria-expanded="false">Shortcuts</button>
           <button type="button" class="sk-png">Download PNG</button>
           <button type="button" class="sk-clear" hidden>Clear sketch</button>
         </div>
+        <p class="sk-keyhelp" hidden>Drag a box to move it. Shift click to select more than one. <b>Ctrl+Z</b> undo, <b>Ctrl+Y</b> redo, <b>Ctrl+A</b> select all, <b>Ctrl+C</b> and <b>Ctrl+V</b> copy and paste, <b>Ctrl+S</b> save, <b>Delete</b> removes, arrow keys nudge, <b>Esc</b> clears the selection. Double click a box to rename it. The canvas scrolls.</p>
       </div>
       <p class="sk-status" aria-live="polite"></p>
-      <div class="sk-wrap"><svg class="dg sk-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your sketch"></svg>
-        <div class="sk-empty"><p>Pick a box type above to start drawing.</p><button type="button" class="sk-start">Or insert a sample layout to edit</button><p class="small muted">Client, load balancer, service, cache and database, already connected.</p></div></div>
-      <div class="sk-live"></div>`;
-    const svg = slot.querySelector("svg"), lab = slot.querySelector(".sk-label"), del = slot.querySelector(".sk-del"), conn = slot.querySelector(".sk-conn");
-    const nameBox = slot.querySelector(".sk-name"), status = slot.querySelector(".sk-status"), empty = slot.querySelector(".sk-empty"), clear = slot.querySelector(".sk-clear"), live = slot.querySelector(".sk-live");
+      <div class="sk-view">
+        <div class="sk-scroll" tabindex="0" aria-label="Sketch canvas. Use the shortcuts listed under Shortcuts."><svg class="dg sk-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your sketch"></svg></div>
+        <div class="sk-empty"><p>Pick a box type above to start drawing.</p><button type="button" class="sk-start">Or insert a sample layout to edit</button><p class="small muted">Client, load balancer, service, cache and database, already connected.</p></div>
+      </div>`;
+    const $ = s => slot.querySelector(s);
+    const svg = $("svg"), scroller = $(".sk-scroll"), lab = $(".sk-label"), del = $(".sk-del"), conn = $(".sk-conn");
+    const nameBox = $(".sk-name"), status = $(".sk-status"), empty = $(".sk-empty"), clear = $(".sk-clear"), undoB = $(".sk-undo"), redoB = $(".sk-redo");
     const defs = el("defs", {}, svg);
     const mk = el("marker", { id: uid + "-a", viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" }, defs);
     el("path", { d: "M0 0L10 5L0 10z", class: "sk-head" }, mk);
@@ -54,150 +61,198 @@
     el("rect", { x: 0, y: 0, width: W, height: H, fill: `url(#${uid}-g)`, class: "sk-bg" }, svg);
     const gE = el("g", {}, svg), gN = el("g", {}, svg);
 
-    let tm;
+    let tm, st;
+    const connectMsg = () => connectFrom ? "Now click the box the arrow should point to." : "Click the box the arrow starts from. Press Stop connecting, or Esc, to stop.";
+    const say = (msg, keep) => { status.textContent = msg; clearTimeout(st); if (!keep) st = setTimeout(() => { status.textContent = connecting ? connectMsg() : ""; }, 2500); };
     const persist = () => { save(id, d); clearTimeout(tm); if (onChange) tm = setTimeout(onChange, 300); };
-    const find = nid => d.n.find(n => n.id === nid);
+    const record = () => { past.push(JSON.stringify(d)); if (past.length > 100) past.shift(); future.length = 0; };
+    const change = fn => { record(); fn(); persist(); draw(); };
+    const find = id2 => d.n.find(n => n.id === id2);
     const pt = ev => { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
     const edgePoint = (a, b) => {
       const ax = a.x + width(a) / 2, ay = a.y + HH / 2, bx = b.x + width(b) / 2, by = b.y + HH / 2;
       const dx = bx - ax, dy = by - ay; if (!dx && !dy) return [ax, ay];
-      const tx = (width(a) / 2 + 4) / Math.abs(dx || 1e-9), ty = (HH / 2 + 4) / Math.abs(dy || 1e-9), t = Math.min(tx, ty);
+      const t = Math.min((width(a) / 2 + 4) / Math.abs(dx || 1e-9), (HH / 2 + 4) / Math.abs(dy || 1e-9));
       return [ax + dx * t, ay + dy * t];
     };
+    const one = () => (sel.size === 1 && selE == null) ? find([...sel][0]) : (selE != null && !sel.size ? d.e[selE] : null);
 
     function draw() {
       gE.innerHTML = ""; gN.innerHTML = "";
       empty.hidden = d.n.length > 0;
       clear.hidden = d.n.length === 0;
-      const r = read(id, d);
-      live.innerHTML = r ? `<span class="sk-lbl">Checks</span>` + r.checks.map(c => `<span class="sk-chip ${c[0] ? "ok" : "no"}" title="${c[2]}">${c[0] ? "&#10003;" : "&#215;"} ${c[1]}</span>`).join("") + (r.checks.find(c => !c[0]) ? `<p class="sk-next"><b>Next.</b> ${r.checks.find(c => !c[0])[2]}</p>` : `<p class="sk-next"><b>All checks pass.</b> Press Check my answer to compare with the key points.</p>`) : "";
-      status.textContent = connecting ? (connectFrom ? "Now tap the box the arrow should point to." : "Tap the box the arrow starts from. Press Connect two boxes again to stop.") : "";
+      undoB.disabled = !past.length; redoB.disabled = !future.length;
       d.e.forEach((e, i) => {
         const a = find(e.a), b = find(e.b); if (!a || !b) return;
         const [x1, y1] = edgePoint(a, b), [x2, y2] = edgePoint(b, a);
-        const g = el("g", { class: "sk-edge" + (sel && sel.e === i ? " on" : ""), "data-e": i }, gE);
+        const g = el("g", { class: "sk-edge" + (selE === i ? " on" : ""), "data-e": i }, gE);
         el("line", { x1, y1, x2, y2, class: "sk-hit" }, g);
         el("line", { x1, y1, x2, y2, class: "ln", "marker-end": `url(#${uid}-a)` }, g);
         if (e.t) { const t = el("text", { x: (x1 + x2) / 2, y: (y1 + y2) / 2 - 6, "text-anchor": "middle", class: "t-mono sk-elab" }, g); t.textContent = e.t; }
       });
       d.n.forEach(n => {
         const k = KINDS[n.k] || KINDS.service, w = width(n);
-        const g = el("g", { class: "sk-node" + (sel && sel.n === n.id ? " on" : "") + (connectFrom === n.id ? " from" : ""), "data-n": n.id, transform: `translate(${n.x} ${n.y})`, tabindex: "0" }, gN);
+        const g = el("g", { class: "sk-node" + (sel.has(n.id) ? " on" : "") + (connectFrom === n.id ? " from" : ""), "data-n": n.id, transform: `translate(${n.x} ${n.y})` }, gN);
         el("rect", { width: w, height: HH, rx: n.k === "db" ? 14 : 8, class: k.cls }, g);
         const tg = el("text", { x: w / 2, y: 17, "text-anchor": "middle", class: "t-mono" }, g); tg.textContent = k.tag;
         const tx = el("text", { x: w / 2, y: 37, "text-anchor": "middle", class: "t-s" }, g); tx.textContent = n.t;
       });
+      const item = one();
+      nameBox.hidden = !item;
+      del.hidden = !sel.size && selE == null;
+      del.textContent = sel.size > 1 ? `Delete ${sel.size} boxes` : "Delete";
+      if (item && document.activeElement !== lab) lab.value = item.t || "";
     }
-    function select(s) {
-      sel = s;
-      const item = s ? (s.n ? find(s.n) : d.e[s.e]) : null;
-      nameBox.hidden = del.hidden = !item;
-      lab.value = item ? item.t || "" : "";
-      draw();
-    }
+    function select(ids, edge = null) { sel = new Set(ids); selE = edge; draw(); }
+    function visibleSpot() { return { x: snap(scroller.scrollLeft + 40 + (d.n.length % 5) * 150), y: snap(scroller.scrollTop + 40 + (Math.floor(d.n.length / 5) % 4) * 100) }; }
     function add(k, t, x, y) {
-      const n = { id: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), k, t: t || (k === "note" ? "Note" : KINDS[k].tag[0].toUpperCase() + KINDS[k].tag.slice(1)), x: x == null ? snap(40 + (d.n.length % 6) * 150) : x, y: y == null ? snap(60 + Math.floor(d.n.length / 6) * 110) : y };
-      d.n.push(n); persist(); select({ n: n.id }); return n;
+      const p = x == null ? visibleSpot() : { x, y };
+      const n = { id: nid(), k, t: t || (k === "note" ? "Note" : KINDS[k].tag[0].toUpperCase() + KINDS[k].tag.slice(1)), x: p.x, y: p.y };
+      d.n.push(n); return n;
     }
-    function remove() {
-      if (!sel) return;
-      if (sel.n) { d.e = d.e.filter(e => e.a !== sel.n && e.b !== sel.n); d.n = d.n.filter(n => n.id !== sel.n); }
-      else d.e.splice(sel.e, 1);
-      persist(); select(null);
+    function removeSel() {
+      if (!sel.size && selE == null) return;
+      change(() => {
+        if (sel.size) { d.e = d.e.filter(e => !sel.has(e.a) && !sel.has(e.b)); d.n = d.n.filter(n => !sel.has(n.id)); }
+        else d.e.splice(selE, 1);
+        sel = new Set(); selE = null;
+      });
+    }
+    function undo() { if (!past.length) { say("Nothing to undo."); return; } future.push(JSON.stringify(d)); d = JSON.parse(past.pop()); sel = new Set(); selE = null; persist(); draw(); say("Undone."); }
+    function redo() { if (!future.length) { say("Nothing to redo."); return; } past.push(JSON.stringify(d)); d = JSON.parse(future.pop()); sel = new Set(); selE = null; persist(); draw(); say("Redone."); }
+    function copy() {
+      if (!sel.size) { say("Select boxes to copy first."); return; }
+      clip = { n: d.n.filter(n => sel.has(n.id)), e: d.e.filter(e => sel.has(e.a) && sel.has(e.b)) };
+      say(`Copied ${clip.n.length} box${clip.n.length > 1 ? "es" : ""}.`);
+    }
+    function paste() {
+      if (!clip || !clip.n.length) { say("Nothing copied yet."); return; }
+      const map = {};
+      change(() => {
+        clip.n.forEach(n => { const m = { ...n, id: nid(), x: Math.min(W - width(n), n.x + 40), y: Math.min(H - HH, n.y + 40) }; map[n.id] = m.id; d.n.push(m); });
+        clip.e.forEach(e => d.e.push({ a: map[e.a], b: map[e.b], t: e.t }));
+        sel = new Set(Object.values(map)); selE = null;
+      });
+      clip = { n: d.n.filter(n => sel.has(n.id)), e: d.e.filter(e => sel.has(e.a) && sel.has(e.b)) };
+      say("Pasted.");
     }
 
-    slot.querySelectorAll(".sk-add").forEach(b => b.addEventListener("click", () => add(b.dataset.k)));
-    conn.addEventListener("click", () => { connecting = !connecting; connectFrom = null; conn.setAttribute("aria-pressed", connecting); conn.classList.toggle("on", connecting); conn.textContent = connecting ? "Stop connecting" : "Connect two boxes"; draw(); });
-    lab.addEventListener("input", () => { if (!sel) return; const item = sel.n ? find(sel.n) : d.e[sel.e]; if (item) { item.t = lab.value; persist(); draw(); } });
-    lab.addEventListener("keydown", e => { if (e.key === "Enter") lab.blur(); });
-    del.addEventListener("click", remove);
-    slot.querySelector(".sk-clear").addEventListener("click", () => { if (confirm("Delete every box and arrow in this sketch? This cannot be undone.")) { d = { n: [], e: [] }; persist(); select(null); } });
-    slot.querySelector(".sk-start").addEventListener("click", () => {
-      const y = snap(H / 2 - HH / 2);
-      const c = add("client", "Client", 40, y), l = add("service", "Load balancer", 220, y), s = add("service", "App service", 420, y), b = add("db", "Database", 640, y), ca = add("cache", "Cache", 420, y - 140);
-      d.e.push({ a: c.id, b: l.id, t: "HTTPS" }, { a: l.id, b: s.id, t: "" }, { a: s.id, b: b.id, t: "SQL" }, { a: s.id, b: ca.id, t: "" });
-      persist(); select(null);
+    slot.querySelectorAll(".sk-add").forEach(b => b.addEventListener("click", () => { let n; change(() => { n = add(b.dataset.k); }); select([n.id]); }));
+    conn.addEventListener("click", () => { connecting = !connecting; connectFrom = null; conn.setAttribute("aria-pressed", String(connecting)); conn.classList.toggle("on", connecting); conn.textContent = connecting ? "Stop connecting" : "Connect two boxes"; say(connecting ? connectMsg() : "", connecting); draw(); });
+    let labRec = false;
+    lab.addEventListener("focus", () => { labRec = false; });
+    lab.addEventListener("input", () => { const item = one(); if (!item) return; if (!labRec) { record(); labRec = true; } item.t = lab.value; persist(); draw(); });
+    lab.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === "Escape") { lab.blur(); scroller.focus({ preventScroll: true }); } });
+    del.addEventListener("click", removeSel);
+    undoB.addEventListener("click", undo);
+    redoB.addEventListener("click", redo);
+    $(".sk-keys").addEventListener("click", e => { const h = $(".sk-keyhelp"); h.hidden = !h.hidden; e.currentTarget.setAttribute("aria-expanded", String(!h.hidden)); e.currentTarget.textContent = h.hidden ? "Shortcuts" : "Hide shortcuts"; });
+    clear.addEventListener("click", () => { if (confirm("Delete every box and arrow in this sketch? You can undo it with Ctrl+Z while this page is open.")) change(() => { d = { n: [], e: [] }; sel = new Set(); selE = null; }); });
+    $(".sk-start").addEventListener("click", () => {
+      change(() => {
+        const y = 200, c = add("client", "Client", 40, y), l = add("service", "Load balancer", 220, y), s = add("service", "App service", 420, y), b = add("db", "Database", 640, y), ca = add("cache", "Cache", 420, 60);
+        d.e.push({ a: c.id, b: l.id, t: "HTTPS" }, { a: l.id, b: s.id, t: "" }, { a: s.id, b: b.id, t: "SQL" }, { a: s.id, b: ca.id, t: "" });
+      });
+      say("Sample layout added. Rename the boxes to fit the question.");
     });
-    slot.querySelector(".sk-png").addEventListener("click", () => png(svg, id));
+    $(".sk-png").addEventListener("click", () => { if (!d.n.length) say("Draw something first."); else png(svg, id, d); });
 
     let drag = null;
     svg.addEventListener("pointerdown", ev => {
+      scroller.focus({ preventScroll: true });
       const ng = ev.target.closest(".sk-node"), eg = ev.target.closest(".sk-edge");
       if (ng) {
-        const nid = ng.dataset.n;
+        const id2 = ng.dataset.n;
         if (connecting) {
-          if (!connectFrom) { connectFrom = nid; draw(); }
-          else if (connectFrom !== nid) { d.e.push({ a: connectFrom, b: nid, t: "" }); persist(); connectFrom = null; select({ e: d.e.length - 1 }); }
+          if (!connectFrom) { connectFrom = id2; draw(); say(connectMsg(), true); }
+          else if (connectFrom !== id2) { const a = connectFrom; change(() => d.e.push({ a, b: id2, t: "" })); connectFrom = null; select([], d.e.length - 1); say("Arrow added. Type a name for it, such as HTTPS or SQL."); lab.focus(); }
           return;
         }
-        const n = find(nid), p = pt(ev);
-        drag = { n, dx: p.x - n.x, dy: p.y - n.y };
+        if (ev.shiftKey) { const s = new Set(sel); if (s.has(id2)) s.delete(id2); else s.add(id2); select([...s]); return; }
+        if (!sel.has(id2)) select([id2]);
+        const p = pt(ev);
+        drag = { start: JSON.stringify(d), p, moved: false, base: d.n.filter(n => sel.has(n.id)).map(n => [n, n.x, n.y]) };
         svg.setPointerCapture(ev.pointerId);
-        if (!sel || sel.n !== nid) select({ n: nid });
         ev.preventDefault();
-      } else if (eg) { select({ e: +eg.dataset.e }); }
-      else { connectFrom = null; select(null); }
+      } else if (eg) { select([], +eg.dataset.e); }
+      else { connectFrom = null; select([]); }
     });
     svg.addEventListener("pointermove", ev => {
       if (!drag) return;
-      const p = pt(ev), n = drag.n;
-      n.x = Math.max(0, Math.min(W - width(n), snap(p.x - drag.dx)));
-      n.y = Math.max(0, Math.min(H - HH, snap(p.y - drag.dy)));
+      const p = pt(ev), dx = p.x - drag.p.x, dy = p.y - drag.p.y;
+      if (Math.abs(dx) + Math.abs(dy) > 2) drag.moved = true;
+      drag.base.forEach(([n, x, y]) => { n.x = Math.max(0, Math.min(W - width(n), snap(x + dx))); n.y = Math.max(0, Math.min(H - HH, snap(y + dy))); });
       draw();
     });
-    const end = () => { if (drag) { drag = null; persist(); } };
+    const end = () => { if (!drag) return; if (drag.moved) { past.push(drag.start); future.length = 0; persist(); draw(); } drag = null; };
     svg.addEventListener("pointerup", end);
     svg.addEventListener("pointercancel", end);
-    svg.addEventListener("dblclick", ev => { if (ev.target.closest(".sk-node")) { lab.focus(); lab.select(); } });
+    svg.addEventListener("dblclick", ev => { if (ev.target.closest(".sk-node") && one()) { lab.focus(); lab.select(); } });
     slot.addEventListener("keydown", ev => {
-      if (ev.target === lab || !sel) return;
-      if (ev.key === "Delete" || ev.key === "Backspace") { ev.preventDefault(); remove(); return; }
+      if (ev.target === lab) return;
+      const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
+      if (mod && k === "z" && !ev.shiftKey) { ev.preventDefault(); undo(); return; }
+      if (mod && (k === "y" || (k === "z" && ev.shiftKey))) { ev.preventDefault(); redo(); return; }
+      if (mod && k === "a") { ev.preventDefault(); select(d.n.map(n => n.id)); say(`Selected ${d.n.length} boxes.`); return; }
+      if (mod && k === "c") { ev.preventDefault(); copy(); return; }
+      if (mod && k === "v") { ev.preventDefault(); paste(); return; }
+      if (mod && k === "s") { ev.preventDefault(); save(id, d); say("Saved in this browser. It also saves by itself after every change."); return; }
+      if (ev.key === "Escape") { connectFrom = null; if (connecting) conn.click(); select([]); return; }
+      if (ev.key === "Delete" || ev.key === "Backspace") { if (sel.size || selE != null) { ev.preventDefault(); removeSel(); } return; }
       const mv = { ArrowLeft: [-G, 0], ArrowRight: [G, 0], ArrowUp: [0, -G], ArrowDown: [0, G] }[ev.key];
-      if (mv && sel.n) { ev.preventDefault(); const n = find(sel.n); n.x = Math.max(0, n.x + mv[0]); n.y = Math.max(0, n.y + mv[1]); persist(); draw(); }
+      if (mv && sel.size) { ev.preventDefault(); change(() => d.n.filter(n => sel.has(n.id)).forEach(n => { n.x = Math.max(0, Math.min(W - width(n), n.x + mv[0])); n.y = Math.max(0, Math.min(H - HH, n.y + mv[1])); })); }
     });
     draw();
   }
 
-  /* Copy computed colours onto the shapes so the PNG looks like the screen. */
-  function png(svg, id) {
+  /* Export only the part with boxes, with the colours from the screen. */
+  function png(svg, id, d) {
+    const xs = d.n.map(n => n.x), ys = d.n.map(n => n.y), xe = d.n.map(n => n.x + width(n)), ye = d.n.map(n => n.y + HH);
+    const x0 = Math.max(0, Math.min(...xs) - 40), y0 = Math.max(0, Math.min(...ys) - 40), w = Math.max(...xe) + 40 - x0, h = Math.max(...ye) + 40 - y0;
     const c = svg.cloneNode(true);
     const src = svg.querySelectorAll("*"), dst = c.querySelectorAll("*");
-    src.forEach((s, i) => { const cs = getComputedStyle(s); ["fill", "stroke", "stroke-width", "stroke-dasharray", "font-family", "font-size", "font-weight", "opacity"].forEach(p => dst[i].style.setProperty(p, cs.getPropertyValue(p))); });
-    c.setAttribute("xmlns", NS); c.setAttribute("width", W * 2); c.setAttribute("height", H * 2);
+    src.forEach((s, i) => { const cs = getComputedStyle(s); ["fill", "stroke", "stroke-width", "stroke-dasharray", "font-family", "font-size", "font-weight", "opacity", "paint-order"].forEach(p => dst[i].style.setProperty(p, cs.getPropertyValue(p))); });
+    c.setAttribute("xmlns", NS); c.setAttribute("viewBox", `${x0} ${y0} ${w} ${h}`); c.setAttribute("width", w * 2); c.setAttribute("height", h * 2);
     const bg = getComputedStyle(document.body).backgroundColor;
     const img = new Image();
     img.onload = () => {
-      const cv = document.createElement("canvas"); cv.width = W * 2; cv.height = H * 2;
+      const cv = document.createElement("canvas"); cv.width = w * 2; cv.height = h * 2;
       const x = cv.getContext("2d"); x.fillStyle = bg; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(img, 0, 0);
       const a = document.createElement("a"); a.download = "sketch-" + id.replace(/[^a-z0-9]+/gi, "-") + ".png"; a.href = cv.toDataURL("image/png"); a.click();
     };
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(c));
   }
 
-  /* Questions that ask you to design, draw or lay something out get a sketch tab. */
-  const ASK = /\b(design|draw|sketch|diagram|architecture|endpoints|the api|data model|pipeline|platform|landing zone|account structure|walk through)\b/i;
+  /* Questions about a system's shape get a sketch tab. API endpoint questions do not,
+     because their answer is a list of calls, not boxes and arrows. */
+  const ASK = /\b(design|draw|sketch|diagram|architecture|pipeline|platform|landing zone|account structure|walk through)\b/i;
+  const NOT = /\b(rest api|the api for|endpoints|graphql schema|data model for|\.proto)\b/i;
   const STORE = /\b(db|database|store|storage|table|cache|redis|s3|bucket|queue|kafka|log|index|dynamodb|aurora|rds|postgres|mysql|ledger)\b/i;
   const ENTRY = /\b(client|user|users|browser|app|mobile|phone|web|partner|caller|device)\b/i;
-  /* Read a saved sketch. Returns its words, for key point matching, and simple structure checks. */
+  /* Read a sketch. Returns its words, for key point matching, and structure checks with a question to think about. */
   function read(id, data) {
     const d = data || load(id);
     if (!d.n.length) return null;
     const text = d.n.map(n => (KINDS[n.k] ? KINDS[n.k].tag : "") + " " + n.t).concat(d.e.map(e => e.t || "")).join(" ");
     const linked = new Set(); d.e.forEach(e => { linked.add(e.a); linked.add(e.b); });
     const boxes = d.n.filter(n => n.k !== "note");
-    const renamed = boxes.filter(n => n.t.trim().toLowerCase() !== KINDS[n.k].tag && !/^(client|service|database|cache|queue|external|note)$/i.test(n.t.trim()));
+    const named = boxes.filter(n => !/^(client|service|database|cache|queue|external|note)$/i.test(n.t.trim()));
+    const lone = boxes.filter(n => !linked.has(n.id));
     const checks = [
-      [boxes.length >= 3, "3 or more parts", "Draw at least three parts, such as who calls, what handles it, and where data lives."],
-      [boxes.some(n => n.k === "client" || ENTRY.test(n.t)), "A starting point", "Add who starts the request, a client, user or app."],
-      [boxes.some(n => ["db", "cache", "queue"].includes(n.k) || STORE.test(n.t)), "Data has a home", "Add where data lives, a database, cache, queue or store."],
-      [boxes.length > 0 && boxes.every(n => linked.has(n.id)), "All connected", "Connect every box with an arrow, or remove the ones you do not need."],
-      [renamed.length >= Math.ceil(boxes.length / 2), "Real names", "Rename boxes to what they are, such as Posts API or Postgres, not just their type."],
-      [d.e.length > 0 && d.e.filter(e => (e.t || "").trim()).length >= Math.ceil(d.e.length / 2), "Arrows labelled", "Name what flows on the arrows, such as HTTPS, SQL or an event name."]
+      [boxes.length >= 3, "Enough parts", "Most systems need at least who calls, what handles it, and where data lives."],
+      [boxes.some(n => n.k === "client" || ENTRY.test(n.t)), "Who starts it", "Who sends the first request? Add the user, app or partner."],
+      [boxes.some(n => ["db", "cache", "queue"].includes(n.k) || STORE.test(n.t)), "Where data lives", "Where is data kept after a restart? Add the database or store."],
+      [boxes.length > 0 && !lone.length, "Everything connected", lone.length ? `${lone.map(n => n.t).slice(0, 3).join(", ")} ${lone.length > 1 ? "have" : "has"} no arrow. How does a request reach ${lone.length > 1 ? "them" : "it"}?` : "Every box has an arrow."],
+      [named.length >= Math.ceil(boxes.length / 2), "Real names", "Name boxes for their job in this design, such as Posts API or Postgres."],
+      [d.e.length > 0 && d.e.filter(e => (e.t || "").trim()).length >= Math.ceil(d.e.length / 2), "Arrows say what flows", "Label arrows with what travels on them, such as HTTPS, SQL or an event name."]
     ];
     return { text, checks };
   }
   window.SketchPad = {
-    wants: (q, qid) => /-task\./.test(qid) || ASK.test(String(q).replace(/<[^>]+>/g, " ")),
+    wants: (q, qid) => {
+      const t = String(q).replace(/<[^>]+>/g, " ");
+      return !NOT.test(t) && (/-task\./.test(qid) || ASK.test(t));
+    },
     mount,
     read
   };
