@@ -17,6 +17,58 @@ idea: |
 
   !eli5 Short polling is a child who asks "are we there yet?" every minute. Long polling is asking once and the driver answers only when you arrive. SSE is a radio that plays news to you. A WebSocket is a phone call where both people talk. A webhook is a doorbell that rings when a parcel arrives.
 
+walk:
+  goals:
+  - Explain why plain HTTP cannot push and what the five fixes are.
+  - Choose polling, SSE, WebSocket or a webhook for a case.
+  - Handle reconnects, scale and webhook security.
+  before: Read lesson 1.3 first.
+  steps:
+  - t: HTTP waits for the client
+    b: |
+      In plain HTTP, the server can only answer. It cannot start talking. But chat messages, live scores and payment results happen at times the client cannot guess. So we need a way for news to reach the client soon after it happens.
+    try:
+    - Why can a normal HTTP server not tell a phone about a new message by itself?
+    - Only the client can start an HTTP request. The server can only reply.
+  - t: Polling, the simple way
+    b: |
+      **Short polling** asks again on a timer, "anything new?", every few seconds. It is simple and works everywhere, but most answers are empty and news can wait a whole interval.
+
+      **Long polling** asks once, and the server holds the request open until news arrives or a timeout passes. Then the client asks again at once. Fewer empty answers and less delay.
+    try:
+    - A dashboard polls every 10 seconds. What is the worst delay for new data?
+    - About 10 seconds, if the data changes just after a poll.
+  - t: Server sent events, a one way stream
+    b: |
+      With **SSE**, the browser opens one HTTP request and the server keeps it open, sending events as text lines whenever it likes.
+
+      ```text
+      event: score
+      data: {"home": 2, "away": 1}
+      ```
+
+      Browsers reconnect by themselves and send the last event id, so nothing is missed. Use SSE when only the server talks.
+    try:
+    - What does the browser send when an SSE stream reconnects, so it does not miss events?
+    - The last event id it received, in the `Last-Event-ID` header.
+  - t: WebSocket, both ways
+    b: |
+      A **WebSocket** starts as HTTP, then upgrades into a two way line that stays open. Both sides can send small **frames** at any time. Chat, games and live editing use it.
+
+      Each open connection uses server memory, so a chat with millions of users needs many gateway servers, plus a pub sub layer to pass messages between them.
+    try:
+    - Two friends are connected to different WebSocket servers. How does a message reach the other server?
+    - Through a pub sub layer, such as Redis or Kafka, that every gateway server listens to.
+  - t: Webhooks, server to server
+    b: |
+      A **webhook** is the server calling **you**. You give a payment provider your URL. When a payment succeeds, it sends a `POST` to that URL.
+
+      Webhooks must be checked. The sender signs the body with a shared secret, an **HMAC signature**. You verify it, reply `200` quickly, put the work on a queue, and handle duplicates, because senders retry.
+    try:
+    - Why reply quickly and do the work later from a queue?
+    - The sender has a short timeout. If you are slow, it marks the call failed and retries, causing duplicates.
+  next: Lesson 1.8 teaches the rough math you need before choosing any of these at scale.
+
 scenes:
   - title: A WebSocket from handshake to close
     stats: [Step, Connection state]

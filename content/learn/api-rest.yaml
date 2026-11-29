@@ -11,6 +11,89 @@ idea: |
 
   !eli5 A library has shelves with labels. The label is the URL. The book is the resource. You can ask to read a book, add a new book or remove a book. You always use the same few actions, whatever the book is. That is REST.
 
+walk:
+  goals:
+  - Read and write a full HTTP request and response.
+  - Pick the right method, path and status code for any action.
+  - Use caching headers and explain CORS.
+  before: Read lesson 1.3 first. It introduces requests, methods and status codes.
+  steps:
+  - t: Resources and URLs
+    b: |
+      In REST, every thing your app deals with is a **resource**, with its own **URL**. A user is `/users/7`. That user's orders are `/users/7/orders`.
+
+      The URL names the thing. It never names an action, so `/getUser` is wrong. What you do to the thing comes from the method.
+    try:
+    - Rewrite `/createOrder` the REST way.
+    - '`POST /orders`.'
+  - t: Methods have promises
+    b: |
+      Each HTTP method makes a promise.
+
+      | Method | Promise |
+      | --- | --- |
+      | `GET` | Only reads. Safe to call any number of times. |
+      | `POST` | Creates or starts something. Calling twice may do it twice. |
+      | `PUT` | Replaces the whole resource. Twice is the same as once. |
+      | `PATCH` | Changes some fields. |
+      | `DELETE` | Removes it. Twice leaves it removed. |
+
+      A method that is safe to repeat is **idempotent**. `GET`, `PUT` and `DELETE` are. Clients and proxies may retry those freely.
+    try:
+    - Why must a `GET` never change data?
+    - Browsers, crawlers and caches call `GET` freely, even prefetching links. A changing `GET` would change data by accident.
+  - t: A full request and response
+    b: |
+      Here is one real exchange.
+
+      ```http
+      POST /v1/orders HTTP/1.1
+      Host: api.shop.example
+      Authorization: Bearer eyJhbGci...
+      Content-Type: application/json
+      Idempotency-Key: 5f1c...
+
+      {"items": [{"sku": "SH-42", "qty": 1}]}
+      ```
+
+      ```http
+      HTTP/1.1 201 Created
+      Location: /v1/orders/9812
+      Content-Type: application/json
+
+      {"id": "9812", "status": "pending"}
+      ```
+
+      Read it top down. Method and path, headers, a blank line, the body. The reply has the status, headers and body.
+    try:
+    - Which header in the reply tells the client where the new order lives?
+    - '`Location: /v1/orders/9812`.'
+  - t: Stateless means every request stands alone
+    b: |
+      REST servers do not remember earlier requests. Each request carries everything needed, such as the token. This is **stateless**.
+
+      It means any server behind the load balancer can answer any request, which makes scaling out easy. State such as the cart lives in the database or the client, not in one server's memory.
+    try:
+    - Why does stateless make adding servers easy?
+    - No server holds a user's state, so the load balancer can send each request to any server.
+  - t: Caching with headers
+    b: |
+      Many responses do not change often. `Cache-Control: max-age=60` tells browsers and CDNs to reuse a response for 60 seconds.
+
+      An **ETag** is a fingerprint of a response. The client sends it back in `If-None-Match`. If nothing changed, the server replies `304 Not Modified` with no body, saving bandwidth.
+    try:
+    - What does `304 Not Modified` save?
+    - The body. The client reuses its cached copy because the ETag still matches.
+  - t: CORS in plain words
+    b: |
+      A page on `shop.example` cannot read responses from `api.other.example` unless that API allows it. This browser rule protects users. **CORS**, cross origin resource sharing, is how the API says who may read.
+
+      The API returns `Access-Control-Allow-Origin: https://shop.example`. For some requests the browser first sends an `OPTIONS` request, the **preflight**, to ask permission. CORS is a browser rule only, so it is not a security control for your server.
+    try:
+    - Does CORS stop a script on a server from calling your API?
+    - No. CORS is enforced by browsers. Servers and tools like curl ignore it, so your API still needs authentication.
+  next: Lesson 1.5 shows GraphQL, which solves the many calls problem that REST screens often have.
+
 scenes:
   - title: One REST request with caching
     stats: [Step, Status, Bytes of body]

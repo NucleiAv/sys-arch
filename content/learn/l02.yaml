@@ -14,6 +14,81 @@ idea: |
 
   !eli5 A restaurant menu is an API. You do not walk into the kitchen. You say "one pizza, no onions" in a way the kitchen understands, and a pizza comes out. If the restaurant changes the kitchen, the menu can stay the same.
 
+walk:
+  goals:
+  - Explain what an API is with a real example.
+  - Write REST endpoints for any small app from a recipe.
+  - Tell cursor paging from offset paging by reading a URL.
+  - Choose between REST, GraphQL, gRPC and WebSocket.
+  steps:
+  - t: An API is a menu
+    b: |
+      A program cannot reach inside another program. It can only ask for what the other side offers. That list of offers is the **API**, the application programming interface.
+
+      A weather app does not own satellites. It calls a weather service's API, such as "give me the forecast for Pune", and shows the answer. The weather service can rebuild its whole system, and the app keeps working as long as the menu stays the same.
+    try:
+    - Why can a server change its database without breaking apps that use its API?
+    - Apps only see the API, the menu. As long as the requests and answers stay the same, the inside can change.
+  - t: Requests and responses
+    b: |
+      Every API call is a **request** and a **response**. The request says what you want and carries any data. The response carries the result and whether it worked.
+
+      On the web, most APIs use HTTP. A request has a method such as `GET`, a path such as `/posts/42`, headers such as a sign in token, and sometimes a body in JSON. The response has a status code, headers and a JSON body.
+    try:
+    - Where does a client usually put its sign in token in an HTTP request?
+    - 'In a header, usually `Authorization: Bearer <token>`.'
+  - t: REST, things and verbs
+    b: |
+      **REST** is the most common style. You name **things**, called resources, with plural nouns in the path, and you use HTTP **methods** as verbs.
+
+      - `GET /posts` lists posts. `GET /posts/42` shows one.
+      - `POST /posts` creates one. `PATCH /posts/42` changes part of it. `DELETE /posts/42` removes it.
+
+      Children go under their parent, `/posts/42/comments`. With these two rules you can write the API for almost any small app.
+    try:
+    - Write the call to add a comment to post 42.
+    - '`POST /posts/42/comments` with the comment text in the JSON body.'
+  - t: Status codes tell the truth
+    b: |
+      The status code tells the client what happened, without reading the body. `201` means created, `200` means fine, `400` means the request was wrong, `401` means we do not know who you are, `403` means you may not do this, `404` means not found, `409` means it clashes with something, `429` means too many requests, and `500` means the server failed.
+
+      Never return `200` with an error inside the body. Apps, caches and monitoring all rely on the code.
+    try:
+    - A signed in user asks to delete someone else's post. Which code?
+    - '`403 Forbidden`. We know who they are, but they are not allowed. Some APIs use `404` to hide that the post exists.'
+  - t: Long lists come in pages
+    b: |
+      A list could have a million items, so the API returns a **page** at a time. There are two ways.
+
+      - **Offset paging**, `?page=3` or `?offset=40`, counts how many to skip. Easy, but slow for deep pages, and items repeat or vanish when new ones arrive.
+      - **Cursor paging**, `?after=post_981`, points at the last item you saw. Fast and stable, so feeds and chats use it.
+
+      Read the URL. A number that counts is offset. An id or token that points is a cursor.
+    try:
+    - Is `?starting_after=cus_123` cursor or offset paging?
+    - Cursor. It points at an item, the customer with id `cus_123`.
+  - t: Safe retries and safe changes
+    b: |
+      Networks drop answers. If a phone retries "create order" after a timeout, it might create two orders. An **idempotency key**, a unique id sent with the request, lets the server spot the repeat and return the first result.
+
+      APIs also live for years, and old app versions keep calling them. So **add** fields freely, but never rename or remove one. When you must break things, publish a new version such as `/v2`.
+    try:
+    - A field called `price` must become `amount`. What do you do?
+    - Add `amount` and keep sending `price` too. Remove `price` only when no app version still reads it.
+  - t: Other styles for other jobs
+    b: |
+      REST is not the only choice.
+
+      - **GraphQL** lets the client ask for exactly the fields a screen needs in one call.
+      - **gRPC** gives fast, typed calls between your own services, using a shared contract file.
+      - **WebSocket** and **server sent events** let the server push news the moment it happens.
+
+      Lessons 1.4 to 1.7 teach each one in depth.
+    try:
+    - Which style fits a live football score that the server pushes and the browser only reads?
+    - Server sent events. It is a simple one way push from server to browser.
+  next: Lesson 1.4 goes deep into REST and HTTP, including caching headers and CORS.
+
 scenes:
   - title: Three ways to get new chat messages
     stats: [Style, Requests per minute, Delay]

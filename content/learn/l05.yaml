@@ -14,6 +14,63 @@ idea: |
 
   !eli5 At a big bank, a greeter at the door sends each customer to a free counter. If a counter closes, the greeter stops sending people there. Customers never need to know which counters are open.
 
+walk:
+  goals:
+  - Explain what a load balancer and a reverse proxy do.
+  - Pick between layer 4 and layer 7.
+  - Design health checks that do not cause outages.
+  before: Read lesson 1.9 on scaling out first.
+  steps:
+  - t: One address, many servers
+    b: |
+      Users should see one address, such as `api.shop.example`. Behind it run many servers. The **load balancer** owns the address and passes each request to one server.
+
+      Servers can be added, removed or replaced, and users never notice.
+    try:
+    - What address do users see when there are 20 app servers?
+    - Only the load balancer's address.
+  - t: Choosing a server
+    b: |
+      The load balancer needs a rule.
+
+      - **Round robin** takes turns, 1, 2, 3, 1, 2, 3.
+      - **Least connections** picks the server with the fewest open requests, good when requests take different times.
+      - **Hashing** sends the same user or key to the same server, useful for caches.
+    try:
+    - Some requests take 10 ms and others 5 seconds. Which rule spreads load better?
+    - Least connections, because it sees which servers are busy.
+  - t: Health checks
+    b: |
+      Every few seconds the load balancer calls each server, for example `GET /health`. If a server fails a few checks in a row, it stops getting traffic. When it passes again, it comes back.
+
+      Keep this check **shallow**. It should only say "this process can serve". If it also checks the database, one database blip makes every server look dead at once.
+    try:
+    - Why is checking the database in the load balancer's health check risky?
+    - A short database problem fails every server's check together, so the load balancer removes them all.
+  - t: Layer 4 and layer 7
+    b: |
+      A **layer 4** balancer looks only at IP addresses and ports. It is very fast but cannot read the request.
+
+      A **layer 7** balancer reads HTTP. It can route `/api` to one group and `/images` to another, add headers, and end TLS, called **TLS termination**.
+    try:
+    - You need `/admin` requests to go to a separate group of servers. Layer 4 or 7?
+    - Layer 7, because it must read the path.
+  - t: Reverse proxies
+    b: |
+      A **reverse proxy** sits in front of servers and handles requests for them, such as TLS, compression, caching and rate limits. Nginx and Envoy are common. A load balancer is a reverse proxy that also spreads load, so the two words overlap a lot.
+    try:
+    - Name two jobs a reverse proxy can do besides spreading load.
+    - Ending TLS, compressing responses, caching, and rate limiting.
+  - t: Who balances the balancer?
+    b: |
+      A single load balancer would be a single point of failure. Cloud load balancers run across several zones for you. On your own hardware you run two with a shared address that moves if one fails.
+
+      When removing a server, use **connection draining**. Stop new requests to it, let current ones finish, then shut it down.
+    try:
+    - Why drain a server before stopping it?
+    - So requests already in progress can finish instead of failing.
+  next: Level 2 moves from servers to data, starting with how to choose a database.
+
 scenes:
   - title: Round robin, then a server dies
     stats: [Request, Goes to, Healthy servers]

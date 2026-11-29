@@ -13,6 +13,66 @@ idea: |
 
   !eli5 REST is like a set menu. You order "meal 3" and get what comes with it. GraphQL is like a form where you tick exactly the items you want. You get only those items, on one plate.
 
+walk:
+  goals:
+  - Explain the problem GraphQL solves.
+  - Read a schema and write a query against it.
+  - Explain the N+1 problem and how to stop expensive queries.
+  before: Read lessons 1.3 and 1.4 first.
+  steps:
+  - t: The problem with many calls
+    b: |
+      A profile screen needs the user, their last 3 orders, and each order's items. With REST that can be 1 call for the user, 1 for orders, and 3 for items. Five round trips on a slow phone network is slow. And each reply may carry fields the screen never shows.
+    try:
+    - Name the two problems REST can have on a busy screen.
+    - Too many calls, called under fetching, and too much data per call, called over fetching.
+  - t: A schema lists what you can ask
+    b: |
+      GraphQL starts with a **schema**, a typed list of everything the API offers.
+
+      ```graphql
+      type User  { id: ID!  name: String  orders(first: Int): [Order] }
+      type Order { id: ID!  total: Int  items: [Item] }
+      type Query { user(id: ID!): User }
+      ```
+
+      `!` means the field is never empty. The schema is the contract, like a REST API's docs, but machine readable.
+    try:
+    - In this schema, what can you ask for at the top level?
+    - Only `user(id)`, the one field on the `Query` type.
+  - t: A query asks for exactly what you need
+    b: |
+      The client sends one query, shaped like the answer it wants.
+
+      ```graphql
+      { user(id: "7") { name orders(first: 3) { total items { name } } } }
+      ```
+
+      The server returns JSON with exactly that shape, in one round trip. Changes use **mutations**, and live updates use **subscriptions**.
+    try:
+    - Does the reply include the user's email if the query does not ask for it?
+    - No. GraphQL returns only the fields in the query.
+  - t: Resolvers and the N+1 trap
+    b: |
+      On the server, each field has a **resolver**, a function that fetches it. If the orders resolver runs once per user, and the items resolver runs once per order, one query can trigger hundreds of database calls. This is the **N+1 problem**.
+
+      The fix is a **DataLoader**, which collects all the ids asked for in one moment and loads them in one batch query.
+    try:
+    - A list of 50 orders makes 50 separate item queries. What is this called, and what fixes it?
+    - The N+1 problem. A DataLoader batches the 50 lookups into one query.
+  - t: Protect the server from heavy queries
+    b: |
+      A client can write a query that nests very deep or asks for millions of rows. Defend with limits.
+
+      - Limit query **depth**, for example 10 levels.
+      - Give each field a cost and reject queries over a **complexity** budget.
+      - Cap page sizes, and allow only known **persisted queries** from your own apps.
+      - Check authorization in each resolver, not only at the door.
+    try:
+    - Why check authorization in resolvers, not only once per request?
+    - One query can reach many objects through nested fields. Each object needs its own access check.
+  next: Lesson 1.6 covers gRPC, which is built for fast calls between your own services.
+
 scenes:
   - title: One query, many resolvers
     stats: [Step, Calls from the app, Database queries]

@@ -14,6 +14,68 @@ idea: |
 
   !eli5 Think of a new school building. The architecture says "two floors, classrooms on the left, a hall in the middle, the kitchen next to the hall". The design says "this classroom has 30 desks, the kitchen has two ovens, the doors open outward". You need both. You do the architecture first, because it is hard to move a wall after you build it.
 
+walk:
+  goals:
+  - Say what architecture is and what design is, in one sentence each.
+  - Name three quality attributes and why they shape a system.
+  - Draw a system at two zoom levels.
+  - Write a short decision record.
+  steps:
+  - t: Start with a tiny app
+    b: |
+      Imagine a to do list app. A phone app talks to one server, and the server saves tasks in a database. That is three boxes and two arrows.
+
+      Even this tiny app has two kinds of choices. **Big choices** shape everything, such as "one server and one database". **Small choices** happen inside a box, such as "which table holds the tasks".
+    try:
+    - Name one big choice and one small choice for a chat app.
+    - A big choice is using one central server that all phones connect to. A small choice is the name and columns of the messages table.
+  - t: Architecture is the big shape
+    b: |
+      **Architecture** is the set of big choices. It names the main parts, the job of each part, and how they connect. Big choices are **expensive to change later**. Moving from one database to many, or from one server to many services, can take months.
+
+      A simple test helps. If changing the choice later needs many teams or a migration, it is architecture.
+    try:
+    - Is choosing PostgreSQL over MongoDB for the main data an architecture choice?
+    - Yes. Moving all data to a different kind of database later is slow and risky, so it is a big, hard to change choice.
+  - t: Design is the detail inside the shape
+    b: |
+      **System design** works inside the shape. It decides how each part does its job. Examples are the API calls, the table columns, the cache keys and the retry rules.
+
+      Design choices are cheaper to change. You can add a column or rename an internal function in a day. In interviews, "system design" usually means both levels together, starting big and zooming in.
+    try:
+    - Is the choice of cache key format design or architecture?
+    - Design. It lives inside one part and can change without moving the whole system.
+  - t: Quality attributes drive the shape
+    b: |
+      Features say **what** a system does. **Quality attributes** say **how well** it must do it. Common ones are speed, availability, scale, security, cost and ease of change.
+
+      Two apps with the same features can need very different shapes. A to do app for 10 friends and a to do app for 100 million users have the same buttons. Only the quality needs differ, and those decide the architecture.
+    try:
+    - Which quality attribute matters most for a hospital's patient monitor, speed or availability?
+    - Availability. The monitor must work whenever it is needed. A little extra delay is acceptable, being down is not.
+  - t: Draw at different zoom levels
+    b: |
+      One drawing cannot show everything. The **C4 model** uses zoom levels, like a map.
+
+      1. **Context.** Your system as one box, with its users and the other systems it talks to.
+      2. **Containers.** The apps and databases inside it.
+      3. **Components.** The main parts inside one app.
+      4. **Code.** Classes and functions, rarely drawn.
+
+      Start every design at level 1 or 2. Zoom in only where the question needs detail.
+    try:
+    - At which C4 level do you show the phone app, the API server and the database as separate boxes?
+    - Level 2, containers. Each separately running app or data store is one box.
+  - t: Write down why
+    b: |
+      Big choices are easy to forget. Six months later nobody remembers why the team picked a queue. An **architecture decision record**, or **ADR**, is a short note with the context, the decision, the options you rejected, and the consequences.
+
+      It takes ten minutes to write and saves weeks of arguing later. Many teams keep ADRs in the same Git repository as the code.
+    try:
+    - Name the four parts of an ADR.
+    - Context, the decision, the options you considered and rejected, and the consequences, good and bad.
+  next: Lesson 1.2 follows one request from a phone to a server, which is the path every arrow in your drawings stands for.
+
 scenes:
   - title: From architecture to design, for a food delivery app
     stats: [Level, Question]

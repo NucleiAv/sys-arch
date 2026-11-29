@@ -14,9 +14,9 @@ import sys
 
 import yaml
 
-TEACH = ["lede", "idea", "how", "terms", "life", "tradeoffs", "mistakes", "security", "deep", "hld", "ask", "reqs",
+TEACH = ["lede", "idea", "walk", "how", "terms", "life", "tradeoffs", "mistakes", "security", "deep", "hld", "ask", "reqs",
          "api", "data", "diagrams", "scenes", "security_diagrams", "idea_diagrams", "trade_intro"]
-WHERE = [("idea", "idea"), ("terms", "words"), ("how", "how"), ("diagrams", "how"), ("scenes", "watch"), ("life", "life"),
+WHERE = [("idea", "idea"), ("walk", "walk"), ("terms", "words"), ("how", "how"), ("diagrams", "how"), ("scenes", "watch"), ("life", "life"),
          ("tradeoffs", "trade"), ("mistakes", "mistakes"), ("security", "security"), ("security_diagrams", "security"),
          ("ask", "ask"), ("reqs", "reqs"), ("api", "api"), ("data", "data"), ("hld", "hld"), ("deep", "deep")]
 

@@ -14,6 +14,58 @@ idea: |
 
   The trick is to **round hard**. A day has 86,400 seconds. Call it 100 thousand. Now 10 million requests a day is about 100 a second. Easy.
 
+walk:
+  goals:
+  - Turn users into requests per second.
+  - Estimate storage for a year.
+  - Use powers of ten without a calculator.
+  steps:
+  - t: Why rough numbers are enough
+    b: |
+      Designs change at each power of ten. 10 requests a second fits on a laptop. 10 thousand needs several servers. 10 million needs many data centers. So you only need the **order of magnitude**, the power of ten, not an exact count.
+    try:
+    - Is the difference between 1,200 and 1,500 requests a second likely to change the design?
+    - No. Both are about a thousand. A jump to 100 thousand would.
+  - t: A day has about 100 thousand seconds
+    b: |
+      A day has 86,400 seconds. Round it to **100 thousand**, that is 10 to the power 5. Now dividing by a day is easy.
+
+      1 million requests a day is 1,000,000 / 100,000 = **10 requests a second** on average.
+    try:
+    - 100 million requests a day is about how many per second?
+    - About 1,000. 100 million divided by 100 thousand.
+  - t: From users to requests
+    b: |
+      Start from **daily active users**, DAU. Multiply by actions per user per day to get requests a day, then divide by 100 thousand.
+
+      10 million DAU, each loading 20 pages, is 200 million requests a day, so about 2,000 a second on average.
+    try:
+    - 1 million DAU, each sending 50 messages a day. Messages per second?
+    - 50 million a day, so about 500 a second.
+  - t: Peaks are bigger than averages
+    b: |
+      Traffic is not flat. Evenings and sales are busier. Multiply the average by a **peak factor**, often 2 to 5, more for big events.
+
+      2,000 a second on average with a peak factor of 3 means you plan for about 6,000 a second.
+    try:
+    - Average 500 writes a second, peak factor 4. What do you plan for?
+    - About 2,000 writes a second.
+  - t: Storage per year
+    b: |
+      Storage is size per item times items per day times days.
+
+      500 messages a second is about 50 million a day. At 200 bytes each, that is 10 GB a day, or about 3.6 TB a year. Add copies for replication, often 3, so about 11 TB.
+    try:
+    - 1 million photos a day at 2 MB each. Storage per day?
+    - 2 TB a day, before copies.
+  - t: Check it makes sense
+    b: |
+      Say your assumptions out loud, round hard, and sanity check the result. One server handles roughly thousands of simple requests a second. If your answer needs 10 thousand servers for a small startup, an assumption is probably off by a factor of ten.
+    try:
+    - Your estimate says a 1,000 user internal tool needs 50 servers. What do you do?
+    - Recheck the assumptions. A tool that small should fit on one or two servers, so a number is likely wrong.
+  next: Lesson 1.9 shows what to do when the numbers say one server is not enough.
+
 scenes:
   - title: From users to servers, a photo app
     stats: [Step, Number]

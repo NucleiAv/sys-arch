@@ -332,7 +332,7 @@ def qset(items, sid):
     return f'<div class="qset" data-id="{E(sid)}"></div><script type="application/json" data-for="{E(sid)}">{js}</script>'
 
 
-TEACH_AT = [("idea", "idea"), ("terms", "words"), ("how", "how"), ("diagrams", "how"), ("scenes", "watch"), ("life", "life"),
+TEACH_AT = [("idea", "idea"), ("walk", "walk"), ("terms", "words"), ("how", "how"), ("diagrams", "how"), ("scenes", "watch"), ("life", "life"),
             ("tradeoffs", "trade"), ("mistakes", "mistakes"), ("security", "security"), ("security_diagrams", "security"),
             ("ask", "ask"), ("reqs", "reqs"), ("api", "api"), ("data", "data"), ("hld", "hld"), ("deep", "deep")]
 
@@ -455,7 +455,7 @@ def side_group(num, title, href, cur, items, done=None):
 
 
 # ---------------------------------------------------------------- tracks
-LESSON_PARTS = [("idea", "The idea in one minute", "idea"), ("watch", "Watch it, step by step", "scenes"), ("words", "Words you need", "terms"),
+LESSON_PARTS = [("idea", "The idea in one minute", "idea"), ("walk", "Learn it step by step", "walk"), ("watch", "Watch it, step by step", "scenes"), ("words", "Words you need", "terms"),
                 ("how", "How it works", "how"), ("life", "Real life scenarios", "life"), ("trade", "Trade-offs", "tradeoffs"),
                 ("mistakes", "Common mistakes", "mistakes"), ("security", "Security lens", "security"), ("checklist", "Design checklist", "checklist"), ("quiz", "Practice. Check yourself", "quiz"), ("interview", "Practice. Interview questions", "interview"),
                 ("practice", "Practice desk", "desk"), ("refs", "Go deeper", "refs")]
@@ -463,7 +463,7 @@ PARTS = {
     "learn": LESSON_PARTS,
     "infra": LESSON_PARTS,
     "cloud": LESSON_PARTS,
-    "design": [("ask", "The ask", "ask"), ("reqs", "Pin down the requirements", "reqs"), ("estimate", "Do the math", "estimate"),
+    "design": [("ask", "The ask", "ask"), ("walk", "Build it up step by step", "walk"), ("reqs", "Pin down the requirements", "reqs"), ("estimate", "Do the math", "estimate"),
                ("api", "The API", "api"), ("data", "The data model", "data"), ("watch", "Watch it work", "scenes"),
                ("hld", "The big picture", "hld"), ("deep", "Deep dives", "deep"), ("trade", "Trade-offs you must name", "tradeoffs"),
                ("security", "Security and abuse", "security"), ("checklist", "Design checklist", "checklist"), ("task", "Practice. Your turn", "task"), ("interview", "Practice. Follow-up questions", "interview"), ("practice", "Practice desk", "desk"),
@@ -482,6 +482,25 @@ def checklist_html(names):
             sys.exit(f"unknown checklist {n}")
         rows = "".join(f'<li><span class="ck-box" aria-hidden="true"></span><span><b>{inline(a)}</b><small>{inline(b)}</small></span></li>' for a, b in c["items"])
         out += f'<div class="cklist"><h3>{E(c["t"])}</h3>{md(c.get("intro"))}<ol class="ck">{rows}</ol></div>'
+    return out
+
+
+def walk_html(w):
+    out = ""
+    if w.get("goals"):
+        out += '<div class="walk-goals"><p class="k mono">By the end of this page you can</p><ul>' + "".join(f"<li>{inline(g)}</li>" for g in w["goals"]) + "</ul></div>"
+    if w.get("before"):
+        out += f'<p class="walk-before"><b>Before you start.</b> {inline(w["before"])}</p>'
+    steps = ""
+    for i, st in enumerate(w.get("steps", [])):
+        tr = ""
+        if st.get("try"):
+            q, a = st["try"]
+            tr = f'<details class="walk-try"><summary><span class="mono">Try it</span> {inline(q)}</summary><div class="walk-ans">{md(a)}</div></details>'
+        steps += f'<li class="walk-step"><span class="walk-n mono" aria-hidden="true">{i + 1}</span><div class="walk-body"><h3>{E(st["t"])}</h3>{md(st.get("b", ""))}{tr}</div></li>'
+    out += f'<ol class="walk-steps">{steps}</ol>'
+    if w.get("next"):
+        out += f'<p class="walk-next"><b>Where this leads.</b> {inline(w["next"])}</p>'
     return out
 
 
@@ -506,6 +525,8 @@ def render_part(kind, L, sid):
         return '<div class="seclens">' + md(v) + "</div>" + "".join(diagram(d) for d in L.get("security_diagrams", []))
     if kind == "checklist":
         return checklist_html(v)
+    if kind == "walk":
+        return walk_html(v)
     if kind == "mistakes":
         return '<ul class="mistakes">' + "".join(f"<li>{inline(m)}</li>" for m in v) + "</ul>"
     if kind == "quiz":

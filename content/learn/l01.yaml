@@ -14,6 +14,62 @@ idea: |
 
   !eli5 Sending a request is like sending a letter. DNS is the phone book that turns "Grandma" into her street address. TCP is the postal service that makes sure every page of the letter arrives, in order. HTTP is the language you write the letter in. TLS is the sealed envelope so nobody can read it on the way.
 
+walk:
+  goals:
+  - Explain what a client and a server are.
+  - Walk through DNS, TCP, TLS and HTTP in order.
+  - Explain why distance and round trips make apps slow.
+  steps:
+  - t: Two computers that want to talk
+    b: |
+      Your phone wants a web page. The page lives on another computer, a **server**, far away. Your phone is the **client**. The client always asks, and the server answers.
+
+      Every computer on the internet has an **IP address**, a number such as `142.250.183.78`. To send anything, the client needs the server's number. But you typed a name, `www.example.com`. So the first job is to turn the name into a number.
+    try:
+    - Which side starts the conversation in a normal web request?
+    - The client. The server waits and answers requests.
+  - t: DNS turns a name into a number
+    b: |
+      **DNS**, the Domain Name System, is the internet's phone book. The phone asks a DNS resolver, "what is the address of www.example.com". The resolver asks other DNS servers if it does not know, then answers with an IP address.
+
+      Answers are **cached** for a time to live, the TTL. The next visit skips the lookup, which is why the second visit to a site often feels faster.
+    try:
+    - Why is a site often faster on the second visit, before any page loads?
+    - The DNS answer is cached, so the phone skips the lookup.
+  - t: TCP opens a reliable line
+    b: |
+      Now the phone knows the address. Data travels in small **packets**, and packets can be lost or arrive out of order. **TCP** fixes this. It numbers every packet, resends lost ones, and puts them back in order.
+
+      Before sending data, TCP does a **handshake**. The client says hello, the server says hello back, and the client confirms. That costs one full **round trip**, there and back, before any real data moves.
+    try:
+    - What does TCP do when a packet is lost?
+    - It notices the missing number and sends that packet again.
+  - t: TLS locks the line
+    b: |
+      Anyone between you and the server could read plain traffic, such as Wi-Fi in a cafe. **TLS** encrypts it. During the TLS handshake the server proves who it is with a **certificate**, and both sides agree on secret keys.
+
+      The padlock in the browser means TLS is on. HTTPS is simply HTTP inside TLS. Modern TLS 1.3 needs one extra round trip for a new connection.
+    try:
+    - What does the server's certificate prove?
+    - That the server really owns the name you asked for, so you are not talking to an impostor.
+  - t: HTTP asks and answers
+    b: |
+      Finally the real request goes out. **HTTP** is the language of the web. The client sends a method and a path, such as `GET /index.html`, plus headers. The server replies with a **status code**, such as `200` for success or `404` for not found, plus headers and the body.
+
+      The body is usually HTML for a page or JSON for an app. The browser then fetches the CSS, scripts and images that the HTML names.
+    try:
+    - What does status code 404 mean?
+    - The server is working, but the thing you asked for does not exist.
+  - t: Why distance costs time
+    b: |
+      Signals in fibre travel at about two thirds of the speed of light. A round trip from Mumbai to the US East Coast takes roughly 200 ms. A new connection needs DNS, the TCP handshake, the TLS handshake and then the request, so several round trips stack up before you see anything.
+
+      This is why big sites use **CDNs** with servers near users, keep connections open, and send fewer, larger requests.
+    try:
+    - Roughly how many round trips happen before the first HTML byte on a brand new HTTPS connection with TLS 1.3, ignoring DNS?
+    - About three. One for the TCP handshake, one for TLS 1.3, and one for the HTTP request and response.
+  next: Lesson 1.3 looks at the messages themselves, how programs agree on what to ask for and what comes back.
+
 scenes:
   - title: Opening shop.com for the first time
     stats: [Step, Who answers, Time so far]

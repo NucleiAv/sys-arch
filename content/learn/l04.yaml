@@ -14,6 +14,64 @@ idea: |
 
   !eli5 A busy shop can hire one super fast cashier, or open ten checkout lanes. Ten lanes only work if any cashier can serve any customer. If your shopping list was stored in the head of cashier 3, you would have to queue for cashier 3 forever.
 
+walk:
+  goals:
+  - Tell scaling up from scaling out.
+  - Explain why servers should be stateless and where state goes.
+  - Explain how autoscaling decides to add servers.
+  steps:
+  - t: One server gets busy
+    b: |
+      A new app runs on one server. As users grow, the CPU hits 100 percent and pages slow down. You have two choices, a **bigger** server or **more** servers.
+    try:
+    - Name the two ways to handle more load.
+    - Scale up with a bigger machine, or scale out with more machines.
+  - t: Scaling up
+    b: |
+      **Scaling up**, or vertical scaling, means more CPU and memory in one machine. No code changes, so it is the fastest first step.
+
+      But there is a ceiling, the biggest machine you can buy. The price rises steeply near the top. And it is still one machine, so if it dies, everything stops.
+    try:
+    - What is the biggest risk of relying on one big server?
+    - It is a single point of failure. If it dies, the whole app is down.
+  - t: Scaling out
+    b: |
+      **Scaling out**, or horizontal scaling, runs several copies of the app behind a **load balancer**. Need more capacity? Add another copy. One copy dies? The others carry on.
+
+      This only works if any copy can answer any request.
+    try:
+    - What part sends each request to one of the copies?
+    - The load balancer, lesson 1.10.
+  - t: The trap of state in memory
+    b: |
+      Suppose server A keeps a user's cart in its memory. The next request goes to server B, which has never seen that cart. The cart looks empty.
+
+      Data a server remembers between requests is **state**. Keeping it in one server's memory breaks scaling out.
+    try:
+    - A user logs in on server A and the next page, served by B, says they are logged out. Why?
+    - The session was stored in A's memory. B does not have it.
+  - t: Stateless servers
+    b: |
+      Make app servers **stateless**. Move state out of them.
+
+      - Sessions go to a shared store such as Redis, or into a signed token like a **JWT** that the client sends each time.
+      - Files go to object storage.
+      - Data goes to the database.
+
+      Now any server can handle any request, and servers can be added or removed freely.
+    try:
+    - Where should uploaded profile photos go in a stateless design?
+    - Object storage such as S3, not the local disk of one server.
+  - t: Autoscaling
+    b: |
+      **Autoscaling** adds and removes servers automatically. It watches a metric, such as average CPU or requests per server, and keeps it near a target. If CPU stays above 60 percent, add servers. If it drops, remove some.
+
+      Set a minimum that survives losing one zone, and remember new servers take a minute or more to start, so scale a little early.
+    try:
+    - Why keep a minimum number of servers even at night?
+    - So the app survives a server or zone failure, and can absorb a sudden spike while new servers start.
+  next: Lesson 1.10 looks inside the load balancer that makes scaling out work.
+
 scenes:
   - title: Why a stateful server breaks scaling out
     stats: [Setup, What the user sees]

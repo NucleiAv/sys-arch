@@ -11,6 +11,70 @@ idea: |
 
   !eli5 Two friends who speak different languages share one dictionary. Each friend uses it to turn words into a short code and back. The .proto file is the dictionary. The short codes are small and fast to send.
 
+walk:
+  goals:
+  - Explain RPC, Protobuf and stubs in plain words.
+  - Read a .proto file and pick a call type.
+  - Set deadlines, use status codes and change messages safely.
+  before: Read lesson 1.3 first. Its gRPC section is a gentle start.
+  steps:
+  - t: Calling a function on another computer
+    b: |
+      Inside one program, you call `getUser(7)` and get a user back. **RPC**, remote procedure call, makes the same thing work when `getUser` runs on another computer. **gRPC** is a popular RPC framework, made at Google and open source since 2015.
+    try:
+    - What does the R in RPC stand for, and what does it mean?
+    - Remote. The function runs on another computer, not inside your program.
+  - t: The contract is a .proto file
+    b: |
+      Both sides share one file that lists services, methods and messages.
+
+      ```proto
+      service Users { rpc GetUser (GetUserRequest) returns (User); }
+      message GetUserRequest { int64 id = 1; }
+      message User { int64 id = 1; string name = 2; }
+      ```
+
+      Tools read this file and **generate code** for each language. The client gets a **stub**, an object with a `GetUser` method that hides the network.
+    try:
+    - What does the generated stub do for you?
+    - It encodes the request, sends it, waits, and decodes the reply into an object, so a remote call looks local.
+  - t: Protobuf makes messages small
+    b: |
+      Messages are encoded with **Protocol Buffers**, a binary format. Instead of writing the field name `name` in every message, it writes the field number `2`. So messages are smaller and faster to parse than JSON, but not readable by eye.
+
+      The field numbers are the real identity of each field. Never reuse or change a number.
+    try:
+    - Why must you never reuse a field number?
+    - Old clients would read the new data as the old field and get wrong values.
+  - t: Four kinds of call
+    b: |
+      gRPC runs over HTTP/2, which allows streams in both directions on one connection.
+
+      | Kind | Example |
+      | --- | --- |
+      | Unary, 1 in, 1 out | Get one user |
+      | Server streaming | Live price updates |
+      | Client streaming | Upload many readings, get one summary |
+      | Bidirectional | Chat |
+    try:
+    - Which kind fits uploading 10 thousand sensor readings and getting back one average?
+    - Client streaming.
+  - t: Deadlines and honest errors
+    b: |
+      Every call should set a **deadline**, such as 300 ms. The server can see the time left in its context and stop work nobody waits for. Errors come back as **status codes** such as `NOT_FOUND`, `INVALID_ARGUMENT`, `PERMISSION_DENIED` and `UNAVAILABLE`.
+
+      Retry only `UNAVAILABLE` and similar, with backoff, and only for calls that are safe to repeat.
+    try:
+    - Should a client retry `INVALID_ARGUMENT`?
+    - No. The request itself is wrong, so it will fail again.
+  - t: Where gRPC fits
+    b: |
+      gRPC shines between your own backend services, where both sides share the contract and speed matters. Browsers cannot speak raw gRPC, so a public web API usually stays REST, or uses gRPC-Web or a gateway that turns REST into gRPC.
+    try:
+    - A partner company wants to call your API from their web app. REST or gRPC?
+    - REST is the usual choice. It works everywhere and is easy to read. gRPC fits internal calls.
+  next: Lesson 1.7 covers how servers push news to clients in real time.
+
 scenes:
   - title: A gRPC call from checkout to inventory
     stats: [Step, What travels]
