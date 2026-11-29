@@ -1157,3 +1157,19 @@ i.lg.k-req { background: var(--k-req); } i.lg.k-res { background: var(--k-res); 
 .walk-ans p:last-child { margin-bottom: 0; }
 @media (max-width: 720px) { .walk-step { grid-template-columns: 26px minmax(0, 1fr); gap: 10px; } .walk-n { width: 24px; height: 24px; font-size: 12px; } }
 @media print { .walk-try { break-inside: avoid; } .walk-try .walk-ans { display: block; } }
+
+/* practice answers: use the full width and no empty gaps */
+@media (min-width: 1100px) {
+  .doc > #interview, .doc > #task { max-width: min(1180px, 100%); }
+}
+@container qcard (min-width: 720px) {
+  .q.fb-open[data-work="ans"] .qt-body { align-items: stretch; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  .q.fb-open[data-work="ans"] .qt-work, .q.fb-open[data-work="ans"] .qt-pane[data-p="ans"] { display: flex; flex-direction: column; }
+  .q.fb-open[data-work="ans"] .qt-work { min-height: 100%; }
+  .q.fb-open[data-work="ans"] .qt-pane[data-p="ans"] { flex: 1; }
+  .q.fb-open[data-work="ans"] .qt-pane textarea { flex: 1; height: auto; min-height: 220px; resize: none; }
+  .q.fb-open[data-work="ans"] .qt-fb { max-height: none; overflow: visible; }
+  .q.fb-open .qt-fb .fb-line { font-size: 15px; }
+  .q.fb-open .qt-fb .fb-list li { padding-top: 3px; padding-bottom: 3px; }
+  .q.fb-open .qt-fb > .small, .q.fb-open .qt-fb .model-gate p { font-size: 13.5px; }
+}
