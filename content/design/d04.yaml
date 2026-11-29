@@ -203,6 +203,7 @@ interview:
       Callers send an idempotency key like `order_shipped:o9`, and the API stores it with a unique rule so repeated calls return the first result. Workers update the notification's status to sending in an atomic step before calling the provider, and skip any message already marked sent, so queue redelivery does not resend. A small risk remains if a worker crashes after the provider accepted the message but before marking it, so for most types we accept rare duplicates, and for critical ones we pass our id to providers that support their own dedup.
     fb: Honestly naming the tiny window that remains shows a deep understanding of at least once delivery.
   - q: The SMS provider goes down. What happens to one time login codes?
+    tool: sequence
     keys:
       - ["Detect failures with retries and a circuit breaker", [retry, circuit, detect, error rate]]
       - ["Fail over to a second SMS provider", [second provider, fallback, failover, another provider, backup]]

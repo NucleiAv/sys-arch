@@ -193,6 +193,7 @@ interview:
       A fixed short lease would expire and start a second copy, so the worker sends a heartbeat that extends its lease every minute. The job saves checkpoints, for example the last processed id, so a retry after a crash resumes instead of starting over. Even better, I split it into many smaller jobs, such as one per thousand customers, which spread across workers and retry cheaply.
     fb: Splitting long work into small idempotent jobs is the cleanest answer.
   - q: What happens if two scheduler instances both think they own the same shard?
+    tool: sequence
     keys:
       - ["Jobs may be enqueued twice", [twice, duplicate, double]]
       - ["Worker claim with lease still lets only one run at a time", [claim, lease, conditional, one worker]]

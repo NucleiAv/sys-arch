@@ -204,6 +204,7 @@ interview:
       The client generates a unique key for each payment the user intends, and sends it as an Idempotency-Key header on the first try and every retry. The server inserts the key into a table with a unique constraint, together with a hash of the request body, ideally in the same transaction as the payment record. If the insert succeeds it does the work and saves the response. If the key exists and the work is done, it returns the saved response. If the work is still running, it returns 409 so the client retries later. If the body differs, it rejects the request. Keys expire after about a day.
     fb: The unique constraint, not a check then insert, is the detail that shows you thought about races.
   - q: Kafka delivers a message twice to your consumer. How do you avoid double processing?
+    tool: sequence
     keys:
       - ["At least once delivery is normal", [at least once, redeliver, duplicate, normal]]
       - ["Dedup with processed ids in a unique table", [dedup, processed, message id, unique, seen]]
@@ -213,6 +214,7 @@ interview:
       Duplicates are expected with at least once delivery, so the consumer must be idempotent. I either write the operation so repeating it is harmless, such as setting a status or an upsert by id, or I record each processed message id in a dedup table with a unique constraint, in the same transaction as the work. On a duplicate the insert fails and I skip the work but still commit the offset.
     fb: Putting the dedup insert in the same transaction is the key point.
   - q: A client times out while creating an order and retries. How do you stop a duplicate order?
+    tool: sequence
     keys:
       - ["Client sends a unique idempotency key", [idempotency, key, unique, uuid, "request id"]]
       - ["Server stores keys it has processed with the result", [store, save, remember, table, cache]]

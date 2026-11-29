@@ -210,6 +210,7 @@ quiz:
 
 interview:
   - q: What happens when you type a URL into a browser and press Enter?
+    tool: sequence
     keys:
       - ["DNS turns the name into an IP address, with caching along the way", [dns, "ip address", resolve]]
       - ["TCP connection with a handshake", [tcp, handshake]]

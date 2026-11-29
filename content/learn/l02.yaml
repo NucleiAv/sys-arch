@@ -406,6 +406,7 @@ interview:
       It is offset paging, because `page=40` is a number that counts pages to skip. On a busy feed it has two problems. The database must skip all earlier rows, so deep pages get slow. And when new posts arrive at the top, older ones shift down, so the user sees some posts twice and misses others. I would change it to cursor paging, `GET /v1/feed?limit=20&after=post_981`, where `after` is the id or an opaque token for the last post seen. The query becomes "the 20 posts older than this one", which uses an index and stays stable. The reply returns `next_cursor` and `has_more`.
     fb: Explaining both the speed problem and the repeat problem, then giving the new URL, is a complete answer.
   - q: Walk through what your API does with one incoming request before it touches any data.
+    tool: sequence
     keys:
       - ["Authenticate, 401 if no valid identity", [authenticat, identity, token, 401]]
       - ["Authorize the exact object, 403 or 404", [authoriz, object, permission, 403]]

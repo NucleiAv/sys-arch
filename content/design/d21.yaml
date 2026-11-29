@@ -194,6 +194,7 @@ interview:
       A cache can evict data under memory pressure, and a short TTL deletes carts over a long weekend, which loses sales and annoys shoppers. Carts must last weeks and move across devices, so the durable store should be the source of truth. Redis can still sit in front as a read cache if the load needs it.
     fb: Calling out eviction, not only TTL, shows you know how caches behave.
   - q: Two tabs update the same cart at the same time. What can go wrong and how do you prevent it?
+    tool: sequence
     keys:
       - ["Lost update when both write the whole cart", [lost update, overwrite, both write]]
       - ["Optimistic version check or per item writes", [version, optimistic, compare, per item, conditional]]

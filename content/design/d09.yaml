@@ -184,6 +184,7 @@ task:
 
 interview:
   - q: Two fans click the same seat at the same millisecond. Walk through what happens.
+    tool: sequence
     keys:
       - ["Both requests try to update the same seat row", [both, same row, same seat, update]]
       - ["Conditional update or lock lets only one succeed", [conditional, where, lock, only one, one row]]

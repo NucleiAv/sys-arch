@@ -230,6 +230,7 @@ quiz:
 
 interview:
   - q: How do you stop a user from spending the same balance twice when two requests arrive at the same moment?
+    tool: sequence
     keys:
       - ["Explain the race, both read then both write", [race, both read, concurrent, lost update, same time]]
       - ["Conditional atomic update in the database", [balance - , conditional, where balance, atomic update, single update]]

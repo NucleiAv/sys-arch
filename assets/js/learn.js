@@ -15,7 +15,7 @@
   /* Shuffle so the right answer is never in the same place. Returns a new list of indexes. */
   /* Each written question names its practice tool in the content, tool: sketch, tables or endpoints.
      Design tasks default to a sketch. Everything else is written only. */
-  const TOOL = { sketch: "system", tables: "data", endpoints: "api" };
+  const TOOL = { sketch: "system", tables: "data", endpoints: "api", sequence: "seq" };
   const SK = (it, qid) => TOOL[it.tool] || (it.tool !== "none" && /-task\./.test(qid) ? "system" : "");
   const mix = n => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -58,7 +58,7 @@
       const fbName = iv ? "Feedback" : "Model answer";
       return `<div class="q open${iv ? " iv" : ""}" data-q="${qid}" data-work="ans"${sk ? ` data-sk="${sk}"` : ""}>${num}<p class="qq">${it.q}</p>${info}
         <div class="qt-tabs" role="tablist" aria-label="Answer, sketch and feedback">
-          <button type="button" role="tab" data-t="ans" aria-selected="true">Write</button>${sk ? '<button type="button" role="tab" data-t="sk" aria-selected="false">' + ({ api: "Endpoints", data: "Tables" }[sk] || "Sketch") + '</button>' : ""}<button type="button" role="tab" data-t="fb" aria-selected="false">${fbName}</button>
+          <button type="button" role="tab" data-t="ans" aria-selected="true">Write</button>${sk ? '<button type="button" role="tab" data-t="sk" aria-selected="false">' + ({ api: "Endpoints", data: "Tables", seq: "Sequence" }[sk] || "Sketch") + '</button>' : ""}<button type="button" role="tab" data-t="fb" aria-selected="false">${fbName}</button>
         </div>
         <div class="qt-pane" data-p="ans"><textarea rows="${iv ? 6 : 5}" placeholder="${iv ? "Answer as if you were in the interview." : "Write your answer here."} It saves in this browser." aria-label="Your answer">${saved}</textarea></div>
         ${sk ? '<div class="qt-pane sk-slot" data-p="sk"></div>' : ""}
@@ -147,11 +147,13 @@
           $$(".qt-tabs [data-t]", q).forEach(b => b.setAttribute("aria-selected", String(b.dataset.t === t)));
           const redo = () => { if (q.classList.contains("fb-open")) check(); };
           if (t === "sk" && q.dataset.sk === "api" && window.EndpointPad) window.EndpointPad.mount($(".sk-slot", q), qid, redo);
+          else if (t === "sk" && q.dataset.sk === "seq" && window.SequencePad) window.SequencePad.mount($(".sk-slot", q), qid, redo);
           else if (t === "sk" && window.SketchPad) window.SketchPad.mount($(".sk-slot", q), qid, redo, q.dataset.sk);
         };
         const check = () => {
           if (!iv) return;
-          const sketch = !q.dataset.sk ? null : q.dataset.sk === "api" ? (window.EndpointPad ? window.EndpointPad.read(qid) : null) : (window.SketchPad ? window.SketchPad.read(qid, null, q.dataset.sk) : null);
+          const pads = { api: window.EndpointPad, seq: window.SequencePad };
+          const sketch = !q.dataset.sk ? null : pads[q.dataset.sk] ? pads[q.dataset.sk].read(qid) : (window.SketchPad ? window.SketchPad.read(qid, null, q.dataset.sk) : null);
           fbk.innerHTML = feedback(ta.value + " " + (sketch ? sketch.text : ""), it.keys || [], sketch);
           if (qid.startsWith("bank-") && ta.value.trim().split(/\s+/).length >= 4) store.set("ivfb." + qid, 1);
           q.classList.add("fb-open");

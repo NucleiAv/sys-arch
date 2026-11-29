@@ -195,6 +195,7 @@ interview:
       I would have the servers compete for a lease based lock, for example a key in etcd bound to a lease, or a Kubernetes Lease for leader election. The holder renews the lease while the job runs, and if it crashes the lease expires so another server can take over. Because a paused server could wake up after losing the lease, I make the job idempotent, for example by recording each run in a table with a unique key per date, and if it writes shared data I pass a fencing token that storage checks. A simpler option is a scheduler that puts one job message on a queue so that only one worker receives it.
     fb: Mentioning the pause problem and fencing shows you know where locks break.
   - q: What is a fencing token and why do you need one?
+    tool: sequence
     keys:
       - ["Leases can expire while a holder is paused", [pause, gc, garbage, expire, stall]]
       - ["A number that grows with every lock grant", [number, increas, monoton, grows]]

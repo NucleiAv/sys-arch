@@ -219,6 +219,7 @@ quiz:
 
 interview:
   - q: Walk me through the lifecycle of an online card payment.
+    tool: sequence
     keys:
       - ["Tokenize card through gateway, merchant avoids raw card data", [token, hosted, pci, gateway]]
       - ["Authorization by issuer places a hold", [authoriz, hold, issuer]]

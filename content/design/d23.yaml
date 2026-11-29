@@ -224,6 +224,7 @@ interview:
       In short, every run is scoped to the current customer with least privilege.
     fb: Mapping the answer to the three legs makes it easy to follow.
   - q: An agent run crashes after the payment API succeeded but before the runtime saved the result. What happens on resume?
+    tool: sequence
     keys:
       - ["Runtime resumes from the last saved step", [resume, saved, step, log]]
       - ["Tool call repeated with the same idempotency key", [idempot, same key, run id]]
