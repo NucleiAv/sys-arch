@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   const KEY = "sysarch.sketch.v1";
-  const W = 800, H = 460, G = 20;
+  const W = 800, H = 400, G = 20;
   const NS = "http://www.w3.org/2000/svg";
   const KINDS = {
     client: { cls: "box", tag: "client" },
@@ -30,21 +30,22 @@
     let d = load(id), sel = null, connectFrom = null, connecting = false;
     slot.innerHTML = `
       <div class="sk-bar" role="toolbar" aria-label="Sketch tools">
-        <span class="sk-group">${Object.keys(KINDS).map(k => `<button type="button" class="sk-add" data-k="${k}">+ ${KINDS[k].tag}</button>`).join("")}</span>
-        <span class="sk-group">
-          <button type="button" class="sk-conn" aria-pressed="false">Connect</button>
-          <input type="text" class="sk-label" placeholder="Select a box or arrow to rename" aria-label="Label of the selected item" disabled>
-          <button type="button" class="sk-del" disabled>Delete</button>
-        </span>
-        <span class="sk-group">
-          <button type="button" class="sk-start">Starter</button>
-          <button type="button" class="sk-png">Save PNG</button>
-          <button type="button" class="sk-clear">Clear</button>
-        </span>
+        <div class="sk-row"><span class="sk-lbl">Add</span>${Object.keys(KINDS).map(k => `<button type="button" class="sk-add" data-k="${k}">${KINDS[k].tag}</button>`).join("")}</div>
+        <div class="sk-row">
+          <button type="button" class="sk-conn" aria-pressed="false">Connect two boxes</button>
+          <label class="sk-name" hidden><span>Name</span><input type="text" class="sk-label" aria-label="Name of the selected box or arrow"></label>
+          <button type="button" class="sk-del" hidden>Delete selected</button>
+          <span class="sk-spacer"></span>
+          <button type="button" class="sk-png">Download PNG</button>
+          <button type="button" class="sk-clear" hidden>Clear sketch</button>
+        </div>
       </div>
-      <div class="sk-wrap"><svg class="dg sk-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your sketch"></svg></div>
-      <p class="sk-help small muted">Add boxes, drag to move. Press Connect, then tap two boxes to draw an arrow. Select a box or arrow and type to rename it. Double click a box to rename. Arrow keys nudge, Delete removes. It saves in this browser.</p>`;
+      <p class="sk-status" aria-live="polite"></p>
+      <div class="sk-wrap"><svg class="dg sk-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your sketch"></svg>
+        <div class="sk-empty"><p>Pick a box type above to start drawing.</p><button type="button" class="sk-start">Or insert a sample layout to edit</button><p class="small muted">Client, load balancer, service, cache and database, already connected.</p></div></div>
+      <div class="sk-live"></div>`;
     const svg = slot.querySelector("svg"), lab = slot.querySelector(".sk-label"), del = slot.querySelector(".sk-del"), conn = slot.querySelector(".sk-conn");
+    const nameBox = slot.querySelector(".sk-name"), status = slot.querySelector(".sk-status"), empty = slot.querySelector(".sk-empty"), clear = slot.querySelector(".sk-clear"), live = slot.querySelector(".sk-live");
     const defs = el("defs", {}, svg);
     const mk = el("marker", { id: uid + "-a", viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" }, defs);
     el("path", { d: "M0 0L10 5L0 10z", class: "sk-head" }, mk);
@@ -52,8 +53,6 @@
     el("circle", { cx: 1, cy: 1, r: 1, class: "sk-dot" }, pat);
     el("rect", { x: 0, y: 0, width: W, height: H, fill: `url(#${uid}-g)`, class: "sk-bg" }, svg);
     const gE = el("g", {}, svg), gN = el("g", {}, svg);
-    const hint = el("text", { x: W / 2, y: H / 2, "text-anchor": "middle", class: "t-s t-mute" }, svg);
-    hint.textContent = "Add a box to start, or press Starter";
 
     let tm;
     const persist = () => { save(id, d); clearTimeout(tm); if (onChange) tm = setTimeout(onChange, 300); };
@@ -68,7 +67,11 @@
 
     function draw() {
       gE.innerHTML = ""; gN.innerHTML = "";
-      hint.style.display = d.n.length ? "none" : "";
+      empty.hidden = d.n.length > 0;
+      clear.hidden = d.n.length === 0;
+      const r = read(id, d);
+      live.innerHTML = r ? `<span class="sk-lbl">Checks</span>` + r.checks.map(c => `<span class="sk-chip ${c[0] ? "ok" : "no"}" title="${c[2]}">${c[0] ? "&#10003;" : "&#215;"} ${c[1]}</span>`).join("") + (r.checks.find(c => !c[0]) ? `<p class="sk-next"><b>Next.</b> ${r.checks.find(c => !c[0])[2]}</p>` : `<p class="sk-next"><b>All checks pass.</b> Press Check my answer to compare with the key points.</p>`) : "";
+      status.textContent = connecting ? (connectFrom ? "Now tap the box the arrow should point to." : "Tap the box the arrow starts from. Press Connect two boxes again to stop.") : "";
       d.e.forEach((e, i) => {
         const a = find(e.a), b = find(e.b); if (!a || !b) return;
         const [x1, y1] = edgePoint(a, b), [x2, y2] = edgePoint(b, a);
@@ -88,7 +91,7 @@
     function select(s) {
       sel = s;
       const item = s ? (s.n ? find(s.n) : d.e[s.e]) : null;
-      lab.disabled = del.disabled = !item;
+      nameBox.hidden = del.hidden = !item;
       lab.value = item ? item.t || "" : "";
       draw();
     }
@@ -104,11 +107,11 @@
     }
 
     slot.querySelectorAll(".sk-add").forEach(b => b.addEventListener("click", () => add(b.dataset.k)));
-    conn.addEventListener("click", () => { connecting = !connecting; connectFrom = null; conn.setAttribute("aria-pressed", connecting); conn.classList.toggle("on", connecting); draw(); });
+    conn.addEventListener("click", () => { connecting = !connecting; connectFrom = null; conn.setAttribute("aria-pressed", connecting); conn.classList.toggle("on", connecting); conn.textContent = connecting ? "Stop connecting" : "Connect two boxes"; draw(); });
     lab.addEventListener("input", () => { if (!sel) return; const item = sel.n ? find(sel.n) : d.e[sel.e]; if (item) { item.t = lab.value; persist(); draw(); } });
     lab.addEventListener("keydown", e => { if (e.key === "Enter") lab.blur(); });
     del.addEventListener("click", remove);
-    slot.querySelector(".sk-clear").addEventListener("click", () => { if (!d.n.length || confirm("Clear this sketch?")) { d = { n: [], e: [] }; persist(); select(null); } });
+    slot.querySelector(".sk-clear").addEventListener("click", () => { if (confirm("Delete every box and arrow in this sketch? This cannot be undone.")) { d = { n: [], e: [] }; persist(); select(null); } });
     slot.querySelector(".sk-start").addEventListener("click", () => {
       const y = snap(H / 2 - HH / 2);
       const c = add("client", "Client", 40, y), l = add("service", "Load balancer", 220, y), s = add("service", "App service", 420, y), b = add("db", "Database", 640, y), ca = add("cache", "Cache", 420, y - 140);
@@ -176,20 +179,20 @@
   const STORE = /\b(db|database|store|storage|table|cache|redis|s3|bucket|queue|kafka|log|index|dynamodb|aurora|rds|postgres|mysql|ledger)\b/i;
   const ENTRY = /\b(client|user|users|browser|app|mobile|phone|web|partner|caller|device)\b/i;
   /* Read a saved sketch. Returns its words, for key point matching, and simple structure checks. */
-  function read(id) {
-    const d = load(id);
+  function read(id, data) {
+    const d = data || load(id);
     if (!d.n.length) return null;
     const text = d.n.map(n => (KINDS[n.k] ? KINDS[n.k].tag : "") + " " + n.t).concat(d.e.map(e => e.t || "")).join(" ");
     const linked = new Set(); d.e.forEach(e => { linked.add(e.a); linked.add(e.b); });
     const boxes = d.n.filter(n => n.k !== "note");
     const renamed = boxes.filter(n => n.t.trim().toLowerCase() !== KINDS[n.k].tag && !/^(client|service|database|cache|queue|external|note)$/i.test(n.t.trim()));
     const checks = [
-      [boxes.length >= 3, boxes.length >= 3 ? "At least three parts are drawn." : "Draw at least three parts, such as who calls, what handles it, and where data lives."],
-      [boxes.some(n => n.k === "client" || ENTRY.test(n.t)), "There is a starting point, a user, client or caller."],
-      [boxes.some(n => ["db", "cache", "queue"].includes(n.k) || STORE.test(n.t)), "Data has a home, a database, cache, queue or store."],
-      [boxes.length > 0 && boxes.every(n => linked.has(n.id)), boxes.every(n => linked.has(n.id)) ? "Every box is connected." : "Some boxes have no arrows. Connect them or remove them."],
-      [renamed.length >= Math.ceil(boxes.length / 2), "Boxes have real names, not just their type."],
-      [d.e.length > 0 && d.e.filter(e => (e.t || "").trim()).length >= Math.ceil(d.e.length / 2), "Arrows say what flows, such as HTTPS, SQL or an event name."]
+      [boxes.length >= 3, "3 or more parts", "Draw at least three parts, such as who calls, what handles it, and where data lives."],
+      [boxes.some(n => n.k === "client" || ENTRY.test(n.t)), "A starting point", "Add who starts the request, a client, user or app."],
+      [boxes.some(n => ["db", "cache", "queue"].includes(n.k) || STORE.test(n.t)), "Data has a home", "Add where data lives, a database, cache, queue or store."],
+      [boxes.length > 0 && boxes.every(n => linked.has(n.id)), "All connected", "Connect every box with an arrow, or remove the ones you do not need."],
+      [renamed.length >= Math.ceil(boxes.length / 2), "Real names", "Rename boxes to what they are, such as Posts API or Postgres, not just their type."],
+      [d.e.length > 0 && d.e.filter(e => (e.t || "").trim()).length >= Math.ceil(d.e.length / 2), "Arrows labelled", "Name what flows on the arrows, such as HTTPS, SQL or an event name."]
     ];
     return { text, checks };
   }

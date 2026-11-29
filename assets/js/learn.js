@@ -48,26 +48,20 @@
           <div class="row"><button type="button" class="btn btn-quiet btn-sm check-btn">Check</button><button type="button" class="btn btn-quiet btn-sm show-btn">Show answer</button><span class="res" aria-live="polite"></span></div>
           <div class="why">${it.why || ""}</div></div>`;
       }
-      /* iv and open. Tabs for the answer, an optional sketch, and feedback.
-         On wide cards the feedback sits beside the answer, on narrow ones it is a tab. */
+      /* iv and open. Write, and Sketch when the question asks you to design or draw.
+         Feedback appears right under the button, compact, with hints first. */
       const iv = it.type === "iv", sk = SK(it, qid);
       const saved = (notes.get(qid) || "").replace(/</g, "&lt;");
-      return `<div class="q open${iv ? " iv" : ""}" data-q="${qid}" data-work="ans" data-view="ans">${num}<p class="qq">${it.q}</p>${info}
-        <div class="qt-tabs" role="tablist" aria-label="Answer tools">
-          <button type="button" role="tab" data-t="ans" aria-selected="true">Your answer</button>${sk ? '<button type="button" role="tab" data-t="sk" aria-selected="false">Sketch</button>' : ""}<button type="button" role="tab" data-t="fb" aria-selected="false" class="qt-fbtab" disabled>${iv ? "Feedback" : "Compare"}</button>
-        </div>
-        <div class="qt-body">
-          <div class="qt-work">
-            <div class="qt-pane" data-p="ans"><textarea rows="${iv ? 6 : 5}" placeholder="${iv ? "Answer as if you were in the interview." : "Write your answer here."} It saves in this browser." aria-label="Your answer">${saved}</textarea></div>
-            ${sk ? '<div class="qt-pane sk-slot" data-p="sk"></div>' : ""}
-          </div>
-          <div class="qt-fb" aria-live="polite">
-            ${iv ? '<div class="fbk"></div>' : ""}
-            <div class="model-gate"><p class="small muted">${iv ? "Try to fix the missing points yourself first, using the hints and the lesson. Reading a model answer too early makes it stick less." : "Compare only after you have written your own answer."}</p><button type="button" class="btn btn-quiet btn-sm show-model">Show the model answer</button></div>
-            <div class="model">${iv ? '<span class="k mono">A strong answer</span>' : ""}${it.a || ""}${it.fb ? `<div class="fb-more"><span class="k mono">What makes it great</span>${it.fb}</div>` : ""}</div>
-          </div>
-        </div>
-        <div class="row"><button type="button" class="btn btn-primary btn-sm reveal">${iv ? "Check my answer" : "Compare with a model answer"}</button><span class="saved mono"></span></div></div>`;
+      return `<div class="q open${iv ? " iv" : ""}" data-q="${qid}" data-work="ans">${num}<p class="qq">${it.q}</p>${info}
+        ${sk ? '<div class="qt-tabs" role="tablist" aria-label="Answer with words or a sketch"><button type="button" role="tab" data-t="ans" aria-selected="true">Write</button><button type="button" role="tab" data-t="sk" aria-selected="false">Sketch</button></div>' : ""}
+        <div class="qt-pane" data-p="ans"><textarea rows="${iv ? 5 : 4}" placeholder="${iv ? "Answer as if you were in the interview." : "Write your answer here."} It saves in this browser." aria-label="Your answer">${saved}</textarea></div>
+        ${sk ? '<div class="qt-pane sk-slot" data-p="sk"></div>' : ""}
+        <div class="row"><button type="button" class="btn btn-primary btn-sm reveal">${iv ? "Check my answer" : "Compare with a model answer"}</button><span class="saved mono"></span></div>
+        <div class="qt-fb" aria-live="polite">
+          ${iv ? '<div class="fbk"></div>' : ""}
+          <div class="model-gate"><button type="button" class="btn btn-quiet btn-sm show-model">Show the model answer</button><span class="small muted">${iv ? "Try the hints first. Answers stick better when you find them." : "Write your own answer first."}</span></div>
+          <div class="model">${iv ? '<span class="k mono">A strong answer</span>' : ""}${it.a || ""}${it.fb ? `<div class="fb-more"><span class="k mono">What makes it great</span>${it.fb}</div>` : ""}</div>
+        </div></div>`;
     }).join("");
 
     $$(".q", box).forEach((q, i) => {
@@ -129,28 +123,24 @@
         $(".show-btn", q).addEventListener("click", () => { inp.value = it.a[0]; inp.classList.add("shown"); res.textContent = "The answer is filled in. Read why below"; res.className = "res"; q.classList.add("done"); mark(box, qid, false, true); });
       } else {
         const iv = it.type === "iv";
-        const ta = $("textarea", q), sv = $(".saved", q), fbk = $(".fbk", q), fbtab = $(".qt-fbtab", q);
+        const ta = $("textarea", q), sv = $(".saved", q), fbk = $(".fbk", q);
         const view = t => {
-          q.dataset.view = t;
-          if (t !== "fb") q.dataset.work = t;
-          const side = t === "fb" && getComputedStyle(fbtab).display === "none";
-          $$(".qt-tabs [data-t]", q).forEach(b => b.setAttribute("aria-selected", String(side ? b.dataset.t === q.dataset.work : b.dataset.t === t)));
-          if (t === "sk" && window.SketchPad) window.SketchPad.mount($(".sk-slot", q), qid, () => { if (q.classList.contains("fb-open")) check(false); });
+          q.dataset.work = t;
+          $$(".qt-tabs [data-t]", q).forEach(b => b.setAttribute("aria-selected", String(b.dataset.t === t)));
+          if (t === "sk" && window.SketchPad) window.SketchPad.mount($(".sk-slot", q), qid, () => { if (q.classList.contains("fb-open")) check(); });
         };
-        const check = jump => {
+        const check = () => {
           if (iv) {
-            const sketch = window.SketchPad ? window.SketchPad.read(qid, it.q) : null;
+            const sketch = window.SketchPad ? window.SketchPad.read(qid) : null;
             fbk.innerHTML = feedback(ta.value + " " + (sketch ? sketch.text : ""), it.keys || [], sketch);
             if (qid.startsWith("bank-") && ta.value.trim().split(/\s+/).length >= 4) store.set("ivfb." + qid, 1);
           }
           q.classList.add("fb-open");
-          fbtab.disabled = false;
-          if (jump) view("fb");
         };
         let t;
-        ta.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { notes.set(qid, ta.value.trim()); sv.textContent = "saved"; if (iv && q.classList.contains("fb-open")) check(false); }, 400); });
+        ta.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { notes.set(qid, ta.value.trim()); sv.textContent = "saved"; if (iv && q.classList.contains("fb-open")) check(); }, 400); });
         $$(".qt-tabs [data-t]", q).forEach(b => b.addEventListener("click", () => view(b.dataset.t)));
-        $(".reveal", q).addEventListener("click", () => check(true));
+        $(".reveal", q).addEventListener("click", check);
         $(".show-model", q).addEventListener("click", e => { q.classList.add("shown"); e.target.closest(".model-gate").hidden = true; });
         q.addEventListener("click", e => {
           const h = e.target.closest(".hint-btn"); if (!h) return;
@@ -167,21 +157,21 @@
     const nk = w => String(w).toLowerCase().replace(/[^a-z0-9%.]+/g, " ").trim();
     const hit = keys.map(k => k[1].map(nk).filter(Boolean).some(w => t.includes(" " + w) || t.includes(w + " ") || (w.length > 4 && t.includes(w))));
     const n = hit.filter(Boolean).length, f = n / keys.length;
-    const line = words < 4 ? "You have not written much yet. Try first, even three lines or a sketch. The hints below say what to think about."
-      : f === 1 ? "Excellent. You covered every key point. Compare with the model answer for order and wording."
-      : f >= 0.6 ? "Good answer. Use the hints for the missing points, then add them in your own words."
-      : f >= 0.3 ? "A fair start. Open one hint at a time, reread that part of the lesson, then improve your answer."
-      : "Not there yet. That is fine. Use the hints and the links to the lesson, then try again before you look at any model answer.";
+    const line = words < 4 ? "Write a few lines or sketch first. The hints say what to think about."
+      : f === 1 ? "Every key point covered."
+      : f >= 0.6 ? "Good. Open a hint for each missing point."
+      : f >= 0.3 ? "A fair start. Open one hint at a time and reread that part of the lesson."
+      : "Not there yet. Use the hints and the lesson links, then try again.";
     const item = (k, i) => hit[i]
       ? `<li class="hit">${k[0]}</li>`
-      : `<li class="miss"><span>Point ${i + 1} is not in your answer yet.</span> <button type="button" class="hint-btn">Hint</button><span class="hint" hidden>${k[0]}.${k[2] ? ` <a href="${k[2]}">Read it in the lesson</a>` : ""}</span></li>`;
+      : `<li class="miss"><span>Point ${i + 1} is missing</span> <button type="button" class="hint-btn">Hint</button><span class="hint" hidden>${k[0]}.${k[2] ? ` <a href="${k[2]}">Read it in the lesson</a>` : ""}</span></li>`;
     let sk = "";
     if (sketch && sketch.checks.length) {
-      sk = `<p class="fb-sub"><b>Your sketch.</b> ${sketch.checks.filter(c => c[0]).length} of ${sketch.checks.length} checks pass. Box and arrow names count toward the key points too.</p>
-        <ul class="fb-list">${sketch.checks.map(c => `<li class="${c[0] ? "hit" : "miss"}">${c[1]}</li>`).join("")}</ul>`;
+      const ok = sketch.checks.filter(c => c[0]).length;
+      sk = `<p class="fb-sub"><b>Sketch, ${ok} of ${sketch.checks.length} checks.</b> ${sketch.checks.filter(c => !c[0]).map(c => c[1]).join(", ") || "All pass."}${ok < sketch.checks.length ? " missing. Details are under the canvas." : ""}</p>`;
     }
-    return `<p class="fb-line"><b>${n} of ${keys.length} key points.</b> ${line}</p><ul class="fb-list">${keys.map(item).join("")}</ul>${sk}
-      <p class="small muted">This check looks for key words, so it can miss a point you made in other words. Use it as a guide, not a grade. It updates as you edit.</p>`;
+    return `<p class="fb-line"><b>${n} of ${keys.length} key points.</b> ${line}</p><ul class="fb-list fb-grid">${keys.map(item).join("")}</ul>${sk}
+      <p class="fb-note">A key word check, so it can miss a point you made in other words. It updates as you edit${sketch ? " or draw" : ""}.</p>`;
   }
   /* Score every question that has a right answer. Your last try on each one counts.
      Showing the answer counts as a miss, so you cannot check it in afterwards. */
