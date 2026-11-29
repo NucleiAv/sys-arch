@@ -219,6 +219,7 @@
     const right = qs.filter(q => res[q.dataset.q]).length;
     let s = $(".qscore", box);
     if (!s) { s = document.createElement("p"); s.className = "qscore"; box.appendChild(s); }
+    s.classList.toggle("all", right === qs.length);
     s.innerHTML = `<b>${right} of ${qs.length}</b> right. ${right === qs.length ? "Well done. Mark the page done at the bottom." : "Read the explanations above, then go back to the part you missed."}`;
   }
 
