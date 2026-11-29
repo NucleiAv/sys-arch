@@ -197,6 +197,15 @@ how: |
 
   !key Describe your API in an **OpenAPI** file. Tools then make documentation, client libraries and tests from it.
 
+  ### Designing an API from scratch
+
+  Take a blog with posts and comments. Work in this order.
+
+  1. **Resources as plural nouns.** `/posts` and `/posts/{id}`. Comments belong to a post, so nest them one level, `/posts/{id}/comments`.
+  2. **Methods.** `GET /posts` lists, `POST /posts` creates and returns `201`, `GET /posts/{id}` reads or returns `404`, `PATCH` and `DELETE` change or remove, and return `403` if the caller is not the author.
+  3. **Pagination on every list.** `GET /posts?limit=20&after=post_981`. A cursor such as `after` points at the last item seen, so pages stay fast and nothing repeats when new posts arrive. Return `next_cursor` and `has_more`.
+  4. **Wrap it.** A version prefix, `/v1`, and a bearer token in the `Authorization` header for anything that is not public.
+
 diagrams:
   - type: flow
     title: A CORS preflight
@@ -274,6 +283,32 @@ interview:
     a: |
       The browser applies the same origin policy. For requests with custom headers or methods like PUT, it first sends an OPTIONS preflight with `Origin` and `Access-Control-Request-Method`. If the API answers with `Access-Control-Allow-Origin` for that origin and allows the method and headers, the browser sends the real request and lets the page read the response. Otherwise the page sees a CORS error. CORS is enforced only by browsers, so it is not a replacement for authentication on the API.
     fb: The last sentence, CORS is not API security, is what interviewers hope you add.
+  - q: Design the REST API for a simple blog with posts and comments.
+    keys:
+      - ["Resource paths with nouns, like /posts and /posts/{id}/comments", ["/posts", posts, comments, resource]]
+      - ["Correct HTTP methods for create, read, update and delete", [get, post, put, patch, delete]]
+      - ["Pagination for lists, ideally with cursors", [page, pagination, cursor, limit, after]]
+      - ["Status codes like 201, 404 and 403", [201, 404, 403, 400, status]]
+      - ["Authentication and versioning", [auth, token, version, v1]]
+    a: |
+      Start from the REST picture, then apply it to posts and comments.
+
+      | Call | Meaning |
+      | --- | --- |
+      | `GET /orders` | List my orders |
+      | `GET /orders/17` | Show order 17 |
+      | `POST /orders` | Create an order |
+      | `PATCH /orders/17` | Change part of order 17 |
+      | `DELETE /orders/17` | Cancel order 17 |
+
+      - `GET /v1/posts?limit=20&after=...` lists posts with a cursor.
+      - `POST /v1/posts` creates a post and returns `201` with its id.
+      - `GET /v1/posts/{id}` returns one post or `404`.
+      - `PATCH /v1/posts/{id}` and `DELETE /v1/posts/{id}` only for the author, otherwise `403`.
+      - `GET /v1/posts/{id}/comments?after=...` and `POST /v1/posts/{id}/comments`.
+
+      All calls need a bearer token except reading public posts. The version in the path lets me change things later without breaking old clients.
+    fb: Great answers mention who is allowed to do what, how lists are paged, and how the API can change safely. Those three are what separate a toy API from a real one.
 
 desk:
   title: Review a bookstore API

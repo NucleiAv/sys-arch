@@ -44,6 +44,7 @@ content/interview.yaml, plan.yaml, library.yaml, home.yaml
 tools/build.py                   turns the YAML into HTML pages, SVG diagrams and assets/js/protocol-data.js
 tools/check_style.py             checks the writing rules
 tools/check_answers.py           checks every model answer hits all its key points, and every key point is taught on its page
+tools/check_placement.py         flags practice questions that may belong in another lesson, for review by hand
 tools/fix_yaml_quotes.py         quotes YAML values that contain ": " by mistake
 ```
 

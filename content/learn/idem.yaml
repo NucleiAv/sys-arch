@@ -212,6 +212,17 @@ interview:
     a: |
       Duplicates are expected with at least once delivery, so the consumer must be idempotent. I either write the operation so repeating it is harmless, such as setting a status or an upsert by id, or I record each processed message id in a dedup table with a unique constraint, in the same transaction as the work. On a duplicate the insert fails and I skip the work but still commit the offset.
     fb: Putting the dedup insert in the same transaction is the key point.
+  - q: A client times out while creating an order and retries. How do you stop a duplicate order?
+    keys:
+      - ["Client sends a unique idempotency key", [idempotency, key, unique, uuid, "request id"]]
+      - ["Server stores keys it has processed with the result", [store, save, remember, table, cache]]
+      - ["On a repeat key, return the saved result instead of doing it again", [return, same, saved, previous, again]]
+      - ["Keys expire after some time and the check is atomic", [expire, ttl, atomic, unique constraint, lock, race]]
+    a: |
+      The client creates a unique key, like a UUID, for each intended order and sends it in a header. The server saves the key with the result in the same transaction that creates the order, with a unique rule on the key. If the same key comes again, the server returns the saved result. If two copies arrive at the same moment, the unique rule lets only one win. Keys are kept for a day or so, then cleaned up.
+
+      The unique constraint makes the check atomic, and keys expire after about a day.
+    fb: Mention the race between two retries that land together. A unique constraint or lock is what makes the idea actually safe.
 
 desk:
   title: Double charges on the train

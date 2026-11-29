@@ -217,10 +217,6 @@ quiz:
     opts: ["Savings come from scaling down, managed services and right sizing, not from moving unchanged servers", "The cloud is always more expensive", "Cloud servers are slower"]
     a: 0
     why: Lift and shift alone often costs more. Optimize after you move.
-  - q: Which is always the customer's responsibility, in every model?
-    opts: ["Their data and who can access it", "The physical data center", "The hypervisor"]
-    a: 0
-    why: The provider never decides who should see your data.
 
 interview:
   - q: Explain IaaS, PaaS and SaaS with an example of each and when you would choose them.

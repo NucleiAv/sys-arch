@@ -211,6 +211,10 @@ quiz:
     opts: ["AWS's report covers only AWS's side. Your own controls still need to be audited", "SOC 2 does not exist", "It is fully correct"]
     a: 0
     why: Shared responsibility applies to compliance too.
+  - q: Which is always the customer's responsibility, in every model?
+    opts: ["Their data and who can access it", "The physical data center", "The hypervisor"]
+    a: 0
+    why: The provider never decides who should see your data.
 
 interview:
   - q: Explain the AWS shared responsibility model with examples.

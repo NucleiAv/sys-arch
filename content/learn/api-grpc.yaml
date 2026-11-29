@@ -237,6 +237,16 @@ interview:
     a: |
       Only add fields, each with a new field number. Never change the type or meaning of an existing number. When I remove a field, I mark its number and name as `reserved` so nobody reuses them. This works because old clients skip unknown fields, and new clients see default values for fields that old servers do not send.
     fb: The word reserved is the detail that shows hands on experience.
+  - q: Explain gRPC to someone new, and say when you would pick it over REST.
+    keys:
+      - ["Calling a function on another computer, remote procedure call", [remote procedure, function, call, rpc]]
+      - ["A shared .proto contract that defines methods and messages", [proto, contract, schema, message]]
+      - ["Protobuf binary over HTTP/2, generated code and stubs", [protobuf, binary, http/2, generat, stub]]
+      - ["Streaming kinds", [stream, unary, bidirectional]]
+      - ["Pick it for internal service calls, REST for public and browser APIs", [internal, between services, public, browser, rest]]
+    a: |
+      gRPC lets one program call a function on another computer as if it were local. Both sides share a `.proto` file that lists the methods and the exact shape of each message. Tools generate client stubs and server code from it in many languages. Messages are encoded with Protobuf, a compact binary format, and sent over HTTP/2, which also allows streaming in one or both directions. I would pick gRPC for calls between our own backend services, where speed, strict types and streaming matter. For a public API, or one that browsers call directly, I would pick REST with JSON, since everyone can read and call it easily.
+    fb: Naming the contract, the binary format and the right place to use it covers what interviewers look for.
 
 desk:
   title: Design the contract for a delivery tracker
