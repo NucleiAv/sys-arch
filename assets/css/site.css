@@ -1060,3 +1060,42 @@ i.lg.k-req { background: var(--k-req); } i.lg.k-res { background: var(--k-res); 
   .cl-aside .trk-lv { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
   .cl-jump { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 }
+
+/* design checklists */
+.cklist { border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 16px 20px; margin: 0 0 16px; }
+.cklist h3 { margin: 0 0 6px; font-size: 17px; }
+.cklist > p { color: var(--ink-2); font-size: 14.5px; margin: 0 0 8px; }
+.ck { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.ck li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; align-items: start; padding: 8px 0; border-top: 1px solid var(--line); }
+.ck li:first-child { border-top: 0; }
+.ck-box { width: 14px; height: 14px; margin-top: 4px; border: 1.5px solid var(--ink-3); border-radius: 4px; }
+.ck b { display: block; font-weight: 600; font-size: 15px; }
+.ck small { display: block; color: var(--ink-2); font-size: 14px; line-height: 1.5; margin-top: 2px; }
+@media print { .cklist { break-inside: avoid; } }
+
+/* sketch pad */
+.q .row .sk-open { margin-left: 0; }
+.sk-slot { margin-top: 12px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--paper); overflow: hidden; }
+.sk-bar { display: flex; flex-wrap: wrap; gap: 8px 14px; padding: 10px; border-bottom: 1px solid var(--line); background: var(--card); }
+.sk-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sk-bar button { height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--paper); color: var(--ink); font: 500 13px var(--sans); cursor: pointer; }
+.sk-bar button:hover { border-color: var(--ink-3); }
+.sk-bar button.on { background: var(--def-soft); border-color: var(--def); }
+.sk-bar button:disabled { opacity: .45; cursor: default; }
+.sk-label { height: 30px; min-width: 0; width: 230px; max-width: 100%; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--paper); color: var(--ink); font: 400 13.5px var(--sans); }
+.sk-wrap { overflow: auto; }
+.sk-svg { display: block; width: 100%; min-width: 560px; height: auto; touch-action: pan-x pan-y; user-select: none; -webkit-user-select: none; }
+.sk-dot { fill: var(--line-2); }
+.sk-node { cursor: grab; outline: none; touch-action: none; }
+.sk-node:active { cursor: grabbing; }
+.sk-node.on rect { stroke: var(--pencil); stroke-width: 2.5; }
+.sk-node.from rect { stroke: var(--def); stroke-width: 3; stroke-dasharray: 5 3; }
+.sk-node:focus-visible rect { stroke: var(--pencil); stroke-width: 2.5; }
+.dg .sk-note { fill: none; stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 4 4; }
+.sk-edge { cursor: pointer; }
+.sk-hit { stroke: transparent; stroke-width: 14; }
+.sk-edge.on .ln { stroke: var(--pencil); stroke-width: 2.5; }
+.sk-head { fill: var(--ink-2); }
+.sk-elab { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
+.sk-help { margin: 0; padding: 8px 12px 10px; font-size: 13px !important; line-height: 1.5; }
+@media (max-width: 720px) { .sk-label { width: 100%; } .sk-bar { gap: 8px; } }

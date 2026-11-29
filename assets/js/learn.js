@@ -13,6 +13,7 @@
   const TICK = '<span class="box"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13c2 1.4 3.7 3.2 5.2 5.4C11.6 12.6 15.4 7.4 21 3"/></svg>';
   const norm = s => String(s).toLowerCase().replace(/[^a-z0-9.]/g, "");
   /* Shuffle so the right answer is never in the same place. Returns a new list of indexes. */
+  const SK = (it, qid) => !!(window.SketchPad && window.SketchPad.wants(it.q, qid));
   const mix = n => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   /* ---------- question sets ---------- */
@@ -50,13 +51,13 @@
       if (it.type === "iv") {
         return `<div class="q open iv" data-q="${qid}">${num}<p class="qq">${it.q}</p>${info}
           <textarea rows="5" placeholder="Answer as if you were in the interview. It saves in this browser." aria-label="Your answer">${(notes.get(qid) || "").replace(/</g, "&lt;")}</textarea>
-          <div class="row"><button type="button" class="btn btn-primary btn-sm reveal">Get feedback</button><span class="saved mono"></span></div>
+          <div class="row"><button type="button" class="btn btn-primary btn-sm reveal">Get feedback</button>${SK(it, qid) ? window.SketchPad.button() : ""}<span class="saved mono"></span></div>${SK(it, qid) ? window.SketchPad.slot() : ""}
           <div class="model"><div class="fbk"></div><span class="k mono">A strong answer</span>${it.a || ""}${it.fb ? `<div class="fb-more"><span class="k mono">What makes it great</span>${it.fb}</div>` : ""}</div></div>`;
       }
       /* open */
       return `<div class="q open" data-q="${qid}">${num}<p class="qq">${it.q}</p>${info}
         <textarea rows="4" placeholder="Write your answer here. It saves in this browser." aria-label="Your answer">${(notes.get(qid) || "").replace(/</g, "&lt;")}</textarea>
-        <div class="row"><button type="button" class="btn btn-quiet btn-sm reveal">Show model answer</button><span class="saved mono"></span></div>
+        <div class="row"><button type="button" class="btn btn-quiet btn-sm reveal">Show model answer</button>${SK(it, qid) ? window.SketchPad.button() : ""}<span class="saved mono"></span></div>${SK(it, qid) ? window.SketchPad.slot() : ""}
         <div class="model">${it.a || ""}</div></div>`;
     }).join("");
 
@@ -118,6 +119,7 @@
         inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); check(); } });
         $(".show-btn", q).addEventListener("click", () => { inp.value = it.a[0]; inp.classList.add("shown"); res.textContent = "The answer is filled in. Read why below"; res.className = "res"; q.classList.add("done"); mark(box, qid, false, true); });
       } else if (it.type === "iv") {
+        if (window.SketchPad) window.SketchPad.bind(q, qid);
         const ta = $("textarea", q), sv = $(".saved", q), fb = $(".fbk", q);
         let t;
         ta.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { notes.set(qid, ta.value.trim()); sv.textContent = "saved"; }, 400); });
@@ -129,6 +131,7 @@
           e.target.textContent = open ? "Hide feedback" : "Get feedback";
         });
       } else {
+        if (window.SketchPad) window.SketchPad.bind(q, qid);
         const ta = $("textarea", q), sv = $(".saved", q);
         let t;
         ta.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { notes.set(qid, ta.value.trim()); sv.textContent = "saved"; }, 400); });
@@ -195,7 +198,7 @@
     }
     /* left and right arrow keys move between pages */
     document.addEventListener("keydown", e => {
-      if (e.target.closest("input, textarea, select, [contenteditable], .scene") || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.target.closest("input, textarea, select, [contenteditable], .scene, .sk-slot") || e.altKey || e.ctrlKey || e.metaKey) return;
       const pg = e.key === "ArrowRight" ? $(".pager .next") : e.key === "ArrowLeft" ? $(".pager .prev") : null;
       if (pg && pg.href) location.href = pg.href;
     });

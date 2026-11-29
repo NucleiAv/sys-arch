@@ -39,6 +39,43 @@ scenes:
         flow: [[db, srv, def], [srv, app, def], [app, srv, def]]
         mark: {app: ok}
         stats: [WebSocket, 0 asks, instant]
+  - title: One gRPC call from a mobile backend to a user service
+    stats: [Step, Who works, What travels, Deadline left]
+    nodes:
+      app: {label: Profile service, x: 0, y: 1, kind: box, tag: client code}
+      stub: {label: Generated stub, x: 2, y: 0, kind: def}
+      net: {label: HTTP/2 connection, x: 2, y: 2, kind: raised, tag: binary frames}
+      srv: {label: UserService.GetUser, x: 4, y: 1, kind: def, tag: server function}
+      db: {label: Users table, x: 6, y: 1, kind: raised}
+    links: [[app, stub], [stub, net], [net, srv], [srv, db]]
+    steps:
+      - title: Call it like a local function
+        text: The profile service calls `stub.GetUser(user_id=123)` with a deadline of 2 seconds.
+        on: [app, stub]
+        flow: [[app, stub, ink]]
+        stats: [Call, client code, a function call, "2.0 s"]
+      - title: The stub packs the message
+        text: The stub encodes the request with Protobuf. Field number 1 holds 123. It is a few bytes, not a JSON text.
+        on: [stub, net]
+        flow: [[stub, net, ink]]
+        stats: [Encode, stub, a few binary bytes, "1.99 s"]
+      - title: The server gets request and context
+        text: The server function receives the request and a context. The context carries the deadline, the caller's token in metadata, and the cancel signal.
+        on: [net, srv]
+        flow: [[net, srv, ink]]
+        stats: [Receive, server, request plus context, "1.98 s"]
+      - title: Do the work, or stop early
+        text: The function checks the user exists and reads the table. If the id were unknown it would call `context.abort` with `NOT_FOUND`.
+        on: [srv, db]
+        flow: [[srv, db, ink], [db, srv, def]]
+        mark: {srv: ok}
+        stats: [Work, server and database, a row, "1.95 s"]
+      - title: The reply comes back as an object
+        text: The reply goes back on the same connection. The stub decodes it, and the client code gets a normal object with `name` and `age`.
+        on: [srv, net, stub, app]
+        flow: [[srv, net, def], [net, stub, def], [stub, app, def]]
+        mark: {app: ok}
+        stats: [Reply, stub, a UserResponse object, "1.93 s"]
 
 terms:
   - [REST, "The most common style. Things are nouns at URLs, like `/users/42`, and HTTP methods are verbs, `GET`, `POST`, `PUT`, `PATCH`, `DELETE`."]
@@ -63,6 +100,91 @@ how: |
 
   Use nouns, not verbs, in paths. Use status codes honestly. Return `201` when you create, `404` when it is missing, `409` when it clashes.
 
+  ### Do I need to remember URLs by heart?
+
+  No. Nobody expects you to know a real company's URLs. When an interviewer says "design the API", they expect you to **build** sensible endpoints in a minute from a few rules, and to say why. Writing `GET /v1/posts?limit=20&after=...` is not memory. It is the recipe below.
+
+  1. **Find the nouns.** A blog has posts, comments and users. Each becomes a plural path, `/posts`.
+  2. **One item by id.** `/posts/{id}`. Children go one level under the parent, `/posts/{id}/comments`.
+  3. **Map actions to methods.** Use the table above. An action that is not create, read, update or delete can be a sub path with `POST`, such as `POST /orders/17/cancel`.
+  4. **Lists get query parameters.** Page size `limit`, a cursor `after`, filters like `status=open`, and a sort like `sort=-created_at`.
+  5. **Wrap it.** A version prefix `/v1`, a token in the `Authorization` header, honest status codes, and an `Idempotency-Key` on calls that create or pay.
+
+  The names `limit`, `after` and `cursor` are common choices, not laws. Pick one style and use it everywhere.
+
+  ### Cursor or offset? Read the URL
+
+  | URL | Paging type | The clue |
+  | --- | --- | --- |
+  | `/posts?page=3&per_page=20` | Offset | A page number |
+  | `/posts?offset=40&limit=20` | Offset | A count of rows to skip |
+  | `/posts?after=post_981&limit=20` | Cursor | The id of the last item you saw |
+  | `/posts?cursor=eyJpZCI6OTgxfQ` | Cursor | An opaque token, often base64 |
+  | `/v1/customers?starting_after=cus_123` | Cursor | Stripe style, an object id |
+  | `/files?pageToken=CAoQAA` | Cursor | Google style, a token from the last reply |
+  | `/tweets?since_id=981` | Cursor | Keyset paging on an id |
+  | `/events?created_before=2026-11-01T10:00:00Z` | Cursor | Keyset paging on a time |
+
+  The rule is simple. A **number that counts pages or rows** to skip is offset. An **id, time or token that points at an item** is a cursor. Replies help too. Offset APIs often return a total page count. Cursor APIs return `next_cursor` or `next_page_token` and a `has_more` flag.
+
+  ### gRPC in plain words
+
+  Think of two toys that want to talk. One asks "give me user 123's profile". The other finds it and hands it back. **gRPC** is a way for one program to **call a function on another computer** as if it were a normal function in its own code. RPC means **remote procedure call**. Remote is somewhere else, procedure is a function, call is asking it to run. It was made at Google and is now open source.
+
+  REST is like posting a letter. You write what you want, send it, and wait for a reply. gRPC is like a phone line where both sides already agreed on a **menu** of things they can ask for.
+
+  **The menu is a .proto file.** Both sides share it.
+
+  ```proto
+  syntax = "proto3";
+
+  service UserService {
+    rpc GetUser (UserRequest) returns (UserResponse);
+  }
+
+  message UserRequest  { int32 user_id = 1; }
+  message UserResponse { string name = 1; int32 age = 2; }
+  ```
+
+  - `GetUser` is the function the client may call.
+  - `UserRequest` is what it must send. `UserResponse` is what comes back.
+  - The numbers `1` and `2` are **field numbers**. They go on the wire instead of the field names. Never reuse or change them.
+
+  **Protocol Buffers**, or **Protobuf**, is the format of the message. **gRPC** is the system that carries it, over HTTP/2. Tools read the `.proto` file and **generate code** in many languages, so a Go server and a Python client can talk without hand written glue.
+
+  **The stub is the receptionist.** The generated client object, the **stub**, hides the network. You call `stub.GetUser(UserRequest(user_id=123))` and get an object back. The stub encodes the request, sends it, waits, and decodes the reply.
+
+  **Four kinds of calls**
+
+  | Kind | Shape | Example |
+  | --- | --- | --- |
+  | Unary | 1 request, 1 response | Get one user |
+  | Server streaming | 1 request, many responses | Live stock prices |
+  | Client streaming | Many requests, 1 response | Upload 100 sensor readings, get the average |
+  | Bidirectional streaming | Many both ways | Live chat or telemetry |
+
+  **The context is the control panel of one call.** A Python server function gets two things.
+
+  ```python
+  def GetUser(request, context):
+      if not context.is_active():          # the client gave up or cancelled
+          return UserResponse()
+      if request.user_id not in USERS:
+          context.abort(grpc.StatusCode.NOT_FOUND, "user not found")
+      return UserResponse(name=USERS[request.user_id], age=24)
+  ```
+
+  - `request` is **what** the client asked for.
+  - `context` is **about** this call. `context.time_remaining()` shows how long the client will still wait, from its **deadline**. `context.is_active()` shows if it cancelled. `context.abort()` ends the call with a status code. `context.invocation_metadata()` reads extra labels such as a token or a trace id.
+
+  In a restaurant, the request is "one burger". The context is the ticket around it, how long you will wait, whether you walked out, and notes for the kitchen.
+
+  **REST or gRPC?** Neither wins everywhere. REST with JSON suits public APIs, browsers and humans reading the data. gRPC suits fast, typed calls between your own services, and streaming. Browsers need gRPC-Web or a REST gateway. Lesson 1.6 goes deeper.
+
+  ### What to keep in mind for any API design
+
+  The **Design checklist** section near the end of this page lists every point. In short, paths, methods, versioning, sign in and access checks, paging, filters, status codes, errors, idempotency, validation, rate limits, caching and docs.
+
   ### Pagination, done right
 
   **Offset paging**, `?page=500`, makes the database skip 10 thousand rows, and it repeats or skips items when new ones arrive. **Cursor paging**, `?after=msg_9812`, says "give me the 20 after this one". It stays fast and stable, so feeds and chats use it.
@@ -80,6 +202,14 @@ diagrams:
     title: A retry with an idempotency key
     nodes: [["Phone sends pay, key abc", "box"], ["Server pays and saves key abc", "def"], ["Network drops the answer", "atk"], ["Phone retries with key abc", "box"], ["Server sees abc and returns the saved result", "def"]]
     caption: The customer pays exactly once even though the request arrived twice.
+  - type: flow
+    title: The parts of one API call
+    nodes: [["GET", "box", "method, the verb"], ["/v1", "def", "version"], ["/posts/42/comments", "raised", "resources, nouns"], ["?limit=20", "box", "page size"], ["&after=c_981", "def", "cursor"]]
+    caption: Every REST call is built from these parts. Learn the parts and you can write any endpoint.
+  - type: flow
+    title: One gRPC call
+    nodes: [["Client code", "box", "stub.GetUser(123)"], ["Stub", "def", "encodes Protobuf"], ["HTTP/2", "raised", "binary, one connection"], ["Server function", "def", "request and context"], ["Reply", "box", "decoded object"]]
+    caption: The stub and the .proto file hide the network, so a remote call looks like a local one.
 
 life:
   - ["A food app shows the same restaurant twice", "The list used `?page=2`. Between page 1 and page 2, a new restaurant was added at the top, which pushed one item down onto page 2 again. Switching to a cursor, `?after=rest_881`, fixed it."]
@@ -126,6 +256,44 @@ quiz:
       - ["A mobile app whose screens each need different fields", "GraphQL"]
     opts: ["REST", "gRPC", "WebSocket", "GraphQL"]
     why: Match the style to who calls it and how data flows. Simple and public, REST. Internal and fast, gRPC. Two way live, WebSocket. Flexible reads, GraphQL.
+  - type: sort
+    q: Is each URL using offset or cursor paging?
+    rows:
+      - ["`/orders?page=7&per_page=50`", "Offset"]
+      - ["`/orders?after=ord_8812&limit=50`", "Cursor"]
+      - ["`/orders?offset=300&limit=50`", "Offset"]
+      - ["`/orders?pageToken=CgdvcmRfODgxMg`", "Cursor"]
+    opts: ["Offset", "Cursor"]
+    why: A number that counts pages or rows to skip is offset. An id or token that points at an item is a cursor.
+  - q: Which status code fits each case best? A new comment was created.
+    opts: ["201 Created", "200 OK", "204 No Content"]
+    a: 0
+    why: 201 says something new now exists. Return its id or location too.
+  - type: fill
+    q: In gRPC, the generated client object that hides the network is called the ____.
+    a: ["stub"]
+    why: You call the stub like a local function, and it encodes, sends and decodes for you.
+  - type: sort
+    q: Match each gRPC call kind to its use.
+    rows:
+      - ["Get one user by id", "Unary"]
+      - ["Send live price updates after one request", "Server streaming"]
+      - ["Upload many sensor readings, get one summary", "Client streaming"]
+      - ["Live chat both ways", "Bidirectional streaming"]
+    opts: ["Unary", "Server streaming", "Client streaming", "Bidirectional streaming"]
+    why: Count how many messages go each way.
+  - q: In `def GetUser(request, context)`, what does `context` hold?
+    opts: ["Facts and controls about this one call, such as the deadline, cancel state and metadata", "The user's profile data", "The database connection"]
+    a: 0
+    why: The request is what was asked. The context is about the call itself.
+  - q: Spot the problem in this API. `GET /deleteUser?id=5`
+    opts: ["A verb in the path and a GET that changes data. Use DELETE /users/5", "The id should be a word", "Nothing is wrong"]
+    a: 0
+    why: GET must never change data. Crawlers and prefetching can trigger it by accident.
+  - q: A request has no valid token. What should the API return?
+    opts: ["401 Unauthorized", "403 Forbidden", "404 Not Found"]
+    a: 0
+    why: 401 means we do not know who you are. 403 means we know you, and you may not do this.
 
 interview:
   - q: Design the REST API for a simple blog with posts and comments.
@@ -136,6 +304,16 @@ interview:
       - ["Status codes like 201, 404 and 403", [201, 404, 403, 400, status]]
       - ["Authentication and versioning", [auth, token, version, v1]]
     a: |
+      Start from the REST picture, then apply it to posts and comments.
+
+      | Call | Meaning |
+      | --- | --- |
+      | `GET /orders` | List my orders |
+      | `GET /orders/17` | Show order 17 |
+      | `POST /orders` | Create an order |
+      | `PATCH /orders/17` | Change part of order 17 |
+      | `DELETE /orders/17` | Cancel order 17 |
+
       - `GET /v1/posts?limit=20&after=...` lists posts with a cursor.
       - `POST /v1/posts` creates a post and returns `201` with its id.
       - `GET /v1/posts/{id}` returns one post or `404`.
@@ -153,6 +331,35 @@ interview:
     a: |
       The client creates a unique key, like a UUID, for each intended order and sends it in a header. The server saves the key with the result in the same transaction that creates the order, with a unique rule on the key. If the same key comes again, the server returns the saved result. If two copies arrive at the same moment, the unique rule lets only one win. Keys are kept for a day or so, then cleaned up.
     fb: Mention the race between two retries that land together. A unique constraint or lock is what makes the idea actually safe.
+  - q: Look at `GET /v1/feed?page=40`. Is this cursor or offset paging, what goes wrong on a busy feed, and how would you change it?
+    keys:
+      - ["It is offset paging, a page number", [offset, page number]]
+      - ["Deep pages are slow because the database skips rows", [skip, slow, scan, deep]]
+      - ["New items push others down, so items repeat or are missed", [repeat, duplicate, miss, shift, new items]]
+      - ["Switch to a cursor such as after or a token, return next_cursor", [cursor, after, token, next_cursor, keyset]]
+    a: |
+      It is offset paging, because `page=40` is a number that counts pages to skip. On a busy feed it has two problems. The database must skip all earlier rows, so deep pages get slow. And when new posts arrive at the top, older ones shift down, so the user sees some posts twice and misses others. I would change it to cursor paging, `GET /v1/feed?limit=20&after=post_981`, where `after` is the id or an opaque token for the last post seen. The query becomes "the 20 posts older than this one", which uses an index and stays stable. The reply returns `next_cursor` and `has_more`.
+    fb: Explaining both the speed problem and the repeat problem, then giving the new URL, is a complete answer.
+  - q: Explain gRPC to someone new, and say when you would pick it over REST.
+    keys:
+      - ["Calling a function on another computer, remote procedure call", [remote procedure, function, call, rpc]]
+      - ["A shared .proto contract that defines methods and messages", [proto, contract, schema, message]]
+      - ["Protobuf binary over HTTP/2, generated code and stubs", [protobuf, binary, http/2, generat, stub]]
+      - ["Streaming kinds", [stream, unary, bidirectional]]
+      - ["Pick it for internal service calls, REST for public and browser APIs", [internal, between services, public, browser, rest]]
+    a: |
+      gRPC lets one program call a function on another computer as if it were local. Both sides share a `.proto` file that lists the methods and the exact shape of each message. Tools generate client stubs and server code from it in many languages. Messages are encoded with Protobuf, a compact binary format, and sent over HTTP/2, which also allows streaming in one or both directions. I would pick gRPC for calls between our own backend services, where speed, strict types and streaming matter. For a public API, or one that browsers call directly, I would pick REST with JSON, since everyone can read and call it easily.
+    fb: Naming the contract, the binary format and the right place to use it covers what interviewers look for.
+  - q: Walk through what your API does with one incoming request before it touches any data.
+    keys:
+      - ["Authenticate, 401 if no valid identity", [authenticat, identity, token, 401]]
+      - ["Authorize the exact object, 403 or 404", [authoriz, object, permission, 403]]
+      - ["Validate input and size, 400 or 413", [validat, schema, size, 400, 413]]
+      - ["Rate limit, 429", [rate limit, 429, throttl]]
+      - ["Return only the fields the caller needs, no internal errors", [minimal, fields, leak, stack trace, safe]]
+    a: |
+      First it authenticates the caller from the token and rejects with `401` if there is no valid identity. Then it authorizes access to the exact object, for example this order belongs to this user, and rejects with `403`, or `404` to hide that the object exists. Then it validates the input against a schema and size limits, `400` or `413`. Then it checks rate limits for this user or key, `429` with `Retry-After`. Only then does it run the business logic. The reply holds only the fields the caller needs, and errors never show stack traces or internal details. Every step is logged with a request id.
+    fb: The order matters. Cheap checks first, and object level authorization is the step most real breaches skip.
 
 desk:
   title: Fix the leaky API
@@ -184,12 +391,32 @@ desk:
         - type: open
           q: How would you rename `/bookWalk` without breaking the old app in the store?
           a: "Add `POST /v2/walks` as the new call and keep `/bookWalk` working, pointing it at the same code. Track how many calls still hit the old path, and remove it only when almost nobody uses it, months later."
+    - title: Round 3. Read the URLs
+      items:
+        - type: sort
+          q: PetPal's partner API has these list calls. Which paging does each use?
+          rows:
+            - ["`/v1/walkers?page=12`", "Offset"]
+            - ["`/v1/walks?after=walk_5531&limit=25`", "Cursor"]
+            - ["`/v1/reviews?offset=500&limit=50`", "Offset"]
+            - ["`/v1/messages?cursor=d2Fsa181NTMx`", "Cursor"]
+          opts: ["Offset", "Cursor"]
+          why: Counting to skip is offset. Pointing at an item is a cursor.
+        - q: Which of these lists most needs cursor paging?
+          opts: ["The live chat messages list, which changes every second", "The list of 12 cities PetPal serves", "The list of walk sizes"]
+          a: 0
+          why: Fast changing, long lists repeat or skip items with offsets.
+        - type: open
+          q: Write the endpoints for walkers, walks and reviews on a walk, with versioning and paging.
+          a: "`GET /v1/walkers?limit=20&after=...`, `GET /v1/walkers/{id}`, `POST /v1/walks` with an `Idempotency-Key` header, `GET /v1/walks/{id}`, `POST /v1/walks/{id}/cancel`, `GET /v1/walks/{id}/reviews?limit=20&after=...` and `POST /v1/walks/{id}/reviews`. All need a bearer token, and only the owner or the walker may read a walk."
   card: |
     - Nouns in paths, verbs in methods.
     - Honest status codes.
     - Cursor paging for anything that changes.
     - Idempotency keys for anything that costs money.
     - Add fields, never rename.
+    - Offset counts, a cursor points.
+    - gRPC, a shared .proto menu, a stub and a context per call.
 
 refs:
   - "Microsoft. [Web API design best practices](https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design)."
@@ -205,3 +432,19 @@ security: |
   - **Rate limit** to slow scraping and password guessing.
   - **Do not leak** internal errors, stack traces or extra fields.
   - Keep an **inventory** of every API, including old versions. Forgotten APIs are a common way in.
+
+  The diagram shows the order of checks for every request. Each check can stop it early with its own status code.
+
+security_diagrams:
+  - type: flow
+    title: The checks every API request passes
+    lanes:
+      - label: Who are you, and may you touch this?
+        labelkind: def
+        nodes: [["Incoming request", "box"], ["Authenticate", "def", "401 if no valid identity"], ["Authorize this object", "def", "403, or 404 to hide it"]]
+        edges: ["", ""]
+      - label: Is the request safe to run?
+        labelkind: def
+        nodes: [["Validate input and size", "def", "400 or 413 if not"], ["Check rate limits", "def", "429 if over"], ["Process", "raised"], ["Minimal safe reply", "box", "no extra fields"]]
+        edges: ["", "", ""]
+    caption: Reject as early as you can. Cheap checks first, and the reply never shows more than the caller needs.

@@ -1,0 +1,432 @@
+# Design checklists. Each page shows the lists named for it in "pages".
+# Design pages with no entry get "system-design" automatically.
+
+lists:
+  system-design:
+    t: System design checklist
+    intro: Go through these in order in any design task or interview. You do not need every detail. You need to show you thought about each one.
+    items:
+      - ["Clarify the ask", "Who uses it, the main features, and what is out of scope. Say it out loud."]
+      - ["Non functional needs", "Users, requests per second, data size, latency target, availability target."]
+      - ["Rough math", "Reads and writes per second, storage per year, bandwidth. Round numbers are fine."]
+      - ["The API", "The main calls, their methods and paths, what they take and return."]
+      - ["The data model", "The main tables or documents, their keys, and which database fits the access pattern."]
+      - ["The big picture", "Clients, load balancer, services, caches, queues, databases. Draw the boxes and arrows."]
+      - ["Deep dive", "Pick the hardest one or two parts and go deep, such as the feed, the counter or the search."]
+      - ["Scale and bottlenecks", "What breaks first at 10 times the load, and how you fix it."]
+      - ["Failure", "What happens when a server, a zone or a dependency dies. Retries, timeouts, idempotency."]
+      - ["Security and abuse", "Who can do what, rate limits, encryption, secrets, abuse cases."]
+      - ["Observability", "Metrics, logs, traces and the alerts you would set."]
+      - ["Trade offs", "Name what you gave up for each big choice, and what you would do with more time."]
+
+  rest-api:
+    t: REST API checklist
+    intro: Use this for any "design the API" question. You do not need to remember real URLs. Build them from these rules.
+    items:
+      - ["Resources as plural nouns", "`/posts`, `/posts/{id}`, `/posts/{id}/comments`. Nest one level at most."]
+      - ["Methods as verbs", "`GET` reads, `POST` creates, `PUT` replaces, `PATCH` changes part, `DELETE` removes."]
+      - ["Version", "Put it in the path, `/v1/...`, or in a header. Add fields freely, never rename or remove."]
+      - ["Authentication", "Who is calling. A bearer token or session for users, keys or mutual TLS for servers."]
+      - ["Authorization per object", "Can this caller touch this exact post? Check on every call, not only per endpoint."]
+      - ["Paging for every list", "`?limit=20&after=...` with a cursor for feeds. Return `next_cursor` and a `has_more` flag."]
+      - ["Filter and sort", "`?status=open&sort=-created_at`. Allow only the fields you have indexes for."]
+      - ["Status codes", "`200` ok, `201` created, `204` no content, `400` bad input, `401` not signed in, `403` not allowed, `404` missing, `409` clash, `429` too many, `500` our fault."]
+      - ["Errors in one shape", "The same JSON error body everywhere, with a code, a message and a request id."]
+      - ["Idempotency", "An `Idempotency-Key` header on `POST` calls that create or pay."]
+      - ["Validation and limits", "Check types, sizes and ranges. Limit body size and page size."]
+      - ["Rate limits", "Per user or key. Return `429` with a `Retry-After` header."]
+      - ["Caching", "`ETag` and `Cache-Control` on reads that do not change often."]
+      - ["Docs and contract", "An OpenAPI file, examples, and a plan to deprecate old versions."]
+
+  graphql:
+    t: GraphQL checklist
+    items:
+      - ["Schema first", "Types and fields named for the product, not for the database tables."]
+      - ["Pagination", "Connections with cursors, `first` and `after`, on every list field."]
+      - ["N plus 1 queries", "Batch lookups with a DataLoader so one query does not become hundreds."]
+      - ["Query cost limits", "Limit depth, complexity and page size so one query cannot overload the server."]
+      - ["Authorization in resolvers", "Check access on each object and field, not only on the endpoint."]
+      - ["Persisted queries", "Allow only known queries from your own apps where you can."]
+      - ["Errors", "Use the errors list with codes. Do not leak internal messages."]
+      - ["Evolve without versions", "Add fields, mark old ones `@deprecated`, remove them when no client uses them."]
+      - ["Introspection", "Turn it off or restrict it in production for private APIs."]
+
+  grpc:
+    t: gRPC checklist
+    items:
+      - ["The .proto contract", "Services, methods and messages in one file, reviewed like code."]
+      - ["Field numbers", "Never reuse or change a field number. Mark removed ones `reserved`."]
+      - ["Call type", "Unary, server streaming, client streaming or two way streaming. Pick the simplest that fits."]
+      - ["Deadlines", "Every call sets a deadline. Servers check it and stop work that nobody waits for."]
+      - ["Status codes", "`NOT_FOUND`, `INVALID_ARGUMENT`, `PERMISSION_DENIED`, `UNAVAILABLE` and the rest, used honestly."]
+      - ["Retries", "Retry only `UNAVAILABLE` and similar, with backoff, and only for idempotent calls."]
+      - ["Security", "TLS everywhere, mutual TLS or tokens in metadata between services."]
+      - ["Load balancing", "Long lived HTTP/2 connections need client side or layer 7 balancing."]
+      - ["Browsers", "Browsers need gRPC-Web or a REST gateway in front."]
+
+  realtime:
+    t: Real time and webhooks checklist
+    items:
+      - ["Pick the transport", "Polling, long polling, server sent events or WebSocket, by who talks and how often."]
+      - ["Authenticate the connection", "Check a token when the connection opens, and again when it expires."]
+      - ["Heartbeats", "Ping on a timer so dead connections are found and closed."]
+      - ["Reconnect and resume", "Clients reconnect with backoff and send the last event id so nothing is missed."]
+      - ["Fan out", "A pub sub layer so a message reaches users on other servers."]
+      - ["Order and duplicates", "Sequence numbers per chat or channel, and clients ignore repeats."]
+      - ["Backpressure", "Drop, merge or slow down when a client cannot keep up."]
+      - ["Webhooks", "Sign each webhook, verify it, reply fast, process on a queue, and retry with backoff."]
+
+  money:
+    t: Money and payments checklist
+    items:
+      - ["Idempotency keys", "Every call that moves money can be retried safely."]
+      - ["Money as integers", "Store paise or cents as whole numbers with a currency code. Never floats."]
+      - ["Double entry ledger", "Every movement is a debit and a credit that sum to zero. Never edit, only add."]
+      - ["States", "Pending, succeeded, failed, refunded. Plan for the pending state that lasts."]
+      - ["Webhooks and polling", "Trust signed webhooks, and poll for status when one is missed."]
+      - ["Reconciliation", "Match your records with the bank and the gateway every day."]
+      - ["PCI scope", "Never store card numbers. Use the gateway's tokens and hosted fields."]
+      - ["Fraud and limits", "Velocity limits, risk checks and manual review for unusual cases."]
+      - ["Audit", "Who did what, when, kept for as long as the law needs."]
+
+  estimation:
+    t: Estimation checklist
+    items:
+      - ["Users", "Daily active users and what share are active at the peak."]
+      - ["Requests per second", "Average, then peak, often 2 to 10 times the average."]
+      - ["Read and write mix", "Most products read far more than they write."]
+      - ["Storage", "Size of one record times records per day times days kept, plus copies."]
+      - ["Bandwidth", "Requests per second times response size."]
+      - ["Memory for cache", "The hot 20 percent of data often serves 80 percent of reads."]
+      - ["Round and state", "Round numbers, say your assumptions, and check the result makes sense."]
+
+  scaling:
+    t: Scaling checklist
+    items:
+      - ["Stateless servers", "Keep sessions in a shared store so any server can answer."]
+      - ["Load balancer", "Health checks, at least two zones, and TLS at the edge."]
+      - ["Auto scaling", "Scale on a metric that tracks load, with a minimum that survives a zone loss."]
+      - ["Cache and CDN", "Take reads off the servers and database."]
+      - ["Database", "Read replicas first, then partitioning when writes outgrow one machine."]
+      - ["Async work", "Move slow tasks to queues and workers."]
+      - ["Limits", "Timeouts, connection pools and rate limits so one spike does not take everything down."]
+
+  database:
+    t: Database checklist
+    items:
+      - ["Access patterns first", "List the queries before you choose a database or design tables."]
+      - ["Keys and indexes", "Primary keys, and indexes for each common filter and sort."]
+      - ["Transactions", "Which changes must happen together, and at what isolation level."]
+      - ["Consistency", "Where stale reads are fine and where they are not."]
+      - ["Growth", "Rows per day, total size in a year, and when one machine is not enough."]
+      - ["Replicas and failover", "A standby in another zone, and read replicas if reads are heavy."]
+      - ["Backups", "Automatic backups, point in time recovery, and a tested restore."]
+      - ["Migrations", "Change schema in steps that old and new code can both handle."]
+      - ["Connections", "A connection pool, with limits per service."]
+      - ["Security", "Encryption, least privilege accounts, no public access."]
+
+  caching:
+    t: Caching checklist
+    items:
+      - ["What to cache", "Hot, read heavy data that can be a little stale."]
+      - ["Where", "Browser, CDN, app memory or a shared cache like Redis."]
+      - ["Pattern", "Cache aside, read through or write through."]
+      - ["Expiry", "A TTL on every key, with a little random jitter."]
+      - ["Invalidation", "Delete or update the key when the data changes."]
+      - ["Stampede", "Lock or early refresh so a popular key does not hit the database a thousand times."]
+      - ["Size and eviction", "How much memory, and LRU or LFU when it fills."]
+      - ["Private data", "Never cache one user's data where another user can read it."]
+
+  distributed:
+    t: Distributed systems checklist
+    items:
+      - ["Consistency need", "Strong, read your writes, or eventual, per feature."]
+      - ["Clocks", "Do not trust wall clocks for order. Use sequence numbers or logical clocks."]
+      - ["Unique ids", "Ids that sort by time and do not clash across servers."]
+      - ["Locks and leases", "Locks expire, and fencing tokens stop old holders."]
+      - ["Consensus", "Use a proven system such as etcd or ZooKeeper. Do not write your own."]
+      - ["Partial failure", "Any call can time out with no answer. Design for it."]
+
+  queues:
+    t: Queues and streams checklist
+    items:
+      - ["Queue or log", "A queue for jobs done once, a log like Kafka for events many readers replay."]
+      - ["Delivery", "At least once is normal, so consumers must be idempotent."]
+      - ["Ordering", "Only within a partition or group. Pick the key that needs order."]
+      - ["Retries and dead letters", "Retry with backoff, then park bad messages in a dead letter queue."]
+      - ["Backlog", "Alert on queue age and lag, not just length."]
+      - ["Schema", "Versioned message formats that old and new consumers can read."]
+      - ["Retention", "How long messages are kept, and replay plans."]
+
+  rate-limit:
+    t: Rate limiting checklist
+    items:
+      - ["Key", "Per user, per API key, per IP, or per tenant."]
+      - ["Algorithm", "Token bucket for bursts, sliding window for smooth limits."]
+      - ["Where", "At the edge or gateway first, in the service for business limits."]
+      - ["Shared state", "A fast shared store such as Redis when there are many servers."]
+      - ["Response", "`429` with `Retry-After`, and clear limits in the docs."]
+      - ["Fail open or closed", "Decide what happens when the limiter itself is down."]
+
+  reliability:
+    t: Reliability checklist
+    items:
+      - ["Targets", "SLOs, RPO and RTO agreed with the business."]
+      - ["Redundancy", "At least two of everything across zones. Regions for higher tiers."]
+      - ["Timeouts and retries", "Every call has a timeout. Retries use backoff and jitter."]
+      - ["Circuit breakers", "Stop calling a dependency that keeps failing."]
+      - ["Graceful degradation", "Turn off extras and keep the core working."]
+      - ["Backups and drills", "Tested restores and failover drills on a schedule."]
+      - ["Safe deploys", "Canary or blue green, with automatic rollback."]
+
+  observability:
+    t: Observability checklist
+    items:
+      - ["Golden signals", "Latency, traffic, errors and saturation for each service."]
+      - ["SLOs and alerts", "Alert on user pain and error budget burn, not on CPU."]
+      - ["Logs", "Structured, with a request id, and no secrets or personal data."]
+      - ["Traces", "Follow one request across services."]
+      - ["Audit trail", "Who changed what, kept somewhere admins cannot erase."]
+      - ["Dashboards and runbooks", "One page per service, and what to do for each alert."]
+
+  secure-design:
+    t: Secure design checklist
+    items:
+      - ["Assets and threats", "What is worth stealing or breaking, and who would try. Use STRIDE."]
+      - ["Trust boundaries", "Where data crosses from less trusted to more trusted parts."]
+      - ["Identity", "Strong sign in, MFA, short lived tokens, no shared accounts."]
+      - ["Authorization", "Least privilege, checked on every object."]
+      - ["Input", "Validate everything that crosses a boundary."]
+      - ["Data protection", "Encrypt in transit and at rest, classify data, keep only what you need."]
+      - ["Secrets", "In a secrets manager, rotated, never in code."]
+      - ["Logging and detection", "Security events logged and alerted."]
+      - ["Supply chain", "Pinned, scanned dependencies and signed builds."]
+      - ["Incident plan", "Who does what when something goes wrong."]
+
+  services:
+    t: Services checklist
+    items:
+      - ["Boundaries", "Split by business area, each service owns its data."]
+      - ["Contracts", "Versioned APIs or events between services."]
+      - ["Discovery", "How services find each other, DNS or a registry."]
+      - ["Calls", "Timeouts, retries and circuit breakers on every remote call."]
+      - ["Data consistency", "Sagas or outbox events instead of shared transactions."]
+      - ["Ownership", "Each service has one team on call for it."]
+
+  ai-app:
+    t: AI and LLM app checklist
+    items:
+      - ["Task and success", "What the model must do and how you will measure it with evals."]
+      - ["Model gateway", "Keys, routing, budgets, fallbacks and logging in one place."]
+      - ["Context", "Retrieval with permission checks, and limits on prompt size."]
+      - ["Untrusted input", "Treat user text, documents and web pages as untrusted. Expect prompt injection."]
+      - ["Output checks", "Validate structure, filter unsafe content, and never run output as code without a sandbox."]
+      - ["Tools and agency", "Least privilege tools, approvals for risky actions, limits on steps and cost."]
+      - ["Privacy", "What data goes to which provider, retention, and redaction."]
+      - ["Governance", "Owner, risk rating, inventory entry and an off switch."]
+
+  cloud-account:
+    t: Cloud account and landing zone checklist
+    items:
+      - ["Root user", "MFA, no access keys, locked away."]
+      - ["Accounts", "Separate accounts per team and environment inside an organization."]
+      - ["Sign in", "IAM Identity Center with MFA. No IAM users for people."]
+      - ["Guardrails", "SCPs for allowed regions and to protect logging and security tools."]
+      - ["Logging", "Organization CloudTrail to a locked Log Archive account."]
+      - ["Detection", "GuardDuty, Security Hub and Config in all accounts and regions."]
+      - ["Cost", "Budgets and alerts from day one, and required tags."]
+
+  iam:
+    t: IAM and keys checklist
+    items:
+      - ["Roles, not keys", "Roles for apps and CI. No long term access keys."]
+      - ["Least privilege", "Named actions and resources. No `*` on both."]
+      - ["Conditions", "Limit by organization, VPC endpoint, IP or tags where it helps."]
+      - ["Boundaries and SCPs", "Upper limits that no policy can exceed."]
+      - ["Risky permissions", "Watch `iam:PassRole` and any policy editing rights."]
+      - ["KMS key policies", "Separate key admins from key users. Log every use."]
+      - ["Review", "Access Analyzer for outside sharing and unused access."]
+
+  vpc:
+    t: VPC and network checklist
+    items:
+      - ["Address plan", "Non overlapping ranges, room to grow, one plan for all VPCs."]
+      - ["Subnets", "Public, private and data subnets in at least two zones."]
+      - ["Security groups", "Each tier allows only the tier in front of it."]
+      - ["Egress", "NAT gateways per zone, or a central inspected egress path."]
+      - ["Endpoints", "Gateway endpoints for S3 and DynamoDB, interface endpoints for other services."]
+      - ["Edge", "CloudFront, WAF and Shield in front of public apps."]
+      - ["Hybrid links", "Two connections or a VPN backup for on premises."]
+      - ["Flow logs", "Turned on and sent to the log account."]
+
+  cloud-data:
+    t: Cloud storage and database checklist
+    items:
+      - ["Right store", "S3 for files, RDS or Aurora for SQL, DynamoDB for key value at scale."]
+      - ["Private by default", "Block Public Access on, no public database endpoints."]
+      - ["Encryption", "KMS keys at rest, TLS in transit."]
+      - ["Multi AZ", "Standby or replicas in another zone."]
+      - ["Backups", "Point in time recovery, copies in another account and region."]
+      - ["Lifecycle", "Move old objects to cheaper classes and delete what you no longer need."]
+      - ["Access", "Roles with least privilege, and presigned URLs for user uploads."]
+
+  serverless:
+    t: Serverless checklist
+    items:
+      - ["Function role", "One role per function with only what it needs."]
+      - ["Timeouts and memory", "Set both. Long jobs go to Step Functions or containers."]
+      - ["Retries and DLQs", "Know how each trigger retries, and catch failures in a dead letter queue."]
+      - ["Idempotent handlers", "Events can arrive twice."]
+      - ["Concurrency", "Reserved or maximum concurrency so a spike does not drown the database."]
+      - ["Cold starts", "Measure them. Use provisioned concurrency only where latency matters."]
+      - ["Secrets", "From Secrets Manager or Parameter Store, not in plain variables."]
+
+  containers:
+    t: Containers checklist
+    items:
+      - ["Small, pinned images", "Minimal base images and fixed tags or digests."]
+      - ["Scanning", "Scan images in the pipeline and in the registry."]
+      - ["Non root", "Run as a normal user with a read only file system where possible."]
+      - ["Resources", "CPU and memory requests and limits."]
+      - ["Health checks", "Liveness and readiness so bad copies are replaced."]
+      - ["Secrets", "Injected at run time from a secrets store."]
+      - ["Network", "Only the ports and paths each service needs."]
+      - ["Rollouts", "Rolling or canary deploys with automatic rollback."]
+
+  cloud-dr:
+    t: Backup and disaster recovery checklist
+    items:
+      - ["Targets", "RPO and RTO per app, set by the business."]
+      - ["Strategy", "Backup and restore, pilot light, warm standby or active active."]
+      - ["Isolation", "Backups in another account and region, with vault lock."]
+      - ["Dependencies", "Every dependency in the critical path exists in the recovery region."]
+      - ["Runbook", "Written steps, owners and the switch to fail over."]
+      - ["Drills", "Restore tests and failover drills on a schedule, with measured times."]
+
+  cost:
+    t: Cost checklist
+    items:
+      - ["Tags and owners", "Every resource has a team, environment and app tag."]
+      - ["Budgets and alerts", "Per account and team, plus anomaly detection."]
+      - ["Right size", "Match size to real use before committing."]
+      - ["Pricing model", "Savings Plans for steady load, Spot for interruptible work."]
+      - ["Storage classes", "Lifecycle rules and log retention."]
+      - ["Data transfer", "Endpoints instead of NAT for AWS services, CloudFront for users."]
+      - ["Unit cost", "Track cost per order or per user, not only the total."]
+
+  cloud-security:
+    t: Cloud security operations checklist
+    items:
+      - ["Detection everywhere", "GuardDuty and Security Hub in every account and region."]
+      - ["Owners and deadlines", "Every finding routed to a team with a time to fix."]
+      - ["Guardrails for repeats", "An SCP, Config rule or pipeline check for each repeat finding."]
+      - ["Protect the evidence", "CloudTrail in a separate locked account."]
+      - ["Playbooks", "Leaked key, compromised instance, public bucket. Written and practised."]
+      - ["Test detections", "Simulate attacks in a lab account and check alerts fire."]
+
+  cicd:
+    t: Build and deploy checklist
+    items:
+      - ["Everything as code", "Infrastructure, pipelines and policies in Git with reviews."]
+      - ["No long term keys", "OIDC from CI to the cloud with narrow roles."]
+      - ["Checks", "Tests, linting, secret scanning and IaC scanning on every change."]
+      - ["Plan before apply", "Review the Terraform plan before it changes anything."]
+      - ["State", "Remote state with locking and encryption."]
+      - ["Deploys", "Small, frequent, with canary or blue green and fast rollback."]
+      - ["Drift", "Detect changes made by hand and bring them back to code."]
+
+  cloud-tier:
+    t: Tier design checklist
+    items:
+      - ["Tier and targets", "Availability, RPO and RTO from a business impact analysis."]
+      - ["Failure domains", "Instance, zone, region. Name what contains each one."]
+      - ["Capacity", "Enough spare to lose a zone without scaling during the crisis."]
+      - ["Data", "Replication, backups and where each copy lives."]
+      - ["Dependencies", "Each one is at least the same tier, or has a safe fallback."]
+      - ["Security by data class", "Protection follows the data, whatever the tier."]
+      - ["Tested recovery", "Drills that prove the targets."]
+
+pages:
+  learn/l02: [rest-api, grpc]
+  learn/api-rest: [rest-api]
+  learn/api-graphql: [graphql]
+  learn/api-grpc: [grpc]
+  learn/api-realtime: [realtime]
+  learn/idem: [money]
+  learn/l03: [estimation]
+  learn/l04: [scaling]
+  learn/l05: [scaling]
+  learn/l06: [database]
+  learn/l07: [database]
+  learn/l08: [database]
+  learn/l09: [database]
+  learn/tx: [database]
+  learn/pool: [database]
+  learn/search: [database]
+  learn/l10: [caching]
+  learn/l11: [caching]
+  learn/l12: [distributed]
+  learn/l15: [distributed]
+  learn/l16: [distributed]
+  learn/locks: [distributed]
+  learn/l13: [queues]
+  learn/kafka: [queues]
+  learn/l22: [queues]
+  learn/l14: [rate-limit]
+  learn/l17: [reliability]
+  learn/l21: [reliability, cloud-dr]
+  learn/l18: [observability]
+  learn/l19: [secure-design]
+  learn/s04: [secure-design]
+  learn/s05: [secure-design]
+  learn/s06: [secure-design]
+  learn/l20: [services]
+  learn/discovery: [services]
+  learn/pay-gateway: [money]
+  learn/pay-ledger: [money]
+  learn/pay-upi: [money]
+  learn/pay-saga: [money, services]
+  learn/pay-recon: [money]
+  learn/pay-offline: [money]
+  learn/pay-fraud: [money]
+  learn/ai-ml: [ai-app]
+  learn/ai-serving: [ai-app]
+  learn/ai-rag: [ai-app]
+  learn/ai-agents: [ai-app]
+  learn/ai-evals: [ai-app]
+  learn/ai-threats: [ai-app]
+  learn/ai-agentsec: [ai-app]
+  infra/i04: [cicd]
+  infra/i06: [containers]
+  infra/i07: [containers]
+  infra/i08: [containers]
+  infra/i09: [containers]
+  infra/i10: [cloud-account, iam]
+  infra/i11: [vpc, cloud-data]
+  infra/i12: [serverless]
+  infra/i13: [cicd]
+  infra/i14: [cicd]
+  cloud/cl-start: [cloud-account]
+  cloud/cl-org: [cloud-account]
+  cloud/cl-gov: [cloud-account]
+  cloud/cl-iam: [iam]
+  cloud/cl-kms: [iam]
+  cloud/cl-vpc: [vpc]
+  cloud/cl-hybrid: [vpc]
+  cloud/cl-edge: [vpc]
+  cloud/cl-compute: [scaling]
+  cloud/cl-storage: [cloud-data]
+  cloud/cl-db: [cloud-data, database]
+  cloud/cl-serverless: [serverless]
+  cloud/cl-containers: [containers]
+  cloud/cl-observe: [observability]
+  cloud/cl-dr: [cloud-dr]
+  cloud/cl-cost: [cost]
+  cloud/cl-posture: [cloud-security]
+  cloud/cl-attack: [cloud-security]
+  cloud/cl-exam: [system-design]
+  cloud/ct0: [cloud-account, cloud-tier]
+  cloud/ct1: [cloud-tier, money, system-design]
+  cloud/ct2: [cloud-tier, system-design]
+  cloud/ct3: [cloud-tier, system-design]
+  cloud/ct4: [cloud-tier, system-design]

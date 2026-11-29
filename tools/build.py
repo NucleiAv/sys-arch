@@ -21,7 +21,7 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-V = "20261127f"
+V = "20261129b"
 E = lambda s: html.escape(str(s), quote=True)
 
 
@@ -109,7 +109,15 @@ def wrap(label, width_px, size=13):
     lines = []
     for part in str(label).split("|"):
         cur = ""
+        words = []
         for w in part.split():
+            while len(w) > per:
+                cut = max(w.rfind(c, 1, per) for c in "/.(_-")
+                cut = cut if cut > 0 else per
+                words.append(w[:cut])
+                w = w[cut:]
+            words.append(w)
+        for w in words:
             if len(cur) + len(w) + (1 if cur else 0) <= per:
                 cur = (cur + " " + w).strip()
             else:
@@ -349,6 +357,7 @@ HEAD = """<!doctype html>
 """
 TAIL = """<footer id="foot"></footer>
 <script src="{r}assets/js/site.js?v={v}"></script>
+<script src="{r}assets/js/sketch.js?v={v}"></script>
 <script src="{r}assets/js/learn.js?v={v}"></script>
 <script src="{r}assets/js/scene.js?v={v}"></script>{extra}
 </body>
@@ -411,7 +420,7 @@ def side_group(num, title, href, cur, items, done=None):
 # ---------------------------------------------------------------- tracks
 LESSON_PARTS = [("idea", "The idea in one minute", "idea"), ("watch", "Watch it, step by step", "scenes"), ("words", "Words you need", "terms"),
                 ("how", "How it works", "how"), ("life", "Real life scenarios", "life"), ("trade", "Trade-offs", "tradeoffs"),
-                ("mistakes", "Common mistakes", "mistakes"), ("security", "Security lens", "security"), ("quiz", "Practice. Check yourself", "quiz"), ("interview", "Practice. Interview questions", "interview"),
+                ("mistakes", "Common mistakes", "mistakes"), ("security", "Security lens", "security"), ("checklist", "Design checklist", "checklist"), ("quiz", "Practice. Check yourself", "quiz"), ("interview", "Practice. Interview questions", "interview"),
                 ("practice", "Practice desk", "desk"), ("refs", "Go deeper", "refs")]
 PARTS = {
     "learn": LESSON_PARTS,
@@ -420,9 +429,23 @@ PARTS = {
     "design": [("ask", "The ask", "ask"), ("reqs", "Pin down the requirements", "reqs"), ("estimate", "Do the math", "estimate"),
                ("api", "The API", "api"), ("data", "The data model", "data"), ("watch", "Watch it work", "scenes"),
                ("hld", "The big picture", "hld"), ("deep", "Deep dives", "deep"), ("trade", "Trade-offs you must name", "tradeoffs"),
-               ("security", "Security and abuse", "security"), ("task", "Practice. Your turn", "task"), ("interview", "Practice. Follow-up questions", "interview"), ("practice", "Practice desk", "desk"),
+               ("security", "Security and abuse", "security"), ("checklist", "Design checklist", "checklist"), ("task", "Practice. Your turn", "task"), ("interview", "Practice. Follow-up questions", "interview"), ("practice", "Practice desk", "desk"),
                ("refs", "Go deeper", "refs")],
 }
+
+
+CHECK = None
+
+
+def checklist_html(names):
+    out = ""
+    for n in names:
+        c = CHECK["lists"].get(n)
+        if not c:
+            sys.exit(f"unknown checklist {n}")
+        rows = "".join(f'<li><span class="ck-box" aria-hidden="true"></span><span><b>{inline(a)}</b><small>{inline(b)}</small></span></li>' for a, b in c["items"])
+        out += f'<div class="cklist"><h3>{E(c["t"])}</h3>{md(c.get("intro"))}<ol class="ck">{rows}</ol></div>'
+    return out
 
 
 def render_part(kind, L, sid):
@@ -443,7 +466,9 @@ def render_part(kind, L, sid):
         head = L.get("trade_head", ["Choice", "Good at", "Costs you"])
         return (md(L.get("trade_intro")) + table(head, v)) if isinstance(v, list) else md(v)
     if kind == "security":
-        return '<div class="seclens">' + md(v) + "</div>"
+        return '<div class="seclens">' + md(v) + "</div>" + "".join(diagram(d) for d in L.get("security_diagrams", []))
+    if kind == "checklist":
+        return checklist_html(v)
     if kind == "mistakes":
         return '<ul class="mistakes">' + "".join(f"<li>{inline(m)}</li>" for m in v) + "</ul>"
     if kind == "quiz":
@@ -565,6 +590,14 @@ def donebox(track, sid, label="Mark this page done"):
 def build_track(track):
     T = TRACKS[track]
     lessons, levels = load_track(track)
+    for L in lessons:
+        sid = L.get("slug") or ""
+        names = L.get("checklist") or CHECK["pages"].get(f"{track}/{sid}")
+        if not names and L.get("kind") != "practice" and (track == "design" and sid != "d00"):
+            names = ["system-design"]
+        if isinstance(names, str):
+            names = [names]
+        L["checklist"] = names or None
     crumb, kind = T["crumb"], T["kind"]
     for i, L in enumerate(lessons):
         sid = L["slug"]
@@ -939,6 +972,7 @@ def build_home(tracks, design, nb, niv, protos):
 
 
 if __name__ == "__main__":
+    CHECK = load("content/checklists.yaml")
     tracks = {"learn": build_track("learn"), "infra": build_track("infra"), "cloud": build_track("cloud")}
     build_cloud_landing(*tracks["cloud"])
     design, _ = build_track("design")
