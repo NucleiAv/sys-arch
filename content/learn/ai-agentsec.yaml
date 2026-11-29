@@ -19,6 +19,44 @@ idea: |
 
   !eli5 A new intern works the night shift alone. You give them a badge that opens only the rooms they need, a spending limit, a rule to call the manager before any big decision, and cameras in the hallways. If something goes wrong, the damage is small and you can see what happened.
 
+walk:
+  goals:
+  - Spot the lethal trifecta.
+  - Give agents scoped identities and a policy engine.
+  - Use sandboxes, egress control and a kill switch.
+  steps:
+  - t: The lethal trifecta
+    b: |
+      An agent is in serious danger when it has all three. **Private data** access, exposure to **untrusted content**, and a way to **communicate out**. With all three, an injected instruction can read secrets and send them away. Remove one leg for each task.
+    try:
+    - An agent reads web pages and customer records and can send email. Which legs does it have?
+    - All three, private data, untrusted content and outbound communication.
+  - t: Each agent its own identity
+    b: |
+      Give each agent, and each run, its own **scoped token** with only the access that task needs, valid for minutes. Never share one admin key across agents.
+    try:
+    - Why give each run a short lived scoped token?
+    - A tricked run can only touch that task's data, and the token soon expires.
+  - t: A policy engine decides
+    b: |
+      The model only proposes actions. A **policy engine**, written in code, checks each tool call against rules, such as refund at most 50 dollars, email only the ticket's customer. It allows, denies or asks a human.
+    try:
+    - Who decides if a refund of 900 dollars runs, the model or the policy engine?
+    - The policy engine, which denies or sends it for approval.
+  - t: Sandbox and egress
+    b: |
+      Code the agent writes runs in a **sandbox** with no secrets. **Egress control** allows network calls only to approved hosts, so data cannot leak to an attacker's server.
+    try:
+    - What stops a sandboxed script from uploading data to an unknown server?
+    - Egress control that only allows approved destinations.
+  - t: See everything, stop anything
+    b: |
+      Trace every step, alert on denials and unusual actions, and keep a **kill switch** that stops one agent or all of them and revokes their tokens at once.
+    try:
+    - What does a kill switch do?
+    - Stops agents immediately and revokes their access.
+  next: The last lesson covers AI governance and law.
+
 scenes:
   - title: An injected task meets layered controls
     stats: [Step, Control, Attack status, Damage]

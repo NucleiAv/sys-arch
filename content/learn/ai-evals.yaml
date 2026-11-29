@@ -17,6 +17,44 @@ idea: |
 
   !eli5 Before a school changes its exam, teachers give the new exam to a few students whose level they already know. If those students suddenly score much worse, the new exam has a problem. Evals are that test run for your AI.
 
+walk:
+  goals:
+  - Build a golden set and run evals.
+  - Use an LLM as a judge with care.
+  - Add tracing, guardrails and red teaming.
+  steps:
+  - t: You cannot unit test vibes
+    b: |
+      LLM outputs vary, so normal tests are not enough. **Evals** run many example inputs and score the outputs, so you know if a prompt or model change made things better or worse.
+    try:
+    - Why run evals before changing a prompt in production?
+    - To measure whether the change improves or harms answers across many cases.
+  - t: A golden set
+    b: |
+      A **golden set** is a list of real looking questions with expected answers or rules, including hard and adversarial cases. Grow it from real failures. Run it on every change.
+    try:
+    - Where should new golden set cases come from?
+    - From real failures and edge cases seen in production.
+  - t: Scoring
+    b: |
+      Some checks are exact, such as valid JSON. Others need judgment, such as "is this answer **faithful** to the sources". An **LLM as a judge** can score these, but check it against human labels, because judges have biases.
+    try:
+    - Why check an LLM judge against human labels?
+    - Judges can be biased or wrong, so you must know how often they agree with people.
+  - t: Tracing
+    b: |
+      **Tracing** records each step, prompt, retrieved chunks, tool calls, output, tokens and cost. When something goes wrong, you can see exactly why.
+    try:
+    - What does an LLM trace record?
+    - Prompts, retrieved context, tool calls, outputs, tokens and cost for each step.
+  - t: Guardrails and red teaming
+    b: |
+      **Guardrails** check inputs and outputs, such as blocking personal data or off topic requests. **Red teaming** means people trying to break the system on purpose, such as with prompt injection, to find gaps before attackers do.
+    try:
+    - What is red teaming an AI app?
+    - Deliberately attacking it to find unsafe behaviour before real attackers do.
+  next: The next lesson studies the attacks themselves.
+
 scenes:
   - title: A prompt change goes through evals and a canary
     stats: [Step, Eval score, Live traffic on new prompt, Decision]

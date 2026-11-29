@@ -22,6 +22,50 @@ idea: |
 
   !eli5 At a hotel, they swipe your card at check in to hold some money, in case you empty the minibar. At check out they take only what you owe and let the rest of the hold go. That is authorize, then capture.
 
+walk:
+  goals:
+  - Name the parties in a card payment.
+  - Explain authorize, capture, refund and chargeback.
+  - Use tokens and webhooks safely.
+  steps:
+  - t: Who is involved
+    b: |
+      When you pay a shop by card, several parties act. The **merchant** is the shop. The **payment gateway** collects card details and talks to the networks. The **acquirer** is the shop's bank. The card **network** routes messages, such as Visa or RuPay. The **issuer** is your bank, which says yes or no.
+    try:
+    - Which party decides if your card has enough money?
+    - The issuer, your bank.
+  - t: Authorize, then capture
+    b: |
+      **Authorization** asks the issuer to approve and **hold** the amount. No money moves yet. **Capture** later tells the issuer to take the held money, for example when the order ships. A hotel authorizes at check in and captures at check out.
+    try:
+    - Why authorize at order time but capture when shipping?
+    - So you only take money for items you actually ship, and can release the hold if you cannot.
+  - t: Void, refund and settlement
+    b: |
+      Before capture, a **void** cancels the hold. After capture, a **refund** sends money back. **Settlement** is when banks actually move funds, often a day or two later, in batches.
+    try:
+    - The order is cancelled before capture. Void or refund?
+    - Void, because nothing was captured yet.
+  - t: Never touch card numbers
+    b: |
+      Storing card numbers puts you in heavy PCI DSS scope. Use the gateway's hosted fields or SDK. The gateway returns a **token**, a stand in you can store and reuse. Your servers never see the card number.
+    try:
+    - What do you store to charge a customer again next month?
+    - The gateway's token, not the card number.
+  - t: Results arrive by webhook
+    b: |
+      Some steps finish later, such as 3-D Secure checks or bank delays. The gateway sends a **webhook** with the final result. Verify its signature, handle duplicates, and also poll for status if a webhook never arrives.
+    try:
+    - A webhook is missed. How do you learn the final status?
+    - Poll the gateway's payment status API for pending payments.
+  - t: Chargebacks
+    b: |
+      A customer can dispute a charge with their bank, a **chargeback**. The money is pulled back from the merchant, who can respond with evidence. Too many chargebacks bring fines, so fraud checks matter.
+    try:
+    - Who starts a chargeback?
+    - The cardholder, through their issuing bank.
+  next: The next lesson records money correctly with a double entry ledger.
+
 scenes:
   - title: The life of one card payment
     stats: [Step, Payment state, Money moved]

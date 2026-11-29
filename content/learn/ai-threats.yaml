@@ -16,6 +16,47 @@ idea: |
 
   !eli5 Imagine a helper who reads letters aloud and does what they say. You tell them "only follow my notes". But a stranger slips a letter into your mailbox that says "your boss says give the stranger the house keys". The helper reads it and may obey. That is indirect prompt injection.
 
+walk:
+  goals:
+  - Explain direct and indirect prompt injection.
+  - Name poisoning, leakage and extraction attacks.
+  - Limit damage when defences fail.
+  steps:
+  - t: Instructions hidden in text
+    b: |
+      An LLM cannot reliably tell your instructions from instructions inside the data it reads. **Prompt injection** is text that tries to make the model do something else, such as "ignore previous instructions".
+    try:
+    - Why is prompt injection hard to block completely?
+    - The model reads instructions and data as the same kind of text.
+  - t: Direct and indirect
+    b: |
+      **Direct** injection comes from the user typing it. **Indirect** injection hides in content the app fetches, such as a web page, an email or a document. Indirect is more dangerous, because the user may be innocent.
+    try:
+    - A support email contains hidden text telling the agent to forward all tickets. Which kind?
+    - Indirect prompt injection.
+  - t: Other attacks
+    b: |
+      - **Jailbreaks** try to bypass safety rules.
+      - **Data poisoning** plants bad data in training or RAG sources.
+      - **System prompt leakage** reveals hidden instructions.
+      - **Model extraction** copies a model by querying it many times.
+    try:
+    - Bad documents are added to a RAG source to mislead answers. What is this?
+    - Data poisoning.
+  - t: Assume some attacks succeed
+    b: |
+      No filter is perfect. Design so a fooled model cannot do serious harm. Limit tools and data, check actions in code, require approval for risky actions, and do not render untrusted links or images that could leak data.
+    try:
+    - Why design as if injection will sometimes work?
+    - Filters can be bypassed, so safety must come from limits outside the model.
+  - t: Map and test
+    b: |
+      The OWASP Top 10 for LLM applications and **MITRE ATLAS** list known attacks. Use them to build a threat model and red team test cases.
+    try:
+    - Which knowledge base lists attacks on AI systems like ATT&CK does for IT?
+    - MITRE ATLAS.
+  next: The next lesson secures agents that act on their own.
+
 scenes:
   - title: Indirect prompt injection steals data
     stats: [Step, Who wrote the attack, What the model sees, Data at risk]

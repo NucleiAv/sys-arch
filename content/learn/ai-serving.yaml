@@ -18,6 +18,44 @@ idea: |
 
   !eli5 An LLM is like a person telling a story one word at a time. First they read your whole question, which takes a moment. Then the words come quickly, one by one. To keep track, they keep notes of everything said so far, and the notes get longer as the story grows.
 
+walk:
+  goals:
+  - Explain tokens and context windows.
+  - Explain prefill, decode and time to first token.
+  - Control cost with batching, caching and a gateway.
+  steps:
+  - t: Text becomes tokens
+    b: |
+      An LLM reads and writes **tokens**, pieces of words. In English, a token is about 4 characters, or three quarters of a word. Prices and limits are counted in tokens. The **context window** is the most tokens one request can hold, prompt plus answer.
+    try:
+    - About how many tokens is 750 English words?
+    - About 1,000 tokens.
+  - t: Prefill and decode
+    b: |
+      A request has two phases. **Prefill** reads the whole prompt at once, which is fast per token. **Decode** writes the answer one token at a time. **TTFT**, time to first token, mostly depends on prefill and queueing.
+    try:
+    - Which phase writes the answer one token at a time?
+    - Decode.
+  - t: GPUs and memory
+    b: |
+      Models run on GPUs. The weights take memory, and each active request keeps a **KV cache** of its tokens, which also takes memory. **Quantization** stores weights with fewer bits, so models fit in less memory and run faster, with a small quality loss.
+    try:
+    - What does quantization trade?
+    - A little quality for less memory and faster inference.
+  - t: Batching
+    b: |
+      **Continuous batching** lets the server add and remove requests from a running batch at each step, keeping the GPU busy. It greatly raises throughput compared with running one request at a time.
+    try:
+    - Why does batching lower cost per request?
+    - The GPU works on many requests at once instead of sitting partly idle.
+  - t: A model gateway
+    b: |
+      Put a **model gateway** between apps and providers. It holds API keys, routes to models, sets budgets and rate limits, retries or falls back, caches repeated answers, and logs usage per team.
+    try:
+    - Name two jobs of a model gateway.
+    - Keeping provider keys in one place, and enforcing budgets and rate limits per team.
+  next: The next lesson grounds answers in your own documents with RAG.
+
 scenes:
   - title: One request through a model gateway
     stats: [Step, Tokens in, Tokens out, Latency]

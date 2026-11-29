@@ -17,6 +17,44 @@ idea: |
 
   !eli5 A school lets a robot help mark homework. The head teacher wants to know which classes use it, whether it marks some students unfairly, who checks its marks, and what happens if it is wrong. Governance is writing those answers down and checking them.
 
+walk:
+  goals:
+  - Explain AI governance and an AI inventory.
+  - Use NIST AI RMF and ISO/IEC 42001.
+  - Know what the EU AI Act asks of high risk systems.
+  steps:
+  - t: Who owns each AI system
+    b: |
+      **AI governance** sets who may build and use AI, for what, and with which checks. Start with an **AI inventory**, a list of every model and AI feature, its owner, purpose, data and risk level.
+    try:
+    - What is the first step in AI governance?
+    - An inventory of AI systems with owners, purposes and risk levels.
+  - t: NIST AI RMF
+    b: |
+      The **NIST AI Risk Management Framework** has four functions. **Govern**, set roles and policy. **Map**, understand context and risks. **Measure**, test and track them. **Manage**, act on them.
+    try:
+    - Name the four NIST AI RMF functions.
+    - Govern, Map, Measure and Manage.
+  - t: ISO/IEC 42001
+    b: |
+      **ISO/IEC 42001** is a management system standard for AI, like ISO 27001 for security. A company can be certified against it, showing an auditor that AI risks are managed.
+    try:
+    - What can a company be certified against for AI management?
+    - ISO/IEC 42001.
+  - t: The EU AI Act
+    b: |
+      The **EU AI Act** sorts AI by risk. Some uses are banned. **High risk** systems, such as hiring or credit scoring, need risk management, data quality, documentation, logging, human oversight and accuracy checks.
+    try:
+    - Is AI that screens job applicants high risk under the EU AI Act?
+    - Yes, employment uses are listed as high risk.
+  - t: Evidence
+    b: |
+      Keep **model cards** that describe purpose, data, limits and test results, plus eval reports and decision logs. Check for **bias**, unfair results for some groups, and give people **human oversight** with the power to override.
+    try:
+    - What is a model card?
+    - A short document of a model's purpose, data, performance, limits and intended use.
+  next: This completes Concepts. The Design it track applies everything to real systems.
+
 scenes:
   - title: Taking a hiring model through governance
     stats: [Step, Risk level, Documents ready, Decision]

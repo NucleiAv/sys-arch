@@ -18,6 +18,44 @@ idea: |
 
   !eli5 A model is like a student who learned from old exam papers. If the teacher changes the style of questions, the student starts to get answers wrong. You must check the student's results and give them new papers to study.
 
+walk:
+  goals:
+  - Explain training and inference.
+  - Describe features, labels and a feature store.
+  - Watch for skew and drift in production.
+  steps:
+  - t: Learning from examples
+    b: |
+      A **model** is a program learned from examples instead of written by hand. Show it many past transactions marked fraud or not, and it learns patterns. **Training** is the learning step. **Inference** is using the trained model on new data.
+    try:
+    - Which step happens for every new payment, training or inference?
+    - Inference.
+  - t: Features and labels
+    b: |
+      **Features** are the inputs, such as amount, country and the number of payments in the last hour. The **label** is the answer you want to predict, such as fraud or not. Good features matter more than fancy models.
+    try:
+    - In fraud detection, what is the label?
+    - Whether the transaction was fraud.
+  - t: A feature store
+    b: |
+      Training uses historical data, serving needs the same features live in milliseconds. A **feature store** computes each feature once and serves it both ways, so training and serving agree.
+    try:
+    - Why use one feature store for training and serving?
+    - So features are computed the same way in both, avoiding skew.
+  - t: Skew and drift
+    b: |
+      **Training and serving skew** is when features differ between training and live use, a silent bug. **Drift** is when the world changes, such as new fraud tricks, so an old model gets worse. Monitor accuracy and inputs, and retrain.
+    try:
+    - Fraudsters change tactics and the model gets worse. What is this called?
+    - Drift.
+  - t: Ship models like code
+    b: |
+      A **model registry** stores versions with their data and scores. Roll out new models in **shadow mode** or to a small share of traffic first, compare, then promote. This practice is **MLOps**.
+    try:
+    - What is shadow mode for a model?
+    - The new model scores live traffic but its decisions are not used, so you can compare safely.
+  next: The next lesson serves large language models.
+
 scenes:
   - title: Train offline, serve online, watch for drift
     stats: [Step, Model version, Live accuracy, What happens]

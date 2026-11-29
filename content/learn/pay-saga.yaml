@@ -13,6 +13,46 @@ idea: |
 
   !eli5 You plan a trip. You book the train, then the hotel, then try to rent a car. No car is free. So you cancel the hotel and then the train, the newest booking first. That is a saga with compensations.
 
+walk:
+  goals:
+  - Explain why one transaction cannot span services.
+  - Design a saga with compensations.
+  - Use holds to avoid overselling.
+  steps:
+  - t: An order touches many services
+    b: |
+      Placing an order reserves stock, charges the card and books a courier. Each lives in a different service with its own database. One database transaction cannot cover them all.
+    try:
+    - Why can one SQL transaction not cover stock, payment and shipping?
+    - They are separate services with separate databases.
+  - t: A saga is steps with undo
+    b: |
+      A **saga** runs local steps in order. Each step commits on its own. If a later step fails, earlier steps run a **compensating action** that undoes their effect.
+
+      Reserve stock, then charge card, then book courier. If charging fails, release the stock.
+    try:
+    - Booking the courier fails after payment. What compensations run?
+    - Refund the payment, then release the stock.
+  - t: Holds, not final changes
+    b: |
+      Instead of subtracting stock at once, place a **hold** that expires, such as 10 minutes. Confirm it when payment succeeds, release it if not. Holds stop **overselling** without locking the whole product.
+    try:
+    - Why do holds expire?
+    - So stock held by abandoned checkouts returns to sale automatically.
+  - t: Orchestration or choreography
+    b: |
+      In **orchestration**, one coordinator tells each service what to do next. In **choreography**, services react to each other's events. Orchestration is easier to follow and debug for payments.
+    try:
+    - Which style puts the whole flow in one place you can read?
+    - Orchestration.
+  - t: Reliable steps
+    b: |
+      Each step must be idempotent, because it may be retried. Each service publishes its events with the **outbox pattern**, so nothing is lost if it crashes between saving and publishing.
+    try:
+    - Why must saga steps be idempotent?
+    - Steps can be retried after timeouts, and must not charge or reserve twice.
+  next: The next lesson checks every rupee against the bank with reconciliation.
+
 scenes:
   - title: An order saga where payment fails
     stats: [Step, Stock, Payment, Order]

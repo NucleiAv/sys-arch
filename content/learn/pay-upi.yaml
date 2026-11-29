@@ -20,6 +20,48 @@ idea: |
 
   !eli5 You hand a letter to a post office, which takes your stamp money and passes the letter to another post office. If the second office does not reply, nobody knows yet if the letter arrived. You wait for the answer. If it never arrived, the first office gives your stamp money back.
 
+walk:
+  goals:
+  - Explain the parties and flow of a UPI payment.
+  - Handle the pending state safely.
+  - Tell pay and collect requests apart.
+  steps:
+  - t: Bank to bank, in seconds
+    b: |
+      **UPI** moves money directly between bank accounts in seconds, any time. **NPCI** runs the central switch. You pay to a **UPI ID**, also called a VPA, such as `asha@okbank`, and approve with a **UPI PIN**.
+    try:
+    - Who runs the central UPI switch?
+    - NPCI, the National Payments Corporation of India.
+  - t: The flow
+    b: |
+      1. The payer's app sends the request through its bank, the **remitter**.
+      2. NPCI routes it to the payee's bank, the **beneficiary**.
+      3. The remitter debits the payer after the PIN is checked.
+      4. The beneficiary credits the payee.
+      5. Both apps get the result.
+    try:
+    - Which bank debits the payer?
+    - The remitter bank.
+  - t: No hold step
+    b: |
+      Unlike cards, the basic UPI payment has no authorize then capture. Once the payer enters the PIN and the debit succeeds, money moves immediately.
+    try:
+    - Does a basic UPI payment place a hold to capture later?
+    - No. The money moves when the payer approves.
+  - t: The pending state
+    b: |
+      Sometimes the debit succeeds but the credit does not confirm in time. The payment is **pending**. Never mark it failed and let the user pay again. Check status with the bank, and wait for the final answer. If the credit fails, the debit is **reversed**.
+    try:
+    - A payment is pending after 30 seconds. What should the app show?
+    - That it is pending, with a status check, and not a retry button that could charge twice.
+  - t: Pay and collect
+    b: |
+      In a **pay** request, the payer starts. In a **collect** request, the payee asks and the payer approves. Fraudsters abuse collect requests by tricking people into approving, so apps warn clearly that entering a PIN sends money.
+    try:
+    - Does entering your UPI PIN ever receive money?
+    - No. A PIN is only needed to send money.
+  next: The next lesson coordinates steps like stock and payment with sagas.
+
 scenes:
   - title: A QR payment when the shop's bank is slow
     stats: [Step, Customer debited, Shop credited, Status]

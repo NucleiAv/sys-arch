@@ -18,6 +18,49 @@ idea: |
 
   !eli5 An agent is like a new assistant with a to do list and a toolbox. They decide which tool to use, use it, look at the result, and decide again. A good manager gives them only the tools they need, checks the risky jobs before they happen, and can always say "stop".
 
+walk:
+  goals:
+  - Explain the agent loop and tool calls.
+  - Connect tools with MCP.
+  - Add memory, humans in the loop and durable execution.
+  steps:
+  - t: From answering to acting
+    b: |
+      A chat model answers. An **agent** also acts. It can call **tools**, such as search, read a ticket or issue a refund, look at the results, and decide the next step, until the goal is done.
+    try:
+    - What can an agent do that a plain chat model cannot?
+    - Call tools to take actions and use their results to decide next steps.
+  - t: The agent loop
+    b: |
+      1. The model reads the goal and context.
+      2. It proposes a **tool call**, such as `get_order(42)`.
+      3. The app runs the tool and returns the result.
+      4. Repeat until the model gives a final answer.
+
+      The app, not the model, actually runs tools, so the app can check and limit them.
+    try:
+    - Who actually executes a tool call, the model or the app?
+    - The app. The model only proposes it.
+  - t: MCP connects tools
+    b: |
+      The **Model Context Protocol**, MCP, is a standard way to expose tools and data to agents. One MCP server for your ticket system can be used by many agent apps. Treat third party MCP servers as untrusted code.
+    try:
+    - Why use MCP instead of custom glue for each app?
+    - One standard server can serve many agents and clients.
+  - t: Memory
+    b: |
+      Agents forget between runs unless you store **memory**, such as notes or past decisions, and retrieve it later. Scope memory per user and tenant, because poisoned or shared memory is a risk.
+    try:
+    - Why scope agent memory per user?
+    - So one user's data or a poisoned note does not leak into another user's runs.
+  - t: Humans and durable runs
+    b: |
+      Risky actions, such as refunds over a limit, pause for **human approval**. Long runs use **durable execution**, saving state after each step so a crash resumes instead of repeating actions.
+    try:
+    - A worker crashes mid run. What lets the agent continue without repeating a refund?
+    - Durable execution with saved state, plus idempotency keys on tool calls.
+  next: The next lesson measures and guards AI systems.
+
 scenes:
   - title: A support agent resolves a ticket on its own
     stats: [Step, Steps used, Tools called, State]

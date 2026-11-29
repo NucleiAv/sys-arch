@@ -15,6 +15,44 @@ idea: |
 
   !eli5 At the end of the day, a shopkeeper counts the cash in the drawer and compares it with the receipts. If they differ, they look for the reason, maybe change given wrongly, maybe a receipt in tomorrow's pile. That is reconciliation.
 
+walk:
+  goals:
+  - Explain why reconciliation is needed.
+  - Match records with keys and find breaks.
+  - Handle timing breaks and ageing.
+  steps:
+  - t: Two sets of books
+    b: |
+      You think 1,000 payments succeeded today. The bank's **settlement file** says 998. Bugs, timeouts and fees make records drift. **Reconciliation** matches your records with the bank's and the gateway's every day.
+    try:
+    - What is reconciliation?
+    - Matching your payment records with the bank's and gateway's to find differences.
+  - t: Match on a key
+    b: |
+      Pick a **matching key** both sides share, such as the gateway's payment id or the bank reference. Then compare amount, currency and status for each match.
+    try:
+    - Which field makes a good matching key?
+    - A unique reference both sides record, such as the gateway payment id.
+  - t: Breaks
+    b: |
+      A **break** is a record that does not match, such as in your books but not the bank's, or with a different amount. Each break goes to a queue for investigation.
+    try:
+    - Your record says 500, the bank says 495. What might explain it?
+    - A 5 rupee fee deducted by the bank or gateway.
+  - t: Timing breaks
+    b: |
+      A payment at 11:59 pm may settle tomorrow. That is a **timing break**, which usually clears on the next day's file. Track **ageing**, how long a break stays open, and escalate old ones.
+    try:
+    - A break clears itself on the next day's file. What kind was it?
+    - A timing break.
+  - t: Three way match
+    b: |
+      Matching three sources, your ledger, the gateway report and the bank statement, catches more errors than two. Most systems automate this and send only true breaks to people.
+    try:
+    - Name the three sources in a three way match.
+    - Your ledger, the gateway report and the bank statement.
+  next: The next lesson takes payments offline.
+
 scenes:
   - title: Matching yesterday's payments
     stats: [Step, Matched, Timing breaks, Real breaks]

@@ -15,6 +15,55 @@ idea: |
 
   !eli5 Think of a class notebook where every swap of stickers is written on two lines. "Asha gave 3 stickers" and "Ben got 3 stickers". Nobody erases a line. If you want to know how many stickers Ben has, add up all his lines.
 
+walk:
+  goals:
+  - Explain why balances come from entries.
+  - Record a transfer as double entry.
+  - Fix mistakes with reversals, never edits.
+  steps:
+  - t: A balance column is not enough
+    b: |
+      If a wallet stores only `balance = 500` and you overwrite it, you cannot tell how it got there. Bugs and fraud hide easily. Money systems keep every movement instead.
+    try:
+    - Why is overwriting a balance risky?
+    - You lose the history, so you cannot explain or audit how the balance changed.
+  - t: Entries, not edits
+    b: |
+      A **ledger** is a list of **entries** that is only ever added to. Each entry says which account, how much, and why. The balance is the sum of an account's entries, often cached for speed.
+    try:
+    - How is an account's balance computed in a ledger?
+    - By summing all of its entries.
+  - t: Double entry
+    b: |
+      Every movement has two sides that add up to zero. Asha pays Ravi 100 rupees. Asha's account gets minus 100, Ravi's gets plus 100. If the sum of all entries is not zero, something is wrong.
+
+      | Account | Amount |
+      | --- | --- |
+      | Asha | minus 100 |
+      | Ravi | plus 100 |
+    try:
+    - A top up adds 500 to a wallet from a bank card. What is the other side?
+    - A system account, such as bank settlement, gets minus 500.
+  - t: System accounts
+    b: |
+      Money comes from and goes to the outside world through **system accounts**, such as card settlement, fees and refunds. They make every movement double entry, even when only one customer is involved.
+    try:
+    - Where does a 2 rupee fee go?
+    - To a fees system account, balanced by minus 2 on the customer.
+  - t: Mistakes get reversed
+    b: |
+      Never edit or delete an entry. Add a **reversal**, an entry with the opposite amounts, and then the correct entry. The history shows the mistake and the fix, which auditors require.
+    try:
+    - A transfer of 100 went to the wrong person. What do you add?
+    - A reversal of the 100 transfer, then a new correct transfer.
+  - t: Integers and transactions
+    b: |
+      Store amounts as integers in the smallest unit, paise, with a currency. Write both sides of an entry in one database transaction, so they always commit together.
+    try:
+    - Why write both sides in one transaction?
+    - So a crash never leaves one side without the other.
+  next: The next lesson looks at UPI, India's real time bank payments.
+
 scenes:
   - title: Two transfers at once, with and without a ledger
     stats: [Step, Asha, Ben, Chen, Total]

@@ -19,6 +19,44 @@ idea: |
 
   !eli5 A shop guard watches the door. If he stops everyone in a hoodie, he catches some thieves but also annoys many good customers. If he stops nobody, thieves walk out. He has to pick which signs are worth a second look.
 
+walk:
+  goals:
+  - Explain risk scores from signals.
+  - Balance false positives and false negatives.
+  - Use velocity checks and manual review.
+  steps:
+  - t: Say yes to good people, no to bad
+    b: |
+      Every payment carries some risk. A **fraud system** scores each one and decides to approve, decline or review, within a few hundred milliseconds, before the payment completes.
+    try:
+    - What three decisions can a fraud system make?
+    - Approve, decline, or send to review.
+  - t: Signals
+    b: |
+      **Signals** are facts that hint at risk, such as a new device, a far away IP, a mismatch between card and shipping country, or a very large first order. Rules and models combine them into a **risk score**.
+    try:
+    - Name two fraud signals.
+    - A new device and a shipping country that differs from the card's country.
+  - t: Velocity
+    b: |
+      **Velocity** counts how often something happens in a window, such as 20 cards tried from one device in 5 minutes. That pattern is **card testing**, where fraudsters check stolen cards with small payments.
+    try:
+    - Many small failed payments from one device in minutes. What is it likely to be?
+    - Card testing.
+  - t: Two kinds of mistake
+    b: |
+      A **false positive** blocks a good customer, losing a sale and trust. A **false negative** lets fraud through, causing chargebacks. Lowering one usually raises the other, so set thresholds by their costs.
+    try:
+    - Blocking too many good customers is which kind of error?
+    - False positives.
+  - t: Review the grey zone
+    b: |
+      Very low scores pass, very high scores are declined, and the middle goes to **manual review** or extra checks such as 3-D Secure. Reviewers' decisions become labels to improve the model.
+    try:
+    - What happens to medium risk payments?
+    - They get an extra check or go to manual review.
+  next: Level 8 covers AI, LLM and agent systems.
+
 scenes:
   - title: Scoring three payments
     stats: [Step, Score, Decision, Why]

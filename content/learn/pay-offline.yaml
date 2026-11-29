@@ -17,6 +17,44 @@ idea: |
 
   !eli5 A school canteen lets children buy on credit when the card machine is down, but only up to 50 rupees each, written in a book. When the machine works again, the book is entered. Even if some children never pay, the canteen knows it cannot lose more than 50 rupees per child.
 
+walk:
+  goals:
+  - Explain store and forward.
+  - Limit double spend risk.
+  - Use secure hardware and counters.
+  steps:
+  - t: Paying with no signal
+    b: |
+      In a basement shop or a village with no network, the phone cannot reach the bank. **Offline payments** record the payment on the device and send it later when online. This is **store and forward**.
+    try:
+    - What does store and forward mean?
+    - Save the payment locally now and send it to the bank when a connection returns.
+  - t: The double spend problem
+    b: |
+      Offline, nobody can check the balance in real time. A cheater could spend the same 100 rupees in two shops before either syncs. This is **double spend**.
+    try:
+    - Why is double spend possible offline?
+    - No central check happens at payment time, so the same money can be promised twice.
+  - t: Limits cap the damage
+    b: |
+      Set a small **per payment limit** and a **cumulative limit** before the device must go online again. If someone cheats, the loss is capped. The RBI's offline payment framework uses limits like these.
+    try:
+    - Why cap total offline spending until the next sync?
+    - It limits how much can be lost if the device is cloned or cheats.
+  - t: Secure hardware and counters
+    b: |
+      A **secure element**, tamper resistant hardware, holds the offline balance and keys. A **monotonic counter** that only goes up numbers each payment, so replaying an old payment is detected.
+    try:
+    - What does a monotonic counter prevent?
+    - Replaying an old payment, because each payment has a higher number than the last.
+  - t: Settle and reconcile
+    b: |
+      When online, devices upload their payments, the bank settles them, and reconciliation checks counters and totals. Any gaps or duplicate counters flag fraud.
+    try:
+    - Two payments arrive with the same counter number. What does it suggest?
+    - A cloned device or a replay, so flag it for fraud review.
+  next: The final payments lesson catches fraud.
+
 scenes:
   - title: A shop takes payments during an outage
     stats: [Step, Offline payments, Amount at risk, Synced]

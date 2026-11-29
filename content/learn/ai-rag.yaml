@@ -16,6 +16,44 @@ idea: |
 
   !eli5 Imagine every page in a library pinned on a giant map, where pages about similar things sit near each other. Your question gets a pin too. You walk to your pin and grab the closest pages. Then you hand those pages to a helper who writes an answer from them.
 
+walk:
+  goals:
+  - Explain why RAG exists.
+  - Build the pipeline from chunks to retrieval.
+  - Keep retrieval accurate and permission aware.
+  steps:
+  - t: Models do not know your data
+    b: |
+      An LLM was trained on public data up to a date. It does not know your company's policies or yesterday's tickets, and it may invent answers. **RAG**, retrieval augmented generation, finds relevant text from your documents and puts it in the prompt, so the answer is grounded.
+    try:
+    - Why not just ask the model about your internal policy?
+    - It was never trained on it, so it may guess or make things up.
+  - t: Chunk and embed
+    b: |
+      Split documents into **chunks** of a few hundred tokens. An **embedding** model turns each chunk into a list of numbers, a vector, where similar meanings are close together. Store vectors in a **vector database**.
+    try:
+    - What does an embedding capture?
+    - The meaning of text as numbers, so similar texts get nearby vectors.
+  - t: Retrieve and answer
+    b: |
+      At question time, embed the question, find the nearest chunks with **approximate nearest neighbour** search such as HNSW, and put the top ones in the prompt with "answer only from these sources".
+    try:
+    - What gets embedded at question time?
+    - The user's question.
+  - t: Improve retrieval
+    b: |
+      **Hybrid search** combines keyword and vector search, which helps with exact names and codes. A **reranker** reorders the top results by relevance. Good chunking and metadata often matter more than the model.
+    try:
+    - Why add keyword search to vector search?
+    - Exact terms like product codes are matched better by keywords.
+  - t: Respect permissions
+    b: |
+      Retrieval must only return chunks the user may read. Store access labels with each chunk and filter at query time. Otherwise RAG becomes a way to read documents you are not allowed to see.
+    try:
+    - An intern asks about salaries. What stops RAG from quoting the HR file?
+    - Permission filters on retrieval, so chunks the intern cannot read are never returned.
+  next: The next lesson lets models take actions as agents.
+
 scenes:
   - title: Answering from company documents
     stats: [Step, Passages, Allowed for user, Answer]
