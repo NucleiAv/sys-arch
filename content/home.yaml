@@ -2,7 +2,7 @@ title: Learn to design systems that serve millions, one box at a time
 lede: System design, architecture, infrastructure, network protocols, secure architecture with risk and GRC, payments, AI and agent systems, and AWS and cloud, from zero to mastery, in plain words. Animated diagrams, real life scenarios, quizzes, fill-ups, code questions, design tasks and interview questions with feedback. You need no background.
 loop_sub: About 45 minutes a lesson. Read the idea, watch it move, then practice. Every lesson ends with practice, and every level ends with a practice page.
 loop:
-  - ["1 · 10 min", "Understand", "A plain explanation with a picture you can keep in your head. Every new word is explained."]
+  - ["1 · 10 min", "Understand", "A plain explanation, then a step by step walk through that builds one idea at a time, with a quick Try it after each step."]
   - ["2 · 10 min", "Watch it move", "An animated diagram you step through. Requests flow, parts light up, numbers change."]
   - ["3 · 15 min", "Check yourself", "Multiple choice, fill-ups, small math, code and config to read, and sorting. Every answer comes with a reason."]
   - ["4 · 15 min", "Use it", "Real life scenarios, a practice desk and interview questions that give you feedback on your own answer."]

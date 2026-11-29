@@ -9,6 +9,42 @@ lede: A rider taps "request" and within seconds a nearby driver is matched, both
 ask: |
   Riders request trips. The system finds nearby available drivers, offers the trip, tracks both on a live map, and handles the trip from pickup to payment.
 
+walk:
+  goals:
+  - Grow ride matching from scanning all drivers to geo cells and live updates.
+  steps:
+  - t: Version 1, scan everyone
+    b: |
+      Compute the distance from the rider to every driver. Impossible with a million drivers.
+    try:
+    - Why not compare with every driver?
+    - It is far too slow at scale.
+  - t: Version 2, location updates
+    b: |
+      Drivers send their location every few seconds to a location service that keeps the latest position in memory.
+    try:
+    - Where are current driver positions kept?
+    - In memory in the location service.
+  - t: Version 3, geo cells
+    b: |
+      Split the map into cells, such as geohash or H3. Index drivers by cell, and search the rider's cell first, then rings around it.
+    try:
+    - What do you do if the rider's cell has too few drivers?
+    - Expand the search to the ring of cells around it.
+  - t: Version 4, matching
+    b: |
+      Offer the trip to the best driver, wait a few seconds, then the next. Lock the driver so two riders cannot get the same one.
+    try:
+    - Why lock a driver during an offer?
+    - So two trips cannot be assigned to the same driver.
+  - t: Version 5, scale by city
+    b: |
+      Shard the location service by city or region, and keep replicas so a crash loses only seconds of positions.
+    try:
+    - Why shard by city?
+    - Trips are local, so each city's data stays together.
+  next: Design 09 survives a ticket flash sale.
+
 reqs:
   func:
     - Drivers send their location every few seconds while online.

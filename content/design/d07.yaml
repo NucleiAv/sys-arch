@@ -9,6 +9,42 @@ lede: Save a file on your laptop and it appears on your phone a moment later. Ed
 ask: |
   Users keep files in a folder that syncs across all their devices. Files can be large. Changes should sync quickly, using little bandwidth, and nothing should ever be lost, even with conflicting edits.
 
+walk:
+  goals:
+  - Grow file sync from whole file uploads to chunked, conflict aware sync.
+  steps:
+  - t: Version 1, upload whole files
+    b: |
+      Change one line of a 1 GB file and the whole file uploads again. Slow and costly.
+    try:
+    - What is wasteful about whole file uploads?
+    - Tiny changes resend the entire file.
+  - t: Version 2, chunks
+    b: |
+      Split files into chunks, such as 4 MB, each named by its hash. Only changed chunks upload. Same chunks across users are stored once.
+    try:
+    - Why name chunks by hash?
+    - Identical chunks get the same name, so they are stored once and unchanged ones are skipped.
+  - t: Version 3, metadata service
+    b: |
+      A database stores which chunks make each file version. The server copy is the **source of truth**.
+    try:
+    - What does the metadata service store?
+    - The list of chunks for each file version.
+  - t: Version 4, notify devices
+    b: |
+      When a file changes, the server notifies other devices, which fetch only the new chunks.
+    try:
+    - How do other devices learn about a change?
+    - The server notifies them, and they fetch new chunks.
+  - t: Version 5, conflicts
+    b: |
+      Two devices edit offline. On sync, keep both, such as `report (conflict copy).docx`, rather than losing either.
+    try:
+    - What is a safe default for an edit conflict?
+    - Keep both versions and let the user choose.
+  next: Design 08 matches riders and drivers.
+
 reqs:
   func:
     - Upload, download, delete and rename files and folders.

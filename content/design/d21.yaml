@@ -9,6 +9,42 @@ lede: A cart looks simple, a list of items. But it must survive a phone switch, 
 ask: |
   Shoppers add items to a cart from the web or the app, logged in or not. The cart should follow them across devices once they log in, last for weeks, and lead to a checkout that charges the right amount for items that are really in stock.
 
+walk:
+  goals:
+  - Grow a cart from a session to a stored cart with safe checkout.
+  steps:
+  - t: Version 1, cart in a session
+    b: |
+      The cart lives in the server session. A new server or a second device loses it.
+    try:
+    - Why does a session cart get lost?
+    - It lives on one server, not in shared storage.
+  - t: Version 2, stored carts
+    b: |
+      Store carts by user id, or by a cookie id for guests. Merge the guest cart into the user cart at sign in.
+    try:
+    - What happens to a guest's cart when they sign in?
+    - It is merged into their user cart.
+  - t: Version 3, item level updates
+    b: |
+      Change one item at a time, with a version number, so two tabs do not overwrite each other's changes.
+    try:
+    - What bug does item level updating avoid?
+    - The lost update, where one tab overwrites the other.
+  - t: Version 4, check at checkout
+    b: |
+      Prices and stock in a cart can be old. At checkout, check current prices and availability again and show any changes.
+    try:
+    - Why recheck prices at checkout?
+    - They may have changed since the item was added.
+  - t: Version 5, place the order safely
+    b: |
+      Use holds on stock, an idempotency key for the order, and the payment flow from design 10.
+    try:
+    - What stops a double click from creating two orders?
+    - An idempotency key on the order request.
+  next: Design 22 collects logs from everywhere.
+
 reqs:
   func:
     - Add, remove and change quantities, as a guest or a logged in user.

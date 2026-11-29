@@ -9,6 +9,42 @@ lede: You type a destination and in under a second you get a route, a time estim
 ask: |
   Users view a map, search for places and ask for the fastest driving route between two points, with a travel time that reflects current traffic. The route should update if traffic changes during the trip.
 
+walk:
+  goals:
+  - Grow maps from a graph search to tiles, A star and live traffic.
+  steps:
+  - t: Version 1, roads as a graph
+    b: |
+      Intersections are **nodes**, roads are **edges** with travel times. **Dijkstra's algorithm** finds the shortest path, but explores in all directions.
+    try:
+    - What are the nodes and edges of a road graph?
+    - Intersections are nodes, road segments are edges.
+  - t: Version 2, A star
+    b: |
+      **A star** adds an estimate of remaining distance, such as straight line distance, so it searches toward the goal first. It stays correct if the estimate never overestimates.
+    try:
+    - Why is A star usually faster than Dijkstra?
+    - It uses an estimate to explore toward the goal first.
+  - t: Version 3, precompute
+    b: |
+      Precompute shortcuts on highways, so long routes skip most small roads.
+    try:
+    - Why precompute shortcuts?
+    - Long routes then examine far fewer nodes.
+  - t: Version 4, map tiles
+    b: |
+      Draw the map as square **tiles** per zoom level, cached on a CDN. The app fetches only the tiles on screen.
+    try:
+    - What does the app download to show the map?
+    - Only the tiles visible at the current zoom.
+  - t: Version 5, live traffic
+    b: |
+      Phones that opt in send anonymised speeds. Update edge travel times, and reroute when traffic changes.
+    try:
+    - How does live traffic change routing?
+    - It updates the travel times on road edges.
+  next: Design 21 builds a cart and checkout.
+
 reqs:
   func:
     - Show a map that pans and zooms smoothly.

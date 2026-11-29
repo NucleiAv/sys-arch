@@ -9,6 +9,42 @@ lede: Millions of players finish matches every minute. Show the top 100 and each
 ask: |
   A mobile game gives points after each match. Players want to see the global top 100, their own rank among millions, and the players just above and below them. The board resets every month.
 
+walk:
+  goals:
+  - Grow a leaderboard from SQL sorting to sharded sorted sets.
+  steps:
+  - t: Version 1, ORDER BY
+    b: |
+      `SELECT ... ORDER BY score DESC LIMIT 100` and a count for my rank. Fine for thousands, too slow for millions updating every minute.
+    try:
+    - Why is ORDER BY too slow here?
+    - Millions of rows change constantly, and ranking needs a sort or count each time.
+  - t: Version 2, a sorted set
+    b: |
+      A Redis **sorted set** keeps members ordered by score. `ZADD` updates a score, `ZREVRANGE` gives the top 100, `ZREVRANK` gives my rank, each in about log time.
+    try:
+    - Which command gives a player's rank, highest first?
+    - '`ZREVRANK`.'
+  - t: Version 3, ties
+    b: |
+      Equal scores sort by member name, which is unfair. Encode a tie breaker, such as earlier finish time, into the score, or show shared ranks.
+    try:
+    - How can an earlier finisher rank above an equal score?
+    - Combine score and time into one number in the sorted set score.
+  - t: Version 4, durability
+    b: |
+      Write every score to a database too, and rebuild the sorted set from it if Redis is lost.
+    try:
+    - Where is the source of truth for scores?
+    - The database. Redis is a fast view.
+  - t: Version 5, scale
+    b: |
+      Split by game or region, or shard by score range for the global board. Friends boards fetch the few hundred friends' scores and sort them.
+    try:
+    - How do you build a friends leaderboard cheaply?
+    - Fetch scores for just the friends in one batch and sort them.
+  next: Design 13 lets many people edit one document.
+
 reqs:
   func:
     - Add points to a player after each match.

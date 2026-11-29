@@ -9,6 +9,42 @@ lede: Creators upload videos, and millions watch them on phones and TVs without 
 ask: |
   Users upload videos. The platform prepares them for every screen and network speed, then streams them to viewers around the world. The video must start fast and keep playing smoothly when the network gets worse.
 
+walk:
+  goals:
+  - Grow a video platform from file downloads to adaptive streaming.
+  steps:
+  - t: Version 1, serve the file
+    b: |
+      Users download the original upload. Huge files, long waits, and phones on slow networks stall.
+    try:
+    - Why not stream the original file?
+    - It is too large and one quality does not fit all networks.
+  - t: Version 2, upload to storage
+    b: |
+      Upload straight to object storage with a presigned URL, then put a job on a queue.
+    try:
+    - How does the upload avoid app servers?
+    - A presigned URL sends it straight to object storage.
+  - t: Version 3, transcode
+    b: |
+      Workers **transcode** into several qualities, such as 240p to 1080p, cut into short segments with a playlist, using HLS or DASH.
+    try:
+    - Why cut video into segments?
+    - So the player can switch quality between segments.
+  - t: Version 4, adaptive bitrate
+    b: |
+      The player measures bandwidth and picks the best quality per segment, **adaptive bitrate**, so playback rarely stalls.
+    try:
+    - What does adaptive bitrate do?
+    - Switches quality up or down as bandwidth changes.
+  - t: Version 5, CDN
+    b: |
+      Serve segments from a **CDN** near viewers. Popular videos stay at the edge, and the origin sees little traffic.
+    try:
+    - Where do most viewers get segments from?
+    - CDN edge servers near them.
+  next: Design 07 syncs files across devices.
+
 reqs:
   func:
     - Upload videos up to a few GB.

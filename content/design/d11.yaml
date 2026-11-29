@@ -9,6 +9,42 @@ lede: Visit billions of web pages, follow their links, store what you find, and 
 ask: |
   Start from a list of seed URLs, download each page, extract its links, and keep going. Store the pages for a search index. Revisit pages over time to catch changes.
 
+walk:
+  goals:
+  - Grow a crawler from one loop to a polite, distributed frontier.
+  steps:
+  - t: Version 1, a loop
+    b: |
+      Fetch a page, find links, add them to a list, repeat. It hammers one site and never finishes.
+    try:
+    - Name two problems with a simple loop.
+    - It overloads sites and it cannot scale or avoid repeats.
+  - t: Version 2, a frontier
+    b: |
+      A **frontier** queue holds URLs to fetch, with priorities. Many workers take from it.
+    try:
+    - What is the frontier?
+    - The queue of URLs waiting to be crawled.
+  - t: Version 3, politeness
+    b: |
+      Respect `robots.txt`, and keep one queue per host with a delay, so no site gets too many requests.
+    try:
+    - Which file says what a crawler may fetch?
+    - '`robots.txt`.'
+  - t: Version 4, dedup
+    b: |
+      Normalise URLs and keep a seen set, and hash page content to skip duplicates.
+    try:
+    - How do you skip pages with identical content?
+    - Hash the content and skip hashes already seen.
+  - t: Version 5, recrawl
+    b: |
+      Recrawl pages that change often more often, and use ETag or Last-Modified to get `304 Not Modified` cheaply.
+    try:
+    - How can you check for changes without downloading the page again?
+    - A conditional request with ETag or Last-Modified.
+  next: Design 12 ranks players live.
+
 reqs:
   func:
     - Download pages starting from seeds and following links.

@@ -9,6 +9,42 @@ lede: Thousands of servers write log lines every second. During an incident, eng
 ask: |
   Every service writes logs. Engineers want to search all logs from the last two weeks in seconds, filter by service, level and request id, and keep older logs cheaply for audits. The system must keep working during incidents, when log volume jumps.
 
+walk:
+  goals:
+  - Grow logging from files on each server to a central, buffered, searchable system.
+  steps:
+  - t: Version 1, files on each server
+    b: |
+      Each server writes log files. Finding one request means logging into many servers. Logs vanish when servers are replaced.
+    try:
+    - Why are local log files hard to use?
+    - You must search many servers, and logs vanish with them.
+  - t: Version 2, agents ship logs
+    b: |
+      An agent on each machine reads logs and sends them to a central place.
+    try:
+    - What does a log agent do?
+    - Reads local logs and ships them to a central system.
+  - t: Version 3, a buffer
+    b: |
+      Put **Kafka** between agents and storage, so spikes and storage outages do not lose logs.
+    try:
+    - Why buffer logs in Kafka?
+    - So bursts or storage outages do not lose logs.
+  - t: Version 4, index and search
+    b: |
+      Index logs for search by time, service, level and request id. Use structured JSON logs, and never log secrets.
+    try:
+    - Why log in structured JSON?
+    - Fields can be searched and filtered reliably.
+  - t: Version 5, retention and cost
+    b: |
+      Keep recent logs hot for fast search, older logs in cheap storage, and delete them after the retention period.
+    try:
+    - How do you control logging cost over time?
+    - Move older logs to cheaper storage and delete them after retention.
+  next: Design 23 runs autonomous AI agents safely.
+
 reqs:
   func:
     - Collect logs from every server and container.

@@ -9,6 +9,42 @@ lede: Take a customer's money, pay the seller, and keep every cent accounted for
 ask: |
   An online marketplace needs to charge buyers by card and later pay out sellers. Payments go through an external payment provider. Money must never be charged twice, lost or made up.
 
+walk:
+  goals:
+  - Grow a payment system from a balance column to a ledger with reconciliation.
+  steps:
+  - t: Version 1, a balance column
+    b: |
+      Update `balance` on each payment. Bugs and retries silently corrupt it, with no history.
+    try:
+    - What is missing from a balance column alone?
+    - The history of how the balance changed.
+  - t: Version 2, idempotent API
+    b: |
+      Every payment request carries an **idempotency key**, so retries never charge twice.
+    try:
+    - What stops a retried payment from charging twice?
+    - The idempotency key.
+  - t: Version 3, double entry ledger
+    b: |
+      Record every movement as entries that sum to zero, in integers of the smallest unit. Balances come from entries.
+    try:
+    - Why integers?
+    - Floating point cannot represent money exactly and errors add up.
+  - t: Version 4, gateway and webhooks
+    b: |
+      Use a payment gateway for cards, store tokens not card numbers, and confirm results by signed webhooks plus status polling.
+    try:
+    - What do you store instead of card numbers?
+    - Gateway tokens.
+  - t: Version 5, reconciliation
+    b: |
+      Every day, match your ledger with gateway and bank reports. Investigate every break.
+    try:
+    - What is a break?
+    - A record that does not match between your books and the bank's.
+  next: Design 11 crawls the web.
+
 reqs:
   func:
     - Charge a buyer for an order.

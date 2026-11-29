@@ -9,6 +9,42 @@ lede: As you type "how to", the box suggests "how to tie a tie". Suggestions mus
 ask: |
   Show the top 5 suggestions for whatever prefix the user has typed so far, ranked by popularity. Every keystroke is a request, so this is one of the most read heavy systems there is.
 
+walk:
+  goals:
+  - Grow autocomplete from a database query to an in memory trie.
+  steps:
+  - t: Version 1, LIKE query
+    b: |
+      `SELECT term FROM searches WHERE term LIKE 'pho%' ORDER BY count DESC LIMIT 10` on every key press. Far too slow at 60 thousand requests a second.
+    try:
+    - Why is a database query per key press too slow?
+    - It runs for every keystroke at huge volume.
+  - t: Version 2, a trie in memory
+    b: |
+      A **trie**, prefix tree, stores terms letter by letter. Each node keeps its top 10 suggestions. A lookup walks a few nodes, in microseconds.
+    try:
+    - What does each trie node store?
+    - Its top suggestions for that prefix.
+  - t: Version 3, build offline
+    b: |
+      Count searches in a batch job, build a new trie, and ship it to servers. Reads never wait on writes.
+    try:
+    - Why build the trie offline?
+    - So reads stay fast and are not slowed by updates.
+  - t: Version 4, cache and shard
+    b: |
+      Browsers and CDNs cache common prefixes. Shard the trie by first letters if it is too big for one machine.
+    try:
+    - How can you cut requests for 'a' and 'th'?
+    - Cache those common prefixes in the browser or CDN.
+  - t: Version 5, roll out and personalise
+    b: |
+      Roll out new tries gradually, keep the old one for rollback, and blend in each user's recent searches on top of the global list.
+    try:
+    - What stays the base for personal suggestions?
+    - The global trie.
+  next: Design 06 streams video.
+
 reqs:
   func:
     - Return the top 5 completions for a prefix.

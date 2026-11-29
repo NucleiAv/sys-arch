@@ -9,6 +9,42 @@ lede: A maker runs 50000 connected infant incubators in 1000 hospitals. Design t
 ask: |
   Each incubator sends readings and alarms to the hospital's nurse stations and summary data to the maker's cloud for maintenance. The maker pushes firmware updates. Hospitals demand strict security, regulators demand evidence, and nothing may ever put a baby at risk.
 
+walk:
+  goals:
+  - Grow a device platform from a simple upload to a secure, updatable fleet.
+  steps:
+  - t: Version 1, devices post readings
+    b: |
+      Devices send readings over HTTP with a shared password. One leaked password exposes every device.
+    try:
+    - Why is a shared password dangerous?
+    - One leak lets an attacker impersonate any device.
+  - t: Version 2, device identity
+    b: |
+      Each device gets its own certificate in secure hardware, and talks over **mutual TLS**.
+    try:
+    - What does mutual TLS add?
+    - The server also checks the device's certificate.
+  - t: Version 3, signed updates
+    b: |
+      Firmware is signed, checked on the device, protected against rollback, and installed with A and B slots.
+    try:
+    - Why A and B slots?
+    - To fall back to the old version if the new one fails.
+  - t: Version 4, staged rollout
+    b: |
+      Roll updates to a small canary group first, watch health, then widen, and track completion.
+    try:
+    - Why update a small group first?
+    - To catch problems before they reach every device.
+  - t: Version 5, monitoring and compliance
+    b: |
+      Collect security events, alert on anomalies, keep evidence for regulators, and publish advisories with workarounds when flaws are found.
+    try:
+    - What goes in an advisory to hospitals?
+    - The risk, affected versions, a workaround and the fix plan.
+  next: Design 18 schedules jobs reliably.
+
 reqs:
   func:
     - Readings every second to the local nurse station, alarms in under 1 second.

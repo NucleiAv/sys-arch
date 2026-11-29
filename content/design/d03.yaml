@@ -9,6 +9,42 @@ lede: When you open the app, you see recent posts from people you follow, fast. 
 ask: |
   Users follow others and see a feed of their posts, newest or most relevant first. Think of the home timeline of X, Instagram or Facebook. The feed must load in a blink even though it mixes posts from hundreds of people.
 
+walk:
+  goals:
+  - Grow a feed from a slow query to fan out with a celebrity fix.
+  steps:
+  - t: Version 1, query on read
+    b: |
+      To show my feed, query posts from everyone I follow, sort by time. Easy, but slow when I follow 500 people.
+    try:
+    - Why is query on read slow at scale?
+    - It reads and merges posts from hundreds of users on every feed load.
+  - t: Version 2, fan out on write
+    b: |
+      When someone posts, push the post id into each follower's feed list in a cache. Reading a feed is now one fast lookup.
+    try:
+    - What does fan out on write do?
+    - Copies a new post's id into every follower's feed at post time.
+  - t: Version 3, the celebrity problem
+    b: |
+      A celebrity with 50 million followers would need 50 million writes per post. So skip fan out for celebrities and merge their posts in at read time, a **hybrid**.
+    try:
+    - Why not fan out celebrity posts?
+    - Millions of writes per post is too slow and costly.
+  - t: Version 4, ranking
+    b: |
+      Instead of pure time order, score posts by signals such as freshness, closeness and engagement, then sort.
+    try:
+    - Name two ranking signals.
+    - Freshness and how often you interact with the author.
+  - t: Version 5, scale and limits
+    b: |
+      Keep only the latest few hundred ids per feed, page with cursors, and cache post bodies separately from feed lists.
+    try:
+    - Why keep only a few hundred ids per feed?
+    - Few people scroll further, and it saves cache memory.
+  next: Design 04 sends notifications.
+
 reqs:
   func:
     - Publish a post with text and images.

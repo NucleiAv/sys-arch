@@ -9,6 +9,42 @@ lede: A company wants many AI agents that run on their own. They triage support 
 ask: |
   Teams should be able to define an agent, give it a goal, tools and triggers, and let it run without a person watching every step. The platform must make every agent observable, limited, reversible where possible, and safe even when an agent reads hostile content. Security, audit and finance teams must be able to see and stop anything.
 
+walk:
+  goals:
+  - Grow an agent platform from one script to a governed, safe runtime.
+  steps:
+  - t: Version 1, a script with an admin key
+    b: |
+      An agent script holds an admin API key, reads emails and calls any tool. One poisoned email can make it do anything.
+    try:
+    - What is the biggest risk of version 1?
+    - A tricked agent can use the admin key to do anything.
+  - t: Version 2, a registry and scoped tokens
+    b: |
+      Register every agent with an owner and limits. Each run gets a short lived token scoped to its task's data.
+    try:
+    - What does each run get instead of an admin key?
+    - A short lived token scoped to that task.
+  - t: Version 3, a policy engine
+    b: |
+      The model only proposes tool calls. A policy engine in code allows, denies, or sends them for human approval.
+    try:
+    - Who decides whether a tool call runs?
+    - The policy engine, not the model.
+  - t: Version 4, durable runs
+    b: |
+      Save state after each step and use idempotency keys on tool calls, so crashes resume without repeating actions.
+    try:
+    - What stops a resumed run from paying twice?
+    - Idempotency keys on tool calls.
+  - t: Version 5, sandbox, egress and kill switch
+    b: |
+      Run code in sandboxes with an egress allow list, trace every step, alert on denials, and keep a kill switch.
+    try:
+    - What stops data leaking to an unknown server?
+    - An egress allow list.
+  next: You have finished the design track.
+
 reqs:
   func:
     - Register agents with an owner, a purpose, tools, triggers and limits.

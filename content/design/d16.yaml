@@ -9,6 +9,42 @@ lede: People start topics, reply in threads, vote, and moderators keep it civil.
 ask: |
   Build a forum with communities, threads and nested replies. Users vote on posts, see hot and new lists, search old threads, get notified about replies, and moderators remove spam and abuse. Most people only read.
 
+walk:
+  goals:
+  - Grow a forum from simple tables to cached threads, ranked lists and moderation.
+  steps:
+  - t: Version 1, posts and comments tables
+    b: |
+      Comments store a `parent_id`. Loading a deep thread needs many queries or a recursive one.
+    try:
+    - Why are deep threads slow with only a parent id?
+    - Each level needs another query or recursion.
+  - t: Version 2, load a thread in one query
+    b: |
+      Store the thread's root id, and a path, with each comment. Load all comments of a thread at once and build the tree in memory.
+    try:
+    - How do you load a whole thread in one query?
+    - Select all comments with the thread's root id.
+  - t: Version 3, votes and ranking
+    b: |
+      Count votes per post, and rank by a score that mixes votes and age, so new good posts can rise.
+    try:
+    - Why include age in ranking?
+    - So old popular posts do not stay on top forever.
+  - t: Version 4, cache hot pages
+    b: |
+      Cache front pages and hot threads, and update counts in batches.
+    try:
+    - Which pages benefit most from caching?
+    - The front page and popular threads.
+  - t: Version 5, moderation
+    b: |
+      Rate limit new accounts, filter spam, let users report, and give moderators a queue with an audit log.
+    try:
+    - Name one defence against spam from new accounts.
+    - Rate limits on new accounts.
+  next: Design 17 secures connected medical devices.
+
 reqs:
   func:
     - Communities, threads and nested replies, up to 10 levels shown.

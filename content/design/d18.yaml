@@ -9,6 +9,42 @@ lede: Millions of jobs must run at the right time, such as sending a reminder at
 ask: |
   Teams submit jobs that run once at a set time, after a delay, or on a repeating schedule like cron. The scheduler must start each job close to its time, survive worker and server crashes, retry failures with backoff, and let teams see the status of every job.
 
+walk:
+  goals:
+  - Grow a scheduler from cron on one box to leased, retried jobs.
+  steps:
+  - t: Version 1, cron on one server
+    b: |
+      Cron runs jobs on one machine. If it dies, jobs stop. Running it on two machines runs jobs twice.
+    try:
+    - What is wrong with cron on two machines?
+    - Each job runs twice.
+  - t: Version 2, a jobs table
+    b: |
+      Store jobs with a next run time. Schedulers find due jobs and put them on a queue for workers.
+    try:
+    - Where are scheduled jobs stored?
+    - In a jobs table with their next run time.
+  - t: Version 3, leases
+    b: |
+      A worker claims a job with a **lease** that expires. If it dies, the lease runs out and another worker retries.
+    try:
+    - What happens to a job if its worker dies?
+    - The lease expires and another worker picks it up.
+  - t: Version 4, retries and idempotency
+    b: |
+      Retry failed jobs with backoff, then park them in a dead letter queue. Jobs must be idempotent, because at least once means repeats.
+    try:
+    - Why must jobs be idempotent?
+    - Retries and expired leases can run a job more than once.
+  - t: Version 5, long jobs
+    b: |
+      Checkpoint long jobs, so a retry resumes from the last checkpoint instead of starting over.
+    try:
+    - How does a 3 hour job survive a crash?
+    - It resumes from its last checkpoint.
+  next: Design 19 builds photo sharing.
+
 reqs:
   func:
     - Submit one time, delayed and recurring jobs with a payload.

@@ -9,6 +9,42 @@ lede: 50 thousand seats, 2 million fans, all clicking at 10:00:00. Sell every se
 ask: |
   A huge concert goes on sale at a fixed time. Demand is 40 times the supply and almost all of it arrives in the first minute. The system must not crash, must never sell the same seat twice, and should feel fair to fans.
 
+walk:
+  goals:
+  - Grow a ticket sale from direct database writes to a queue with holds.
+  steps:
+  - t: Version 1, everyone hits the database
+    b: |
+      A million fans click at 10:00 for 50 thousand seats. The database melts.
+    try:
+    - What fails first in a flash sale?
+    - The database, overwhelmed by simultaneous writes.
+  - t: Version 2, a waiting room
+    b: |
+      Put users in a **virtual queue** at the edge and let them in at a rate the system can handle.
+    try:
+    - What does a virtual waiting room do?
+    - Admits users gradually so the backend is not overwhelmed.
+  - t: Version 3, holds
+    b: |
+      Selecting a seat places a **hold** that expires in minutes. Payment confirms it, otherwise it returns to sale.
+    try:
+    - Why do holds expire?
+    - So seats from abandoned checkouts go back on sale.
+  - t: Version 4, no overselling
+    b: |
+      Decrement stock with an atomic conditional update, such as `UPDATE seats SET held = true WHERE id = ? AND held = false`.
+    try:
+    - How do you stop two fans holding one seat?
+    - An atomic conditional update that succeeds only if the seat is free.
+  - t: Version 5, fairness and bots
+    b: |
+      Rate limit per account, require sign in, and add bot checks, so real fans get a fair chance.
+    try:
+    - Name one defence against ticket bots.
+    - Rate limits per account, or bot detection challenges.
+  next: Design 10 moves money.
+
 reqs:
   func:
     - Browse the event and see seats or sections.

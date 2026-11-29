@@ -9,6 +9,42 @@ lede: Several people type in the same document at the same time and everyone see
 ask: |
   Many users edit one document at once. Each sees others' cursors and changes within a fraction of a second. If two people type in the same spot at the same moment, the document must end up the same for everyone, and nobody's text may vanish.
 
+walk:
+  goals:
+  - Grow collaborative editing from save buttons to live merging.
+  steps:
+  - t: Version 1, last save wins
+    b: |
+      Two people save the same document. The second save erases the first person's work.
+    try:
+    - What is lost when the last save wins?
+    - Everything the other person changed.
+  - t: Version 2, send operations
+    b: |
+      Send small **operations**, such as insert 'a' at position 10, instead of the whole document.
+    try:
+    - Why send operations instead of whole documents?
+    - They are small and can be merged.
+  - t: Version 3, transform or merge
+    b: |
+      Concurrent operations clash on positions. **OT**, operational transformation, adjusts them on a server. **CRDTs** are data types that merge in any order without a central server.
+    try:
+    - Which approach can merge edits without a central server?
+    - CRDTs.
+  - t: Version 4, one server per document
+    b: |
+      Route all editors of a document to the same server, which orders operations in memory and avoids cross server coordination.
+    try:
+    - Why route a document's editors to one server?
+    - It can order all edits in memory without coordinating with other servers.
+  - t: Version 5, save and recover
+    b: |
+      Append operations to a log and save snapshots, so the document can be rebuilt and shown at any past version.
+    try:
+    - How do you rebuild a document after a crash?
+    - Load the latest snapshot and replay the operations after it.
+  next: Design 14 builds an AI chat assistant.
+
 reqs:
   func:
     - Open, edit and save documents.

@@ -9,6 +9,42 @@ lede: Send the right message to the right person on the right channel, push, SMS
 ask: |
   Many teams in a company want to notify users. Order shipped, password changed, a friend liked your photo, a weekly digest. Build one shared service that takes these requests and delivers them through push, SMS and email providers.
 
+walk:
+  goals:
+  - Grow a notification system from direct sends to queues with preferences and dedupe.
+  steps:
+  - t: Version 1, send inline
+    b: |
+      The order service calls the SMS provider directly. If the provider is slow, checkout is slow.
+    try:
+    - What goes wrong with inline sends?
+    - Slow or failing providers slow down or break the caller.
+  - t: Version 2, a queue
+    b: |
+      Services publish notification requests to a **queue**. Workers per channel, push, email and SMS, send them.
+    try:
+    - Why one worker group per channel?
+    - So a slow channel, such as SMS, does not delay the others.
+  - t: Version 3, preferences and templates
+    b: |
+      Check user preferences and quiet hours before sending, and render messages from templates per language.
+    try:
+    - What must be checked before sending marketing messages?
+    - The user's preferences and consent.
+  - t: Version 4, no duplicates
+    b: |
+      Give each notification an id and keep a dedupe record, so retries do not send twice. Providers may still rarely duplicate.
+    try:
+    - What prevents your own retries from sending twice?
+    - A notification id with a dedupe check.
+  - t: Version 5, provider failover
+    b: |
+      Use timeouts, retries and a circuit breaker per provider, fail over to a second provider, and drop expired one time codes.
+    try:
+    - Why drop a stale login code instead of sending it late?
+    - It has expired and would only confuse the user.
+  next: Design 05 suggests search terms as you type.
+
 reqs:
   func:
     - Send push, SMS and email notifications.

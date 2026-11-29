@@ -11,6 +11,43 @@ ask: |
 
   It looks tiny, which is why it is the most common first design question. The interesting parts are making short codes that never clash, and serving a huge number of clicks fast.
 
+walk:
+  goals:
+  - Grow a link shortener from one server to millions of clicks.
+  - See why each part is added.
+  steps:
+  - t: Version 1, one server
+    b: |
+      A server creates a short code for a long URL, saves the pair in a database, and redirects visitors. Fine for a class project.
+    try:
+    - What two things does the shortener store?
+    - The short code and the long URL.
+  - t: Version 2, unique short codes
+    b: |
+      Encode a unique number from an id generator in **base62**, letters and digits. 7 characters give over 3.5 trillion codes, with no clashes to check.
+    try:
+    - Why base62?
+    - It uses letters and digits, so codes are short and URL safe.
+  - t: Version 3, cache the redirects
+    b: |
+      Reads outnumber writes about 100 to 1. Put **Redis** in front of the database so most redirects never touch it.
+    try:
+    - Why cache redirects?
+    - Reads are far more common than writes, and the mapping rarely changes.
+  - t: Version 4, scale out and use the edge
+    b: |
+      Several stateless servers behind a load balancer, and a CDN or long cache headers so browsers reuse popular redirects.
+    try:
+    - How do browsers reuse a redirect?
+    - With a 301 or Cache-Control headers that let them cache it.
+  - t: Version 5, analytics without slowing clicks
+    b: |
+      Send click events to a **queue** and count them asynchronously. The redirect never waits for analytics.
+    try:
+    - Why count clicks from a queue?
+    - So the redirect stays fast even if analytics are slow.
+  next: Design 02 adds real time messaging.
+
 reqs:
   func:
     - Create a short link from a long URL.

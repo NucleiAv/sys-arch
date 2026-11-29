@@ -14,6 +14,49 @@ ask: |
 
   !eli5 Before you build a treehouse you ask who it is for, how many kids will climb in at once and how high it is. A treehouse for one child and a treehouse for a whole class need very different wood.
 
+walk:
+  goals:
+  - Use the six steps on a tiny example.
+  - Know what to say at each step.
+  steps:
+  - t: Step 1, ask before drawing
+    b: |
+      Task, "design a URL bookmark saver". Ask who uses it, the main features, and what is out of scope. Save a link, list my links, delete one. Sharing is out of scope.
+    try:
+    - Why ask questions before drawing anything?
+    - So you design what is actually needed and agree on scope.
+  - t: Step 2, rough numbers
+    b: |
+      1 million users, each saving 2 links a day, is 2 million writes a day, about 20 a second. Reads maybe 10 times more, 200 a second. Small. One database is fine.
+    try:
+    - 2 million writes a day is about how many a second?
+    - About 20.
+  - t: Step 3, the API
+    b: |
+      `POST /v1/links`, `GET /v1/links?limit=20&after=...`, `DELETE /v1/links/{id}`. All need a signed in user.
+    try:
+    - Which call lists a user's links?
+    - '`GET /v1/links` with paging.'
+  - t: Step 4, the data
+    b: |
+      A `links` table with `id`, `user_id`, `url`, `created_at`, and an index on `(user_id, created_at)` for the list query.
+    try:
+    - Which index serves 'my newest links'?
+    - '`(user_id, created_at)`.'
+  - t: Step 5, the boxes
+    b: |
+      Client, load balancer, two stateless app servers, one PostgreSQL database with a standby. Draw it and walk one request through.
+    try:
+    - Why two app servers even at this size?
+    - So one failure does not take the app down.
+  - t: Step 6, go deeper
+    b: |
+      Pick the hardest part and dig in, such as fetching page titles in the background with a queue. Name trade offs and what you would add at 100 times the scale.
+    try:
+    - What do you name for every big choice?
+    - The trade off, what you gave up for it.
+  next: Design 01 uses the same steps on a link shortener.
+
 hld: |
   ### 1. Requirements, 5 minutes
 

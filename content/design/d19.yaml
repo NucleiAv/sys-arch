@@ -9,6 +9,42 @@ lede: People upload photos from phones and scroll through thousands of others, f
 ask: |
   Users post photos with a caption, follow other users and scroll a feed of photos. Photos must look sharp on any screen but load fast on a weak mobile network. The feed itself is covered in the news feed design, d03. Here, focus on storing, processing and serving photos.
 
+walk:
+  goals:
+  - Grow photo sharing from server uploads to storage, variants and a CDN.
+  steps:
+  - t: Version 1, upload to the app server
+    b: |
+      Photos go to the app server's disk. Other servers cannot see them, and big uploads tie up the app.
+    try:
+    - Why not store photos on the app server?
+    - Other servers cannot see them and uploads tie up the app.
+  - t: Version 2, presigned uploads to S3
+    b: |
+      The app returns a **presigned URL**, and the phone uploads straight to object storage.
+    try:
+    - Where does the photo go first?
+    - Straight to object storage through a presigned URL.
+  - t: Version 3, variants
+    b: |
+      An upload event starts a worker that makes thumbnails and sizes, and strips location data from the image.
+    try:
+    - Why strip location data?
+    - To protect users' privacy.
+  - t: Version 4, serve through a CDN
+    b: |
+      Serve images from a **CDN**, with versioned names so updates show at once.
+    try:
+    - How do you update a cached image immediately?
+    - Give the new version a new file name.
+  - t: Version 5, the feed
+    b: |
+      Store photo metadata in a database and build feeds as in design 03.
+    try:
+    - Where is photo metadata kept?
+    - In a database, while the image bytes stay in object storage.
+  next: Design 20 finds routes on a map.
+
 reqs:
   func:
     - Upload one or more photos with a caption.

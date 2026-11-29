@@ -9,6 +9,43 @@ lede: Two people or a group send messages that arrive instantly, in order, are n
 ask: |
   Users send text messages one to one and in groups. Messages should arrive in under a second when the other person is online, wait safely when they are offline, and show ticks for delivered and read. Users have several devices.
 
+walk:
+  goals:
+  - Grow a chat app from polling to WebSockets at scale.
+  - Add delivery, read receipts and groups.
+  steps:
+  - t: Version 1, polling
+    b: |
+      Phones ask the server every few seconds for new messages. Simple, but wasteful and slow.
+    try:
+    - What is wrong with polling for chat?
+    - Many empty requests, and messages wait for the next poll.
+  - t: Version 2, WebSockets
+    b: |
+      Each phone keeps a **WebSocket** to a gateway server. The server pushes messages instantly.
+    try:
+    - What does a WebSocket give chat?
+    - A two way open connection for instant pushes.
+  - t: Version 3, many gateways
+    b: |
+      Millions of connections need many gateways. A **pub sub** layer passes each message to the gateway holding the receiver's connection.
+    try:
+    - How does a message reach a user on another gateway?
+    - Through the pub sub layer.
+  - t: Version 4, store and deliver
+    b: |
+      Save each message with a **sequence number** per chat before acking. Offline users fetch missed messages on reconnect, and get a push notification.
+    try:
+    - Why save before acking the sender?
+    - So an acked message is never lost.
+  - t: Version 5, receipts and groups
+    b: |
+      Keep one **last read pointer** per member per chat. Compute who read a message from the pointers, and batch pointer updates so big groups do not flood.
+    try:
+    - How do you know who read message 500?
+    - Members whose last read pointer is 500 or more.
+  next: Design 03 builds a news feed.
+
 reqs:
   func:
     - One to one and group chats, groups up to 500 people.

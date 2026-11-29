@@ -9,6 +9,42 @@ lede: Users chat with an AI assistant that answers from company documents, strea
 ask: |
   Build a chat assistant for a company's customers. It answers questions using the company's help articles, streams its answer word by word, keeps each conversation's history, and must stay fast and affordable as usage grows. The language model itself is called through a provider's API or run on your own GPUs.
 
+walk:
+  goals:
+  - Grow an AI chat app from one model call to a streamed, grounded, budgeted service.
+  steps:
+  - t: Version 1, call the model
+    b: |
+      The app sends the user's message to a model API and shows the reply. It waits many seconds with a blank screen.
+    try:
+    - What does the user see while waiting in version 1?
+    - Nothing, until the whole reply is ready.
+  - t: Version 2, stream tokens
+    b: |
+      Stream tokens with server sent events, so the first words appear in under a second. Let users cancel to stop generation and cost.
+    try:
+    - Why stream the reply?
+    - Users see words quickly and can stop early.
+  - t: Version 3, conversation memory
+    b: |
+      Store conversations, and send recent turns plus a summary of older ones, to stay within the context window.
+    try:
+    - Why summarise older turns?
+    - To fit the conversation in the context window and save tokens.
+  - t: Version 4, ground with RAG
+    b: |
+      Retrieve relevant chunks from your documents, with permission filters, and ask the model to answer from them with sources.
+    try:
+    - What stops the assistant from quoting documents the user cannot see?
+    - Permission filters on retrieval.
+  - t: Version 5, gateway and guardrails
+    b: |
+      Route calls through a model gateway with budgets and fallbacks, and check inputs and outputs for injection and unsafe content.
+    try:
+    - Name one job of the model gateway here.
+    - Enforcing budgets per user, or falling back to another model.
+  next: Design 15 shares files peer to peer.
+
 reqs:
   func:
     - Chat with streaming answers.
