@@ -10,6 +10,43 @@ ask: |
 
   This is a fictional design for learning. Real national payment switches, such as UPI, run in their operators' own data centers.
 
+walk:
+  goals:
+  - Grow a payments API from one server to two active regions.
+  - Explain each step's reason.
+  steps:
+  - t: Version 1, one region, one AZ
+    b: |
+      An API on two EC2 instances in one AZ with one database. Simple, but an AZ failure stops payments, which tier 1 cannot accept.
+    try:
+    - What single failure stops this version?
+    - Losing the one AZ.
+  - t: Version 2, three AZs
+    b: |
+      Spread compute across three AZs behind an ALB, and use a database with standbys in other AZs. Size each AZ so any two can carry the full load, **static stability**.
+    try:
+    - Why size so any two AZs carry the load?
+    - So losing one AZ needs no scaling during the crisis.
+  - t: Version 3, safe retries
+    b: |
+      Add **idempotency keys** to every payment, stored with the result. Clients and gateways retry, and nobody is charged twice.
+    try:
+    - What stops double charges on retry?
+    - Idempotency keys stored with each result.
+  - t: Version 4, a second region
+    b: |
+      Add Hyderabad as a full second region. Each customer has a **home region** for writes, and **DynamoDB global tables** replicate to the other region in about a second.
+    try:
+    - Why a home region per customer?
+    - So only one region writes a customer's data at a time, avoiding conflicts.
+  - t: Version 5, cells and controlled failover
+    b: |
+      Split customers into **cells** to limit blast radius. Use **Application Recovery Controller** routing controls for a tested switch between regions, and drill it every quarter.
+    try:
+    - What limits a bad deploy to a few customers?
+    - Cells, deployed one at a time.
+  next: Design 8.3 shows a cheaper tier 2 design.
+
 reqs:
   func:
     - Accept a payment request, check balance and limits, run fraud checks, record it and reply.

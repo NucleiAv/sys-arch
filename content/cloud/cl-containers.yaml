@@ -21,6 +21,44 @@ idea: |
 
   !eli5 Containers are lunch boxes with the whole meal inside. ECS is the school's own simple lunch rota. EKS is the famous international rota system that many schools use. Fargate means the school hires a catering company, so nobody has to run the kitchen.
 
+walk:
+  goals:
+  - Choose ECS or EKS, and Fargate or EC2.
+  - Ship images through ECR.
+  - Deploy safely with health checks.
+  steps:
+  - t: Containers on AWS
+    b: |
+      You built images in the Docker lesson. AWS runs them with **ECS**, its own simple orchestrator, or **EKS**, managed Kubernetes. Images live in **ECR**, AWS's registry.
+    try:
+    - Where do you store container images on AWS?
+    - Amazon ECR.
+  - t: ECS or EKS
+    b: |
+      **ECS** is simpler and deeply tied to AWS. **EKS** gives standard Kubernetes, useful if you already know it or need its tools. Small teams usually start with ECS.
+    try:
+    - A small team new to containers. ECS or EKS?
+    - ECS, it is simpler to run.
+  - t: Fargate or EC2
+    b: |
+      With **Fargate**, AWS runs the servers and you only define tasks. With the **EC2** launch type, you manage the instances, cheaper at steady large scale and needed for special hardware.
+    try:
+    - Which option has no servers for you to patch?
+    - Fargate.
+  - t: Task definitions
+    b: |
+      An ECS **task definition** lists the image, CPU, memory, ports, environment and secrets. Secrets come from Secrets Manager, not plain values. A **service** keeps a number of tasks running behind a load balancer.
+    try:
+    - Where should a database password in a task definition come from?
+    - Secrets Manager, referenced by name.
+  - t: Deploy
+    b: |
+      Push a new image tag, update the service, and ECS rolls tasks over. The load balancer's health checks decide when new tasks get traffic. Turn on automatic rollback if new tasks fail.
+    try:
+    - What decides when a new task gets traffic?
+    - The load balancer health check passing.
+  next: The next lesson watches everything you run.
+
 scenes:
   - title: Deploying a new version on ECS with Fargate
     stats: [Step, Running tasks, Version, Servers you patch]

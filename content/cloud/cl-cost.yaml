@@ -17,6 +17,44 @@ idea: |
 
   !eli5 The cloud bill is like a family's electricity bill, where every light and gadget has its own meter. First you label every meter so you know who left the heater on. Then you turn off what nobody uses, buy cheaper bulbs, and check the bill every month together.
 
+walk:
+  goals:
+  - Explain what drives an AWS bill.
+  - Find waste with tags and Cost Explorer.
+  - Cut cost in the right order.
+  steps:
+  - t: What you pay for
+    b: |
+      **Compute** by the second, **storage** by the GB month, **data transfer**, especially out to the internet and between regions, and **requests** to services. Data coming in is generally free.
+    try:
+    - Is data coming into AWS from the internet usually charged?
+    - No, it is generally free.
+  - t: See it first
+    b: |
+      Turn on **cost allocation tags**, such as team and environment, and use **Cost Explorer** to see spend by service, account and tag. You cannot cut what you cannot see.
+    try:
+    - Which tool shows spend by tag?
+    - Cost Explorer.
+  - t: Remove waste
+    b: |
+      Stop dev at night, delete unattached volumes and old snapshots, and remove idle load balancers. This is often the biggest quick win.
+    try:
+    - Name one common source of waste.
+    - Dev environments running all night and weekend.
+  - t: Rightsize, then commit
+    b: |
+      Shrink oversized instances, try Graviton, then buy **Savings Plans** for the steady base. Committing before rightsizing locks in waste.
+    try:
+    - Why rightsize before buying Savings Plans?
+    - Otherwise you commit to paying for capacity you do not need.
+  - t: Make it routine
+    b: |
+      Set **budgets** and **anomaly detection** per team, track **unit cost** such as cost per order, and review monthly. This is **FinOps**.
+    try:
+    - What is unit cost?
+    - Cost per business unit, such as per order or per active user.
+  next: Level 6 defends the whole estate.
+
 scenes:
   - title: Cutting a monthly bill by a third
     stats: [Step, Lever, Monthly bill, Visibility]

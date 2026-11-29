@@ -17,6 +17,44 @@ idea: |
 
   !eli5 Three big supermarket chains sell almost the same food. Each puts the milk in a different aisle and gives its house brand a different name. Once you can shop in one, you learn the others fast. Shopping at all three every week for the same meal is tiring, so most families pick one and pop into another for something special.
 
+walk:
+  goals:
+  - Map AWS services to Azure and Google Cloud.
+  - Compare how each cloud groups resources.
+  - Decide when multi cloud is worth it.
+  steps:
+  - t: Same ideas, new names
+    b: |
+      All big clouds have machines, object storage, databases, networks and identity. Learn AWS well, then learn the names. EC2 is Azure Virtual Machines and Google Compute Engine. S3 is Blob Storage and Cloud Storage.
+    try:
+    - What is S3 called on Google Cloud?
+    - Cloud Storage.
+  - t: Grouping
+    b: |
+      AWS uses **accounts** in an organization. Azure uses **subscriptions** and **resource groups** under a tenant. Google Cloud uses **projects** under folders.
+    try:
+    - What is closest to an AWS account on Azure?
+    - A subscription.
+  - t: Identity differs most
+    b: |
+      AWS IAM lives in each account. Azure uses Microsoft Entra ID plus Azure RBAC. Google uses Cloud IAM. Design least privilege separately in each.
+    try:
+    - Which cloud uses Entra ID for identity?
+    - Azure.
+  - t: A real difference
+    b: |
+      A Google Cloud **VPC is global**, with regional subnets. AWS and Azure networks belong to one region.
+    try:
+    - Which cloud's VPC spans all regions?
+    - Google Cloud.
+  - t: When to use two clouds
+    b: |
+      Use a second cloud for a clear reason, such as a special service or an acquisition. Running everything on two clouds doubles cost and skills.
+    try:
+    - Is 'avoid lock in' alone a good reason to run everything on two clouds?
+    - Usually not. It costs much more than the risk it removes.
+  next: The next lesson teaches how architects choose, and the exam.
+
 scenes:
   - title: The same three tier app on three clouds
     stats: [Step, Layer, AWS, Azure and Google Cloud]

@@ -8,6 +8,43 @@ lede: An online store loses money every hour it is down, but a short outage in a
 ask: |
   A retailer sells online across India. If the store is down, sales stop and customers go elsewhere. The business accepts up to an hour of outage in a full regional disaster, and up to a few minutes of lost data. Design the store as a **tier 2** system.
 
+walk:
+  goals:
+  - Grow a store from one server to multi AZ with a warm standby.
+  - Know why it stops short of active active.
+  steps:
+  - t: Version 1, a single server
+    b: |
+      One EC2 instance runs the web app and database. It goes down during the first sale.
+    try:
+    - Why does one server fail during a sale?
+    - It runs out of capacity, and it is a single point of failure.
+  - t: Version 2, three tiers
+    b: |
+      Put an ALB in public subnets, app containers on **Fargate** in private subnets across three AZs, and **Aurora** in data subnets with a replica in another AZ.
+    try:
+    - Where do app containers run?
+    - Fargate tasks in private subnets.
+  - t: Version 3, cache and CDN
+    b: |
+      Add **CloudFront** for images and pages and **ElastiCache** for hot data. Most browsing never reaches the database.
+    try:
+    - Which change takes most browsing load off the database?
+    - CloudFront and ElastiCache caching.
+  - t: Version 4, a queue in checkout
+    b: |
+      Checkout writes a pending order and a message to **SQS**. Workers handle payment confirmation, stock and email. Slow partners no longer block shoppers.
+    try:
+    - Why put a queue after checkout?
+    - So slow or failing systems do not stall the checkout.
+  - t: Version 5, warm standby
+    b: |
+      Run a quarter size copy in Hyderabad with an **Aurora Global Database** replica. A tested runbook promotes it, scales up and switches DNS within an hour. Active active would cost double for a target the business does not need.
+    try:
+    - Why not active active here?
+    - The 1 hour RTO does not justify double cost and complexity.
+  next: Design 8.4 shows a tier 3 internal app.
+
 reqs:
   func:
     - Browse products, search, cart, checkout and order history.

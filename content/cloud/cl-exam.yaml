@@ -20,6 +20,44 @@ idea: |
 
   !eli5 It is like a riddle where every answer can reach the shop, but the riddle says "the cheapest way" or "the fastest way" or "without a car". Read the last line twice, because that is where the riddle hides the real question.
 
+walk:
+  goals:
+  - Know the SAA-C03 format and domains.
+  - Find the constraint in a question.
+  - Eliminate answers and pick the most managed fit.
+  steps:
+  - t: The exam
+    b: |
+      **SAA-C03** has 65 questions in 130 minutes, 720 of 1,000 to pass. Domains are Secure 30 percent, Resilient 26, High performing 24 and Cost optimized 20.
+    try:
+    - Which domain is the largest?
+    - Design secure architectures, 30 percent.
+  - t: The constraint decides
+    b: |
+      Most questions have two working answers. A phrase such as "least operational overhead" or "most cost effective" picks the winner. Read the last line twice.
+    try:
+    - '''Least operational overhead'' usually points to what?'
+    - Managed or serverless services.
+  - t: Keywords
+    b: |
+      "Decouple" suggests SQS. "Read heavy" suggests replicas or a cache. "Private S3 access" suggests a gateway endpoint. "Interruptible, cheapest" suggests Spot.
+    try:
+    - '''Absorb spikes between services'' points to which service?'
+    - SQS.
+  - t: Traps
+    b: |
+      Multi AZ is for availability, not read scaling. Security groups cannot deny. Glacier is not for millisecond reads. Access keys in code are always wrong.
+    try:
+    - To scale reads on RDS, Multi AZ or read replicas?
+    - Read replicas.
+  - t: The method
+    b: |
+      Restate the need and the constraint, remove answers that break a must have, then choose the most managed option that fits. Write the trade off in real designs.
+    try:
+    - After removing wrong answers, what do you usually prefer?
+    - The most managed option that meets the need.
+  next: Level 8 applies everything to real designs by tier.
+
 scenes:
   - title: Solving one exam question step by step
     stats: [Step, Look at, Clue, Answers left]

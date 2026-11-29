@@ -20,6 +20,44 @@ idea: |
 
   !eli5 A thief does not need to break the bank vault if they can find a staff badge on the floor. In the cloud the badge is an access key. Once inside, the thief tries every door the badge opens, looks for a master key, hides from the cameras, and takes what they can. Good banks give each badge only a few doors, make badges expire fast, and keep cameras the thief cannot switch off.
 
+walk:
+  goals:
+  - Follow a cloud attack path step by step.
+  - Block each step with a control.
+  - Run the first response to a stolen key.
+  steps:
+  - t: Credentials are the prize
+    b: |
+      In the cloud, anyone with valid credentials can call APIs from anywhere. So attackers try to **steal credentials**, from code, laptops or the instance metadata service.
+    try:
+    - What do cloud attackers most want?
+    - Valid credentials.
+  - t: The chain
+    b: |
+      Initial access, then discovery of what the keys can do, then **privilege escalation**, then **persistence** such as new keys, then hiding, then stealing or destroying data.
+    try:
+    - Creating a new access key for another user is which step?
+    - Persistence.
+  - t: SSRF and IMDSv2
+    b: |
+      In the Capital One breach, a server was tricked into reading the **metadata service**, which returned role credentials. **IMDSv2** needs a session token from a PUT first, which blocks most such tricks.
+    try:
+    - Which setting blocks most SSRF attacks on instance credentials?
+    - Requiring IMDSv2.
+  - t: Least privilege limits damage
+    b: |
+      If the stolen role can read only one bucket, the attacker gets only that. Broad roles such as `s3:*` on all buckets turn a small bug into a big breach.
+    try:
+    - Why does a narrow role matter after a theft?
+    - The attacker can only do what the role allows.
+  - t: Respond
+    b: |
+      Deactivate the key, revoke sessions, check CloudTrail in every region, remove anything the attacker created, snapshot before deleting, and fix the root cause.
+    try:
+    - Why snapshot before deleting the attacker's instance?
+    - To keep evidence for the investigation.
+  next: The next lesson governs many accounts.
+
 scenes:
   - title: SSRF to the metadata service, the Capital One pattern
     stats: [Step, Attack step, What stops it, Data at risk]

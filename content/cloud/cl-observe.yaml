@@ -17,6 +17,44 @@ idea: |
 
   !eli5 CloudWatch is the car's dashboard with speed and warning lights. CloudTrail is the security camera recording who got in and what they touched. Config is a checklist that inspects the car every day and notes any change. X-Ray is a map of the trip that shows where you got stuck.
 
+walk:
+  goals:
+  - Tell CloudWatch, CloudTrail, Config and X-Ray apart.
+  - Build alarms that matter.
+  - Operate servers without SSH.
+  steps:
+  - t: Four questions, four tools
+    b: |
+      **CloudWatch**, how is it running. **X-Ray**, where is a request slow. **CloudTrail**, who called which API. **AWS Config**, how is it set up and what changed.
+    try:
+    - Which tool answers 'who deleted this bucket'?
+    - CloudTrail.
+  - t: Metrics and logs
+    b: |
+      CloudWatch collects **metrics**, such as CPU and request count, and **logs** from apps and services. Logs Insights lets you search logs with a query language.
+    try:
+    - Where do Lambda logs go by default?
+    - CloudWatch Logs.
+  - t: Alarms
+    b: |
+      A CloudWatch **alarm** fires when a metric crosses a threshold, such as error rate above 1 percent for 5 minutes. Alarm on what users feel, and send alerts to on call.
+    try:
+    - Is 'error rate above 1 percent' or 'CPU above 50 percent' a better page?
+    - Error rate, because users feel it.
+  - t: Trails and config history
+    b: |
+      Create an organization **CloudTrail** trail to a locked log account. Turn on **AWS Config** to record every setting change and check rules, such as no public buckets.
+    try:
+    - Which service flags a bucket that just became public?
+    - AWS Config, with a rule.
+  - t: No SSH
+    b: |
+      **Systems Manager Session Manager** gives a shell through IAM, with no open port 22 and every session logged. **Patch Manager** patches fleets on a schedule.
+    try:
+    - How do you get a shell on an instance without opening SSH?
+    - Session Manager.
+  next: The next lesson plans for disasters.
+
 scenes:
   - title: Finding why checkout got slow
     stats: [Step, Tool, Finding, Time spent]

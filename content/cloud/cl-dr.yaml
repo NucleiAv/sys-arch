@@ -21,6 +21,44 @@ idea: |
 
   !eli5 Backup and restore is keeping spare house keys at a friend's place across town. Pilot light is a small heater kept on in a second house. Warm standby is a second house with the lights on and some food in the fridge. Active active is living in two houses at once.
 
+walk:
+  goals:
+  - Set RPO and RTO.
+  - Choose one of the four DR strategies on AWS.
+  - Protect backups from ransomware.
+  steps:
+  - t: Two numbers from the business
+    b: |
+      **RPO** is how much data you may lose. **RTO** is how long you may be down. A shop may accept RPO 5 minutes and RTO 1 hour. A payment switch wants seconds and minutes.
+    try:
+    - Which number is about downtime?
+    - RTO.
+  - t: Backup and restore
+    b: |
+      Cheapest. **AWS Backup** copies backups to another region. In a disaster you rebuild from code and restore data. Hours to recover.
+    try:
+    - Which strategy recovers slowest?
+    - Backup and restore.
+  - t: Pilot light and warm standby
+    b: |
+      **Pilot light** keeps the database copied to the second region with little else running. **Warm standby** runs a small full copy that scales up in a disaster. Tens of minutes to an hour.
+    try:
+    - Which keeps a small running copy of the whole app?
+    - Warm standby.
+  - t: Active active
+    b: |
+      Both regions serve traffic at full size. Recovery in minutes or less, at about double cost, with hard data problems to solve.
+    try:
+    - Which strategy costs the most?
+    - Active active.
+  - t: Protect and test backups
+    b: |
+      Ransomware attackers delete backups. Keep them in a separate account with **vault lock**, so nobody can delete them early. Test restores on a schedule.
+    try:
+    - Why keep backups in a separate account?
+    - So an attacker in production cannot delete them.
+  next: The next lesson controls cost.
+
 scenes:
   - title: Warm standby fails over to a second region
     stats: [Step, Primary, Standby, Users]

@@ -22,6 +22,43 @@ ask: |
 
   The rest of this level designs one app per tier, from 8.2 to 8.5.
 
+walk:
+  goals:
+  - Explain what tiers mean and who sets them.
+  - Build the foundation from one account to a landing zone.
+  steps:
+  - t: Version 1, one account
+    b: |
+      A small team starts in one AWS account. Everything, dev and prod, people and apps, sits together. It works for a week. Then one mistake in dev deletes a prod database.
+    try:
+    - What is the main risk of one account for everything?
+    - A mistake or breach anywhere can affect production.
+  - t: Version 2, accounts per environment
+    b: |
+      Split into dev, test and prod accounts under **AWS Organizations**. Add SSO with **Identity Center**, so people sign in once and get roles per account.
+    try:
+    - How do people reach many accounts with one sign in?
+    - Identity Center permission sets.
+  - t: Version 3, logs and security accounts
+    b: |
+      Add a **Log Archive** account for CloudTrail and Config, locked so workload admins cannot delete logs, and a **security** account that runs GuardDuty and Security Hub for all.
+    try:
+    - Why put logs in their own account?
+    - So admins of workload accounts cannot erase the evidence.
+  - t: Version 4, guardrails
+    b: |
+      Group accounts into OUs by tier and environment. Attach **SCPs**, such as allowed regions only and no disabling of logging. Add a shared network account with **Transit Gateway** and inspected egress.
+    try:
+    - Which SCP keeps data in India?
+    - One that denies all regions except Mumbai and Hyderabad.
+  - t: Version 5, tiers on top
+    b: |
+      Now each app is placed in a **tier** by business impact. Tier 1 apps get stricter OUs and two regions. Tier 4 apps get lighter rules. The foundation must be at least as available as tier 1.
+    try:
+    - Who decides an app's tier?
+    - The business owner, with risk and IT, from a business impact analysis.
+  next: Design 8.2 builds a tier 1 payments API on this foundation.
+
 reqs:
   func:
     - Create accounts for 300 apps with the same baseline in minutes.

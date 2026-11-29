@@ -8,6 +8,43 @@ lede: Some work can wait. A nightly report that runs late by a day hurts no cust
 ask: |
   A retailer wants a nightly job that reads the day's orders, clicks and stock, joins them, and builds sales reports and a file for the marketing team. If a run fails, it can run again the next morning, or even the next day. Design it as a **tier 4** system with the lowest sensible cost.
 
+walk:
+  goals:
+  - Build a cheap, re runnable nightly batch.
+  - Keep data locked down at the lowest tier.
+  steps:
+  - t: Version 1, a big server all day
+    b: |
+      One large On Demand instance runs a script every night and sits idle all day. It costs money for 20 idle hours.
+    try:
+    - What is the waste in this version?
+    - Paying for an instance that is idle most of the day.
+  - t: Version 2, data in S3
+    b: |
+      Put raw exports in an S3 **raw zone**, partitioned by date, and results in a **curated zone** as Parquet.
+    try:
+    - Why partition by date?
+    - So each run reads and writes only one day's data.
+  - t: Version 3, Spot workers
+    b: |
+      Run the job on **Spot** workers with many instance types, started by **Step Functions** only at night. Up to 90 percent cheaper.
+    try:
+    - Why use many instance types for Spot?
+    - So a shortage of one type does not stop the job.
+  - t: Version 4, re runnable steps
+    b: |
+      Each step overwrites its own date partition, so a retry or full rerun gives the same result. Spot interruptions cost minutes, not correctness.
+    try:
+    - What makes a Spot interruption harmless?
+    - Small, re runnable steps that overwrite their own outputs.
+  - t: Version 5, governed access
+    b: |
+      **Lake Formation** controls access down to columns. Analysts query with Athena, marketing gets masked files only, and personal data stays encrypted.
+    try:
+    - How does marketing get data without personal details?
+    - A masked or hashed extract in the shared zone, controlled by Lake Formation.
+  next: This completes the cloud track.
+
 reqs:
   func:
     - Copy daily exports from the store's databases and logs into a data lake.

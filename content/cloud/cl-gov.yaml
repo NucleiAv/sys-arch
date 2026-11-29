@@ -19,6 +19,44 @@ idea: |
 
   !eli5 A landing zone is like a new housing estate that the builder sets up before families move in. Roads, water, street lights, fences and a security office are ready. Every new house is built from the same plan. The rules say no one may remove the smoke alarm, the inspector checks every house each week, and the builder will not approve a house plan without fire exits.
 
+walk:
+  goals:
+  - Explain a landing zone.
+  - Use preventive, detective and proactive controls.
+  - Meet compliance and data residency needs.
+  steps:
+  - t: A ready made home
+    b: |
+      A **landing zone** is a secure multi account setup that every new account joins, with logging, SSO, network and guardrails already in place.
+    try:
+    - What does a new account get in a landing zone?
+    - Logging, SSO, networking and guardrails from the start.
+  - t: Control Tower
+    b: |
+      **AWS Control Tower** builds a landing zone. It creates a **Log Archive** account and an **Audit** account, and an **Account Factory** to create new accounts with standard settings.
+    try:
+    - Which two shared accounts does Control Tower create?
+    - Log Archive and Audit.
+  - t: Three kinds of controls
+    b: |
+      **Preventive** controls stop actions, using SCPs. **Detective** controls find bad settings, using Config rules. **Proactive** controls check templates before creation, using CloudFormation hooks.
+    try:
+    - A Config rule that flags unencrypted volumes is which kind?
+    - Detective.
+  - t: Compliance is shared
+    b: |
+      AWS is audited for its part, which you download from **AWS Artifact**. You must prove your part, such as access control and encryption.
+    try:
+    - Where do you download AWS's SOC 2 report?
+    - AWS Artifact.
+  - t: Keep data in country
+    b: |
+      Choose regions in the country, deny other regions with an SCP, and check backups, replicas and logs stay there too.
+    try:
+    - Name one thing that can quietly move data out of the country.
+    - Backups or replicas set to another region.
+  next: Level 7 looks across clouds and at the exam.
+
 scenes:
   - title: A new team gets a compliant account in minutes
     stats: [Step, Part, Guardrails applied, Manual work]

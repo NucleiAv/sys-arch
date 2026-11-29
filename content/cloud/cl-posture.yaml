@@ -22,6 +22,44 @@ idea: |
 
   !eli5 Think of a big school. GuardDuty is the guard who watches the cameras for intruders. Inspector checks every door lock for known faults. Macie finds where the exam papers are kept and warns if one is left on a public table. Config and Security Hub are the safety inspector with a checklist who visits every classroom every day and gives the school a score.
 
+walk:
+  goals:
+  - Explain threat detection versus posture.
+  - Use GuardDuty, Inspector, Macie and Security Hub.
+  - Run them across all accounts.
+  steps:
+  - t: Two questions
+    b: |
+      **Are we being attacked?** is threat detection. **Are we set up safely?** is posture. You need both.
+    try:
+    - Which question does GuardDuty answer?
+    - Are we being attacked right now?
+  - t: GuardDuty
+    b: |
+      **GuardDuty** reads CloudTrail, VPC Flow Logs and DNS logs and spots threats, such as stolen keys used from a strange place or crypto mining.
+    try:
+    - Keys used from a new country launch GPU instances. Which service alerts?
+    - GuardDuty.
+  - t: Inspector and Macie
+    b: |
+      **Inspector** scans EC2, container images and Lambda for known vulnerabilities. **Macie** finds sensitive data, such as card numbers, in S3.
+    try:
+    - Which service finds card numbers stored in a bucket?
+    - Macie.
+  - t: Security Hub
+    b: |
+      **Security Hub** gathers findings from all of these into one place, and checks you against standards such as CIS.
+    try:
+    - Where do you see all findings from all tools?
+    - Security Hub.
+  - t: Everywhere, centrally
+    b: |
+      Make a security account the **delegated administrator**, turn services on in every account and region, and route findings to owners with deadlines.
+    try:
+    - Why turn GuardDuty on in regions you do not use?
+    - Attackers like unused regions because nobody is watching.
+  next: The next lesson walks through real attacks.
+
 scenes:
   - title: Stolen keys caught and contained
     stats: [Step, Service, Finding, Damage]

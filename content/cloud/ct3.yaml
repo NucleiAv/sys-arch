@@ -8,6 +8,43 @@ lede: An internal HR app slows the company down if it fails, but people can wait
 ask: |
   A company with 8,000 employees needs an HR app for leave, payslips, appraisals and personal records. Only staff may use it, from company laptops. If it is down for a day, work is annoying but nothing stops. It holds very sensitive personal data, such as salaries, bank details and health leave notes. Design it as a **tier 3** system.
 
+walk:
+  goals:
+  - Build a private internal app cheaply.
+  - Protect sensitive data even at a low tier.
+  steps:
+  - t: Version 1, a public app
+    b: |
+      A quick HR app with a public URL and a login page. Anyone on the internet can attack the login, and it holds salaries.
+    try:
+    - What is wrong with a public login for an internal HR app?
+    - The whole internet can attack it, though only staff need it.
+  - t: Version 2, private access
+    b: |
+      Remove the public URL. Staff reach it through **Verified Access**, which checks SSO with MFA and that the device is a company laptop.
+    try:
+    - What does Verified Access check?
+    - The user's identity and the device's health on every request.
+  - t: Version 3, small and multi AZ
+    b: |
+      Two small Fargate tasks in two AZs and **RDS Multi AZ**. Cheap, and survives an AZ failure.
+    try:
+    - Why two AZs even for a low tier app?
+    - It is cheap and avoids a full outage from one AZ failure.
+  - t: Version 4, data protection
+    b: |
+      Encrypt with a customer managed KMS key, check ownership on every request so nobody reads another's payslip, and log every view of personal records.
+    try:
+    - Which check stops a user reading a colleague's payslip by changing the id?
+    - An ownership check on the server for every request.
+  - t: Version 5, backup and restore
+    b: |
+      **AWS Backup** copies to Hyderabad every few hours in a locked vault, in another account. If Mumbai is lost, redeploy from code and restore within 24 hours.
+    try:
+    - Which DR strategy fits a 24 hour RTO?
+    - Backup and restore.
+  next: Design 8.5 shows a tier 4 batch job.
+
 reqs:
   func:
     - Staff view payslips, apply for leave and update their details.
