@@ -18,6 +18,44 @@ idea: |
 
   !eli5 Building a house with a safe room is easy if you draw it in the plan. Adding a safe room after the house is built means breaking walls.
 
+walk:
+  goals:
+  - Explain secure by design and shift left.
+  - Use zones, segmentation and zero trust.
+  - Reduce attack surface and blast radius.
+  steps:
+  - t: Fixing late is expensive
+    b: |
+      A flaw found in design costs a meeting. The same flaw found after 50 thousand incubators ship costs a recall. **Shift left** means doing security work early, in requirements and design, not only at the end.
+    try:
+    - Why do security early?
+    - Changes are cheap during design and very expensive after release.
+  - t: Security in each stage
+    b: |
+      The **V model** pairs each design stage with a test stage. Requirements are checked by acceptance tests, architecture by integration tests, and code by unit tests. Security fits at each pair, such as a threat model in architecture and fuzz tests in integration.
+    try:
+    - Where does a threat model fit in the V model?
+    - In the architecture and design stage, before building.
+  - t: Zones and segmentation
+    b: |
+      Split the system into **zones** by trust, such as the device, the hospital network, and the maker's cloud. Control what crosses between them. **Segmentation** stops an attacker in one zone from reaching all the others.
+    try:
+    - Why keep incubators on their own network segment?
+    - So an infected office laptop cannot reach them directly.
+  - t: Zero trust
+    b: |
+      **Zero trust** means being inside the network gives no trust by itself. Every request is authenticated and authorized, every time, based on identity and device health.
+    try:
+    - Under zero trust, does a request from inside the hospital network skip sign in?
+    - No. Every request is checked, wherever it comes from.
+  - t: Small surface, small blast radius
+    b: |
+      Turn off unused ports and services to shrink the **attack surface**. Limit what each part can reach so a breach stays small, a small **blast radius**. For example, the nurse app can read readings but cannot push firmware.
+    try:
+    - How does separating the update service from the nurse app reduce blast radius?
+    - If the nurse app is compromised, the attacker still cannot push firmware.
+  next: The next lesson finds threats systematically with threat modeling.
+
 scenes:
   - title: Reading the incubator architecture for trust boundaries
     stats: [Step, Boundary, Question to ask]

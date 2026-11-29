@@ -16,6 +16,47 @@ idea: |
 
   !eli5 To keep your bike safe you use a lock, that stops theft. You park it where a camera sees it, that finds the thief. You have insurance, that fixes the loss. A sticker saying "alarm fitted" scares thieves away. Together they protect the bike better than one huge lock.
 
+walk:
+  goals:
+  - Sort controls by function and by type.
+  - Choose controls for a threat.
+  - Explain residual and compensating controls.
+  steps:
+  - t: A control reduces risk
+    b: |
+      A **control** is anything that lowers risk, a lock, a policy, an alarm or an encrypted link. Controls are chosen to answer specific threats, not added at random.
+    try:
+    - Is a hospital policy that bans USB sticks a control?
+    - Yes, an administrative control.
+  - t: By function
+    b: |
+      - **Preventive** stops it, such as signed firmware.
+      - **Detective** notices it, such as an alert on failed logins.
+      - **Corrective** fixes it, such as restoring settings.
+      - **Deterrent** discourages it, such as a warning banner.
+    try:
+    - An alarm when someone opens the device case. Which function?
+    - Detective.
+  - t: By type
+    b: |
+      **Technical** controls are in technology, such as encryption. **Administrative** controls are rules and training. **Physical** controls are locks and badges. Good designs mix all three.
+    try:
+    - A locked cabinet for the incubator's service port. Which type?
+    - Physical.
+  - t: Layers and constraints
+    b: |
+      Use several layers so one failure is not fatal. Also respect constraints. An incubator cannot lock out a nurse during an emergency, so safety may limit some controls. Choose controls that fit the context.
+    try:
+    - Why might an emergency override be needed even if it weakens security?
+    - Patient safety comes first, so nurses must be able to act in an emergency.
+  - t: Residual and compensating
+    b: |
+      After controls, some risk remains, the **residual risk**, which an owner must accept. When the ideal control is not possible, such as patching an old device, a **compensating control** gives similar protection, such as isolating it on its own network.
+    try:
+    - An old device cannot be patched. Give a compensating control.
+    - Isolate it on a separate network segment with strict firewall rules.
+  next: The next lesson measures and decides about risk.
+
 scenes:
   - title: Controls around one risk, ransomware in the hospital
     stats: [Step, Control type, What it does]

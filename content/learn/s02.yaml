@@ -13,6 +13,47 @@ idea: |
 
   !eli5 A sealed letter in a locked box. The lock is encryption, only the key opens it. The wax seal with your ring is a signature, anyone can see it is yours and that nobody opened it. The guard who checks your ID at the door is authentication. The list that says which rooms you may enter is access control.
 
+walk:
+  goals:
+  - Pick the right crypto tool for a goal.
+  - Order sign in methods from weak to strong.
+  - Choose RBAC or ABAC and spot missing authorization.
+  steps:
+  - t: Each tool gives one promise
+    b: |
+      - **Encryption** hides data, confidentiality.
+      - A **hash** is a fingerprint that changes if data changes.
+      - A **MAC** proves data was not changed by someone without the shared key.
+      - A **digital signature** proves who sent it and that it was not changed, using a private key.
+    try:
+    - The incubator must check that an update really came from the maker. Which tool?
+    - A digital signature, checked with the maker's public key.
+  - t: Symmetric and asymmetric
+    b: |
+      **Symmetric** encryption, such as AES, uses one shared key. It is fast. **Asymmetric** crypto uses a key pair. The public key can be shared, the private key stays secret. TLS uses asymmetric crypto to agree on a symmetric key, then uses the fast one.
+    try:
+    - Why does TLS use both kinds?
+    - Asymmetric to safely agree on a key, symmetric because it is fast for the data.
+  - t: Certificates and key storage
+    b: |
+      A **certificate** ties a public key to a name, signed by a trusted authority. Private keys must be protected. In devices, keys can live in a secure element or **HSM**, hardware that never lets the key leave.
+    try:
+    - Why keep the device's private key in secure hardware?
+    - So it cannot be copied even if the software is attacked.
+  - t: Sign in, from weak to strong
+    b: |
+      Passwords alone are weak. Add **MFA**, a second factor such as an app code. Strongest are phishing resistant methods like **passkeys** and hardware security keys. Nurses at a shared station may use a badge plus a PIN.
+    try:
+    - Which is stronger, a password plus SMS code, or a hardware security key?
+    - A hardware security key, which resists phishing.
+  - t: Access control
+    b: |
+      **RBAC** gives permissions by role, such as nurse, doctor, technician. **ABAC** adds attributes, such as "nurses on this ward, during their shift". The classic bug is checking the role but not the object, so a nurse sees patients from another ward.
+    try:
+    - A nurse changes a patient id in the URL and sees another ward's patient. What is missing?
+    - An object level authorization check, that this patient is on the nurse's ward.
+  next: The next lesson turns security needs into clear requirements.
+
 scenes:
   - title: A signed firmware update for the incubator
     stats: [Step, Key used, Result]

@@ -13,6 +13,46 @@ idea: |
 
   !eli5 A functional test checks that your front door opens with your key. A security test checks that it stays shut when someone tries a hairpin, a credit card, a kick and the window next to it.
 
+walk:
+  goals:
+  - Describe a secure development life cycle.
+  - Pick SAST, DAST, SCA, fuzzing or a pen test.
+  - Tie tests to the threat model.
+  steps:
+  - t: Security in every step
+    b: |
+      An **SSDLC** adds security to each step of building software, requirements, design, code, test, release and maintenance. NIST's Secure Software Development Framework and OWASP SAMM describe the practices.
+    try:
+    - Name two steps of development where security work happens.
+    - Design, with threat modeling, and code, with reviews and scanners.
+  - t: Scanners
+    b: |
+      - **SAST** reads source code for bugs, such as SQL injection.
+      - **DAST** attacks the running app from outside.
+      - **SCA** checks third party libraries for known flaws and makes an **SBOM**, a list of components.
+    try:
+    - Which tool finds that you use a library with a known CVE?
+    - SCA, software composition analysis.
+  - t: Fuzzing
+    b: |
+      **Fuzzing** sends huge numbers of random or malformed inputs to find crashes. It is very effective for parsers, such as the incubator's network message handler.
+    try:
+    - Which part of the incubator benefits most from fuzzing?
+    - The code that parses network messages from outside.
+  - t: Penetration tests
+    b: |
+      A **penetration test** is skilled people trying to break in, within agreed rules. It finds chained and logic flaws that tools miss. Do it before release and after big changes.
+    try:
+    - What does a pen test find that scanners often miss?
+    - Logic flaws and chains of small weaknesses combined into a real attack.
+  - t: Test the threats you found
+    b: |
+      Each threat from the model should have a test, often a **negative test** that checks the bad thing is refused. "Unsigned firmware is rejected" is a test you can run on every build.
+    try:
+    - Write a negative test for the update service.
+    - Send firmware with a bad signature and check the device rejects it and keeps the old version.
+  next: The next lesson keeps products safe after they ship.
+
 scenes:
   - title: A secure pipeline for the incubator software
     stats: [Step, Check, Finds]

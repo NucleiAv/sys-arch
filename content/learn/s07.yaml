@@ -15,6 +15,44 @@ idea: |
 
   !eli5 Crossing a quiet street has a small chance of harm, so you look both ways and go. Crossing a highway has a big chance of terrible harm, so you avoid it and use a bridge. You made a risk decision both times.
 
+walk:
+  goals:
+  - Score risk by likelihood and impact.
+  - Use a risk register with owners.
+  - Prioritise vulnerabilities beyond CVSS.
+  steps:
+  - t: Risk is likelihood times impact
+    b: |
+      A risk that is likely and harmful matters most. A rare risk with small impact can often be accepted. Many teams score both on 1 to 5 and multiply, giving 1 to 25.
+    try:
+    - Likelihood 4, impact 5. Score?
+    - 20, a high risk.
+  - t: A matrix shows priorities
+    b: |
+      Put risks on a grid with likelihood on one side and impact on the other. The top right corner, likely and severe, is handled first. Colours show the **risk appetite**, how much risk leadership will accept.
+    try:
+    - Where on the matrix do you act first?
+    - High likelihood and high impact.
+  - t: Inherent and residual
+    b: |
+      **Inherent risk** is before controls. **Residual risk** is after. You compare residual risk with appetite. If it is still too high, add controls.
+    try:
+    - Residual risk is above the appetite. What next?
+    - Add or improve controls, or change the design, until it is acceptable or formally accepted by an owner.
+  - t: The risk register
+    b: |
+      A **risk register** lists each risk, its score, its **owner**, the controls and a review date. Owners are real people who decide and are accountable.
+    try:
+    - Why must each risk have a named owner?
+    - So someone is accountable for deciding and acting on it.
+  - t: CVSS is not the whole story
+    b: |
+      **CVSS** scores how severe a flaw is in general. Your risk also depends on exposure, the data involved, and whether attackers use the flaw now. A CVSS 9 on an isolated lab machine can matter less than a CVSS 7 on an internet facing server.
+    try:
+    - Why can a lower CVSS flaw come first?
+    - It may be internet facing, on a critical system, or actively exploited.
+  next: The next lesson builds security into how code is written and tested.
+
 scenes:
   - title: Scoring three risks for the incubator
     stats: [Step, Likelihood, Impact, Score]

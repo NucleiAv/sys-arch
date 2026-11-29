@@ -19,6 +19,50 @@ idea: |
 
   !eli5 Think of a diary with a lock. Confidentiality means your brother cannot read it. Integrity means he cannot rip out a page or write in it. Availability means you can still open it when you want to write.
 
+walk:
+  goals:
+  - Use asset, threat, vulnerability and risk correctly.
+  - Explain the CIA triad with one product.
+  - Name classic security design principles.
+  steps:
+  - t: Start with what you protect
+    b: |
+      Our running example is a connected **infant incubator** in a hospital. It keeps a baby warm, sends readings to nurses' screens, and gets updates from the maker. Anything of value is an **asset**, such as the baby's safety, the temperature controls, the patient data, and the update service.
+    try:
+    - Name two assets of the incubator.
+    - The temperature control that keeps the baby safe, and the patient readings sent to nurses.
+  - t: Threats, weaknesses and attacks
+    b: |
+      A **threat** is something that could cause harm, such as an attacker on the hospital network. A **vulnerability** is a weakness, such as a default password. An **exploit** is a way to use the weakness. **Risk** combines how likely harm is with how bad it would be.
+    try:
+    - Is a default admin password a threat or a vulnerability?
+    - A vulnerability. The attacker who might use it is the threat.
+  - t: The CIA triad
+    b: |
+      Security protects three properties.
+
+      - **Confidentiality**. Only allowed people read the data.
+      - **Integrity**. Data and settings are not changed without permission.
+      - **Availability**. The system works when needed.
+
+      For the incubator, integrity of the temperature setting and availability come first, because they keep the baby safe.
+    try:
+    - An attacker changes the target temperature. Which property is broken?
+    - Integrity.
+  - t: Attack surface and trust boundaries
+    b: |
+      The **attack surface** is every way in, such as the network port, the USB port, the update service and the nurse app. A **trust boundary** is where data passes from a less trusted place to a more trusted one, such as from the hospital network into the device. Checks belong at boundaries.
+    try:
+    - Where is a trust boundary for the incubator?
+    - Where network messages enter the device, or where updates arrive from the internet.
+  - t: Design principles
+    b: |
+      Classic principles guide every choice. **Least privilege**, give each part only what it needs. **Defense in depth**, several layers. **Fail safe**, a failure leaves things safe, such as keeping the last safe temperature. **Simplicity**, less to break. **Secure defaults**, safe out of the box.
+    try:
+    - The network fails. What should a fail safe incubator do?
+    - Keep heating safely with its local settings and raise a local alarm.
+  next: The next lesson covers the tools of the trade, cryptography and access control.
+
 scenes:
   - title: One incubator, three security goals
     stats: [Step, Goal at risk, Harm]

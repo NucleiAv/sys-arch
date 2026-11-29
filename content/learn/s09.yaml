@@ -16,6 +16,48 @@ idea: |
 
   !eli5 A car needs oil changes, recalls and a number to call after a crash. Software products need the same things. Updates, warnings about new dangers and a plan for bad days.
 
+walk:
+  goals:
+  - Plan patches for devices in the field.
+  - Design safe over the air updates.
+  - Run the first hours of an incident.
+  steps:
+  - t: Shipping is not the end
+    b: |
+      New flaws are found after release. A product needs a way to learn about them, fix them, and get fixes to every device, for its whole support life.
+    try:
+    - Why must a device have an update path?
+    - Flaws will be found after release, and fixes must reach devices in the field.
+  - t: Safe updates
+    b: |
+      Updates must be **signed**, checked on the device, and never older than the current version, **anti rollback**. **A and B slots** keep two copies, install to the spare slot, and switch only if it boots. Roll out in **stages**, a few devices first.
+    try:
+    - Why keep two firmware slots?
+    - If the new version fails to boot, the device switches back to the old slot.
+  - t: Know about new threats
+    b: |
+      **Threat intelligence** tells you what attackers are doing. Watch CVE feeds for your components, sector groups called **ISACs**, and reports from researchers through a **coordinated vulnerability disclosure** process.
+    try:
+    - What is coordinated vulnerability disclosure?
+    - A process where researchers report flaws privately and the maker fixes them before details go public.
+  - t: The first hour of an incident
+    b: |
+      1. **Detect** and confirm.
+      2. **Contain**, isolate affected systems.
+      3. **Keep evidence**, copies of logs and disks, before cleaning.
+      4. **Communicate** to the right people.
+      5. **Eradicate** and **recover**, then learn.
+    try:
+    - Should you wipe an infected server right away?
+    - No. Isolate it and keep evidence first, then clean it.
+  - t: Tell customers clearly
+    b: |
+      Hospitals need advisories with the risk, which versions are affected, a workaround until the fix, and when the fix arrives. Clear, early messages build trust.
+    try:
+    - What should an advisory to hospitals include?
+    - The risk, affected versions, a workaround, and the fix timeline.
+  next: The next lesson covers the laws and governance around all this.
+
 scenes:
   - title: A safe over the air update
     stats: [Step, Safeguard, State]

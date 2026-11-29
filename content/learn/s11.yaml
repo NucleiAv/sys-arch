@@ -19,6 +19,44 @@ idea: |
 
   !eli5 A lifeguard does not only watch the water. They check the pool before it opens, teach kids the rules, update the rules when new slides arrive, and close the pool when it is not safe. That is the security architect for a product.
 
+walk:
+  goals:
+  - Plan for end of support and disposal.
+  - Manage supply chain risk.
+  - Write a security decision report.
+  steps:
+  - t: Every product ends
+    b: |
+      Products reach **end of support**, after which no more fixes come. Hospitals must be told years ahead, and devices still in use need compensating controls or replacement.
+    try:
+    - What must a maker tell customers before end of support?
+    - The date, what stops, and what to do, such as replacing or isolating devices.
+  - t: Clean disposal
+    b: |
+      Old devices hold patient data and keys. **Sanitization** wipes data and keys so they cannot be recovered, before devices are resold or recycled.
+    try:
+    - Why wipe keys before recycling a device?
+    - An attacker could use them to impersonate devices or read data.
+  - t: Supply chain risk
+    b: |
+      Your product contains parts and code from others. Keep an SBOM, assess suppliers, and watch for flaws in their components. A flaw in a library is your flaw.
+    try:
+    - A library inside your device gets a critical CVE. Whose problem is it?
+    - Yours. You shipped it, so you must assess and fix it.
+  - t: The architect's role
+    b: |
+      The security architect connects risks, design and business. They work with **security champions** in teams, use a **RACI** chart to make roles clear, and explain risks in plain terms to leaders.
+    try:
+    - What is a security champion?
+    - An engineer in a product team who leads on security there and links to the security team.
+  - t: A decision report
+    b: |
+      For a big choice, such as release or delay, write a short report. Context, options, risks of each, the recommendation, residual risk and who accepts it. Leaders decide, you make the choice clear.
+    try:
+    - Who accepts the residual risk in a release decision?
+    - A named business owner, not the architect alone.
+  next: Level 7 moves to payments and money.
+
 scenes:
   - title: The release decision for the incubator
     stats: [Step, Input, Status]

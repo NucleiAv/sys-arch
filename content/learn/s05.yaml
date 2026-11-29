@@ -16,6 +16,53 @@ idea: |
 
   !eli5 Before a school trip, the teacher asks "what can go wrong?" A child gets lost, it rains, someone forgets lunch. For each one she plans something. Name tags, raincoats, spare sandwiches. That is a threat model.
 
+walk:
+  goals:
+  - Draw a data flow diagram with trust boundaries.
+  - Apply STRIDE to each element.
+  - Choose a response for each threat.
+  steps:
+  - t: Four questions
+    b: |
+      Threat modeling answers four questions. What are we building? What can go wrong? What will we do about it? Did we do a good job? You do it early and update it when the design changes.
+    try:
+    - Name the four threat modeling questions.
+    - What are we building, what can go wrong, what will we do about it, and did we do a good job.
+  - t: Draw the data flow
+    b: |
+      A **data flow diagram**, DFD, uses four shapes. **External entities** such as a nurse. **Processes** such as the device firmware. **Data stores** such as the reading log. **Data flows**, the arrows. Then draw **trust boundaries** where data crosses into more trusted areas.
+    try:
+    - In the DFD, what is the nurse?
+    - An external entity.
+  - t: STRIDE, one letter per broken property
+    b: |
+      | Letter | Threat | Breaks |
+      | --- | --- | --- |
+      | S | Spoofing | Authentication |
+      | T | Tampering | Integrity |
+      | R | Repudiation | Accountability |
+      | I | Information disclosure | Confidentiality |
+      | D | Denial of service | Availability |
+      | E | Elevation of privilege | Authorization |
+
+      Walk each element and ask each letter.
+    try:
+    - A fake server sends commands pretending to be the hospital system. Which letter?
+    - S, spoofing.
+  - t: Four responses
+    b: |
+      For each threat, choose to **mitigate** it with a control, **eliminate** it by removing the feature, **transfer** it, such as to an insurer or supplier, or **accept** it with a named owner. Write the choice down.
+    try:
+    - The remote reboot feature is rarely used and risky. What response removes the threat?
+    - Eliminate it by removing the feature.
+  - t: Turn threats into work
+    b: |
+      Each mitigation becomes a requirement and a test. "Tampering with the temperature command" becomes "commands must be signed" and a test that sends an unsigned command and expects rejection.
+    try:
+    - Turn 'information disclosure of readings on the network' into a requirement.
+    - Readings shall be encrypted in transit with TLS, and a test shall confirm no plain text on the wire.
+  next: The next lesson chooses controls for the threats you found.
+
 scenes:
   - title: STRIDE on one data flow
     stats: [Step, STRIDE letter, Response]

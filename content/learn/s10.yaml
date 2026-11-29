@@ -17,6 +17,47 @@ idea: |
 
   !eli5 School rules say "no running in the halls". That is a policy, part of governance. A teacher who watches the halls checks compliance. The school nurse thinks about which kids might fall and where to put soft mats. That is risk management. All three keep kids safe together.
 
+walk:
+  goals:
+  - Explain governance and compliance.
+  - Use the policy pyramid.
+  - Name key laws and the three lines model.
+  steps:
+  - t: Governance and compliance
+    b: |
+      **Governance** is how leaders set direction, roles and decisions for security. **Compliance** is showing that you follow laws, regulations and your own rules, with evidence.
+    try:
+    - What is compliance?
+    - Showing, with evidence, that you follow the required laws and rules.
+  - t: The policy pyramid
+    b: |
+      - **Policy**. What and why, set by leaders.
+      - **Standard**. Specific required rules.
+      - **Procedure**. Step by step how.
+      - **Guideline**. Advice, recommended not required.
+    try:
+    - '''All laptops must use disk encryption'' is a policy or a standard?'
+    - A standard, a specific required rule under a policy.
+  - t: Laws you will meet
+    b: |
+      Privacy laws such as the EU GDPR and India's DPDP Act set rules for personal data. Medical devices face regulators such as the FDA and the EU MDR. The EU Cyber Resilience Act adds duties for products with software. Your lawyers interpret them, architects design to meet them.
+    try:
+    - Which law sets personal data rules in India?
+    - The Digital Personal Data Protection Act, 2023.
+  - t: Controllers and processors
+    b: |
+      A **data controller** decides why and how personal data is used, such as the hospital. A **data processor** handles it on their behalf, such as the incubator maker's cloud. Both have duties.
+    try:
+    - The hospital decides to monitor babies with the incubator. Is it the controller or processor?
+    - The controller.
+  - t: Three lines
+    b: |
+      The **three lines** model splits roles. The first line, engineering and operations, owns risk day to day. The second line, risk and compliance, sets rules and checks. The third line, internal audit, gives independent assurance.
+    try:
+    - Which line gives independent assurance to the board?
+    - The third line, internal audit.
+  next: The final lesson covers the end of a product's life and the architect's role.
+
 scenes:
   - title: From a law to evidence for the incubator
     stats: [Step, Layer, Example]
