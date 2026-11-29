@@ -198,6 +198,7 @@ quiz:
 
 interview:
   - q: Design a fraud check for an online checkout.
+    tool: sketch
     keys:
       - ["Real time scoring before authorization with a tight latency budget", [real time, before, latency, millisecond, fast]]
       - ["Signals like velocity, account age, device, geography", [velocity, device, account age, country, ip, signal]]

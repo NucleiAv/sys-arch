@@ -257,6 +257,7 @@ quiz:
 
 interview:
   - q: Design a serverless backend that processes uploaded documents reliably.
+    tool: sketch
     keys:
       - ["Pre signed URL upload straight to S3", [pre signed, presigned, direct to s3, upload]]
       - ["Events through EventBridge or S3 notifications to SQS", [eventbridge, notification, sqs, event]]
@@ -291,6 +292,7 @@ desk:
       items:
         - type: open
           q: Write the new flow.
+          tool: sketch
           a: "POST /uploads returns a pre signed URL. The client uploads to S3. An S3 event goes through EventBridge to SQS. A worker Lambda with a visibility timeout of 6 minutes processes it idempotently, using the object key as an idempotency key, with a dead letter queue after 3 tries. The client polls or gets a WebSocket message when processing finishes."
         - q: What is the benefit of putting SQS between S3 events and the worker?
           opts: ["It buffers bursts, retries failures and isolates a slow worker", "It makes files smaller", "It removes the need for IAM"]

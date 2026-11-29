@@ -254,6 +254,7 @@ quiz:
 
 interview:
   - q: Design a VPC for a three tier web application.
+    tool: sketch
     keys:
       - ["Non overlapping CIDR with room to grow", [cidr, overlap, range, room]]
       - ["Public, private and isolated subnets in at least two AZs", [public subnet, private subnet, isolated, two az, three az]]
@@ -296,6 +297,7 @@ desk:
       items:
         - type: open
           q: Describe the target VPC.
+          tool: sketch
           a: "Public subnets in two or three AZs for the load balancer and NAT gateways. Private subnets for web servers with no public IPs. Isolated subnets for the database and Redis with no internet route. Security groups chained by reference. Session Manager for shell access instead of SSH. Flow logs on, and an S3 gateway endpoint."
         - q: Engineers say they need SSH to debug. What is a safe workaround?
           opts: ["Use Systems Manager Session Manager, with IAM controlled access and logged sessions", "Keep port 22 open to the world", "Share one SSH key"]

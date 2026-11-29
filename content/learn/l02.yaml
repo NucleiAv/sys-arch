@@ -386,6 +386,7 @@ quiz:
 
 interview:
   - q: A startup is building a food delivery app with a phone app, a partner portal for restaurants and several backend services. Which API styles would you use where, and why?
+    tool: sketch
     keys:
       - ["REST for the public phone and partner APIs, simple and widely understood", [rest, public, partner, phone app]]
       - ["gRPC between internal backend services for speed and strict contracts", [grpc, internal, between services, contract]]
@@ -462,6 +463,7 @@ desk:
           why: Fast changing, long lists repeat or skip items with offsets.
         - type: open
           q: Write the endpoints for walkers, walks and reviews on a walk, with versioning and paging.
+          tool: endpoints
           a: "`GET /v1/walkers?limit=20&after=...`, `GET /v1/walkers/{id}`, `POST /v1/walks` with an `Idempotency-Key` header, `GET /v1/walks/{id}`, `POST /v1/walks/{id}/cancel`, `GET /v1/walks/{id}/reviews?limit=20&after=...` and `POST /v1/walks/{id}/reviews`. All need a bearer token, and only the owner or the walker may read a walk."
   card: |
     - Nouns in paths, verbs in methods.

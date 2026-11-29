@@ -170,6 +170,7 @@ task:
     Explain how you survive the spike and why you never sell a seat twice.
   items:
     - q: Design the ticket sale for 2 million fans and 50 thousand seats opening at 10:00.
+      tool: sketch
       keys:
         - ["CDN and pre scaling for the known spike", [cdn, pre scal, prescal, static, scale up before]]
         - ["Virtual waiting room admitting users at a safe rate", [waiting room, virtual queue, queue, admit]]

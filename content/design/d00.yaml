@@ -152,6 +152,7 @@ task:
     Use the method on this small task. Write your answer step by step, then get feedback.
   items:
     - q: "Design a simple polling app. Users create a poll with a few options, share a link, and others vote once each. Results update live. Walk through the six steps briefly."
+      tool: sketch
       keys:
         - ["Requirements split into features and qualities, plus out of scope", [functional, "non-functional", requirement, scope, latency, available]]
         - ["A rough estimate of load", ["per second", rps, qps, million, thousand, estimate]]

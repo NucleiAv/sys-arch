@@ -211,6 +211,7 @@ quiz:
 
 interview:
   - q: How do you keep data consistent across order, payment and inventory services without a distributed transaction?
+    tool: sketch
     keys:
       - ["Use a saga of local transactions", [saga, local transaction]]
       - ["Compensating actions in reverse order on failure", [compensat, reverse, undo, refund, release]]

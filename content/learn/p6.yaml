@@ -147,6 +147,7 @@ rounds:
         why: Each phase has its own security work.
       - type: open
         q: "Design task. A fitness band sends heart rate to a phone app and a cloud service, and gets firmware updates. List the top three threats, one control for each, and one law that may apply."
+        tool: sketch
         a: "Threat 1, fake firmware. Control, signed updates with anti rollback and secure boot. Threat 2, someone nearby reads or changes Bluetooth data. Control, authenticated pairing and encrypted link. Threat 3, cloud account takeover exposes health history. Control, MFA or passkeys and rate limits on login. Law, GDPR in Europe because heart rate is health data, a special category of personal data. HIPAA usually does not apply to a consumer device unless it works for a covered health provider."
       - type: open
         q: Write the first two sentences of a release decision report for a product that has one high risk still open.

@@ -188,6 +188,7 @@ quiz:
 
 interview:
   - q: How would you make a service survive the loss of an entire cloud region?
+    tool: sketch
     keys:
       - ["Run in a second region with data replicated there", [second region, another region, replicat, cross region]]
       - ["Choose a strategy based on RPO and RTO", [rpo, rto, recovery]]

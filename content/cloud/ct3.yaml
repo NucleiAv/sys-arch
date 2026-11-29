@@ -193,6 +193,7 @@ task:
     Present the design to the HR director and the security team.
   items:
     - q: Walk through the HR app design and explain how it keeps personal data safe and how it recovers from a disaster.
+      tool: sketch
       keys:
         - ["Private access only, Verified Access or corporate network", [verified access, private, no public, corporate network, vpn]]
         - ["SSO with MFA and device checks", [sso, mfa, device, idp]]

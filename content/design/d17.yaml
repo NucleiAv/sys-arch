@@ -180,6 +180,7 @@ task:
     Present the platform as if to a hospital security team and a regulator.
   items:
     - q: Walk through your platform design and explain how it protects patients, data and the update chain.
+      tool: sketch
       keys:
         - ["Unique device identity with certificates and secure element, mutual TLS", [certificate, mtls, mutual tls, secure element, identity, unique]]
         - ["Segmentation and outbound only gateway", [segment, outbound, gateway, zone, no inbound]]
@@ -192,6 +193,7 @@ task:
 
 interview:
   - q: A hospital asks for remote support so your engineers can fix devices quickly. How do you design it safely?
+    tool: sketch
     keys:
       - ["Hospital approval and just in time access", [approv, just in time, time limited, expire, consent]]
       - ["Strong identity, MFA, managed devices", [mfa, sso, identity, managed]]

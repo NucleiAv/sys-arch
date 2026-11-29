@@ -176,6 +176,7 @@ quiz:
 
 interview:
   - q: Design a rate limiter for a public API.
+    tool: sketch
     keys:
       - ["Pick what to limit by, like API key, user or IP", [api key, user, ip, per key]]
       - ["Choose an algorithm like token bucket or sliding window and why", [token bucket, sliding window, leaky, fixed window]]

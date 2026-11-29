@@ -166,6 +166,7 @@ task:
     Explain sync from one device to another and what happens in a conflict.
   items:
     - q: Design a file sync service. How do changes upload efficiently, reach other devices, and survive conflicting offline edits?
+      tool: sketch
       keys:
         - ["Split files into chunks with content hashes", [chunk, block, hash]]
         - ["Upload only missing chunks, deduplicated", [only, missing, changed, dedup, delta]]

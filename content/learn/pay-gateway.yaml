@@ -229,6 +229,7 @@ interview:
       The customer enters the card in the gateway's hosted fields, which return a token, so the merchant never handles the number. The merchant asks the gateway to authorize. The gateway routes through the card network to the issuer, which runs checks, maybe 3-D Secure, and places a hold. Later the merchant captures, usually on shipping, and the amount settles to the acquirer in a daily batch. Before capture the merchant can void. After capture it can refund, and the customer can dispute, which leads to a chargeback. The merchant stores a payment state machine, sends idempotency keys on every call, and listens to signed webhooks for late events, deduplicating by event id.
     fb: Naming issuer, acquirer and the authorize then capture split shows you know how money really moves.
   - q: How do you handle webhooks from a payment provider reliably?
+    tool: sketch
     keys:
       - ["Verify signature", [signature, verify, hmac, sign]]
       - ["Acknowledge fast, process async from a queue", [fast, 200, queue, async, background]]

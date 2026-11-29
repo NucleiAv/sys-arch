@@ -78,6 +78,7 @@ rounds:
     items:
       - type: open
         q: A school wants a website where 2,000 students check exam results on one morning. Most check in the first 10 minutes. Sketch the simplest safe setup and say why.
+        tool: sketch
         a: "The results are the same for everyone who asks for one student, and they do not change. Pre build the result pages or cache them. Put two small stateless app servers behind a load balancer, with one database and a cache. 2,000 students in 10 minutes is only about 3 to 4 requests a second, maybe 30 at the peak, so no complex parts are needed. Two servers give a spare if one fails."
 
   - title: Round 5. Spot it, fix it

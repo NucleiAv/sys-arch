@@ -167,6 +167,7 @@ task:
     Explain the upload path and the watch path separately.
   items:
     - q: Design a video platform. How does a video get from upload to a smooth stream on a phone with a weak network?
+      tool: sketch
       keys:
         - ["Resumable direct upload to object storage", [presigned, resumable, chunk, object storage, s3, direct]]
         - ["Async processing pipeline with a queue", [queue, async, pipeline, workflow, job]]

@@ -205,6 +205,7 @@ quiz:
 
 interview:
   - q: How would you serve an LLM feature to millions of users at a reasonable cost?
+    tool: sketch
     keys:
       - ["Count tokens and control prompt and output length", [token, prompt length, max tokens, trim, summar]]
       - ["Route to smaller models when possible", [route, small model, cheap model, cascade]]
@@ -247,6 +248,7 @@ desk:
       items:
         - type: open
           q: Describe a model gateway for this company.
+          tool: sketch
           a: "One service holds the provider keys. Teams call it with their own credentials. It enforces token budgets per team, routes simple tasks to a small model and hard ones to a large one, caps output tokens, caches exact repeats, retries on a second provider, and logs tokens, latency and cost per team and feature."
         - q: The provider rate limits you during a busy hour. What is the best workaround?
           opts: ["Queue with backpressure, retry with backoff, and fall back to a smaller model", "Retry instantly in a tight loop", "Show a blank page"]

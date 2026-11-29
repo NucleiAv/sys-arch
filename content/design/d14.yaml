@@ -172,6 +172,7 @@ task:
     Explain the whole flow, then how you keep it fast and affordable.
   items:
     - q: Design an AI support assistant that answers from company docs, streams answers, and stays within budget at 5 million questions a day.
+      tool: sketch
       keys:
         - ["Retrieval with embeddings and a vector store, RAG", [rag, retriev, embedding, vector]]
         - ["Streaming responses with SSE or WebSocket", [stream, sse, server-sent, websocket, token by token]]

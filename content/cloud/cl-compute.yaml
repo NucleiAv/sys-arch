@@ -219,6 +219,7 @@ quiz:
 
 interview:
   - q: How would you run a web tier on EC2 so it is reliable and cost effective?
+    tool: sketch
     keys:
       - ["Auto Scaling group across multiple AZs from a launch template", [auto scaling, multiple az, launch template, multi az]]
       - ["Load balancer with health checks", [load balancer, alb, health check]]
@@ -254,6 +255,7 @@ desk:
       items:
         - type: open
           q: Design the new web tier and pricing.
+          tool: sketch
           a: "Uploads go to S3 and sessions to a shared cache. An Auto Scaling group across three AZs with a minimum of 3 and maximum of 15, target tracking on requests per target, plus scheduled scale out at 9:45 am. An Application Load Balancer with health checks. A Savings Plan covers the 3 instance base, peaks run On Demand, and background jobs move to Spot."
         - q: What is the benefit of scheduled scaling at 9:45 am?
           opts: ["Instances are ready before the 10 am rush instead of starting during it", "It is free", "It removes health checks"]

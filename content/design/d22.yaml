@@ -177,6 +177,7 @@ task:
     Present the pipeline and explain what happens during an incident.
   items:
     - q: Explain how your logging system collects logs from thousands of servers, keeps them searchable, and does not lose them when volume spikes.
+      tool: sketch
       keys:
         - ["Structured JSON logs with request ids", [structured, json, request id, field]]
         - ["Agents on each node collect, enrich and redact", [agent, fluent, vector, collect, redact]]

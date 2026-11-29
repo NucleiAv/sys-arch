@@ -199,6 +199,7 @@ quiz:
 
 interview:
   - q: Design the system around a fraud detection model, from training to live predictions.
+    tool: sketch
     keys:
       - ["Data pipeline with labels and a feature store used for both training and serving", [feature store, label, pipeline, same feature, skew]]
       - ["Training with time based validation and a model registry", [train, registry, version, test, held out, time]]

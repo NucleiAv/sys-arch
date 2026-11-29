@@ -183,6 +183,7 @@ task:
     Walk through upload and delivery, and defend your storage and CDN choices.
   items:
     - q: Explain how a photo goes from a user's phone to thousands of viewers' screens quickly and cheaply.
+      tool: sketch
       keys:
         - ["Presigned URL, upload straight to object storage, resumable", [presigned, object storage, s3, direct, multipart, resum]]
         - ["Async processing into several sizes and formats", [resize, variant, sizes, webp, avif, worker, queue]]

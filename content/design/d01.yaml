@@ -190,6 +190,7 @@ task:
     Now explain the design in your own words, as you would in an interview.
   items:
     - q: Walk through your link shortener design, from creating a link to a redirect, including how codes are made and how you handle 20 thousand redirects a second.
+      tool: sketch
       keys:
         - ["Requirements and the 100 to 1 read ratio", [read, ratio, "100", read heavy]]
         - ["How codes are generated without clashes", [base 62, base62, counter, hash, random, collision]]

@@ -253,6 +253,7 @@ quiz:
 
 interview:
   - q: Design storage for a photo sharing app's images, cost effectively and safely.
+    tool: sketch
     keys:
       - ["S3 for objects, with CDN in front", [s3, object, cloudfront, cdn]]
       - ["Lifecycle rules or Intelligent-Tiering for older images", [lifecycle, intelligent, tier, standard-ia, glacier]]

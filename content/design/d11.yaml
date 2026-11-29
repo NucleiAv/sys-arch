@@ -170,6 +170,7 @@ task:
     Explain the crawler loop and the two hardest parts, politeness and duplicates.
   items:
     - q: Design a crawler for a billion pages a month. How does it stay polite and avoid duplicate work?
+      tool: sketch
       keys:
         - ["URL frontier with priority and per host queues", [frontier, per host, host queue, priority]]
         - ["Politeness via robots.txt and rate limits per host", [robots, polite, delay, rate per host, crawl delay]]

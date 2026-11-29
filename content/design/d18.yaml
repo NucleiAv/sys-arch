@@ -172,6 +172,7 @@ task:
     Explain the design, then go deep on how a job is claimed and retried.
   items:
     - q: Explain how your scheduler makes sure every job runs, close to on time, even when workers crash.
+      tool: sketch
       keys:
         - ["Durable store with an index on status and run time", [store, index, run_at, durable, database]]
         - ["Scheduler polls due jobs, sharded with leader election", [poll, due, shard, leader]]

@@ -208,6 +208,7 @@ task:
     Present the foundation and the tier model to the bank's risk committee.
   items:
     - q: Explain the tier model and the foundation every app uses.
+      tool: sketch
       keys:
         - ["Tiers by business impact with availability, RPO and RTO", [tier, business impact, rpo, rto, availability]]
         - ["Multi account landing zone with OUs by tier", [landing zone, control tower, ou, account]]

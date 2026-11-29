@@ -199,6 +199,7 @@ quiz:
 
 interview:
   - q: How would you make "place order" work across order, inventory and payment services?
+    tool: sketch
     keys:
       - ["Explain why one database transaction is not possible across services", [separate database, each service, own database, cannot, distributed transaction]]
       - ["Use a saga of local transactions", [saga]]

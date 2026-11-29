@@ -214,6 +214,7 @@ quiz:
 
 interview:
   - q: Design an agent that handles customer refund requests on its own.
+    tool: sketch
     keys:
       - ["Agent loop with narrow, validated tools", [loop, tool, narrow, schema, validat]]
       - ["Orchestrator enforces policy, limits and budgets", [orchestrat, policy, limit, budget, step]]

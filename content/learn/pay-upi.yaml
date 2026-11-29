@@ -203,6 +203,7 @@ quiz:
 
 interview:
   - q: Design the payment status handling for a shop that accepts UPI.
+    tool: sketch
     keys:
       - ["Unique transaction id per payment, never a second payment while pending", [unique, transaction id, same id, pay again, twice]]
       - ["Pending state with status polling and backoff", [pending, poll, status, backoff]]

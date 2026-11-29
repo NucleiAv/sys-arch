@@ -195,6 +195,7 @@ task:
     Explain the full design out loud, then go deep on hot ranking and spikes.
   items:
     - q: Explain how your forum serves thread pages fast during a viral spike, keeps vote counts correct, and stops spam.
+      tool: sketch
       keys:
         - ["CDN and cache for read heavy traffic", [cdn, cache, redis, read heavy]]
         - ["Relational store with materialized paths or a tree query", [postgres, sql, relational, path, tree, parent]]
@@ -207,6 +208,7 @@ task:
 
 interview:
   - q: How would you store and load nested comments efficiently?
+    tool: tables
     keys:
       - ["Parent id alone needs many queries or recursion", [parent, recursive, adjacency, many queries]]
       - ["Materialized path or closure table", [path, materialized, closure, nested set]]

@@ -93,6 +93,7 @@ rounds:
         a: "Run a job every few minutes that lists recent payments from the gateway's API and updates any order whose state changed. Keep the webhook handler deduplicated by event id, so the late webhooks change nothing. Reconcile the day's payments against the settlement report the next morning."
       - type: open
         q: "Design task. A canteen app runs a wallet, takes UPI top ups and must work when the campus Wi-Fi fails. Name four parts of your design."
+        tool: sketch
         a: "1. A double entry ledger in integer paise with locks on the paying account and idempotency keys on every request. 2. UPI top ups with a unique transaction id, a pending state, status polling and no second request while pending. 3. Offline mode on the canteen terminal with a small per payment limit, a total offline limit and signed records with counters, synced when Wi-Fi returns. 4. Daily reconciliation of top ups against the provider's settlement report and of offline records against the ledger."
 card: |
   - Authorize, capture, settle. Refunds and chargebacks after.

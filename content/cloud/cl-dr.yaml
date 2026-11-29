@@ -213,6 +213,7 @@ quiz:
 
 interview:
   - q: Design disaster recovery for an online shop with an RPO of 1 minute and an RTO of 15 minutes.
+    tool: sketch
     keys:
       - ["Warm standby or pilot light in a second region", [warm standby, pilot light, second region]]
       - ["Continuous database replication meets RPO", [aurora global, replica, replicat, global table, seconds]]

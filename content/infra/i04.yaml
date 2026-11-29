@@ -225,6 +225,7 @@ quiz:
 
 interview:
   - q: Design a CI/CD pipeline for a web service on GitHub.
+    tool: sketch
     keys:
       - ["Run lint and tests on every pull request", [pull request, lint, test, every]]
       - ["Branch protection that requires passing checks", [protect, required, block merge]]

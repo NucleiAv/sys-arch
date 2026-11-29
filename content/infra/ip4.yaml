@@ -42,6 +42,7 @@ rounds:
     items:
       - type: open
         q: Describe the path of one code change from a laptop to production for a containerized web app on AWS, using what you learned in all four levels.
+        tool: sketch
         a: "The developer commits on a branch and pushes to GitHub. A pull request runs GitHub Actions CI with lint and tests, and branch protection requires a review. On merge, a workflow builds a Docker image tagged with the commit hash and pushes it to Amazon ECR, using OIDC to get a short lived AWS role. Infrastructure, such as the VPC, EKS cluster and RDS database, is defined in Terraform and changed through reviewed plans. A GitOps tool such as Argo CD sees the new image tag in the config repository and rolls it out to Kubernetes as a canary, with readiness probes and metrics checks. If metrics go bad, it rolls back. The feature itself stays behind a flag until the team turns it on."
 
   - title: Round 4. Spot it, fix it

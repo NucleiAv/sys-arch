@@ -210,6 +210,7 @@ quiz:
 
 interview:
   - q: Design a RAG system over a company's internal documents.
+    tool: sketch
     keys:
       - ["Indexing pipeline with chunking, embeddings and metadata", [chunk, embed, metadata, index, pipeline]]
       - ["Permission aware retrieval", [permission, access, acl, filter, allowed]]

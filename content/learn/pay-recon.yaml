@@ -187,6 +187,7 @@ quiz:
 
 interview:
   - q: How would you design a daily payment reconciliation system?
+    tool: sketch
     keys:
       - ["Ingest provider and bank files, normalize", [file, ingest, normalize, settlement, statement]]
       - ["Match by provider id, batch totals for bank deposits", [match, key, provider id, batch, total]]

@@ -19,7 +19,7 @@
     let tm;
     const persist = () => { save(id, rows); clearTimeout(tm); if (onChange) tm = setTimeout(onChange, 300); };
     slot.innerHTML = `
-      <p class="ep-intro small muted">One row per call. Example, <code>POST</code> <code>/v1/posts</code>, creates a post, <code>201</code>, signed in users. Use <code>{id}</code> for ids and add paging to lists.</p>
+      <p class="ep-intro small muted"><b>Endpoints.</b> Write the list of requests an app can send to your server, one row per request. One row per call. Example, <code>POST</code> <code>/v1/posts</code>, creates a post, <code>201</code>, signed in users. Use <code>{id}</code> for ids and add paging to lists.</p>
       <div class="ep-wrap"><table class="ep">
         <thead><tr><th>Method</th><th>Path</th><th>What it does</th><th>Returns</th><th>Who can call</th><th><span class="sr-only">Remove</span></th></tr></thead>
         <tbody></tbody>

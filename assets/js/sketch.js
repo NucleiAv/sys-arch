@@ -18,8 +18,8 @@
   /* System questions draw parts of a system. Data model questions draw tables and how they relate. */
   const SETS = { system: ["client", "service", "db", "cache", "queue", "ext", "note"], data: ["table", "note"] };
   const MODE = {
-    system: { empty: "Pick a box type above to start drawing.", sample: "Or insert a sample layout to edit", sampleNote: "Client, load balancer, service, cache and database, already connected.", arrow: "such as HTTPS or SQL" },
-    data: { empty: "Add a table for each main thing the question talks about.", sample: "Or insert a two table example to edit", sampleNote: "Two tables linked one to many, to show the idea. Replace them with your own.", arrow: "such as 1 to many, or the key it uses, such as user_id" }
+    system: { what: "<b>Sketch.</b> Draw the parts of the system as boxes, such as the app, a server and a database, and join them with arrows to show what talks to what.", empty: "Pick a box type above to start drawing.", sample: "Or insert a sample layout to edit", sampleNote: "Client, load balancer, service, cache and database, already connected.", arrow: "such as HTTPS or SQL" },
+    data: { what: "<b>Tables.</b> Draw one box for each database table, such as accounts or transfers, and join two tables when one points to the other.", empty: "Add a table for each main thing the question talks about.", sample: "Or insert a two table example to edit", sampleNote: "Two tables linked one to many, to show the idea. Replace them with your own.", arrow: "such as 1 to many, or the key it uses, such as user_id" }
   };
   const all = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const load = id => all()[id] || { n: [], e: [] };
@@ -39,6 +39,7 @@
     let d = load(id), sel = new Set(), selE = null, connectFrom = null, connecting = false;
     const past = [], future = [];
     slot.innerHTML = `
+      <p class="sk-what">${M.what}</p>
       <div class="sk-bar" role="toolbar" aria-label="Sketch tools">
         <div class="sk-row"><span class="sk-lbl">Add</span>${SETS[mode].map(k => `<button type="button" class="sk-add" data-k="${k}">${KINDS[k].tag}</button>`).join("")}</div>
         <div class="sk-row">

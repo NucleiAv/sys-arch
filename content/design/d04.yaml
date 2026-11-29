@@ -180,6 +180,7 @@ task:
     Explain the design with a focus on bursts, priority and duplicates.
   items:
     - q: Design a notification service that handles both one time codes and a 50 million user campaign without either hurting the other.
+      tool: sketch
       keys:
         - ["API that accepts, deduplicates and returns 202", [api, "202", accept, idempot, dedup]]
         - ["User preferences and quiet hours checked", [preference, opt, quiet hours, settings]]

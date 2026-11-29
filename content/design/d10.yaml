@@ -171,6 +171,7 @@ task:
     Explain how your design makes sure a customer is charged exactly once.
   items:
     - q: Design a payment flow that never double charges, even with client retries, timeouts and duplicate webhooks.
+      tool: sketch
       keys:
         - ["Idempotency key from the client stored with a unique constraint", [idempotency, unique, key]]
         - ["Record a pending payment before calling the provider", [pending, before, record, intent]]

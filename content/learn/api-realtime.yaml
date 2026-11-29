@@ -223,6 +223,7 @@ interview:
       Long polling is a normal request that the server holds until it has news or a timeout, then the client asks again. It works everywhere but wastes requests and is fiddly. SSE is one long HTTP response with type text/event-stream. It only goes from server to client, but it is simple, works through normal proxies and the browser reconnects by itself with the last event id. I use it for notifications, live feeds and streaming AI answers. A WebSocket upgrades one connection to full duplex frames, so both sides send at any time. I use it for chat, games and collaborative editing, and I accept the work of scaling stateful connections, with pub sub between servers and careful reconnects.
     fb: Choosing by "who needs to talk" is the clearest rule. Add one example per option.
   - q: How do you build a reliable webhook receiver?
+    tool: sketch
     keys:
       - ["Verify the HMAC signature with the shared secret", [signature, hmac, secret, verify]]
       - ["Answer quickly with 2xx and process later in a queue", [quick, fast, 200, 2xx, queue, async]]

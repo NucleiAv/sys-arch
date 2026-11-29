@@ -176,6 +176,7 @@ task:
     Explain the design in your own words.
   items:
     - q: Design a leaderboard that shows the top 100 and any player's exact rank among 50 million players in real time.
+      tool: sketch
       keys:
         - ["Explain why a SQL count query is too slow", [count, sql, slow, scan]]
         - ["Redis sorted set with ZINCRBY, ZREVRANK and ZREVRANGE", [sorted set, zset, zincrby, zrevrank, zrevrange, skip list]]

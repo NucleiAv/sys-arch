@@ -202,6 +202,7 @@ quiz:
 
 interview:
   - q: Design the AWS account structure and guardrails for a company that is moving 50 teams to AWS.
+    tool: sketch
     keys:
       - ["Organization with OUs for security, infrastructure, workloads, sandbox", [ou, organization, security ou, workload, sandbox]]
       - ["Log Archive and Audit accounts, central security tools", [log archive, audit, security account, delegated]]

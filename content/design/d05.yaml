@@ -173,6 +173,7 @@ task:
     Explain your design out loud, including how suggestions stay fresh.
   items:
     - q: Design search autocomplete for 60 thousand requests a second with under 100 ms latency.
+      tool: sketch
       keys:
         - ["Trie data structure with prefixes", [trie, prefix tree]]
         - ["Top k completions precomputed and stored in nodes", [top 5, top k, precomput, stored in node, each node]]

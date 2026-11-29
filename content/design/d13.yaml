@@ -154,6 +154,7 @@ task:
     Explain how two people editing the same sentence end up with the same text.
   items:
     - q: Design real time collaborative editing. How do edits flow, how are conflicts resolved, and how do you recover if a server dies?
+      tool: sketch
       keys:
         - ["Persistent connections and one server owning each document", [websocket, owner, same server, route, consistent hash, sticky]]
         - ["Operations with a base revision, ordered by the server", [operation, op, revision, order, sequence]]

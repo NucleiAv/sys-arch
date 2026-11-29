@@ -209,6 +209,7 @@ quiz:
 
 interview:
   - q: Design the network for a web app on AWS.
+    tool: sketch
     keys:
       - ["VPC across at least two availability zones", [vpc, two zones, availability zone, multi az, az]]
       - ["Public subnets for the load balancer, private for app and data", [public subnet, private subnet, private]]

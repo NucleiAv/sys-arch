@@ -187,6 +187,7 @@ quiz:
 
 interview:
   - q: Design how users upload and view profile pictures for an app with 100 million users.
+    tool: sketch
     keys:
       - ["Presigned URL so the client uploads directly to object storage", [presigned, signed url, direct, s3, bucket, object storage]]
       - ["Store only metadata and the key in the database", [metadata, database, pointer, key, row]]

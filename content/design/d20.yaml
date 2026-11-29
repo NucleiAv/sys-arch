@@ -170,6 +170,7 @@ task:
     Explain how a route is found and how traffic changes it.
   items:
     - q: Explain how your system answers a driving route request in under a second, using live traffic.
+      tool: sketch
       keys:
         - ["Road network as a weighted graph held in memory", [graph, node, edge, weight, memory]]
         - ["Dijkstra or A star with a safe heuristic", [dijkstra, a star, a*, heuristic, estimate]]

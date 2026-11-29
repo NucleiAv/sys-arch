@@ -201,6 +201,7 @@ task:
     Present the design to the bank's CTO and risk committee.
   items:
     - q: Walk through the tier 1 design and explain how it survives a region failure without paying twice.
+      tool: sketch
       keys:
         - ["Two active regions, each sized for full peak", [two region, active active, full peak, mumbai, hyderabad]]
         - ["AZ static stability, pre provisioned capacity", [static stab, pre provision, three az, half, 150]]

@@ -190,6 +190,7 @@ task:
     Explain the full design out loud. Focus on how you guarantee a message is never lost.
   items:
     - q: Explain how your chat app delivers a message from sender to receiver, and how it guarantees no message is lost even if servers crash.
+      tool: sketch
       keys:
         - ["Persistent WebSocket connections through connection servers", [websocket, connection server, gateway, persistent]]
         - ["Write to a durable store before acknowledging the sender", [store, persist, write, before, ack, durable]]

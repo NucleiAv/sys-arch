@@ -173,6 +173,7 @@ task:
     Present the cart and checkout design and defend where carts are stored.
   items:
     - q: Explain how your cart survives device switches and time, and how checkout makes sure the shopper pays the right price for items that exist.
+      tool: sketch
       keys:
         - ["Durable cart store, guest carts with a cookie id", [durable, store, database, guest, cookie]]
         - ["Merge guest cart into user cart on login with rules", [merge, login, union, quantity]]

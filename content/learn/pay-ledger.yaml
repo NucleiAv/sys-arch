@@ -226,6 +226,7 @@ quiz:
 
 interview:
   - q: Design the data model for a digital wallet that supports transfers between users.
+    tool: tables
     keys:
       - ["Append only ledger of entries", [ledger, entries, append only, journal]]
       - ["Double entry, every transaction sums to zero", [double entry, sum to zero, balanced, debit, credit]]
@@ -236,6 +237,7 @@ interview:
       I keep an accounts table and an append only ledger_entries table with txn_id, account_id and a signed integer amount in paise. Every transfer inserts at least two entries that sum to zero, checked in the same database transaction, so money cannot be created or lost. Balances are the sum of entries, and I also keep a stored balance per account, updated in that same transaction, for fast reads. To stop concurrent overspending I lock the paying account row, locking rows in a fixed order to avoid deadlocks, and check the balance before inserting. Each request carries an idempotency key. Mistakes are fixed with reversals, and a nightly job checks that all entries sum to zero and every stored balance matches its entries.
     fb: Saying "store movements, not just balances" and "sum to zero" in the first breath is ideal.
   - q: How do you handle a merchant account that receives thousands of credits a second?
+    tool: tables
     keys:
       - ["Identify it as a hot row lock contention problem", [hot, contention, lock, bottleneck]]
       - ["Split into sub accounts or shards", [sub account, shard, split, bucket]]

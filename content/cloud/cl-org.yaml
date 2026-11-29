@@ -211,6 +211,7 @@ quiz:
 
 interview:
   - q: How would you set up AWS accounts for a company with many teams?
+    tool: sketch
     keys:
       - ["AWS Organizations with OUs and many accounts per team and environment", [organizations, ou, many accounts, per team, environment]]
       - ["SCP guardrails", [scp, guardrail, deny, region]]

@@ -193,6 +193,7 @@ task:
     Present the pipeline to the analytics lead and the data protection officer.
   items:
     - q: Explain why this pipeline is cheap, how it handles failures, and how it protects customer data.
+      tool: sketch
       keys:
         - ["Spot with many instance types for low cost", [spot, instance type, discount, cheap]]
         - ["Small, re runnable, idempotent steps", [re run, rerun, idempot, partition, retry, checkpoint]]

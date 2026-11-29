@@ -49,6 +49,7 @@ rounds:
         why: Set the visibility timeout above the processing time, often six times the function timeout for Lambda.
       - type: open
         q: You need to store 5 million product images and serve them worldwide. What do you use and how do you keep the bucket private?
+        tool: sketch
         a: "Store the images in S3 with Block Public Access on. Put CloudFront in front, with origin access control so only CloudFront can read the bucket. Users get images from CloudFront edges near them."
 
   - title: Round 4. Spot it, fix it

@@ -198,6 +198,7 @@ task:
     Explain the full design, then defend it against bad peers.
   items:
     - q: Explain how a new user downloads a 2 GB file from a peer to peer network using only a magnet link, and how the design stays fast and correct with millions of peers.
+      tool: sketch
       keys:
         - ["Content addressing with an info hash and piece hashes", [info hash, hash, content address, piece hash, sha]]
         - ["Peer discovery with a DHT like Kademlia or a tracker", [dht, kademlia, tracker, xor, peer exchange]]

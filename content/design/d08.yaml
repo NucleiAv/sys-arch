@@ -172,6 +172,7 @@ task:
     Explain the design, focusing on location updates and safe matching.
   items:
     - q: Design the core of a ride sharing app. How are driver locations stored, how is a rider matched, and how do you stop one driver getting two rides?
+      tool: sketch
       keys:
         - ["Frequent location updates over persistent connections", [websocket, connection, every 4, update, persistent]]
         - ["In memory location index storing latest position only", [memory, redis, latest, overwrite, in-memory]]

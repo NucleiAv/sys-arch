@@ -192,6 +192,7 @@ quiz:
 
 interview:
   - q: How would you build a real time dashboard of views per video, updated every minute, for a site with billions of views a day?
+    tool: sketch
     keys:
       - ["Clients send view events to a durable log like Kafka", [kafka, kinesis, log, event, stream]]
       - ["Stream processor counts per video in time windows", [flink, spark streaming, stream process, window, tumbling, count]]

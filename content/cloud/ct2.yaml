@@ -189,6 +189,7 @@ task:
     Present the design to the retailer's head of e-commerce.
   items:
     - q: Walk through the store design and explain how it handles a sale peak, an AZ failure and a region failure.
+      tool: sketch
       keys:
         - ["CloudFront, WAF and caching for peaks", [cloudfront, cdn, cache, waf]]
         - ["ALB and Fargate across three AZs with auto scaling", [alb, load balancer, fargate, three az, auto scal]]
@@ -202,6 +203,7 @@ task:
 
 interview:
   - q: How would you change this design if the business asked for an RTO of 5 minutes?
+    tool: sketch
     keys:
       - ["Move toward hot standby or active active", [hot standby, active active, full size]]
       - ["Pre scale the second region", [pre scale, full capacity, pre provision]]

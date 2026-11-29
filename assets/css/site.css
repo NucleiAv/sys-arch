@@ -1199,3 +1199,6 @@ i.lg.k-req { background: var(--k-req); } i.lg.k-res { background: var(--k-res); 
   .ep td:last-child { position: absolute; top: 6px; right: 4px; display: block; width: auto !important; }
   .ep td:last-child::before { content: none; }
 }
+
+.sk-what { margin: 0; padding: 8px 12px; font-size: 13.5px; color: var(--ink-2); border-bottom: 1px solid var(--line); background: var(--card); }
+.sk-what b, .ep-intro b { color: var(--ink); }

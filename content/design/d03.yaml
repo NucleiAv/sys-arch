@@ -173,6 +173,7 @@ task:
     Explain the design and especially how you deal with users who have millions of followers.
   items:
     - q: Design the home feed. How do posts get into feeds, how is a feed read, and what changes for celebrities?
+      tool: sketch
       keys:
         - ["Fan out on write into precomputed feed lists", [fan out on write, fan-out on write, push, precomput, feed list, timeline cache]]
         - ["Feed stored as post ids in a cache like Redis", [redis, cache, ids, list]]

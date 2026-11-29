@@ -198,6 +198,7 @@ task:
     Present the platform to the security team and the CTO. Explain how an agent runs on its own and why a tricked agent cannot cause serious harm.
   items:
     - q: Walk through your agent platform and explain how it keeps independent agents safe.
+      tool: sketch
       keys:
         - ["Registry with owners, versions, risk ratings and limits", [registry, owner, version, risk, register]]
         - ["Durable runtime with budgets and loop detection", [durable, state, budget, limit, loop, resume]]

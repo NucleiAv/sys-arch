@@ -202,6 +202,7 @@ quiz:
 
 interview:
   - q: How would you connect 30 VPCs across accounts and two on premises data centers?
+    tool: sketch
     keys:
       - ["Transit Gateway as hub, shared across accounts", [transit gateway, hub, shared, resource access manager, ram]]
       - ["Route tables for segmentation", [route table, segment, isolat, prod, dev]]
@@ -236,6 +237,7 @@ desk:
       items:
         - type: open
           q: Write the target design for the auditors.
+          tool: sketch
           a: "S3 and DynamoDB through gateway endpoints with policies limited to the bank's resources, and other AWS services through interface endpoints. Egress through NAT limited by a network firewall allow list. Twelve VPCs move to a shared Transit Gateway with separate route tables for prod and non prod. Two Direct Connect connections in different locations, with IPsec VPN over them and a Site to Site VPN as final backup. Flow logs on everywhere."
         - q: What is a benefit of a Transit Gateway over peering here?
           opts: ["Central routing and segmentation instead of a mesh of 66 peering links", "It is free", "It encrypts everything automatically"]

@@ -198,6 +198,7 @@ quiz:
 
 interview:
   - q: How would you design authentication and authorization for a multi service app?
+    tool: sketch
     keys:
       - ["Central identity provider with OAuth or OpenID Connect", [oauth, openid, oidc, identity provider, sso, auth service]]
       - ["Short lived signed access tokens with refresh tokens", [jwt, token, short lived, refresh, expiry]]

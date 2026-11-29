@@ -284,6 +284,7 @@ interview:
       The browser applies the same origin policy. For requests with custom headers or methods like PUT, it first sends an OPTIONS preflight with `Origin` and `Access-Control-Request-Method`. If the API answers with `Access-Control-Allow-Origin` for that origin and allows the method and headers, the browser sends the real request and lets the page read the response. Otherwise the page sees a CORS error. CORS is enforced only by browsers, so it is not a replacement for authentication on the API.
     fb: The last sentence, CORS is not API security, is what interviewers hope you add.
   - q: Design the REST API for a simple blog with posts and comments.
+    tool: endpoints
     keys:
       - ["Resource paths with nouns, like /posts and /posts/{id}/comments", ["/posts", posts, comments, resource]]
       - ["Correct HTTP methods for create, read, update and delete", [get, post, put, patch, delete]]

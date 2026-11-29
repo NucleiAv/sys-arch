@@ -13,7 +13,10 @@
   const TICK = '<span class="box"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13c2 1.4 3.7 3.2 5.2 5.4C11.6 12.6 15.4 7.4 21 3"/></svg>';
   const norm = s => String(s).toLowerCase().replace(/[^a-z0-9.]/g, "");
   /* Shuffle so the right answer is never in the same place. Returns a new list of indexes. */
-  const SK = (it, qid) => (window.SketchPad && window.SketchPad.wants(it.q, qid)) || "";
+  /* Each written question names its practice tool in the content, tool: sketch, tables or endpoints.
+     Design tasks default to a sketch. Everything else is written only. */
+  const TOOL = { sketch: "system", tables: "data", endpoints: "api" };
+  const SK = (it, qid) => TOOL[it.tool] || (it.tool !== "none" && /-task\./.test(qid) ? "system" : "");
   const mix = n => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   /* ---------- question sets ---------- */
@@ -55,7 +58,7 @@
       const fbName = iv ? "Feedback" : "Model answer";
       return `<div class="q open${iv ? " iv" : ""}" data-q="${qid}" data-work="ans"${sk ? ` data-sk="${sk}"` : ""}>${num}<p class="qq">${it.q}</p>${info}
         <div class="qt-tabs" role="tablist" aria-label="Answer, sketch and feedback">
-          <button type="button" role="tab" data-t="ans" aria-selected="true">Write</button>${sk ? '<button type="button" role="tab" data-t="sk" aria-selected="false">' + (sk === "api" ? "Endpoints" : "Sketch") + '</button>' : ""}<button type="button" role="tab" data-t="fb" aria-selected="false">${fbName}</button>
+          <button type="button" role="tab" data-t="ans" aria-selected="true">Write</button>${sk ? '<button type="button" role="tab" data-t="sk" aria-selected="false">' + ({ api: "Endpoints", data: "Tables" }[sk] || "Sketch") + '</button>' : ""}<button type="button" role="tab" data-t="fb" aria-selected="false">${fbName}</button>
         </div>
         <div class="qt-pane" data-p="ans"><textarea rows="${iv ? 6 : 5}" placeholder="${iv ? "Answer as if you were in the interview." : "Write your answer here."} It saves in this browser." aria-label="Your answer">${saved}</textarea></div>
         ${sk ? '<div class="qt-pane sk-slot" data-p="sk"></div>' : ""}

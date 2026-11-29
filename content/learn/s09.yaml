@@ -214,6 +214,7 @@ quiz:
 
 interview:
   - q: Design a safe over the air update system for a medical device.
+    tool: sketch
     keys:
       - ["Signed images verified on device, secure boot", [sign, verif, secure boot]]
       - ["Anti rollback version check", [rollback, version, downgrade]]

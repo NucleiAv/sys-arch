@@ -212,6 +212,7 @@ quiz:
 
 interview:
   - q: How would you put a global website on AWS so it is fast and protected?
+    tool: sketch
     keys:
       - ["Route 53 with alias records and health checks", [route 53, alias, health check, dns]]
       - ["CloudFront with cache behaviours and versioned assets", [cloudfront, cdn, cache, edge, version]]

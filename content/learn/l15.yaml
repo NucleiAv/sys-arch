@@ -173,6 +173,7 @@ quiz:
 
 interview:
   - q: Design a unique id generator for a system with thousands of servers.
+    tool: sketch
     keys:
       - ["Explain why auto increment does not work at scale", [auto increment, single, central, bottleneck]]
       - ["Propose Snowflake style ids with time, machine and sequence", [snowflake, timestamp, machine, worker, sequence]]

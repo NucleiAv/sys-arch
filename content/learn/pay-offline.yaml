@@ -182,6 +182,7 @@ quiz:
 
 interview:
   - q: Design a way for shops to keep taking digital payments when the internet is down.
+    tool: sketch
     keys:
       - ["Store and forward signed records", [store and forward, sign, record, sync, later]]
       - ["Per payment and cumulative offline limits", [limit, cap, per payment, cumulative, total]]
