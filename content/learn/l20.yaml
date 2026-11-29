@@ -14,6 +14,50 @@ idea: |
 
   !eli5 A monolith is one big kitchen where all cooks share space. Easy to talk, but they bump into each other when the team grows. Microservices are a food court. Each stall runs on its own and can change its menu any time, but now you need a map, signs, and a way to pay at every stall.
 
+walk:
+  goals:
+  - Compare a monolith, a modular monolith and microservices.
+  - Draw service boundaries from business areas.
+  - Use an API gateway and migrate step by step.
+  steps:
+  - t: One app or many
+    b: |
+      A **monolith** is one app deployed as one unit. A **microservice** design splits it into many small apps, each with its own job and data. Neither is always better. The right choice depends on team size and needs.
+    try:
+    - What is a monolith?
+    - One application that is built and deployed as a single unit.
+  - t: Monoliths are fine to start
+    b: |
+      A monolith is simple to build, test and deploy. Calls are fast function calls. Most successful companies started with one. A **modular monolith** keeps clear modules inside one app, which makes splitting later easier.
+    try:
+    - Why do most startups begin with a monolith?
+    - It is simpler and faster to build, run and change with a small team.
+  - t: Why teams split
+    b: |
+      With 100 engineers in one codebase, deploys block each other and one bug can take everything down. Microservices let teams deploy on their own, scale parts separately, and choose tools per service. The cost is network calls, more failure modes and more operations work.
+    try:
+    - Name one cost of microservices.
+    - Network calls that can fail and add latency, more deploys and monitoring, and harder data consistency.
+  - t: Where to draw the lines
+    b: |
+      Split by **business area**, called a **bounded context**, such as orders, payments and catalogue. Each service owns its data, and others ask through its API. Splitting by technical layer, such as a database service, creates tight coupling.
+    try:
+    - Should two services share one database table?
+    - No. Each service owns its data, and others use its API.
+  - t: Gateways and helpers
+    b: |
+      An **API gateway** is one entry point for clients. It routes requests, checks tokens and applies rate limits. Keep it thin, without business logic. A **backend for frontend** is a small gateway shaped for one client, such as the mobile app.
+    try:
+    - Should discount rules live in the API gateway?
+    - No. Business rules belong in services. Keep the gateway thin.
+  - t: Move step by step
+    b: |
+      Rewriting everything at once is risky. The **strangler fig** pattern moves one piece at a time. Put a proxy in front, move one feature to a new service, route its traffic there, and repeat until the old app is gone.
+    try:
+    - What does the strangler fig pattern avoid?
+    - A risky big bang rewrite.
+  next: Level 5 covers multi region systems and big data.
+
 scenes:
   - title: One request through a microservice app
     stats: [Hop, Network calls so far]

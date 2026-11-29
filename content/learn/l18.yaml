@@ -18,6 +18,52 @@ idea: |
 
   !eli5 Metrics are the dashboard in a car, speed and fuel. Logs are the trip diary. Traces are the GPS track of one journey, showing exactly where you got stuck in traffic.
 
+walk:
+  goals:
+  - Tell metrics, logs and traces apart.
+  - Define an SLI, an SLO and an error budget.
+  - Write alerts people trust.
+  steps:
+  - t: You cannot fix what you cannot see
+    b: |
+      A user says "checkout is slow". Without data you guess. **Observability** means the system tells you what it is doing, so you can answer new questions without shipping new code.
+    try:
+    - What is the goal of observability?
+    - To understand what a running system is doing, and why, from the data it emits.
+  - t: Three kinds of signal
+    b: |
+      - **Metrics** are numbers over time, such as requests per second or p99 latency. Cheap and good for alerts.
+      - **Logs** are lines of text about events. Good for details of one request.
+      - **Traces** follow one request across services as **spans**, showing where time went.
+    try:
+    - Which signal shows that checkout spent 800 ms waiting on the payment service?
+    - A trace.
+  - t: The golden signals
+    b: |
+      For each service, start with four. **Latency**, how long requests take. **Traffic**, how many. **Errors**, how many fail. **Saturation**, how full it is, such as CPU or queue depth.
+    try:
+    - Name the four golden signals.
+    - Latency, traffic, errors and saturation.
+  - t: SLIs and SLOs
+    b: |
+      An **SLI** is a measure of user experience, such as the share of requests faster than 300 ms. An **SLO** is the target, such as 99.9 percent over 30 days. An **SLA** is a promise to customers with a penalty, usually looser than the SLO.
+    try:
+    - Is '99.9 percent of requests succeed over 30 days' an SLI or an SLO?
+    - An SLO. The SLI is the measured success rate itself.
+  - t: Error budgets
+    b: |
+      99.9 percent success allows 0.1 percent failure, the **error budget**. In 30 days that is about 43 minutes of full downtime. If the budget is left, ship features. If it is spent, slow down and fix reliability.
+    try:
+    - About how many minutes of downtime does 99.9 percent allow in 30 days?
+    - About 43 minutes.
+  - t: Alerts that people trust
+    b: |
+      Alert on what users feel, such as error rate or SLO burn, not on CPU at 80 percent. Every alert needs an action and a runbook. Too many noisy alerts teach people to ignore them.
+    try:
+    - Should 'CPU above 80 percent' page someone at 3 am?
+    - Usually not, unless users are affected. Page on user facing symptoms.
+  next: The next lesson covers security for architects.
+
 scenes:
   - title: Following one slow request with a trace
     stats: [Span, Time, Running total]

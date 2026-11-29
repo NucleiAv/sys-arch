@@ -16,6 +16,50 @@ idea: |
 
   !eli5 Batch is doing all your laundry on Sunday. Stream is washing each sock the moment it gets dirty. Sunday laundry is easier. Instant washing means you always have clean socks.
 
+walk:
+  goals:
+  - Tell batch from stream processing.
+  - Explain MapReduce, windows and late events.
+  - Choose a lake or a warehouse and use CDC.
+  steps:
+  - t: Answers from lots of data
+    b: |
+      Questions like "views per video today" need many events counted. You can count them later in one big job, **batch**, or as they arrive, **stream**. Batch is simpler. Stream gives fresher answers.
+    try:
+    - A report needed every morning. Batch or stream?
+    - Batch, it runs once a night.
+  - t: Batch and MapReduce
+    b: |
+      **MapReduce** splits a big job across machines. **Map** turns each record into key and value pairs, such as `(video_7, 1)`. The system groups by key. **Reduce** sums each group. Spark is the common modern tool for this.
+    try:
+    - In counting views, what does the map step output for one view of video 7?
+    - A pair like `(video_7, 1)`.
+  - t: Streams and windows
+    b: |
+      A stream never ends, so you count in **windows**, such as each minute. Tools such as Flink or Kafka Streams keep running totals and emit a result when each window closes.
+    try:
+    - Why do streams need windows?
+    - A stream has no end, so you group events into time slices to produce results.
+  - t: Late events
+    b: |
+      A phone offline in a tunnel sends events late. **Event time** is when it happened, processing time is when it arrived. A **watermark** says "we think all events up to 10:05 have arrived", after which the 10:05 window closes. Very late events go to a correction path.
+    try:
+    - Which time should a view count use, event time or arrival time?
+    - Event time, when the view actually happened.
+  - t: Lake and warehouse
+    b: |
+      A **data lake** stores raw files cheaply and applies a schema when read. A **data warehouse** loads cleaned data into a fixed schema, so queries are fast. Many teams use both. **ETL** jobs move and clean data between them.
+    try:
+    - Which one applies the schema when data is loaded?
+    - The data warehouse, schema on write.
+  - t: Change data capture
+    b: |
+      **CDC** reads the database's change log and turns every insert, update and delete into an event. That keeps search indexes, caches and the warehouse in sync without changing app code.
+    try:
+    - How can a search index learn about every database change without app code changes?
+    - Change data capture streams the database's changes to it.
+  next: Level 6 starts secure architecture, risk and GRC.
+
 scenes:
   - title: Counting song plays, batch and stream
     stats: [Path, Freshness]

@@ -16,6 +16,53 @@ idea: |
 
   !eli5 A shop with branches in two cities can keep selling if one city has a blackout. But if both branches share one stock list, every sale needs a long phone call to the other city to update it.
 
+walk:
+  goals:
+  - Explain zones, regions, RPO and RTO.
+  - Pick a recovery option from the ladder.
+  - Explain why active active is hard.
+  steps:
+  - t: Zones and regions
+    b: |
+      A **zone** is one or more data centers with their own power and network. A **region** is a group of zones in one area, such as Mumbai. Spreading across zones survives a building failure. Spreading across regions survives losing a whole area.
+    try:
+    - Which failure does running in two zones survive, but not two regions?
+    - Losing one data center building. Losing a whole region needs a second region.
+  - t: RPO and RTO
+    b: |
+      **RPO**, recovery point objective, is how much data you may lose, such as 5 minutes. **RTO**, recovery time objective, is how long you may be down, such as 1 hour. The business sets both. Smaller numbers cost more.
+    try:
+    - Backups every 24 hours. What is the best RPO?
+    - Up to 24 hours of data could be lost.
+  - t: The ladder of options
+    b: |
+      1. **Backup and restore**. Cheapest, hours to recover.
+      2. **Pilot light**. Data copied, few servers ready.
+      3. **Warm standby**. A smaller copy always running.
+      4. **Active active**. Both regions serve traffic. Fastest, most expensive.
+    try:
+    - RTO 1 hour, moderate budget. Which option fits?
+    - Warm standby.
+  - t: Routing users to a region
+    b: |
+      **Geo routing** sends users to the nearest healthy region, using DNS or anycast. Health checks move traffic away from a failing region. Some data must stay in one country, called **data residency**, which limits where you can route.
+    try:
+    - What can stop you from sending an Indian user's data to another country's region?
+    - Data residency rules.
+  - t: The write problem
+    b: |
+      If both regions accept writes, the same record can change in both at once. You must resolve conflicts, or give each record a home region. It also roughly doubles cost and adds operational complexity.
+    try:
+    - Name one way to avoid write conflicts in active active.
+    - Give each user or record one home region that takes its writes.
+  - t: Practise
+    b: |
+      A recovery plan that is never tested usually fails. Run failover drills on a schedule, measure the real RTO and RPO, and fix what breaks.
+    try:
+    - Why run failover drills?
+    - To prove the plan works and measure real recovery times.
+  next: The next lesson processes large amounts of data in batches and streams.
+
 scenes:
   - title: Active passive failover between regions
     stats: [Phase, Serving users, Data lost]

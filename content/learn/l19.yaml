@@ -17,6 +17,50 @@ idea: |
 
   !eli5 A hotel checks your ID at the front desk, that is authentication. Your key card opens only your room and the gym, not other rooms, that is authorization. The safe in your room is encryption. Even if a thief gets one key card, they get one room, not the whole hotel. That is least privilege.
 
+walk:
+  goals:
+  - Tell authentication from authorization.
+  - Store passwords and choose sessions or tokens.
+  - Protect data in transit and at rest, and keep secrets safe.
+  steps:
+  - t: Who are you, and what may you do
+    b: |
+      **Authentication** checks who you are, such as a password plus a code. **Authorization** checks what you may do, such as only editing your own posts. Most breaches come from missing authorization checks, not broken encryption.
+    try:
+    - A logged in user reads another user's invoice by changing the id. Which check failed?
+    - Authorization. Authentication worked, they are a real user.
+  - t: Passwords done right
+    b: |
+      Never store passwords. Store a **slow, salted hash**, using bcrypt, scrypt or Argon2. A **salt** is random data added per user, so the same password gives different hashes. Add MFA, and rate limit login attempts.
+    try:
+    - Why use a slow hash like bcrypt instead of SHA-256 for passwords?
+    - Slow hashes make guessing millions of passwords from a stolen database far too expensive.
+  - t: Sessions or tokens
+    b: |
+      After login, the server gives the client proof. A **session** is a random id stored server side, easy to revoke. A **JWT** is a signed token the client holds, which any server can check without a lookup, but which is hard to revoke before it expires. Keep tokens short lived.
+    try:
+    - Which is easier to revoke instantly, a server session or a long lived JWT?
+    - A server session, by deleting it.
+  - t: OAuth and OpenID Connect
+    b: |
+      **OAuth 2.0** lets a user give an app limited access to their data elsewhere without sharing a password, such as "let this app read my calendar". **OpenID Connect** adds sign in on top, which is how "Sign in with Google" works.
+    try:
+    - Which standard powers 'Sign in with Google'?
+    - OpenID Connect, built on OAuth 2.0.
+  - t: Least privilege and RBAC
+    b: |
+      Give each user and service only the access it needs. **RBAC**, role based access control, groups permissions into roles such as viewer, editor and admin. Check permissions on the server for every object.
+    try:
+    - Should a reporting service have write access to the orders database?
+    - No. Read access to the data it needs is enough.
+  - t: Encrypt, and guard the keys
+    b: |
+      Use TLS for data in transit, and encryption at rest for disks, databases and backups. Keep keys in a key service such as KMS, and secrets such as API keys in a **secrets manager**, never in code or Git.
+    try:
+    - Where should a database password for production live?
+    - In a secrets manager, fetched at run time, not in the code or repository.
+  next: The next lesson decides how to split a system into services.
+
 scenes:
   - title: Logging in with OAuth and calling an API with a token
     stats: [Step, Who holds what]

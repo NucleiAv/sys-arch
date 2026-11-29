@@ -14,6 +14,50 @@ idea: |
 
   !eli5 If you call a friend and they do not pick up, you do not hold the phone for an hour. You hang up after a while, try again later, and after a few tries you stop calling and send a text instead.
 
+walk:
+  goals:
+  - Set timeouts on every remote call.
+  - Retry safely with backoff and jitter.
+  - Use circuit breakers, bulkheads and graceful degradation.
+  steps:
+  - t: Everything fails sometimes
+    b: |
+      Disks die, networks drop packets, services deploy bad code. With many parts, something is always failing somewhere. The goal is not zero failures. It is that one failing part does not take down everything.
+    try:
+    - In a system with 200 services, how often is at least one having a problem?
+    - Almost always. Plan for partial failure as normal.
+  - t: Timeouts first
+    b: |
+      A call with no timeout can wait forever. Threads pile up waiting, and soon your service is stuck too, even though only the other one is slow. Set a **timeout** on every network call, based on normal latency, such as 3 times the p99.
+    try:
+    - Why can a slow dependency make your healthy service fail?
+    - Without timeouts, requests wait forever, use up threads or connections, and your service stops answering.
+  - t: Retry with backoff and jitter
+    b: |
+      Many failures are short, so one retry often works. But retry only safe, idempotent calls, a few times, with **exponential backoff**, such as 100 ms, 200 ms, 400 ms, plus random **jitter** so clients do not retry in sync.
+    try:
+    - Why add random jitter to retry delays?
+    - So thousands of clients do not all retry at the same moment and cause a retry storm.
+  - t: Circuit breakers
+    b: |
+      If a dependency keeps failing, stop calling it for a while. A **circuit breaker** counts failures. Past a limit it opens and fails fast. After a pause it lets a few test calls through, and closes again if they work. This gives the sick service room to recover.
+    try:
+    - What does an open circuit breaker do with new calls?
+    - It fails them at once without calling the dependency.
+  - t: Bulkheads and degradation
+    b: |
+      **Bulkheads** give each dependency its own pool of threads or connections, so a slow one cannot use them all. **Graceful degradation** turns off extras to keep the core working, such as showing a product page without recommendations when that service is down.
+    try:
+    - Recommendations are down. What should the product page do?
+    - Show the page without recommendations, or with a simple fallback list.
+  - t: Practise failing
+    b: |
+      Failure handling that is never tested often does not work. Teams run **game days** and chaos experiments, such as killing an instance or adding latency on purpose, in a controlled way, to prove timeouts, retries and failover behave as planned.
+    try:
+    - Why break things on purpose?
+    - To find gaps in failure handling before a real outage does.
+  next: The next lesson shows how to see failures at all, with observability.
+
 scenes:
   - title: A circuit breaker saves the checkout page
     stats: [State, Calls to reviews, Checkout]
