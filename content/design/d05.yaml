@@ -122,6 +122,9 @@ deep:
   - ["Trending queries", "A nightly build misses breaking news. A stream job counts queries in 5 minute windows and boosts fast risers into a small overlay that is merged with the trie's results."]
   - ["Filtering", "Remove offensive, dangerous or private suggestions at build time with block lists and review, and keep a fast kill switch that removes a suggestion within minutes."]
   - ["Memory size", "Only store queries searched more than a few times. A few hundred million popular queries fit in tens of GB, which a cluster of servers can hold."]
+  - ["The trie", "A trie, or prefix tree, stores words letter by letter, so all words with the same prefix share a path. Each node keeps its top suggestions, so a lookup for a prefix is one walk down the tree."]
+  - ["Updating without slowing reads", "Build the new trie offline from fresh data. Roll it out gradually across servers, a rolling update, and keep the previous version loaded so you can roll back at once if suggestions look wrong."]
+  - ["Personal suggestions", "Keep the global trie as the base for everyone, then blend in a small set from the user's own recent searches when ranking."]
 
 tradeoffs:
   - ["Precomputed top k per node", "Instant answers.", "More memory, results only as fresh as the last build."]

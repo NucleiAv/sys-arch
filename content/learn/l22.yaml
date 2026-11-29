@@ -90,6 +90,14 @@ how: |
 
   !key Keep raw events forever in cheap storage if you can. Bugs in processing are common, and with raw events you can always fix the code and recompute.
 
+  ### Lake and warehouse
+
+  A data lake stores raw files as they arrive and applies a schema when you read them, called schema on read. A data warehouse checks data against a fixed schema when you load it, called schema on write, so queries are fast and clean.
+
+  ### Serving a live dashboard
+
+  A stream job counts views per video each minute and writes the results to a fast store for the dashboard, such as Redis, or a time series or analytics database like ClickHouse, Druid or Pinot. The dashboard reads those results, never the raw events.
+
 diagrams:
   - type: flow
     title: MapReduce word count
@@ -157,6 +165,8 @@ interview:
       - ["They are often used together, lakehouse", [together, lakehouse, load from, both]]
     a: |
       A data lake is a cheap place, usually object storage, where raw data of any shape is dumped as files, logs, JSON, images. You decide its structure when you read it. A data warehouse holds cleaned, modelled tables, built for fast SQL questions by analysts. Its structure is decided when the data is loaded. Most companies use both. Raw data lands in the lake, and pipelines clean it into the warehouse. Lakehouse tools try to give warehouse style tables directly on top of the lake.
+
+      A lake is schema on read, and a warehouse is schema on write.
     fb: The phrases "schema on read" and "schema on write" are the crisp way to say it.
 
 desk:

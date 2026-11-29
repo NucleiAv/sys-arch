@@ -90,6 +90,10 @@ how: |
 
   !key Start with a well structured monolith. Split out a service when there is a real reason, a team that needs to move on its own, a part with very different scale, or a part with different reliability or security needs.
 
+  ### What can go wrong with an API gateway
+
+  Every request passes through it, so it can become a single point of failure and a bottleneck, and it adds latency to each call. Teams are also tempted to put business logic in it, which makes it hard to change. Run it in several zones, keep it thin, and keep business rules in the services.
+
 diagrams:
   - type: flow
     title: The strangler fig migration

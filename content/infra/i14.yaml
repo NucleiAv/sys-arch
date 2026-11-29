@@ -169,6 +169,8 @@ interview:
       - ["Backward compatible database changes", [database, migration, expand, contract, compatible]]
     a: |
       I deploy the code with the change behind a feature flag that is off, and I make any database changes backward compatible with expand and contract. Then I release gradually. First staff, then 1 percent of users, then 5, 25, 50 and 100, holding at each step. At every step I compare error rate, latency and business metrics, like checkout success, between the new and old paths. A progressive delivery tool or simple automation rolls back, or turns the flag off, when a metric crosses a threshold. I avoid starting on a Friday or right before a big event.
+
+      Rollback is automatic if error rates rise.
     fb: Comparing the new version with the old one at the same time, not with yesterday, is the precise detail interviewers like.
 
 desk:

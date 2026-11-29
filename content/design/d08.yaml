@@ -122,6 +122,8 @@ deep:
   - ["No double booking", "Mark a driver as offered or busy with an atomic compare and set, only if status is available. Offers time out so a driver who ignores them becomes available again."]
   - ["Sharding by city", "Riders and drivers in Mumbai never match with those in Paris. Sharding everything by city keeps each region small and independent, and a problem in one city stays there."]
   - ["Data centre failure", "Driver apps keep their trip state locally and resend it after a failover, so a trip in progress can be rebuilt even if the server lost recent updates."]
+  - ["Ring search", "Look up drivers in the rider's cell first. If there are fewer than 10, expand to the ring of cells around it, then a wider ring, until enough drivers are found."]
+  - ["When the location service crashes", "Run the location store with replicas or a standby that takes over. Locations are refreshed every few seconds, so even a short gap fills itself quickly."]
 
 tradeoffs:
   - ["In memory location index", "Very fast, handles huge write volume.", "Lost on crash, but rebuilt in seconds from new updates."]
@@ -154,6 +156,8 @@ interview:
       - ["Rank by real ETA, not straight distance", [eta, road, route, time to]]
     a: |
       I index drivers by cell, using H3 hexagons or geohash. For a rider, I compute their cell and take drivers in it and the first ring of neighbours. If that gives fewer than 10 available drivers, I widen to the next ring. Then I rank the candidates by road ETA from a routing service, since straight line distance ignores rivers and one way streets.
+
+      If too few drivers are found, expand the search to a wider ring of cells.
     fb: Mentioning ETA over straight distance shows product sense, not just data structures.
   - q: What happens to location updates if the location service crashes?
     keys:

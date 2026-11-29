@@ -108,6 +108,10 @@ how: |
 
   !key A good architect can name the principle behind each control. "We check the token on every call" is complete mediation. "The service account can only read one table" is least privilege.
 
+  ### Availability in one line
+
+  Availability means the system is working when it is needed. For a device that keeps a baby warm, uptime is a safety property, not only a business number.
+
 diagrams:
   - type: layers
     title: Defense in depth for the incubator

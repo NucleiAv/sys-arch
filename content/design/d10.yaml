@@ -122,6 +122,7 @@ deep:
   - ["Exactly once effects", "Delivery is at least once everywhere, client retries, queue redelivery, webhook resends. Idempotency keys with unique constraints turn that into exactly once effects."]
   - ["Security", "Use the provider's hosted fields or SDK so raw card numbers go to them, not to you. Store only tokens. Encrypt everything and log every action."]
   - ["Consistency choice", "This is a CP system. If the database is unavailable, refuse to take payments rather than take them without records."]
+  - ["Why floats break money", "Binary floating point cannot represent many decimals exactly. 0.1 plus 0.2 gives 0.30000000000000004. One tiny rounding error looks harmless, but errors add up over many operations and totals drift. Store money as integers in the smallest unit, such as paise, with a currency code."]
 
 tradeoffs:
   - ["Synchronous charge at checkout", "Customer knows the result immediately.", "Checkout depends on the provider being fast."]

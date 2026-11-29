@@ -139,6 +139,7 @@ deep:
   - ["Scaling redirects", "A cache in front absorbs most reads. Links are almost never edited, so cache them for a long time. If a key value store is the main store, it scales out by code."]
   - ["Abuse", "Shorteners are used to hide phishing links. Check new URLs against a safe browsing list, rate limit creation per key, and let people report links."]
   - ["Expiry", "Store `expires_at` and check it on read. A background job removes expired rows later. Never reuse a code from an expired link, it may still be printed somewhere."]
+  - ["A viral link is a hot key", "If one link gets 500 thousand clicks a second, all of them ask for the same key, so one cache or database node takes the whole load. Copy the hot key to every cache node or to app memory, and let the CDN or browser cache the redirect. A 301 permanent redirect or a long Cache-Control header lets browsers and edges reuse it. Send click analytics asynchronously through a queue, or sample them, so counting never slows the redirect."]
 
 tradeoffs:
   - ["301 redirect", "Browsers cache it, less load.", "Cannot count repeat clicks or change the target."]
@@ -181,6 +182,8 @@ interview:
       - ["Send analytics asynchronously or sampled", [async, queue, sample, batch]]
     a: |
       All those requests go for one key, so one cache node takes the full load, a hot key. I would add a small in memory cache on each link server for the hottest codes, so most requests never leave the server, and let the CDN or edge serve the redirect with a short cache time. For click counting I would batch counts in memory and flush them every second, or sample, instead of one write per click.
+
+      For that link I return a 301 or a long Cache-Control header, so browsers and the CDN cache the redirect.
     fb: Naming it a hot key and adding local caching is the expected answer. Edge caching is the bonus.
 
 refs:

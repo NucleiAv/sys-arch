@@ -117,6 +117,7 @@ deep:
   - ["Sync cursor", "Each device remembers a cursor into its user's change log. On reconnect it asks for all changes since the cursor, applies them in order, and moves the cursor."]
   - ["Durability", "Object storage keeps several copies across zones. Chunks are deleted only when no version references them, using reference counts and a delayed garbage collector, so a bug cannot delete live data instantly."]
   - ["Security", "Encrypt chunks at rest. Hash based dedup across users can leak whether someone has a known file, so some services dedup only within one user."]
+  - ["Why one source of truth", "The server copy is the source of truth. It makes recovery simple after a crash, decides conflicts when two devices edit, and lets a new device or a reinstalled app download the full state."]
 
 tradeoffs:
   - ["Fixed size chunks", "Simple and fast.", "An insert near the start changes every later chunk."]

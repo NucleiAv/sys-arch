@@ -128,6 +128,7 @@ deep:
   - ["Least data", "The cloud needs device health, not patient identity. Use a pseudonymous device id and drop names at the gateway. Less data means less breach impact and simpler GDPR and HIPAA scope."]
   - ["Update supply chain", "Reproducible builds, SBOM per release, SAST and SCA in CI, signing in an HSM with two person approval, and a signed manifest with expiry so a stale or replayed manifest is rejected."]
   - ["Evidence by design", "Every requirement has an id, a test and a trace to its source. CI stores test results, SBOMs and scan reports per release. The release decision report is built from this evidence."]
+  - ["A flaw in 50 thousand devices", "Assess the risk, then communicate an advisory with a workaround to hospitals, such as a compensating control like network isolation, while a fix is made. Fix and test the patch, then roll it out in stages, a small canary group first, and track completion until every device is done."]
 
 tradeoffs:
   - ["Outbound only gateway", "No inbound attack path into hospitals.", "Remote support is slower and needs a pull model."]

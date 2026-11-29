@@ -135,6 +135,7 @@ deep:
   - ["Why RPO is better than RTO here", "RDS point in time recovery gives an RPO of minutes within the region. After a full region loss, the RPO is the age of the last copied backup, so the team copies database backups every 4 hours."]
   - ["Verified Access instead of a VPN", "AWS Verified Access checks each request against identity and device posture, without a network VPN. It fits zero trust, and every access decision is logged."]
   - ["Personal data duties", "Collect only what HR needs, set retention per record type, let employees see their own data, log access, and plan for breach notice. India's DPDP Act, 2023 sets these duties for personal data."]
+  - ["Broken object level authorization", "If the app trusts an id in the URL without checking who owns the record, any user can change the id and read someone else's data. This is broken object level authorization, BOLA, also called IDOR. The fix is an ownership or role check on the server for every record, on every request."]
 
 tradeoffs:
   - ["Backup and restore", "Lowest cost DR.", "Hours to recover from a region loss."]

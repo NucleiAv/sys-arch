@@ -95,6 +95,10 @@ how: |
 
   !key When the pool is exhausted, the real problem is usually slow queries or a leak, not a small pool. Fix the slow query first.
 
+  ### The connection limit
+
+  Every database has a maximum number of connections. PostgreSQL defaults to 100. If 20 app servers each open a pool of 10, that is 200, so after an autoscaling event the database hits its max connections limit and refuses new ones. Size pools from the database limit down, or put a pooler such as PgBouncer or RDS Proxy in between.
+
 diagrams:
   - type: flow
     title: The life of one borrowed connection

@@ -87,6 +87,10 @@ how: |
 
   !key Many outages in a second region come from things that are global, like DNS, a config push or a certificate, which break every region at once. Roll out changes one region at a time.
 
+  ### Why active active is hard
+
+  If two regions both accept writes, the same record can be changed in both at once, and the writes conflict. You need a rule to resolve conflicts, or a design where each record has one home region. It also costs about twice as much and adds operational complexity in deploys, testing and data repair.
+
 diagrams:
   - type: split
     title: Choosing a recovery strategy from RPO and RTO
@@ -154,6 +158,8 @@ interview:
       - ["Cost and operational complexity", [cost, complex, operat]]
     a: |
       Reads are easy. Writes are hard, because two regions can change the same record at the same time, and syncing them strongly means every write waits 100 ms or more for the other region. So you choose. Give each user a home region and route their writes there, merge conflicts with rules or CRDTs, or use a globally consistent database and accept slower writes. On top of that it doubles infrastructure and makes deploys, testing and debugging harder.
+
+      It also adds cost and operational complexity.
     fb: Saying "reads are easy, writes are hard" in the first sentence frames the whole answer.
 
 desk:

@@ -96,6 +96,10 @@ how: |
 
   !key A common pattern. REST or GraphQL at the edge for apps and partners, gRPC inside between services.
 
+  ### Why adding a field does not break old clients
+
+  In proto3, a reader skips fields it does not know. So old clients ignore unknown fields that new servers send. When a new client reads an old message, any field that is missing reads as its default value, such as 0, an empty string or false. Add fields with new numbers, never reuse a number, and both sides keep working.
+
 diagrams:
   - type: flow
     title: From contract to running code

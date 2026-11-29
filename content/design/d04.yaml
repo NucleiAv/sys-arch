@@ -130,6 +130,8 @@ deep:
   - ["Rate limits", "Providers cap how fast you can send. Workers use a token bucket per provider, lesson 3.3. Also cap how many notifications one user can get per hour to avoid spam."]
   - ["Campaigns", "Do not dump 50 million messages at once. The scheduler feeds them gradually, by time zone, so users get them at a sensible local hour."]
   - ["Invalid tokens", "Push providers report uninstalled apps. Delete those tokens, or you waste capacity and may be throttled."]
+  - ["Exactly once is not possible end to end", "We dedupe with a notification id and an idempotent send, but providers such as SMS gateways and push services deliver at least once and can still, rarely, duplicate. We cannot guarantee exactly once, so we make duplicates rare and harmless."]
+  - ["When the SMS provider fails", "Detect failure with timeouts, limited retries and a circuit breaker that opens when the error rate rises. Then fail over to a second provider. Login codes expire within minutes, so drop stale codes that waited in the queue instead of sending an old code late."]
 
 tradeoffs:
   - ["One queue for all", "Simple.", "Campaigns delay critical messages."]
@@ -171,6 +173,8 @@ interview:
       - ["Codes expire quickly, so stale queued codes should be dropped", [expire, ttl, stale, drop, old code]]
     a: |
       Workers see errors and a circuit breaker opens for that provider. Critical messages then route to a second SMS provider we keep under contract. The login screen also offers another way, like email or an authenticator app. Since codes expire in a few minutes, messages older than that are dropped rather than retried, so users do not get a flood of useless codes when the provider recovers.
+
+      If the primary stays down, we fail over to a second provider.
     fb: Dropping expired codes is a thoughtful product detail many people miss.
 
 refs:

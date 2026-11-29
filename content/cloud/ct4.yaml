@@ -135,6 +135,7 @@ deep:
   - ["Make work small and restartable", "Split the job into many small tasks, checkpoint long ones, and write outputs to a fresh partition before swapping it in. Then an interruption or a full rerun is safe."]
   - ["Lower tier, same data rules", "The data lake holds the same customer data as tier 1 systems. Lake Formation, masking, encryption and audit apply in full. Tier is about availability, not about how carefully data is handled."]
   - ["Athena cost control", "Athena charges by data scanned. Parquet files, partitions and workgroup limits keep a careless query from scanning the whole lake."]
+  - ["When freshness changes the tier", "If the business wants results every 15 minutes, this becomes a higher tier with tighter targets, an SLA, monitoring and on call. Instead of one nightly batch, process data incrementally in micro batches every few minutes, or as a stream with Kinesis or Kafka."]
 
 tradeoffs:
   - ["Spot", "Large savings.", "Interruptions, needs restartable jobs."]

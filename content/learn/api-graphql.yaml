@@ -192,6 +192,8 @@ interview:
       - ["Persisted or allow listed queries and rate limits", [persisted, allow list, allowlist, whitelist, rate limit]]
     a: |
       I limit how deep a query can nest. I compute a cost for each query, for example by counting the requested list sizes, and reject queries above a budget, like GitHub's points system. Every list field needs a maximum page size. The server has timeouts. For my own apps I use persisted queries, so the server runs only queries it already knows. Rate limits per client then work on cost, not only on request count.
+
+      I also limit query depth, for example to 10 levels.
     fb: Mentioning cost based rate limiting shows you know how real public GraphQL APIs work.
 
 desk:

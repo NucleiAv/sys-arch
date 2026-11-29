@@ -98,6 +98,10 @@ how: |
 
   !key In real time payments, "unknown" is a valid answer. Design screens, data and support for pending, not only for success and failure.
 
+  ### No hold in the basic UPI flow
+
+  With a card, the merchant first authorizes, which places a hold, and captures later. In the basic UPI payment there is no authorize then capture step. When the payer approves with their PIN, money moves immediately from their bank account.
+
 diagrams:
   - type: flow
     title: The happy path of a UPI payment

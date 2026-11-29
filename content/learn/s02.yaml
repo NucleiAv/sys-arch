@@ -102,6 +102,10 @@ how: |
 
   !warn **Authentication is not authorization.** Knowing who someone is does not say what they may do. Many breaches come from systems that check login but not permission.
 
+  ### A classic authorization bug
+
+  A user opens `/invoices/1001`, changes the number to `1002`, and sees another user's invoice. The app checked who they were, authentication, but not whether they own this invoice, authorization. This is called IDOR or broken object level authorization. Fix it with an ownership check on the server for every object.
+
 diagrams:
   - type: flow
     title: Every request, two questions
@@ -177,6 +181,8 @@ interview:
       - ["Example of a missing authorization check, like IDOR", [idor, another user, ownership, someone else]]
     a: |
       Authentication proves who you are, for example with a password and a passkey. Authorization decides what you may do once the system knows who you are. A classic bug is an API that checks that the caller is logged in but not that they own the record. Changing an id in the URL then shows another patient's data. That is an insecure direct object reference.
+
+      A common bug is IDOR, where a user changes an id and sees another user's data.
     fb: Name the bug class, IDOR or broken access control. It is the top item in the OWASP Top 10.
 
 desk:

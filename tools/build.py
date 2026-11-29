@@ -21,7 +21,7 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-V = "20261129b"
+V = "20261129d"
 E = lambda s: html.escape(str(s), quote=True)
 
 
@@ -315,7 +315,7 @@ def prep_q(it):
     if t == "iv":
         if it.get("fb"):
             it["fb"] = md(it["fb"])
-        it["keys"] = [[inline(k[0]), [str(w).lower() for w in k[1]]] for k in it.get("keys", [])]
+        it["keys"] = [[inline(k[0]), [str(w).lower() for w in k[1]]] + ([k[2]] if len(k) > 2 and k[2] else []) for k in it.get("keys", [])]
     if t in ("mcq", None) and "opts" in it:
         it["opts"] = [inline(o) for o in it["opts"]]
         it["type"] = "mcq"
@@ -332,8 +332,45 @@ def qset(items, sid):
     return f'<div class="qset" data-id="{E(sid)}"></div><script type="application/json" data-for="{E(sid)}">{js}</script>'
 
 
-def iv_items(items):
-    return [dict(type="iv", **x) for x in items or []]
+TEACH_AT = [("idea", "idea"), ("terms", "words"), ("how", "how"), ("diagrams", "how"), ("scenes", "watch"), ("life", "life"),
+            ("tradeoffs", "trade"), ("mistakes", "mistakes"), ("security", "security"), ("security_diagrams", "security"),
+            ("ask", "ask"), ("reqs", "reqs"), ("api", "api"), ("data", "data"), ("hld", "hld"), ("deep", "deep")]
+
+
+def _norm(v):
+    def flat(x):
+        if isinstance(x, dict):
+            return " ".join(flat(y) for y in x.values())
+        if isinstance(x, (list, tuple)):
+            return " ".join(flat(y) for y in x)
+        return "" if x is None else str(x)
+    return " " + re.sub(r"[^a-z0-9%.]+", " ", flat(v).lower()) + " "
+
+
+def _hit(t, words):
+    for w in words:
+        w = re.sub(r"[^a-z0-9%.]+", " ", str(w).lower()).strip()
+        if w and (" " + w in t or w + " " in t or (len(w) > 4 and w in t)):
+            return True
+    return False
+
+
+def taught_at(L, words):
+    """The section of the page that teaches a key point, for the hint link."""
+    for key, part in TEACH_AT:
+        if _hit(_norm(L.get(key)), words):
+            return part
+    return None
+
+
+def iv_items(items, L=None, base=""):
+    out = []
+    for x in items or []:
+        y = dict(type="iv", **x)
+        if L is not None and x.get("keys"):
+            y["keys"] = [[k[0], k[1], (f"{base}#{taught_at(L, k[1])}" if taught_at(L, k[1]) else "")] for k in x["keys"]]
+        out.append(y)
+    return out
 
 
 # ---------------------------------------------------------------- shell
@@ -413,7 +450,7 @@ def side_wrap(track, label, inner):
 def side_group(num, title, href, cur, items, done=None):
     sub = "".join(f'<a href="{h}"' + (' aria-current="page"' if c else "") + f'><span class="mono">{E(m)}</span>{E(t)}</a>' for h, t, m, c in items)
     return (f'<details class="side-mod{" cur" if cur else ""}"{" open" if cur else ""}>'
-            f'<summary{" data-done=" + chr(34) + done + chr(34) if done else ""}><span class="mono">{E(num)}</span><span>{E(title)}</span></summary>'
+            f'<summary{" data-done=" + chr(34) + done + chr(34) if done else ""}><span class="mono">{E(num)}</span><a class="side-title" href="{href}">{E(title)}</a></summary>'
             f'<a class="side-open" href="{href}"' + (' aria-current="page"' if cur == "page" else "") + f'><span class="mono">&rarr;</span>Open the page</a>{sub}</details>')
 
 
@@ -476,7 +513,7 @@ def render_part(kind, L, sid):
     if kind == "interview":
         return ('<p class="small muted">Say or write your answer first. Then press Get feedback. The page looks for key words '
                 'from each key point in your text, shows a model answer and tells you what a strong answer adds. There is no AI model and no cost. '
-                'The check runs in your browser and your text never leaves it. Key words can miss a point you made in other words, so treat it as a guide.</p>' + qset(iv_items(v), f"{sid}-iv"))
+                'The check runs in your browser and your text never leaves it. Key words can miss a point you made in other words, so treat it as a guide.</p>' + qset(iv_items(v, L), f"{sid}-iv"))
     if kind == "reqs":
         out = ""
         for k, t in (("func", "What it must do"), ("nonfunc", "How well it must do it"), ("out", "Out of scope, say it out loud")):
@@ -486,7 +523,7 @@ def render_part(kind, L, sid):
     if kind == "estimate":
         return md(v.get("intro")) + (qset(v["items"], f"{sid}-est") if v.get("items") else "") + md(v.get("after"))
     if kind == "task":
-        return md(v.get("intro")) + qset(iv_items(v.get("items")), f"{sid}-task")
+        return md(v.get("intro")) + qset(iv_items(v.get("items"), L), f"{sid}-task")
     if kind == "desk":
         return f'<p>{inline(v.get("blurb", "Scenario questions with instant feedback and a reason for every answer."))}</p><a class="btn btn-primary" href="{sid}-desk.html">Open the practice desk</a>'
     if kind == "refs":
@@ -716,7 +753,7 @@ def build_interview(tracks, design):
     for track, L, lvl in groups:
         body += (f'<section class="block iv-group" data-lvl="{E(lvl)}" id="{track}-{L["slug"]}"><h2><a href="{track}/{L["slug"]}.html">{E(L["short"])}</a></h2>'
                  f'<p class="small muted">{E(lvl)} · {TRACKS[track]["eyebrow"].lower()} {E(L["num"])}</p>'
-                 + qset(iv_items(L["interview"]), f'bank-{track}-{L["slug"]}') + "</section>")
+                 + qset(iv_items(L["interview"], L, f'{track}/{L["slug"]}.html'), f'bank-{track}-{L["slug"]}') + "</section>")
     chips = ["All"]
     for _, _, lvl in groups:
         if lvl not in chips:

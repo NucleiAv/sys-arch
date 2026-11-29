@@ -93,6 +93,10 @@ how: |
 
   !key "There are only two hard things in computer science, cache invalidation and naming things." A famous joke, and true. Decide up front how stale each kind of data may be.
 
+  ### When the cache goes down
+
+  If Redis disappears, every read goes to the database. A database sized for 5 percent of reads may be overloaded and fall over, and the outage cascades. Prepare by running the cache with replicas, using Redis Sentinel or a Redis cluster for failover, by limiting how fast traffic reaches the database, and by testing it on purpose.
+
 diagrams:
   - type: layers
     title: Caches at every layer

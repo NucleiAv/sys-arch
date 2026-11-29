@@ -116,6 +116,10 @@ how: |
 
   !warn Workflows that run on pull requests from forks can be abused to steal secrets. GitHub does not pass secrets to fork pull requests by default. Be careful with the `pull_request_target` event.
 
+  ### Protect the main branch
+
+  Branch protection rules on GitHub can require pull requests, reviews and passing status checks. A required check that fails blocks merge, so broken code cannot reach main.
+
 diagrams:
   - type: flow
     title: A typical pipeline

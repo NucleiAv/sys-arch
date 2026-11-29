@@ -105,6 +105,14 @@ how: |
 
   !key Assume keys will leak. Make them short lived, narrow and usable only from places you expect, and make sure you will see and stop their misuse quickly.
 
+  ### Reading the evidence in CloudTrail
+
+  To confirm an alert, filter CloudTrail by the access key or the role session name. Read which calls it made, when, and the source IP of each call. Instance credentials used from an IP outside AWS or your network confirm the theft.
+
+  ### Why iam:PassRole is dangerous
+
+  `iam:PassRole` lets you hand a role to an AWS service. With `lambda:CreateFunction` as well, you can create a function that runs as any role you may pass. The function's code then executes with that role's permissions. If an admin role is passable, that is privilege escalation to admin.
+
 diagrams:
   - type: layers
     title: Attack chain and the control that breaks each step

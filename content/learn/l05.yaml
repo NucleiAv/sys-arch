@@ -77,6 +77,10 @@ how: |
 
   !key A deeper health check is not always better. If `/health` also checks the database, a database hiccup marks every server unhealthy at once and the whole site goes down. Check what the server itself controls.
 
+  ### Shallow and deep health checks
+
+  A shallow check, sometimes called liveness, only asks "is this process up and able to answer". A deep check also calls the database and other dependencies. If the load balancer uses deep checks and the database blips, every server fails its check at once and the load balancer has nowhere to send traffic. So use a shallow or readiness check for routing, and monitor dependencies separately with their own alerts.
+
 diagrams:
   - type: flow
     title: A typical web setup

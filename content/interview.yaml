@@ -55,4 +55,6 @@ general:
       - ["Offer a fallback option", [fallback, otherwise, alternative, option, instead]]
     a: |
       I say it plainly. "I am not sure a single Redis node can handle 200 thousand writes a second. My guess is it is close to the limit. I would load test it early. If it cannot, I would shard the counters by key across several nodes." This shows I know where the risk is, I have a plan to check it, and I have a way out.
+
+      I also offer a fallback option, so we have a plan if my first choice turns out wrong.
     fb: Hiding doubt looks worse than naming it. Pair every doubt with a way to check it and a backup plan.

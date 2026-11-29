@@ -91,6 +91,10 @@ how: |
 
   !key Use the database for exact lookups and transactions. Use a search engine for free text, typo tolerance, filters and ranking over many fields.
 
+  ### The database stays the source of truth
+
+  A search index such as Elasticsearch is a copy built for searching. The database stays the source of truth. If the index is lost or wrong, you rebuild it from the database, never the other way round.
+
 diagrams:
   - type: flow
     title: From product text to a search hit

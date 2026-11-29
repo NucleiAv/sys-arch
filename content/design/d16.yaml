@@ -136,6 +136,7 @@ deep:
   - ["Vote counting", "Store each vote with a unique key on user and post, so a vote cannot count twice. Update counts in batches from a queue. Show counts that are a few seconds behind, which nobody notices."]
   - ["Caching thread pages", "Cache the page for logged out readers for a few seconds, which absorbs viral spikes. For logged in users, cache the shared thread data and add per user parts, like their own votes, separately."]
   - ["Moderation at scale", "Combine rate limits for new accounts, link filters, machine learning spam scores, user reports and human moderators. Every moderator action is logged with who, when and why."]
+  - ["Why a parent id alone is slow", "Storing only a parent id, an adjacency list, needs a recursive query or many queries, one per level, to load a thread. Store a path or the root thread id with each comment, so one query loads the whole thread, then build the tree in memory."]
 
 tradeoffs:
   - ["Relational store", "Easy queries, transactions, mature tools.", "Needs sharding at very large scale."]

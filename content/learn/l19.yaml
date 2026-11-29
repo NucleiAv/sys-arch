@@ -100,6 +100,10 @@ how: |
 
   !warn The most common real breaches are boring. Public storage buckets, secrets committed to code, missing permission checks and unpatched software. Design these out first.
 
+  ### In transit and at rest, you need both
+
+  Encryption in transit, TLS, stops someone on the network from reading or changing data as it moves. Encryption at rest stops someone who gets a disk, a backup or a snapshot from reading it. They protect against different threats, so you need both. Both depend on key management. Keep keys in a service such as KMS, limit who can use them, log their use and rotate them.
+
 diagrams:
   - type: layers
     title: Defense in depth for a web API

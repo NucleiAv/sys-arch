@@ -126,6 +126,8 @@ deep:
   - ["Ties", "Two players with equal scores. Break ties by who got there first, by encoding time into the score, like score times a big number minus the timestamp."]
   - ["Cheating", "Only accept scores from game servers, sign them, check that points per match are possible, and flag outliers for review."]
   - ["Recovery", "If Redis loses data, rebuild the sorted set by replaying this month's match results from SQL."]
+  - ["Breaking ties", "A sorted set orders equal scores by member name, which is not fair. To rank the earlier finisher higher, encode the tie breaker into the score, combining score and time into one number, for example multiply the score by a large factor and add a time part, kept within the 53 bits a sorted set score stores exactly. Or keep equal ranks and show shared positions, such as joint 3rd."]
+  - ["A friends leaderboard", "Friends lists are small, usually a few hundred. Fetch the scores for just those friends in one batch, such as ZMSCORE or a pipeline of reads, then sort them in the service."]
 
 tradeoffs:
   - ["SQL only", "Simple, durable.", "Rank queries are too slow at scale."]

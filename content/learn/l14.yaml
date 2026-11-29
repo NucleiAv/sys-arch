@@ -82,6 +82,10 @@ how: |
 
   !key Choose what you limit by. Per IP hurts people behind one office network. Per API key or user is fairer. Use several limits together, per user, per IP for logins, and a global cap.
 
+  ### Rate limiting and load shedding
+
+  Rate limiting caps each caller to a fair share, even when the system is fine. Load shedding happens when the whole system is overloaded. It drops some work to protect the rest, and it should drop low priority work first, such as analytics or prefetching, before anything a user is waiting for.
+
 diagrams:
   - type: flow
     title: Where limits sit

@@ -101,6 +101,10 @@ how: |
 
   !key CloudWatch tells you how it runs. CloudTrail tells you who did what. Config tells you how it is set up. You need all three.
 
+  ### Stop public buckets for good
+
+  S3 Block Public Access exists per bucket and at the account level. The account level setting overrides every bucket in the account, so no bucket can become public by mistake. Turn it on at account level, and add an SCP so nobody can turn it off.
+
 diagrams:
   - type: flow
     title: From alert to root cause

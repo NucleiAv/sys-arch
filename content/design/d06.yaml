@@ -140,6 +140,8 @@ task:
         - ["Adaptive bitrate in the player", [adaptive, abr, switch]]
       a: |
         Upload, the client gets a presigned, resumable URL and uploads chunks straight to object storage. On completion an event starts a processing workflow. The video is split into chunks, which many workers transcode in parallel into several qualities, from 240p to 4K, packaged as HLS and DASH segments of a few seconds with a manifest, plus thumbnails. The results go to object storage that acts as the CDN origin. Watching, the player fetches the manifest and segments from the nearest CDN edge. It measures throughput and buffer level, and picks the quality of each next segment, so on a weak network it smoothly drops to a lower quality instead of pausing. Metadata lives in a database with a cache, and view counts are aggregated from a stream.
+
+        The player uses adaptive bitrate, ABR, and switches quality as the bandwidth changes.
       fb: Explaining adaptive bitrate in one plain sentence is the moment interviewers check for. Practice it.
 
 interview:

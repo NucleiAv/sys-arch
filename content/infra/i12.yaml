@@ -164,6 +164,8 @@ interview:
       - ["State kept outside and idempotent handlers", [stateless, state, idempot, dynamodb, outside]]
     a: |
       I choose functions for event driven and spiky work, such as processing uploads, queue consumers, webhooks, scheduled jobs and small APIs with uneven traffic. I get scaling from zero to thousands of copies and pay nothing when idle, with no servers to patch. I choose containers for steady high traffic, long running work over 15 minutes, very latency sensitive paths where cold starts hurt, or long lived connections. Either way, state lives in DynamoDB, S3 or a cache, and handlers are idempotent because events can arrive more than once.
+
+      In short, there are no servers to manage and you pay per use.
     fb: Mentioning the cost crossover at steady high load shows balanced judgment.
 
 desk:

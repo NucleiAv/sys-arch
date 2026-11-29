@@ -103,6 +103,10 @@ how: |
 
   !key Detection tells you about attacks. Posture stops most attacks from working in the first place. Turn both on in every account and region, and manage them from a delegated security account.
 
+  ### The first thing to turn on
+
+  Before any other tool, create an organization trail. One CloudTrail organization trail records API calls from every account and sends them to a central log archive account, where workload admins cannot delete them. Every detection tool and investigation depends on it.
+
 diagrams:
   - type: flow
     title: The security findings pipeline

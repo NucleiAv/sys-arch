@@ -118,6 +118,7 @@ deep:
   - ["Precomputation", "Long trips are still too slow even with A*. Methods such as contraction hierarchies precompute shortcut edges, so a query climbs to important roads quickly and explores only a few thousand nodes. Answers come in milliseconds."]
   - ["Live traffic and shortcuts", "Precomputed shortcuts assume fixed costs. Engines handle traffic with methods that can update costs quickly without a full rebuild, such as customizable route planning, which splits preprocessing into a slow map based part and a fast cost based part."]
   - ["Tiles", "The world is cut into square tiles at each zoom level. Zoom level z has 2 to the power z by 2 to the power z tiles. Tiles are prebuilt and cached on a CDN, so panning only fetches the few new tiles that come into view."]
+  - ["Why A star is fast and still correct", "A star adds an estimate of the remaining distance, such as the straight line distance, so it explores toward the goal first. It still finds the shortest path if the estimate never overestimates the true remaining cost. Such an estimate is called admissible, a lower bound."]
 
 tradeoffs:
   - ["Plain Dijkstra", "Simple, always correct.", "Too slow for long trips at scale."]
@@ -159,6 +160,8 @@ interview:
       - ["Cut traces and keep raw data briefly", [trace, short, retention, delete]]
     a: |
       Only users who opted in share location. Samples are sent without account ids, traces are split into short pieces with rotating identifiers, and the system only publishes averages per road segment when enough devices pass, so one person's trip cannot be seen. Raw samples are kept for a short time and then deleted.
+
+      Drivers opt in, and the data is anonymized before anyone uses it.
     fb: Aggregation thresholds and short retention show privacy by design.
 
 desk:

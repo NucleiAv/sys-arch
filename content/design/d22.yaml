@@ -125,6 +125,7 @@ deep:
   - ["Retention tiers", "Most searches look at the last few hours. Keep 7 to 14 days hot, then only in object storage. Indexes split by day make deletion a quick drop of a whole index instead of deleting billions of rows."]
   - ["Cost control", "Logs grow with traffic and with every new log line a developer adds. Use quotas per team, drop or sample DEBUG in production, and count bytes per service on a dashboard, so each team sees its own cost."]
   - ["Request ids", "Put a request id on every line and pass it between services. During an incident, searching one id shows the whole path of a failing request, much like a trace."]
+  - ["Keep secrets out of logs", "Do not log sensitive fields at all. Use structured logging with an allow list of fields that may be logged, so new fields are hidden by default, and mask values such as card numbers before they reach a log line."]
 
 tradeoffs:
   - ["Kafka buffer", "No loss during spikes, many consumers.", "Another system to run and pay for."]

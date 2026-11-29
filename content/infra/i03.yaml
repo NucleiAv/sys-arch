@@ -90,6 +90,10 @@ how: |
 
   !key Code review is not only about bugs. It spreads knowledge, so more than one person understands each part.
 
+  ### A good review culture
+
+  Reviewers look at design, correctness, tests and readability, not only style. They are kind and constructive, and comment on the code, not the person. Turnaround is fast, ideally within hours and at most the same day, so work does not stall.
+
 diagrams:
   - type: flow
     title: The GitHub flow

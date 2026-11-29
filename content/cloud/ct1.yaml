@@ -142,6 +142,7 @@ deep:
   - ["Static stability", "A system is statically stable when it keeps working through a failure without needing to change anything, such as launching instances or changing DNS in the failing region. Pre provisioned capacity and data plane routing give that."]
   - ["Why a manual switch for regions", "Automatic region failover can flip back and forth on noisy health checks and cause more harm. Many tier 1 teams use automatic AZ failover but a deliberate, rehearsed one click region failover, with clear criteria."]
   - ["Dependencies must be tier 1 too", "If fraud scoring, keys or DNS live in one region, the payment API cannot really survive that region. Every dependency in the payment path is checked for its own multi region design, or removed from the critical path with a safe fallback."]
+  - ["The simpler option, Aurora Global Database", "Aurora Global Database has a single writer in the primary region and read only copies in other regions, usually under a second behind. If the primary region fails, you promote a secondary to be the new writer. Writes stop until then, and failover takes a minute or a few minutes, with apps reconnecting to the new writer. It is a valid and often good fit when the business accepts that RTO. Whether to use it depends on the RTO and the data model."]
 
 tradeoffs:
   - ["Active active in two regions", "Minutes of RTO, seconds of RPO.", "About double the cost, complex data design."]

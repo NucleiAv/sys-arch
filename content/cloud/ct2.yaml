@@ -130,6 +130,7 @@ deep:
   - ["Why a queue in checkout", "The payment gateway and warehouse can be slow or down. A queue lets checkout reply fast and lets workers retry safely. With idempotency keys, no order is created twice."]
   - ["Cache safely", "Product pages are cached at CloudFront for a short time and in ElastiCache. Prices and stock are checked again at checkout, so a stale cache never sells at the wrong price."]
   - ["Testing the warm standby", "A warm standby that is never used drifts. Deploy to it with every release, run synthetic checks against it all the time, and do a full failover drill twice a year."]
+  - ["From a 1 hour to a 5 minute RTO", "A warm standby must scale up during failover, and that takes time. For an RTO of minutes, move to a hot standby, a second region at full size, or to active active, where both regions serve traffic. Pre provision full capacity so nothing has to pre scale in the crisis. Then automate failover with Application Recovery Controller routing controls, a tested switch that moves traffic in one action."]
 
 tradeoffs:
   - ["Warm standby", "1 hour RTO at moderate cost.", "Standby can drift if not tested."]
@@ -171,6 +172,8 @@ interview:
       - ["Cost goes up, check with the business", [cost, double, business]]
     a: |
       Five minutes is tier 1 territory. I would run Hyderabad at full size, a hot standby, or serve traffic from both regions. Failover would be a pre tested one click switch with Application Recovery Controller routing controls, plus Aurora Global Database managed failover or a move to a multi region data design. Every dependency would need a copy in both regions. I would show the business the cost, roughly double, and confirm the impact really justifies tier 1.
+
+      It is pre provisioned with full capacity, so nothing has to pre scale during the failover.
     fb: Pointing out the cost and asking if it is worth it is part of an architect's job.
 
 desk:

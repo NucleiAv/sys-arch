@@ -23,7 +23,7 @@
   const HH = 52;
   let seq = 0;
 
-  function mount(slot, id) {
+  function mount(slot, id, onChange) {
     if (slot.dataset.ready) return;
     slot.dataset.ready = "1";
     const uid = "sk" + (++seq);
@@ -55,7 +55,8 @@
     const hint = el("text", { x: W / 2, y: H / 2, "text-anchor": "middle", class: "t-s t-mute" }, svg);
     hint.textContent = "Add a box to start, or press Starter";
 
-    const persist = () => save(id, d);
+    let tm;
+    const persist = () => { save(id, d); clearTimeout(tm); if (onChange) tm = setTimeout(onChange, 300); };
     const find = nid => d.n.find(n => n.id === nid);
     const pt = ev => { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
     const edgePoint = (a, b) => {
@@ -170,21 +171,31 @@
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(c));
   }
 
-  /* Questions that ask you to design, draw or lay something out get a sketch button. */
+  /* Questions that ask you to design, draw or lay something out get a sketch tab. */
   const ASK = /\b(design|draw|sketch|diagram|architecture|endpoints|the api|data model|pipeline|platform|landing zone|account structure|walk through)\b/i;
+  const STORE = /\b(db|database|store|storage|table|cache|redis|s3|bucket|queue|kafka|log|index|dynamodb|aurora|rds|postgres|mysql|ledger)\b/i;
+  const ENTRY = /\b(client|user|users|browser|app|mobile|phone|web|partner|caller|device)\b/i;
+  /* Read a saved sketch. Returns its words, for key point matching, and simple structure checks. */
+  function read(id) {
+    const d = load(id);
+    if (!d.n.length) return null;
+    const text = d.n.map(n => (KINDS[n.k] ? KINDS[n.k].tag : "") + " " + n.t).concat(d.e.map(e => e.t || "")).join(" ");
+    const linked = new Set(); d.e.forEach(e => { linked.add(e.a); linked.add(e.b); });
+    const boxes = d.n.filter(n => n.k !== "note");
+    const renamed = boxes.filter(n => n.t.trim().toLowerCase() !== KINDS[n.k].tag && !/^(client|service|database|cache|queue|external|note)$/i.test(n.t.trim()));
+    const checks = [
+      [boxes.length >= 3, boxes.length >= 3 ? "At least three parts are drawn." : "Draw at least three parts, such as who calls, what handles it, and where data lives."],
+      [boxes.some(n => n.k === "client" || ENTRY.test(n.t)), "There is a starting point, a user, client or caller."],
+      [boxes.some(n => ["db", "cache", "queue"].includes(n.k) || STORE.test(n.t)), "Data has a home, a database, cache, queue or store."],
+      [boxes.length > 0 && boxes.every(n => linked.has(n.id)), boxes.every(n => linked.has(n.id)) ? "Every box is connected." : "Some boxes have no arrows. Connect them or remove them."],
+      [renamed.length >= Math.ceil(boxes.length / 2), "Boxes have real names, not just their type."],
+      [d.e.length > 0 && d.e.filter(e => (e.t || "").trim()).length >= Math.ceil(d.e.length / 2), "Arrows say what flows, such as HTTPS, SQL or an event name."]
+    ];
+    return { text, checks };
+  }
   window.SketchPad = {
     wants: (q, qid) => /-task\./.test(qid) || ASK.test(String(q).replace(/<[^>]+>/g, " ")),
-    button: () => '<button type="button" class="btn btn-quiet btn-sm sk-open">Sketch it</button>',
-    slot: () => '<div class="sk-slot" hidden></div>',
-    bind(q, qid) {
-      const b = q.querySelector(".sk-open"), slot = q.querySelector(".sk-slot");
-      if (!b || !slot) return;
-      if (all()[qid]) b.textContent = "Open my sketch";
-      b.addEventListener("click", () => {
-        if (!slot.dataset.ready) { slot.hidden = false; mount(slot, qid); }
-        else slot.hidden = !slot.hidden;
-        b.textContent = slot.hidden ? (all()[qid] ? "Open my sketch" : "Sketch it") : "Hide sketch";
-      });
-    }
+    mount,
+    read
   };
 })();

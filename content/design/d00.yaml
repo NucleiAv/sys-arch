@@ -94,6 +94,9 @@ deep:
   - ["Start simple, then grow", "Draw the version for today, then say what breaks first at 10 times and 100 times the load. Never start with 40 microservices."]
   - ["Check in with the interviewer", "Ask \"should I go deeper on storage or on delivery?\". It shows you can work with people and it uses your time well."]
   - ["Design for failure", "For every box ask what happens if it dies. Then fix the answers that are \"everything stops\"."]
+  - ["Ask about quality goals", "After the features, ask how well it must work. How fast should pages load, what latency is acceptable, how available must it be, and can users see slightly stale data, or must it be consistent. These answers change the design more than the features do."]
+  - ["Why not start with microservices", "Microservices add cost and complexity. Each service needs its own deploys, monitoring and on call, and calls between them go over the network, which adds latency and failure. Start with a simple design and split only where you can say why."]
+  - ["The polling app, worked through", "Tables are polls, options and votes. A votes row holds the poll id, option id and user id, with a unique rule on poll id and user id so each user votes once. For the deep dive, keep a counter per option in a fast store and update it on each vote, and push live results to viewers with polling every few seconds, server sent events or a WebSocket."]
 
 tradeoffs:
   - ["Draw first, ask later", "Feels fast.", "You solve the wrong problem and waste the interview."]

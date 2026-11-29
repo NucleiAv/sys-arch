@@ -97,6 +97,10 @@ how: |
 
   !key Write the rules once as code, apply them to every account automatically, and keep evidence flowing to accounts that workload teams cannot change.
 
+  ### An account per team and per environment
+
+  Most companies give each team separate accounts per environment, such as payments-dev, payments-test and payments-prod. The Account Factory creates them on request, which people also call account vending. Separate accounts keep the blast radius, access and cost of each team and environment apart.
+
 diagrams:
   - type: split
     title: Three kinds of controls

@@ -197,6 +197,16 @@ how: |
 
   A phone sends "pay 20 dollars", the network drops, and the phone retries. Did it pay twice? The fix is an **idempotency key**. The client sends a unique id with the request. The server remembers ids it has seen and returns the first result again instead of paying again. Every payment API does this.
 
+  ### Idempotency keys, all the parts
+
+  1. The client makes a unique key, such as a UUID, for each order it means to place, and sends it in an `Idempotency-Key` header.
+  2. The server stores the key together with the result, in the **same transaction** that creates the order.
+  3. A **unique constraint** on the key makes the check atomic. If two retries race and arrive at the same moment, only one insert wins. The other sees the key and waits or returns the saved result.
+  4. On a repeat key, the server returns the **saved result** instead of doing the work again.
+  5. Keys **expire** after a time to live, such as 24 hours, so the table does not grow forever. Stripe documents that its keys can be removed once they are at least 24 hours old.
+
+  Lesson 3.14 on idempotency goes deeper.
+
 diagrams:
   - type: flow
     title: A retry with an idempotency key
@@ -330,6 +340,8 @@ interview:
       - ["Keys expire after some time and the check is atomic", [expire, ttl, atomic, unique constraint, lock, race]]
     a: |
       The client creates a unique key, like a UUID, for each intended order and sends it in a header. The server saves the key with the result in the same transaction that creates the order, with a unique rule on the key. If the same key comes again, the server returns the saved result. If two copies arrive at the same moment, the unique rule lets only one win. Keys are kept for a day or so, then cleaned up.
+
+      The unique constraint makes the check atomic, and keys expire after about a day.
     fb: Mention the race between two retries that land together. A unique constraint or lock is what makes the idea actually safe.
   - q: Look at `GET /v1/feed?page=40`. Is this cursor or offset paging, what goes wrong on a busy feed, and how would you change it?
     keys:

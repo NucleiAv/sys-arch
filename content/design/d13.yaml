@@ -105,6 +105,7 @@ deep:
   - ["Doc server failure", "Clients reconnect, are routed to a new owner, which loads the snapshot plus log. Clients resend any ops not yet acknowledged, and duplicates are dropped using client id and sequence numbers."]
   - ["Very popular documents", "A document with 10 thousand viewers but few editors. Separate viewers from editors and fan out updates to viewers through a broadcast layer."]
   - ["History", "The op log already is the history. Named versions are just bookmarks to a revision."]
+  - ["One server per document", "If every editor of a document talks to the same server, that server can order all edits in memory. This avoids cross server coordination such as distributed locks or consensus for every keystroke."]
 
 tradeoffs:
   - ["Locking a paragraph while editing", "Simple, no conflicts.", "Feels slow and blocks people."]

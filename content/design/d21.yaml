@@ -121,6 +121,7 @@ deep:
   - ["Amazon's Dynamo", "Amazon's 2007 Dynamo paper used the shopping cart as its main example. Dynamo chose to keep accepting add to cart writes even during failures, and merge different versions later. The cost was that a deleted item could sometimes reappear. For a cart, a lost add was judged worse than a returning item."]
   - ["Price changes and promotions", "Store the price seen when added only for display. At checkout, look up the current price and promotion rules, and show any difference before charging. Never charge a price the shopper has not seen."]
   - ["Abandoned carts", "Most carts never reach checkout. They are useful for reminder emails, but respect consent and email rules, and delete expired guest carts."]
+  - ["Lost updates", "If two tabs each read the whole cart, change it, and both write the whole cart back, the second write overwrites the first. That is a lost update. Update single items instead, or use a version number and reject a write if the version changed."]
 
 tradeoffs:
   - ["Durable store for carts", "Survives devices and time.", "More writes to a database."]

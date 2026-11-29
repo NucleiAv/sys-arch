@@ -21,7 +21,7 @@ System design, architecture, infrastructure, network protocols and secure archit
 | The plan | 17 weeks, about 6 hours a week, mixing all parts. Ticks save in your browser. | [`plan.html`](plan.html) |
 | Library | Books, docs, practice sites, specifications and engineering blogs. | [`library.html`](library.html) |
 
-Every lesson has the idea in one minute, an animated diagram, key words, how it works, real life scenarios, trade-offs, common mistakes, a security lens, a practice quiz, practice interview questions, a practice desk and references. Practice includes spot the bug, spot the risk or GRC issue, name the benefit, pick the mitigation and find a workaround. Answer options and dropdowns are shuffled each time a page loads. Pages about building something have a Design checklist of what to include and keep in mind, from `content/checklists.yaml`. Questions that ask you to design or draw have a Sketch it button that opens a small box and arrow editor, saved in your browser, with a PNG export.
+Every lesson has the idea in one minute, an animated diagram, key words, how it works, real life scenarios, trade-offs, common mistakes, a security lens, a practice quiz, practice interview questions, a practice desk and references. Practice includes spot the bug, spot the risk or GRC issue, name the benefit, pick the mitigation and find a workaround. Answer options and dropdowns are shuffled each time a page loads. Pages about building something have a Design checklist of what to include and keep in mind, from `content/checklists.yaml`. Questions that ask you to design or draw have a Sketch tab with a small box and arrow editor, saved in your browser, with a PNG export. Feedback shows hints first, each linked to the part of the lesson that teaches it, and the model answer only when you ask for it. On wide screens the feedback sits beside your answer.
 
 ## How the pages are made
 
@@ -43,6 +43,7 @@ content/checklists.yaml          design checklists and which pages show them
 content/interview.yaml, plan.yaml, library.yaml, home.yaml
 tools/build.py                   turns the YAML into HTML pages, SVG diagrams and assets/js/protocol-data.js
 tools/check_style.py             checks the writing rules
+tools/check_answers.py           checks every model answer hits all its key points, and every key point is taught on its page
 tools/fix_yaml_quotes.py         quotes YAML values that contain ": " by mistake
 ```
 

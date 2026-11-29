@@ -109,6 +109,10 @@ how: |
 
   !warn Many laws have short deadlines to report. GDPR gives 72 hours to tell the regulator after you become aware of a personal data breach. Know your deadlines before an incident, not during one.
 
+  ### Contain, but keep the evidence
+
+  In the first hour, contain the attack by isolating systems, such as moving them to a quarantine network or disabling accounts. Do not wipe or reboot first, because that destroys evidence. Preserve forensic copies of disks, memory and logs, so you can learn how it happened.
+
 diagrams:
   - type: cycle
     title: The incident response cycle

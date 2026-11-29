@@ -91,6 +91,10 @@ how: |
 
   **Chaos engineering** means breaking things on purpose, in a controlled way, to prove the system copes. Netflix's Chaos Monkey randomly kills servers in production so teams build services that survive it.
 
+  ### Retry storms
+
+  When a service slows down, every client times out at about the same time and retries together. The service now gets two or three times its normal load, which keeps it down. This is a retry storm, or thundering herd. Use exponential backoff with random jitter, a retry budget, and circuit breakers.
+
 diagrams:
   - type: flow
     title: A cascading failure, and where each pattern cuts it

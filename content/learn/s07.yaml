@@ -105,6 +105,10 @@ how: |
 
   !key Accepting a risk is a valid choice, but only when the right person accepts it, in writing, with a review date. An engineer quietly ignoring a bug is not risk acceptance.
 
+  ### Do not rely on CVSS alone
+
+  CVSS gives a severity score for a flaw in general. It does not know if the system is exposed to the internet, holds sensitive data, or if attackers are exploiting the flaw today. Add those facts, then group findings by fix, assign each group an owner, and set deadlines, often called SLAs, by priority.
+
 diagrams:
   - type: cycle
     title: The risk management loop
@@ -174,6 +178,8 @@ interview:
       - ["Group, assign owners and set deadlines or SLAs", [owner, sla, deadline, group, ticket]]
     a: |
       I start with what attackers already use. Anything on the CISA KEV list, or with a high EPSS score, goes first. Then I add context. Is the vulnerable component reachable, is the system internet facing, and what asset or safety function sits behind it? A medium bug on an internet facing login can beat a critical bug in a lab tool with no network. I group findings by fix, since one library upgrade may close 40 items, assign owners and set deadlines by risk band. Anything we cannot fix soon gets a compensating control and a formal acceptance by the risk owner.
+
+      I do not rely on CVSS alone.
     fb: Mentioning KEV or EPSS plus reachability is what interviewers look for today.
   - q: Explain the difference between risk acceptance and ignoring a risk.
     keys:

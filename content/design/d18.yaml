@@ -120,6 +120,7 @@ deep:
   - ["Why jobs can run twice", "A worker can finish the work and crash before marking it done, or pause past its lease. The system is at least once. Jobs must be idempotent, and anything that writes shared data can use fencing tokens."]
   - ["The top of the hour spike", "Many jobs share 9:00. Spread them with a little random delay when exact timing does not matter, scale workers ahead of known peaks, and use priorities so urgent jobs go first."]
   - ["Time zones and daylight saving", "Store cron schedules with a time zone and compute the next run in that zone. A 2:30 am job may not exist, or may happen twice, on daylight saving change days. Decide and document the rule."]
+  - ["Long jobs need checkpoints", "A 3 hour job should save progress at checkpoints, for example after each chunk of 10 thousand rows. If the worker dies, the retry resumes from the last checkpoint instead of starting again."]
 
 tradeoffs:
   - ["Database as the queue", "Simple, transactional, easy to inspect.", "Polling load, needs care past a few thousand jobs a second."]

@@ -82,6 +82,14 @@ how: |
 
   !key Never use "last write wins by timestamp" for important data without knowing that clock skew can make the older write win.
 
+  ### Giving each machine a unique id
+
+  Snowflake style ids include a machine id, so two servers must never share one. Assign them from config at deploy time, or from a coordination service such as ZooKeeper or etcd, where each server takes a lease on a free id and gives it back when it stops.
+
+  ### Why timestamps do not order events
+
+  Clocks on different servers drift apart by milliseconds or more. Two events close together on different servers can carry times in the wrong order, so the one that happened after looks like it happened before. Use sequence numbers, logical clocks or one ordering point when order matters.
+
 diagrams:
   - type: flow
     title: The 64 bits of a Snowflake id

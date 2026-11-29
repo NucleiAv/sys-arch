@@ -83,6 +83,14 @@ how: |
 
   !key CDNs are not just for images. They also absorb attacks, end TLS near users, and can cache API responses that are the same for everyone.
 
+  ### What a CDN does well and badly
+
+  A CDN lowers latency because copies sit near users, and it offloads the origin because most requests never reach it. It does not help much for personal or dynamic data that changes per user, for writes, which must reach the origin, or for long tail content that is read rarely, since it is seldom in the cache.
+
+  ### Profile pictures need several sizes
+
+  An upload starts a worker that makes resized versions, such as a 64 pixel thumbnail for lists and a 512 pixel version for the profile page. Apps request the size they show, which saves bandwidth and loads faster.
+
 diagrams:
   - type: flow
     title: Big files never pass through your app servers
@@ -152,6 +160,8 @@ interview:
       - ["Does not help for writes or rarely read long tail content", [write, long tail, rarely, once]]
     a: |
       A CDN is a network of edge servers in many cities that cache your content and serve it close to users. It cuts latency, takes most of the load off your origin and absorbs traffic spikes and attacks. It helps little for content that is different for every user or changes every second, like a bank balance, for writes, and for content that is rarely read, because each edge would fetch it once and never reuse it.
+
+      It does not help much for personal or dynamic data that differs per user.
     fb: Knowing the limits of a tool is a strong signal. Mention the long tail case, it surprises many people.
 
 desk:

@@ -145,6 +145,8 @@ deep:
   - ["Approval fatigue", "If people must approve everything, they stop reading. Route only high impact or unusual actions to people, show a clear diff of what will happen, measure how often reviewers override, and automate a class of actions only after a long record of correct proposals."]
   - ["Rolling out a new agent", "Start in shadow mode, where the agent proposes actions but nothing runs. Then read only, then low risk writes with approval, then automatic low risk writes. Each step needs passing evals, red team cases and an owner's sign off, lessons 8.5 and 6.11."]
   - ["Memory isolation", "An agent's memory can be poisoned by a hostile document, and can leak across tenants. Scope memory per tenant and per agent, store where each memory came from, and let owners review and delete it."]
+  - ["Scope each run to one customer", "Give each agent run a token scoped to the current customer only, least privilege, so a tricked agent cannot read other customers' data."]
+  - ["Why a replayed payment is safe", "When the runtime repeats a payment call with the same idempotency key, the payment API returns the original saved result. There is no second, double charge."]
 
 tradeoffs:
   - ["Central platform", "One set of strong controls, audit and cost tracking.", "Teams must adopt it, the platform team becomes a bottleneck."]
@@ -181,6 +183,8 @@ interview:
       - ["Monitor denials and outbound volume", [monitor, alert, denial, volume]]
     a: |
       The agent has all three legs of the lethal trifecta, so I remove or fence them. Incoming email is labelled untrusted, and for sensitive agents a quarantined model without tools extracts only structured fields. The agent's token can read only the data of the customer in the current email. Outbound messages may go only to that customer's verified address, anything else needs approval, and the sandbox has no other egress. Denied actions and unusual outbound volume trigger alerts and can pause the agent.
+
+      In short, every run is scoped to the current customer with least privilege.
     fb: Mapping the answer to the three legs makes it easy to follow.
   - q: An agent run crashes after the payment API succeeded but before the runtime saved the result. What happens on resume?
     keys:

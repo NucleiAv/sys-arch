@@ -93,6 +93,10 @@ how: |
 
   !key Choose the narrowest connection that does the job. PrivateLink for one service, peering for a few VPCs, Transit Gateway for many.
 
+  ### Plan IP ranges before you connect anything
+
+  Routing fails if two VPCs, or a VPC and a data center, use overlapping CIDR ranges, because a router cannot tell which network an address belongs to. Make one IP plan for every VPC and site with no overlap and room to grow. VPC IP Address Manager, IPAM, hands out ranges from that central plan.
+
 diagrams:
   - type: split
     title: Ways out of a VPC

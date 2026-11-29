@@ -19,6 +19,19 @@ lists:
       - ["Observability", "Metrics, logs, traces and the alerts you would set."]
       - ["Trade offs", "Name what you gave up for each big choice, and what you would do with more time."]
 
+  api-basics:
+    t: API basics checklist
+    intro: The first pass for any API. Lessons 1.4 to 1.7 give the full REST, GraphQL, gRPC and real time checklists.
+    items:
+      - ["Who calls it", "Browsers and phones, partners, or your own services. This picks the style."]
+      - ["Style", "REST for public and simple, GraphQL for many screens, gRPC between your services, WebSocket or SSE for live updates."]
+      - ["Resources and actions", "The nouns, and what each caller can do to them."]
+      - ["Lists are paged", "Never return everything. Cursors for lists that change."]
+      - ["Sign in and access", "Who is calling, and may they touch this exact item."]
+      - ["Honest results", "Real status codes and one error shape."]
+      - ["Safe retries", "Idempotency keys on anything that creates or pays."]
+      - ["Change without breaking", "Add fields, never rename. Version when you must break."]
+
   rest-api:
     t: REST API checklist
     intro: Use this for any "design the API" question. You do not need to remember real URLs. Build them from these rules.
@@ -347,7 +360,7 @@ lists:
       - ["Tested recovery", "Drills that prove the targets."]
 
 pages:
-  learn/l02: [rest-api, grpc]
+  learn/l02: [api-basics]
   learn/api-rest: [rest-api]
   learn/api-graphql: [graphql]
   learn/api-grpc: [grpc]

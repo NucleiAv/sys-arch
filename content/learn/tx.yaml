@@ -108,6 +108,10 @@ how: |
 
   !key Keep transactions short. Never wait for a user, an email or an HTTP call while a transaction holds locks.
 
+  ### Keep transactions short
+
+  The longer a transaction holds locks, the more likely another one waits for them, and the more likely a deadlock. Keep transactions short and small. Never make a network call, such as to a payment API, while a transaction is open.
+
 diagrams:
   - type: cycle
     title: A deadlock is a cycle of waiting

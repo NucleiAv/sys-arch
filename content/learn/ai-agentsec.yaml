@@ -190,6 +190,8 @@ interview:
       - ["Remove one leg per task, split agents or add approval", [remove, split, approval, separate, one leg]]
     a: |
       It is the combination of access to private data, exposure to untrusted content and the ability to communicate externally. With all three, an attacker hides instructions in content the agent reads, the agent fetches private data, and sends it out. I break it per task. A browsing agent gets no private data. An agent with private data reads only trusted inputs. Or every outbound message needs a person to approve it. Splitting work across agents with different permissions often removes one leg cleanly.
+
+      Together the three let injected instructions steal private data and leak it out.
     fb: Giving a concrete split, such as a browsing agent without private data, shows you can apply it.
 
 desk:

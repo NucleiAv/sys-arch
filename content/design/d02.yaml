@@ -139,6 +139,8 @@ deep:
   - ["Multiple devices", "Each device is its own connection and keeps its own last synced id. Read receipts are stored per user, so reading on the laptop clears the phone."]
   - ["Presence at scale", "Clients send a heartbeat every 30 seconds. Presence is updated in Redis with a TTL, and friends get updates lazily, when they open a chat, rather than a flood of online and offline events."]
   - ["Connection server failure", "If one dies, its phones reconnect to another within seconds and sync from their last id. No message is lost because the store is the truth."]
+  - ["Spreading and moving connections", "A layer 4 load balancer spreads new WebSocket connections across gateway servers. When a server is drained for a deploy, its clients reconnect. Clients must reconnect with backoff and random jitter, or they all arrive at once."]
+  - ["Read receipts without floods", "Store one pointer per member per chat, the id of the last message they read. To show who read message M, compute it when asked by comparing each member's pointer with M, instead of storing one row per reader per message. Batch or throttle pointer updates, for example at most one every few seconds per user, so a group of 200 does not flood the system."]
 
 tradeoffs:
   - ["WebSocket", "Instant two way delivery.", "Millions of open connections to manage."]

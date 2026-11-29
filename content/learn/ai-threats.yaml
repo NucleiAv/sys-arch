@@ -187,6 +187,8 @@ interview:
       - ["Red teaming, evals and monitoring", [red team, eval, monitor, test]]
     a: |
       Prompt injection happens because instructions and data share one text channel, so any text the model reads, the user's message, a web page, an email or a tool result, can try to steer it. Classifiers and careful prompt structure help, but no filter is reliable, so I design assuming injection sometimes works. The model only sees the data this request needs, filtered by the user's permissions. Its tools are narrow and least privilege, and risky actions need human approval. Output is treated as untrusted. No HTML rendering, no auto loaded images or links to unknown domains, and schema validation before any action. Network egress from the AI components is limited to known hosts. Red team cases run in the eval suite, and guardrail blocks are monitored.
+
+      No filter is perfect, so I assume some injections will get through and limit the damage.
     fb: Saying "assume it will work and limit the damage" is the expert framing.
   - q: Walk through the OWASP Top 10 for LLM applications and pick the three most relevant to an agent that reads email and can send email.
     keys:

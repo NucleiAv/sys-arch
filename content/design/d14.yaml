@@ -120,6 +120,8 @@ deep:
   - ["Rate limits and outages", "Providers limit tokens per minute and sometimes slow down. The gateway queues with backpressure, retries with backoff, falls back to a second model or provider, and sheds free tier traffic first, lessons 3.3 and 4.1."]
   - ["Prompt injection", "A help article or user message might contain text like \"ignore your instructions\". Mark retrieved text as untrusted, never let it trigger actions on its own, give tools least privilege, and check outputs before acting on them."]
   - ["Self hosting", "At high volume, running open models on your own GPUs can be cheaper. Then batching requests on each GPU, keeping models loaded, and autoscaling on queue length become the main concerns."]
+  - ["Streaming and its edge cases", "Streaming shows the first words in under a second. The user can cancel to stop generation, which also saves cost. If an error happens mid stream, send an error event and mark the partial answer, so the app does not show half a reply as complete."]
+  - ["Limiting prompt injection damage", "Check outputs before acting on them, validate any tool call, filter unsafe content, and require a human to confirm or approve risky actions."]
 
 tradeoffs:
   - ["Large model for everything", "Best answers.", "Slow and expensive."]

@@ -92,6 +92,10 @@ how: |
 
   !key Exactly once delivery across a network is not possible in general. Exactly once **effect** is. It is at least once delivery plus idempotent processing.
 
+  ### Save the mark in the same transaction as the work
+
+  When a consumer handles a message, it writes the message id to a processed table in the same transaction as the work itself. Both commit together, or neither does. If the message arrives again, the insert of the same id fails on its unique rule, so the work is not done twice. Saving them in two separate steps leaves a gap where a crash causes double processing, so the write must be atomic.
+
 diagrams:
   - type: flow
     title: Server side idempotency check

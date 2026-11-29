@@ -93,6 +93,10 @@ how: |
 
   !key Structured logs with a trace id and a request id in every line let you jump from a metric spike to the exact failing requests.
 
+  ### Dashboards and runbooks
+
+  Each service needs one dashboard that shows its golden signals at a glance, and a runbook for each alert. A runbook, or playbook, says what the alert means, how to check it, and the first steps to fix it, so the person on call at 3 am does not start from zero.
+
 diagrams:
   - type: flow
     title: From signal to fix

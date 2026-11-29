@@ -148,6 +148,8 @@ interview:
       - ["Plan for resharding with consistent hashing or logical shards", [consistent, logical, reshard, virtual, ring]]
     a: |
       I look at the main queries first. For orders, the hottest is "my orders" for a buyer, so I shard by `customer_id`. It has huge cardinality and spreads evenly, and each buyer's orders sit on one shard. The trade-off is that sellers asking "all orders for my shop" would have to ask every shard. I would serve that from a second copy of the data keyed by `seller_id`, built from an event stream, or from a search index. To grow, I would hash into many logical shards, say 4,096, mapped onto a few physical servers, so I can move logical shards instead of rehashing.
+
+      I always start from the main query patterns.
     fb: The top answers always name the query that becomes hard after sharding and how they serve it. That shows real experience.
   - q: Explain consistent hashing to a beginner.
     keys:

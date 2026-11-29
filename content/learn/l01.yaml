@@ -98,6 +98,10 @@ how: |
 
   Light in fiber travels about 200,000 km a second. A trip from India to the US and back is about 200 ms no matter how fast your server is. So good designs cut the number of trips and move servers closer to users.
 
+  ### After the HTML arrives
+
+  The browser reads the HTML and finds more files it needs, such as CSS for the look, JavaScript for behaviour, and images. It fetches each one, often from a CDN, then lays out and renders the page. One page view can mean dozens of requests.
+
 diagrams:
   - type: flow
     title: The layers of one web request

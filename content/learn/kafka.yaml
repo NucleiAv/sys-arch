@@ -173,6 +173,8 @@ interview:
       - ["Partition count limits parallelism", [limit, number of partitions, cap, idle]]
     a: |
       A topic is split into partitions, and each partition is an ordered append only log. The producer hashes the key to choose a partition, so all events with the same key keep their order. Different partitions are processed in parallel. In a consumer group each partition is owned by exactly one consumer, so order per partition holds while the group scales out. The partition count is the ceiling on parallel consumers in a group, so I choose it with growth in mind and pick keys with many distinct values to avoid hot partitions.
+
+      The number of partitions limits parallelism, since extra consumers in a group sit idle.
     fb: The phrase "order per key, parallel across keys" sums it up.
   - q: Consumer lag on a critical topic keeps growing. What do you do?
     keys:

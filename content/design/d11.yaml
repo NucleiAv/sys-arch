@@ -121,6 +121,7 @@ deep:
   - ["Bloom filters", "A Bloom filter is a bit array that can say an item is definitely not in the set, or probably is. Billions of URLs fit in a few GB. A rare false positive means skipping a page, which is acceptable."]
   - ["Traps", "Calendars with infinite next month links or URLs that grow forever. Cap URL length and depth per site, and limit pages per host."]
   - ["Failure", "Store the frontier on disk and checkpoint it, so a crashed worker's URLs are handed to another."]
+  - ["Recrawl politely", "Use HTTP hints. A conditional request with the ETag or Last-Modified header from the last visit returns 304 Not Modified if nothing changed. Sitemaps also list when pages last changed."]
 
 tradeoffs:
   - ["Breadth first", "Covers many sites quickly.", "May miss deep important pages."]
