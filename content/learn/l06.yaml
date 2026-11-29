@@ -16,6 +16,64 @@ idea: |
 
   !eli5 A SQL database is a neat filing cabinet with labelled folders that cross reference each other. A key value NoSQL store is a wall of lockers. Give the locker number, get the box. Very fast, but you cannot ask "show me every locker with red shoes" unless you planned for it.
 
+walk:
+  goals:
+  - Explain tables, rows, keys and joins.
+  - Explain what a transaction and ACID give you.
+  - Pick SQL or a NoSQL family from the access pattern.
+  steps:
+  - t: Data needs a home
+    b: |
+      Apps must remember things after a restart, such as users, orders and messages. Memory is lost when a server stops, so data goes to a **database**, which stores it on disk and lets many servers read and write it safely.
+    try:
+    - Why can app servers not just keep orders in memory?
+    - Memory is lost when a server stops or restarts, and other servers cannot see it.
+  - t: Tables, rows and keys
+    b: |
+      A **relational database**, also called SQL, stores data in **tables**. Each row is one item, each column is one fact.
+
+      | id | name | city |
+      | --- | --- | --- |
+      | 1 | Asha | Pune |
+      | 2 | Ravi | Delhi |
+
+      The **primary key**, here `id`, is unique for each row. Another table can point to it, such as `orders.user_id`, called a **foreign key**.
+    try:
+    - In an orders table, which column links each order to its user?
+    - A foreign key such as `user_id`, holding the user's primary key.
+  - t: Joins combine tables
+    b: |
+      To show each order with the user's name, you **join** the two tables on `orders.user_id = users.id`. Data lives in one place, the name only in `users`, and you combine it when you read. This keeps data consistent, because there is only one copy to update.
+    try:
+    - Why store the user's name only in the users table?
+    - So it is changed in one place. Copies in many tables can disagree.
+  - t: Transactions keep data correct
+    b: |
+      Moving 100 rupees means subtracting from one account and adding to another. If the server crashes in between, money vanishes. A **transaction** groups both changes so they happen together or not at all.
+
+      **ACID** names the promises. **Atomic**, all or nothing. **Consistent**, rules always hold. **Isolated**, parallel transactions do not see each other's half done work. **Durable**, once committed it survives a crash.
+    try:
+    - Which ACID letter means a crash in the middle leaves no half done transfer?
+    - A, atomic. All changes happen or none do.
+  - t: NoSQL families
+    b: |
+      **NoSQL** databases drop some SQL features to scale out more easily or fit a shape better.
+
+      - **Key value**, such as Redis or DynamoDB. Get and put by key, very fast.
+      - **Document**, such as MongoDB. JSON like documents, flexible fields.
+      - **Wide column**, such as Cassandra. Huge write volumes spread over many machines.
+      - **Graph**, such as Neo4j. People, friends and links between them.
+    try:
+    - Which family fits storing a session by session id, read thousands of times a second?
+    - Key value, such as Redis.
+  - t: Choose from the questions you will ask
+    b: |
+      List the **queries** first. If you need joins, transactions and flexible questions, start with SQL, such as PostgreSQL. If you always fetch by one key at huge scale, a key value store fits. Many systems use both, SQL for orders and money, and a key value store for sessions or a cache.
+    try:
+    - A bank ledger needs strict transactions. SQL or a key value store?
+    - SQL, because it gives transactions across rows and tables.
+  next: The next lesson opens up a database to show indexes, which make reads fast.
+
 scenes:
   - title: Same app, two kinds of question
     stats: [Question, Best fit]

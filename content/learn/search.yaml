@@ -13,6 +13,51 @@ idea: |
 
   !eli5 A query plan is a route for a delivery driver. The driver can visit every house on every street, or look up the right street in a map first. The planner picks the route. EXPLAIN shows you the route it picked.
 
+walk:
+  goals:
+  - Read a query plan.
+  - Design a composite index for a query.
+  - Explain how a search engine finds words fast.
+  before: Read the lesson on indexes first.
+  steps:
+  - t: The planner picks a path
+    b: |
+      When you send SQL, the database's **planner** decides how to run it, which index to use, which table to read first. `EXPLAIN` shows that plan, and `EXPLAIN ANALYZE` runs the query and shows real times.
+    try:
+    - Which command shows how PostgreSQL will run a query?
+    - '`EXPLAIN`, or `EXPLAIN ANALYZE` to also run it.'
+  - t: Read the plan
+    b: |
+      Look for the scan type. **Seq Scan** reads every row. **Index Scan** uses an index to find rows. **Index Only Scan** answers from the index alone. Compare estimated rows with actual rows. A big gap means old statistics, fixed with `ANALYZE`.
+    try:
+    - A plan shows Seq Scan on a 10 million row table for a single user's orders. What is missing?
+    - An index on the filter column, such as `user_id`.
+  - t: Build the index for the query
+    b: |
+      For `WHERE user_id = 7 AND status = 'open' ORDER BY created_at DESC LIMIT 20`, put equality columns first, then the sort column. `(user_id, status, created_at)` finds the rows and returns them already sorted, so no extra sort is needed.
+    try:
+    - Index for `WHERE shop_id = 3 ORDER BY created_at DESC`?
+    - '`(shop_id, created_at)`.'
+  - t: Why LIKE is not search
+    b: |
+      `WHERE title LIKE '%phone%'` cannot use a normal index, because the word can be anywhere. It scans every row. It also cannot rank results or match "phones" to "phone".
+    try:
+    - Why can `LIKE '%phone%'` not use a B-tree index?
+    - The leading wildcard means the value can start anywhere, so sorted order does not help.
+  - t: An inverted index
+    b: |
+      A search engine such as Elasticsearch builds an **inverted index**, a map from each word to the documents that contain it, like the index at the back of a book. Words are cleaned first, lower case and **stemming**, so "phones" becomes "phone". Results are ranked by a score such as **BM25**.
+    try:
+    - What does an inverted index map?
+    - Each word to the list of documents that contain it.
+  - t: Keep the database in charge
+    b: |
+      The search index is a copy. The database stays the source of truth. Changes flow from the database to the index, often through change data capture or a queue, so search may be a second behind. If the index breaks, rebuild it from the database.
+    try:
+    - The search index is corrupted. Where do you rebuild it from?
+    - From the database, the source of truth.
+  next: Level 3 moves to many machines working together.
+
 scenes:
   - title: One query, three plans
     stats: [Plan, Rows read, Sort needed, Time]

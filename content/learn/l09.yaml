@@ -14,6 +14,55 @@ idea: |
 
   !eli5 A library too big for one room splits books into rooms by the author's last name. A to F in room 1, G to M in room 2, and so on. Finding a book is still easy if you know the author. But if half the authors start with S, room 4 gets crowded.
 
+walk:
+  goals:
+  - Explain what sharding is and when you need it.
+  - Choose a shard key and avoid hot spots.
+  - Explain consistent hashing.
+  before: Read the replication lesson first.
+  steps:
+  - t: When one machine is not enough
+    b: |
+      Replication spreads reads, but every write still goes to one leader. When writes or data size outgrow one machine, you split the data. Each part, a **shard**, lives on its own machine and holds only some rows.
+    try:
+    - Replicas help with reads. What helps when writes outgrow one machine?
+    - Sharding, splitting the data so each machine takes part of the writes.
+  - t: The shard key decides where rows go
+    b: |
+      The **shard key** is the column that decides which shard holds a row, such as `user_id`. All of one user's orders then sit on the same shard, so "show my orders" touches one machine.
+
+      Pick the key from your main query. A bad key forces most queries to ask every shard, called **scatter gather**.
+    try:
+    - The main query is 'orders of one user'. Which shard key fits?
+    - '`user_id`, so all of a user''s orders live on one shard.'
+  - t: Range or hash
+    b: |
+      **Range sharding** gives each shard a range, such as names A to F. Range queries are easy, but popular ranges get crowded.
+
+      **Hash sharding** hashes the key and uses the result. Data spreads evenly, but ranges are scattered across shards.
+    try:
+    - Why can range sharding by signup date overload one shard?
+    - All new signups land in the newest range, so one shard takes almost all writes.
+  - t: Hot spots
+    b: |
+      Even with hashing, one key can be very popular, such as a celebrity's posts. That shard gets far more traffic, a **hot spot**. Fixes include caching the hot data, splitting the hot key into several sub keys, or giving it its own shard.
+    try:
+    - A celebrity's post gets 1 million reads a second on one shard. Name one fix.
+    - Cache it widely, or copy it to many shards or cache nodes.
+  - t: Consistent hashing
+    b: |
+      With `hash(key) mod N`, adding one machine changes N, so almost every key moves. **Consistent hashing** places machines and keys on a ring. A key belongs to the next machine on the ring. Adding a machine moves only the keys next to it, about 1 over N of them. **Virtual nodes**, many points per machine, keep the load even.
+    try:
+    - Why is `hash mod N` bad when you add servers?
+    - Changing N moves almost every key to a different server.
+  - t: What you give up
+    b: |
+      Sharding adds real cost. Joins and transactions across shards are hard. Queries without the shard key hit every shard. Moving data between shards needs care. So scale up, add replicas and cache first, and shard only when you must.
+    try:
+    - Name one thing that gets harder after sharding.
+    - Joins or transactions across shards, and queries that do not include the shard key.
+  next: The next lesson makes reads faster with caches.
+
 scenes:
   - title: Adding a server, normal hashing versus consistent hashing
     stats: [Method, Keys that must move]

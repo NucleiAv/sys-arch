@@ -13,6 +13,44 @@ idea: |
 
   !eli5 A library does not print a new book for every reader. It keeps a few copies on the shelf. You borrow one, read, and bring it back. If all copies are out, you wait in line for a short time.
 
+walk:
+  goals:
+  - Explain why opening connections is costly.
+  - Size a pool with Little's law.
+  - Count total connections across servers and use a pooler.
+  steps:
+  - t: A connection is not free
+    b: |
+      To talk to PostgreSQL, the app opens a **connection**. That needs a TCP handshake, often TLS, and a login, and on the server it uses memory, often several MB per connection. Opening one per request wastes many milliseconds.
+    try:
+    - Why not open a new database connection for every request?
+    - It costs handshakes, login time and server memory each time.
+  - t: A pool lends connections
+    b: |
+      A **connection pool** opens a few connections at start and lends them out. A request borrows one, runs its queries, and gives it back. If all are busy, the request waits up to an **acquire timeout**, then fails fast instead of hanging.
+    try:
+    - What happens when all pool connections are busy?
+    - New requests wait for one, up to the acquire timeout, then get an error.
+  - t: How big should a pool be
+    b: |
+      **Little's law** says busy connections equal requests per second times time per request. 200 queries a second at 10 ms each means 200 x 0.01 = **2** busy connections on average. A pool of 5 to 10 covers peaks. Bigger is not better, because the database slows down with too many active queries.
+    try:
+    - 500 queries a second at 20 ms each. How many connections are busy on average?
+    - 500 x 0.02 = 10.
+  - t: Count every server
+    b: |
+      Each app server has its own pool. 40 servers with a pool of 20 is 800 connections. PostgreSQL defaults to `max_connections = 100`. After autoscaling adds servers, the database refuses new connections. Always size pools from the database limit down.
+    try:
+    - 30 servers each with a pool of 10, and the database allows 200. What happens?
+    - 300 connections are wanted, so the database refuses 100 of them.
+  - t: A pooler in the middle
+    b: |
+      A **pooler** such as PgBouncer or RDS Proxy sits between many app servers and the database. Apps open many cheap connections to it, and it shares a small number of real database connections. Serverless functions, which can run thousands at once, especially need one.
+    try:
+    - Why do serverless functions often need RDS Proxy?
+    - Thousands of functions may each open a connection. The proxy shares a few real ones.
+  next: The next lesson reads query plans and adds search.
+
 scenes:
   - title: Requests borrow from a pool of 4
     stats: [Step, In use, Waiting, Database connections]

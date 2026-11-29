@@ -18,6 +18,58 @@ idea: |
 
   !eli5 A transaction is like a parcel. You put several things in the box and seal it. The courier delivers the whole box or returns the whole box. It never delivers half.
 
+walk:
+  goals:
+  - Explain commit, rollback and isolation levels.
+  - Spot and fix a lost update.
+  - Explain and prevent deadlocks.
+  steps:
+  - t: Many users, same data
+    b: |
+      Two people book the last seat at the same moment. Both read "1 seat left", both book, and the flight is oversold. Databases handle many users at once, so they need rules for writes that overlap in time.
+    try:
+    - What goes wrong when two people read '1 seat left' and both book?
+    - Both succeed and the flight is oversold, because neither saw the other's booking.
+  - t: Commit and rollback
+    b: |
+      A **transaction** starts with `BEGIN`. Changes are not final until `COMMIT`. If anything fails, `ROLLBACK` undoes them all. The database writes each change to its log first, so a committed transaction survives a crash.
+    try:
+    - What happens to a transaction's changes if the app crashes before COMMIT?
+    - They are rolled back, as if they never happened.
+  - t: Isolation levels
+    b: |
+      **Isolation** controls what a transaction sees of others running at the same time. Stronger isolation means fewer surprises but more waiting.
+
+      | Level | Prevents |
+      | --- | --- |
+      | Read committed | Reading changes that are not yet committed |
+      | Repeatable read | The same row changing between two reads |
+      | Serializable | All overlap anomalies, as if run one at a time |
+
+      PostgreSQL defaults to read committed.
+    try:
+    - Which level behaves as if transactions ran one after another?
+    - Serializable.
+  - t: The lost update
+    b: |
+      Two requests read a counter as 10, both add 1, both write 11. One update is lost. Fixes are an **atomic update**, `UPDATE ... SET n = n + 1`, a lock with `SELECT ... FOR UPDATE`, or a **version number** that rejects a write if someone changed the row since you read it.
+    try:
+    - Two requests both write 11 after reading 10. Write the safe SQL.
+    - '`UPDATE counters SET n = n + 1 WHERE id = 1`, which reads and writes in one atomic step.'
+  - t: Locks and deadlocks
+    b: |
+      To keep data safe, a transaction **locks** rows it changes. A **deadlock** happens when A locks row 1 and waits for row 2, while B locks row 2 and waits for row 1. Neither can go on. The database detects this and cancels one, which the app should retry.
+    try:
+    - How does a database end a deadlock?
+    - It picks one transaction as the victim and rolls it back, so the other can finish.
+  - t: Preventing deadlocks
+    b: |
+      Lock rows in the **same order** everywhere, for example always lower account id first. Keep transactions **short**, and never wait on a network call inside one. Retry the victim with a small backoff.
+    try:
+    - Why always lock the lower account id first in transfers?
+    - If every transaction takes locks in the same order, they cannot wait on each other in a circle.
+  next: The next lesson shows how apps share a limited number of database connections.
+
 scenes:
   - title: A transfer with and without a transaction
     stats: [Step, Asha, Ben, Total money]

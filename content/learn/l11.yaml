@@ -14,6 +14,50 @@ idea: |
 
   !eli5 Object storage is a giant safe warehouse. A CDN is a corner shop in every town that keeps the popular items in stock, so nobody has to drive to the warehouse.
 
+walk:
+  goals:
+  - Explain why big files go to object storage.
+  - Upload files with presigned URLs.
+  - Explain how a CDN serves files near users and how to update them.
+  steps:
+  - t: Big files do not belong on app servers
+    b: |
+      A user uploads a photo. If it is saved on one app server's disk, other servers cannot see it, and it is lost if that server dies. Putting it in the database makes the database huge and slow. Large files need their own place.
+    try:
+    - Why not store uploaded photos on the local disk of an app server?
+    - Other servers cannot see them, and they are lost if that server dies.
+  - t: Object storage
+    b: |
+      **Object storage**, such as Amazon S3, stores files as **objects** in **buckets**, each with a key like `users/7/avatar.jpg`. It is cheap, almost unlimited, and very durable, because it keeps copies across machines and buildings. The database stores only the key.
+    try:
+    - What does the database store for a user's photo?
+    - Only its key or URL, not the image bytes.
+  - t: Upload straight to storage
+    b: |
+      Sending a 50 MB video through your app server wastes its time. Instead, the server checks the user may upload, then creates a **presigned URL**, a link that allows one upload for a few minutes. The phone sends the file straight to the bucket.
+    try:
+    - Why use a presigned URL for uploads?
+    - The large file goes straight to storage, so app servers stay free, and the link only works briefly for one object.
+  - t: A CDN puts copies near users
+    b: |
+      A file in one region is slow for users far away. A **CDN**, content delivery network, has **edge** servers in many cities. The first user near an edge gets the file from the **origin**, your bucket. The edge keeps a copy, and the next users nearby get it fast from the edge.
+    try:
+    - Where does the CDN get a file the first time a user in Chennai asks for it?
+    - From the origin, such as the S3 bucket, then it keeps a copy at the edge.
+  - t: Updating files that are cached
+    b: |
+      Edges keep copies for their TTL, so a changed file may stay old for a while. The clean fix is **cache busting**. Put a version or hash in the file name, `app.3f9a.js`. A new version has a new name, so it is fetched fresh at once.
+    try:
+    - Why name a file `logo.v2.png` after changing it?
+    - The new name is not in any cache, so users get the new file immediately.
+  - t: Sizes and storage classes
+    b: |
+      Phones do not need the full photo for a small avatar. A worker makes resized versions, such as a thumbnail. Old files that are rarely read can move to cheaper **storage classes** with lifecycle rules, paying less per GB but more to read.
+    try:
+    - A list screen shows 50 avatars. Which image size should it load?
+    - A small thumbnail, not the full photo.
+  next: The next lesson returns to the database to make changes safe when many users write at once.
+
 scenes:
   - title: Uploading and viewing a photo
     stats: [Step, Who does the work]

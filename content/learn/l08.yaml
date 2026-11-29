@@ -16,6 +16,56 @@ idea: |
 
   !eli5 A teacher writes on the main board, and helpers copy it onto boards in other rooms. Students in any room can read. But a helper who copies slowly shows yesterday's sentence for a moment.
 
+walk:
+  goals:
+  - Explain leader and follower replication.
+  - Choose sync or async replication and name the trade off.
+  - Explain failover, lag and split brain.
+  steps:
+  - t: Why keep copies
+    b: |
+      One database server can die, and it has a limit on how many reads it serves. Keeping **replicas**, copies on other machines, gives you a backup ready to take over and more machines to read from.
+    try:
+    - Name two reasons to replicate a database.
+    - Survive a machine failure, and spread read traffic over more machines.
+  - t: Leader and followers
+    b: |
+      The most common setup has one **leader** that takes all writes. **Followers** copy the leader's log and apply the same changes. Reads can go to followers, writes always go to the leader.
+    try:
+    - Where must an UPDATE go in leader follower replication?
+    - To the leader.
+  - t: Lag, the copies are a little behind
+    b: |
+      Followers apply changes a moment after the leader, called **replication lag**, usually milliseconds, sometimes seconds. A user who just changed their name and then reads from a follower may see the old name.
+
+      A common fix is **read your writes**. Send a user's reads to the leader for a short time after they write.
+    try:
+    - A user edits a post and the page still shows the old text. What is a likely cause?
+    - The read went to a follower that had not yet applied the change, replication lag.
+  - t: Sync or async
+    b: |
+      With **synchronous** replication, the leader waits until a follower confirms before saying "saved". No data is lost if the leader dies, but every write is slower.
+
+      With **asynchronous** replication, the leader answers at once. Writes are fast, but the last few may be lost if the leader dies. Many systems use one synchronous follower and the rest async.
+    try:
+    - Which mode can lose the last few writes when the leader crashes?
+    - Asynchronous replication.
+  - t: Failover and split brain
+    b: |
+      When the leader dies, a follower is **promoted** to leader, called **failover**. The danger is two nodes both believing they are leader, **split brain**, each taking writes that conflict.
+
+      Systems avoid this with a **quorum**, a majority vote, and by fencing off the old leader so it cannot write.
+    try:
+    - Why do failover systems need a majority vote?
+    - So only one side of a network split can elect a leader, which prevents split brain.
+  - t: Many leaders and no leader
+    b: |
+      Some systems let several nodes take writes, multi leader or leaderless, such as Cassandra. They need rules to resolve **conflicts**, such as last write wins. They also read and write to a quorum of copies, for example write to 2 of 3 and read from 2 of 3, so a read always meets the latest write.
+    try:
+    - With 3 copies, write quorum 2 and read quorum 2, why does a read see the latest write?
+    - Any 2 of 3 copies overlap with any other 2, so at least one copy read has the latest write.
+  next: The next lesson splits data across machines when one leader can no longer take all the writes.
+
 scenes:
   - title: Leader, followers and the read your writes surprise
     stats: [Step, Leader has, Follower has]

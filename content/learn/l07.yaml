@@ -16,6 +16,53 @@ idea: |
 
   !eli5 Finding "photosynthesis" in a textbook by reading every page takes hours. The index at the back says page 142. But every time the book gets a new page, someone must update the index too.
 
+walk:
+  goals:
+  - Explain why an index makes reads fast and writes slower.
+  - Explain the write ahead log.
+  - Tell a B-tree from an LSM tree.
+  before: Read the lesson on choosing a database first.
+  steps:
+  - t: Finding one row in a million
+    b: |
+      Without help, finding `email = 'asha@x.com'` means reading every row, a **full scan**. With a million rows, that is slow. A book solves the same problem with an index at the back.
+    try:
+    - What is it called when the database reads every row to answer a query?
+    - A full table scan, or sequential scan.
+  - t: An index is a sorted lookup
+    b: |
+      An **index** is a separate sorted structure that maps a column's values to rows. Most SQL databases use a **B-tree**, a wide, shallow tree. Even with a billion rows, a lookup touches only a few levels, so it takes a few disk reads instead of millions.
+    try:
+    - Why is a B-tree lookup fast even for a billion rows?
+    - The tree is wide and shallow, so only a few levels are read.
+  - t: Indexes cost writes and space
+    b: |
+      Every insert or update must also update each index on the table. Five indexes means five extra writes. Indexes also use disk and memory. So index the columns you filter and sort on often, not every column.
+    try:
+    - A table gets 10 thousand inserts a second and has 12 indexes. What problem might you see?
+    - Slow writes, because each insert updates 12 indexes.
+  - t: Composite indexes and column order
+    b: |
+      A **composite index** covers several columns, such as `(user_id, created_at)`. It works like a phone book sorted by last name, then first name. It helps queries that filter by `user_id`, or by `user_id` and `created_at`, but not by `created_at` alone.
+    try:
+    - Index `(user_id, created_at)`. Does it help `WHERE created_at > today`?
+    - Not much. The index is sorted by `user_id` first, so the date alone cannot use it well.
+  - t: The write ahead log
+    b: |
+      Writing changes straight into data files is slow and risky. Databases first append each change to a **write ahead log**, the WAL, and flush it to disk. That is fast, because appending is quick. After a crash, the database replays the log to recover. Replicas can also follow the log.
+    try:
+    - After a crash, how does the database get back changes that were not yet in the data files?
+    - It replays the write ahead log.
+  - t: B-trees and LSM trees
+    b: |
+      **B-trees** update pages in place. They are great for reads and common in SQL databases.
+
+      **LSM trees** collect writes in memory, then write sorted files and merge them later, called **compaction**. They handle very high write rates, which is why Cassandra and RocksDB use them. Reads may check several files, so they can be slower.
+    try:
+    - A system writes millions of sensor readings a second. Which storage engine style suits it?
+    - An LSM tree, built for high write rates.
+  next: The next lesson keeps copies of the data on several machines.
+
 scenes:
   - title: Finding one user, with and without an index
     stats: [Method, Rows checked, Time]

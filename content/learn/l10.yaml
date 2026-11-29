@@ -16,6 +16,56 @@ idea: |
 
   !eli5 If people keep asking you the time, you look at your watch once and remember it for a minute. That is a cache. If you remember it for a whole day, you will give wrong answers. That is a stale cache.
 
+walk:
+  goals:
+  - Explain hits, misses and the hit ratio.
+  - Use cache aside and set TTLs.
+  - Handle invalidation, stampedes and a cache outage.
+  steps:
+  - t: Remember answers you already worked out
+    b: |
+      A product page needs a database query that takes 50 ms. Thousands of people view the same page. Instead of asking the database each time, keep the answer in fast memory. That memory is a **cache**. Reading from Redis takes well under a millisecond.
+    try:
+    - Why does caching a popular product page help the database?
+    - Most reads are answered from memory, so the database gets far fewer queries.
+  - t: Hits, misses and the ratio
+    b: |
+      If the answer is in the cache, it is a **hit**. If not, a **miss**, and you ask the database. The **hit ratio** is hits divided by all reads. At a 95 percent hit ratio, the database sees only 5 percent of reads.
+    try:
+    - 1,000 reads a second at a 90 percent hit ratio. How many reach the database?
+    - 100 a second.
+  - t: Cache aside, the common pattern
+    b: |
+      1. The app checks the cache.
+      2. On a hit, it returns the value.
+      3. On a miss, it reads the database, stores the result in the cache, then returns it.
+
+      The app is in charge, and the cache holds only data someone asked for.
+    try:
+    - In cache aside, who puts data into the cache?
+    - The app, after a miss.
+  - t: TTL and invalidation
+    b: |
+      Cached data can go stale. A **TTL**, time to live, makes each key expire, for example after 60 seconds. When data changes, you can also delete the key at once, called **invalidation**, so the next read fetches fresh data. Deleting is safer than updating the cache, which can race with other writers.
+    try:
+    - A price changes. What should the app do with the cached product?
+    - Delete its cache key, so the next read loads the new price.
+  - t: Eviction when memory is full
+    b: |
+      A cache has limited memory. When full, it **evicts** keys. **LRU**, least recently used, drops the key nobody asked for in the longest time. Popular keys stay, rare keys go.
+    try:
+    - Which key does LRU evict first?
+    - The one used least recently.
+  - t: Stampedes and outages
+    b: |
+      When a popular key expires, thousands of requests miss at once and all hit the database, a **stampede**. Let one request refresh it while others wait, or refresh before expiry.
+
+      If the whole cache goes down, every read hits the database, which may fall over. Run the cache with replicas and plan for the load.
+    try:
+    - A hot key expires and the database spikes. What is this called?
+    - A cache stampede.
+  next: The next lesson handles big files, images and video, with object storage and CDNs.
+
 scenes:
   - title: Cache aside, a hit, a miss and an update
     stats: [Step, Result, Time]
