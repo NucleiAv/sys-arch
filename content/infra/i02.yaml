@@ -13,6 +13,64 @@ idea: |
 
   !eli5 A branch is like a copy of a story where you try a new ending. The original story stays safe. If you like the new ending, you add it to the original. If two people rewrote the same sentence, you must decide which sentence to keep.
 
+walk:
+  goals:
+  - Create and switch branches.
+  - Merge, and know fast forward from a merge commit.
+  - Resolve a conflict and use rebase and stash.
+  before: Read Git basics first.
+  steps:
+  - t: A branch is a line of work
+    b: |
+      A **branch** lets you work on a feature without touching `main`. It is just a movable pointer to a commit, so branches are cheap.
+
+      ```bash
+      git switch -c login-page
+      ```
+    try:
+    - What is a Git branch, underneath?
+    - A pointer to a commit that moves forward as you commit.
+  - t: Merge it back
+    b: |
+      ```bash
+      git switch main
+      git merge login-page
+      ```
+
+      If `main` has no new commits, Git just moves the pointer, a **fast forward**. If both moved, Git makes a **merge commit** that joins them.
+    try:
+    - When does a merge create a merge commit?
+    - When both branches have new commits since they split.
+  - t: Conflicts
+    b: |
+      If both branches changed the same lines, Git stops with a **merge conflict** and marks the file.
+
+      ```text
+      <<<<<<< HEAD
+      color = blue
+      =======
+      color = green
+      >>>>>>> login-page
+      ```
+
+      Edit to the right result, remove the markers, then `git add` and `git commit`.
+    try:
+    - What do you do after fixing the conflict markers?
+    - '`git add` the file and `git commit` to finish the merge.'
+  - t: Rebase for a straight line
+    b: |
+      `git rebase main` replays your branch's commits on top of the latest `main`, giving a straight history. Never rebase commits others already pulled, because it rewrites them.
+    try:
+    - Why not rebase a shared branch?
+    - Rebase rewrites commits, which breaks other people's copies.
+  - t: Stash for a moment
+    b: |
+      Need to switch branches with unfinished work? `git stash` saves it aside, and `git stash pop` brings it back.
+    try:
+    - Which command saves unfinished changes so you can switch branches?
+    - '`git stash`.'
+  next: The next lesson shares branches on GitHub and reviews them.
+
 scenes:
   - title: A feature branch from start to merge
     stats: [Command, Where main points]

@@ -13,6 +13,61 @@ idea: |
 
   !eli5 Git is like a photo album of your project. Each commit is a photo. The staging area is the table where you arrange things before you take the photo. You can always look at an old photo and put things back the way they were.
 
+walk:
+  goals:
+  - Create a repository and make commits.
+  - Use the staging area on purpose.
+  - Read history and ignore files you should not track.
+  steps:
+  - t: Why version control
+    b: |
+      Without Git, people save files like `final_v3_really_final.doc`. **Git** keeps every saved version, called a **commit**, with who changed what and why. You can go back, compare, and work with others safely.
+    try:
+    - What is a commit?
+    - A saved snapshot of your files, with a message, author and time.
+  - t: Start a repository
+    b: |
+      ```bash
+      mkdir notes && cd notes
+      git init
+      ```
+
+      `git init` creates a hidden `.git` folder, the **repository**, which stores all history. Your normal files are the **working folder**.
+    try:
+    - Which folder holds Git's history?
+    - The hidden `.git` folder.
+  - t: Stage, then commit
+    b: |
+      ```bash
+      echo "hello" > a.txt
+      git status
+      git add a.txt
+      git commit -m "Add greeting"
+      ```
+
+      `git add` puts changes in the **staging area**, the list of what goes in the next commit. `git commit` saves them. Staging lets you commit only some changes.
+    try:
+    - You changed two files but want to commit only one. How?
+    - '`git add` only that one file, then `git commit`.'
+  - t: Read the history
+    b: |
+      ```bash
+      git log --oneline
+      git diff
+      ```
+
+      Each commit has a **hash**, a unique id like `3f9a2c1`. `git diff` shows changes not yet staged. **HEAD** points at the commit you are on now.
+    try:
+    - Which command shows what you changed but have not staged?
+    - '`git diff`.'
+  - t: Ignore what does not belong
+    b: |
+      Some files must never be committed, such as passwords in `.env`, build output, and `node_modules`. List them in a `.gitignore` file. Once a secret is committed, it stays in history, so ignore first.
+    try:
+    - Should `.env` with API keys be committed?
+    - No. Add it to `.gitignore`.
+  next: The next lesson works on several changes at once with branches.
+
 scenes:
   - title: The three places in Git
     stats: [Command, Where the change is]

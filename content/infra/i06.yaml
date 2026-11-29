@@ -13,6 +13,60 @@ idea: |
 
   !eli5 An image is a recipe plus all the ingredients in a sealed box. A container is the dish you cook from it. You can cook many identical dishes from one box, in any kitchen.
 
+walk:
+  goals:
+  - Explain images and containers.
+  - Write a Dockerfile and build a small image.
+  - Use tags, registries and volumes.
+  steps:
+  - t: It works on my machine
+    b: |
+      An app needs a language version, libraries and settings. Differences between laptops and servers cause bugs. A **container** packs the app with everything it needs, so it runs the same everywhere.
+    try:
+    - What problem do containers solve?
+    - Differences between environments, by shipping the app with its dependencies.
+  - t: Image and container
+    b: |
+      An **image** is the packaged template, read only. A **container** is a running copy of an image. One image can start many containers.
+    try:
+    - Is the image or the container the running thing?
+    - The container.
+  - t: A Dockerfile
+    b: |
+      ```dockerfile
+      FROM node:22-slim
+      WORKDIR /app
+      COPY package*.json ./
+      RUN npm ci --omit=dev
+      COPY . .
+      USER node
+      CMD ["node", "server.js"]
+      ```
+
+      Each instruction makes a **layer**. Copying dependencies before the code lets Docker reuse cached layers when only code changes.
+    try:
+    - Why copy `package.json` and install before copying the rest of the code?
+    - So the install layer is cached and reused when only code changes.
+  - t: Build, run, push
+    b: |
+      ```bash
+      docker build -t shop-api:1.4.0 .
+      docker run -p 8080:3000 shop-api:1.4.0
+      docker push registry.example.com/shop-api:1.4.0
+      ```
+
+      A **tag** names a version. A **registry** stores images. Avoid `latest` in production, because it changes.
+    try:
+    - Why avoid the `latest` tag in production?
+    - It can point to a different image tomorrow, so deploys are not repeatable.
+  - t: Data and size
+    b: |
+      Containers are thrown away, so keep data in **volumes** or databases. Use **multi stage builds** to compile in one stage and copy only the result into a small final image.
+    try:
+    - Where should a container's database files live?
+    - In a volume or an external database, not inside the container.
+  next: The next lesson runs several containers together with Compose.
+
 scenes:
   - title: From Dockerfile to running containers
     stats: [Command, Result]

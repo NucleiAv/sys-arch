@@ -11,6 +11,64 @@ idea: |
 
   !eli5 Compose is the conductor of a small band. The sheet music, the YAML file, says who plays which part. The conductor starts everyone together, and the players can hear each other.
 
+walk:
+  goals:
+  - Write a Compose file with several services.
+  - Use volumes and health checks.
+  - Start, stop and read logs.
+  steps:
+  - t: Many containers, one command
+    b: |
+      An app often needs an API, a database and a cache. Starting each with long `docker run` commands is painful. **Docker Compose** describes them in one file and starts them together.
+    try:
+    - What does Compose let you do?
+    - Define and run several containers together from one file.
+  - t: A compose file
+    b: |
+      ```yaml
+      services:
+        api:
+          build: .
+          ports: ["8080:3000"]
+          environment:
+            DATABASE_URL: postgres://app:secret@db:5432/app
+          depends_on:
+            db: { condition: service_healthy }
+        db:
+          image: postgres:16
+          volumes: ["dbdata:/var/lib/postgresql/data"]
+          healthcheck:
+            test: ["CMD", "pg_isready", "-U", "app"]
+      volumes:
+        dbdata:
+      ```
+    try:
+    - How does the API reach the database by name?
+    - Compose puts them on one network, so the hostname `db` works.
+  - t: Volumes keep data
+    b: |
+      A **named volume**, such as `dbdata`, keeps the database files when containers are removed. A **bind mount** maps a folder from your laptop, handy for live code editing.
+    try:
+    - Which keeps the database after `docker compose down`, a named volume or the container?
+    - The named volume.
+  - t: Wait for healthy
+    b: |
+      `depends_on` alone only waits for the container to start, not for the database to be ready. Add a **health check** and `condition: service_healthy`.
+    try:
+    - Why add a health check to the database service?
+    - So the API waits until the database can actually accept connections.
+  - t: Daily commands
+    b: |
+      ```bash
+      docker compose up -d
+      docker compose logs -f api
+      docker compose down
+      ```
+    try:
+    - Which command follows the API's logs?
+    - '`docker compose logs -f api`.'
+  next: The next lesson runs containers across many machines with Kubernetes.
+
 scenes:
   - title: docker compose up
     stats: [Step, Running]

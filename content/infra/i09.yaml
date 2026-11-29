@@ -16,6 +16,45 @@ idea: |
 
   !eli5 You hired a robot gardener in the last lesson. Now you give it a gate for visitors, a notebook of instructions, a way to check each plant is healthy, a water budget per plant, permission to plant more in summer, and a rule to replace plants one row at a time.
 
+walk:
+  goals:
+  - Use ConfigMaps, Secrets and Ingress.
+  - Set probes, requests and limits.
+  - Scale with HPA and package with Helm.
+  before: Read Kubernetes basics first.
+  steps:
+  - t: Config outside the image
+    b: |
+      Build one image and configure it per environment. A **ConfigMap** holds settings, a **Secret** holds passwords. Pods read them as environment variables or files.
+    try:
+    - Where should the database password go in Kubernetes?
+    - In a Secret, ideally synced from a secrets manager.
+  - t: Traffic from outside
+    b: |
+      An **Ingress** routes outside HTTP traffic by host and path to Services, such as `shop.example/api` to the api Service. An ingress controller, such as NGINX, does the work.
+    try:
+    - What routes `/api` from the internet to the api Service?
+    - An Ingress, handled by an ingress controller.
+  - t: Probes
+    b: |
+      A **liveness probe** restarts a stuck container. A **readiness probe** keeps traffic away until it is ready. Without readiness, new pods get traffic while still starting.
+    try:
+    - Which probe stops traffic to a pod that is still warming up?
+    - The readiness probe.
+  - t: Requests and limits
+    b: |
+      **Requests** tell the scheduler how much CPU and memory a pod needs, so it places it on a node with room. **Limits** cap usage. A pod over its memory limit is killed.
+    try:
+    - What happens when a container uses more memory than its limit?
+    - It is killed, out of memory, and restarted.
+  - t: Scale and update
+    b: |
+      The **HPA**, horizontal pod autoscaler, adds pods when CPU or another metric is high. Changing the image triggers a **rolling update**, replacing pods a few at a time. **Helm** packages many YAML files into one chart with values per environment.
+    try:
+    - What does a rolling update do?
+    - Replaces old pods with new ones a few at a time, keeping the app available.
+  next: Level 3 moves into the cloud with AWS.
+
 scenes:
   - title: A rolling update with readiness probes
     stats: [Step, Old pods, New pods]

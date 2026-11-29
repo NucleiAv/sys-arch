@@ -15,6 +15,48 @@ idea: |
 
   !eli5 A VPC is a fenced campus. The public subnet is the reception area by the gate. The private subnet is the back office with no door to the street. Visitors talk to reception, and reception walks to the back office for them.
 
+walk:
+  goals:
+  - Build a VPC with public and private subnets.
+  - Use security groups, NAT and load balancers.
+  - Choose S3, RDS or DynamoDB.
+  steps:
+  - t: Your own network
+    b: |
+      A **VPC** is your private network in AWS, with an IP range written as **CIDR**, such as `10.0.0.0/16`, which holds about 65 thousand addresses.
+    try:
+    - What is a VPC?
+    - Your own isolated private network inside AWS.
+  - t: Public and private subnets
+    b: |
+      Split the VPC into **subnets**, each in one zone. **Public** subnets have a route to an **internet gateway**, for load balancers. **Private** subnets do not, for app servers and databases.
+    try:
+    - Where should the database live?
+    - In a private subnet, with no route from the internet.
+  - t: Going out without coming in
+    b: |
+      Private servers still need to download updates. A **NAT gateway** in a public subnet lets them make outbound connections, while nothing from the internet can connect in.
+    try:
+    - What lets private instances reach the internet for updates?
+    - A NAT gateway.
+  - t: Firewalls
+    b: |
+      A **security group** is a stateful firewall on each instance, allow rules only. Chain them, the load balancer allows 443 from anywhere, the app allows its port only from the load balancer's group, the database only from the app's group.
+    try:
+    - Can a security group have a deny rule?
+    - No. Security groups only allow. Use a network ACL to deny.
+  - t: Storage choices
+    b: |
+      - **S3** for files, cheap and durable.
+      - **RDS** for managed SQL databases with backups and Multi AZ.
+      - **DynamoDB** for key value data at any scale.
+
+      An **ALB** spreads HTTP traffic to app servers across zones.
+    try:
+    - Which service stores user uploaded images?
+    - S3.
+  next: The next lesson runs code without servers.
+
 scenes:
   - title: A classic three tier network
     stats: [Hop, Subnet]

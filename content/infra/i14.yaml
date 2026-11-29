@@ -17,6 +17,44 @@ idea: |
 
   !eli5 A canary deploy is like tasting a new recipe with five friends before you serve it at a party of a hundred. If the five friends make a face, only five people had a bad bite.
 
+walk:
+  goals:
+  - Tell deploy from release.
+  - Pick rolling, blue green or canary.
+  - Use feature flags, rollback and GitOps.
+  steps:
+  - t: Deploy is not release
+    b: |
+      To **deploy** is to put new code on servers. To **release** is to let users see it. Separating them, such as with feature flags, makes both safer.
+    try:
+    - Can code be deployed but not released?
+    - Yes, behind a feature flag that is off.
+  - t: Rolling and blue green
+    b: |
+      A **rolling** update replaces servers a few at a time. **Blue green** runs a full new copy, green, next to the old, blue, then switches traffic at once, with instant switch back.
+    try:
+    - Which strategy gives the fastest rollback by switching traffic back?
+    - Blue green.
+  - t: Canary
+    b: |
+      A **canary** sends a small share of traffic, such as 5 percent, to the new version, watches error rates and latency, then increases step by step. Problems hurt few users.
+    try:
+    - What do you watch during a canary?
+    - Error rates, latency and key business metrics for the new version.
+  - t: Flags and rollback
+    b: |
+      **Feature flags** turn features on for some users without a deploy. Plan **rollback** before deploying, ideally automatic when metrics go bad. Database changes use **expand and contract**, add new columns first, remove old ones later.
+    try:
+    - Why change databases with expand and contract?
+    - So old and new code both work during the rollout and rollback stays possible.
+  - t: GitOps
+    b: |
+      With **GitOps**, Git holds the desired state of each environment. A tool such as Argo CD keeps the cluster matching Git. To deploy, merge a change. To roll back, revert it.
+    try:
+    - How do you roll back in GitOps?
+    - Revert the commit in Git, and the tool syncs the cluster back.
+  next: This completes Infra. The Cloud track goes deep on AWS.
+
 scenes:
   - title: A canary release with automatic rollback
     stats: [Step, Traffic to new, Error rate]

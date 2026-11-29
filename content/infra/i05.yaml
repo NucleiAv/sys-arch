@@ -11,6 +11,66 @@ idea: |
 
   !eli5 A server is a kitchen with no lights you can see. You talk to the chef through a speaking tube, that is SSH. Each cook is a process. Each serving window has a number, that is the port. The head chef, systemd, wakes the cooks in the morning and replaces any cook who faints.
 
+walk:
+  goals:
+  - Connect with SSH and move around the shell.
+  - Manage processes, ports and services.
+  - Use permissions and environment variables.
+  steps:
+  - t: Servers are Linux
+    b: |
+      Most servers run Linux without a screen. You control them through a **shell**, typing commands. You connect from your laptop with **SSH**, a secure remote login.
+
+      ```bash
+      ssh ubuntu@203.0.113.10
+      ```
+    try:
+    - What does SSH give you?
+    - A secure remote shell on another machine.
+  - t: Move around
+    b: |
+      ```bash
+      pwd        # where am I
+      ls -la     # list files
+      cd /var/log
+      cat syslog | tail -n 20
+      ```
+
+      Everything is a file in a tree that starts at `/`.
+    try:
+    - Which command shows the current folder?
+    - '`pwd`.'
+  - t: Processes and ports
+    b: |
+      A running program is a **process**. A server process listens on a **port**, such as 80 for HTTP.
+
+      ```bash
+      ps aux | grep nginx
+      ss -tlnp
+      ```
+    try:
+    - Which command lists ports that programs listen on?
+    - '`ss -tlnp`.'
+  - t: Services with systemd
+    b: |
+      **systemd** starts services at boot and restarts them if they crash.
+
+      ```bash
+      sudo systemctl status nginx
+      sudo systemctl restart nginx
+      journalctl -u nginx -n 50
+      ```
+    try:
+    - How do you see the last 50 log lines of the nginx service?
+    - '`journalctl -u nginx -n 50`.'
+  - t: Permissions and config
+    b: |
+      Files have read, write and execute permissions for owner, group and others. Avoid working as **root**, use `sudo` only when needed. Apps read settings from **environment variables**, such as `DATABASE_URL`.
+    try:
+    - Why not run everything as root?
+    - A mistake or a breach then has full control of the machine.
+  next: The next lesson packages apps into containers with Docker.
+
 scenes:
   - title: Fixing a website that is down
     stats: [Command, What you learn]

@@ -11,6 +11,75 @@ idea: |
 
   !eli5 You tell a robot gardener "I want 3 tomato plants in this bed, always". You do not say how. If a plant dies, the robot plants a new one. If you change the number to 5, it plants 2 more.
 
+walk:
+  goals:
+  - Explain clusters, nodes and the control plane.
+  - Write a Deployment and a Service.
+  - Use labels and kubectl.
+  steps:
+  - t: Containers on many machines
+    b: |
+      Compose runs on one machine. In production you need many machines, restarts when things crash, and rolling updates. **Kubernetes** does this. A **cluster** has a **control plane** that decides, and **nodes** that run containers.
+    try:
+    - What does the control plane do?
+    - It stores the desired state and schedules and manages work on the nodes.
+  - t: Pods
+    b: |
+      The smallest unit is a **pod**, one or more containers that share a network address. You rarely create pods directly. You ask for a number of them.
+    try:
+    - What is a pod?
+    - One or more containers scheduled together with a shared network identity.
+  - t: Deployments keep copies running
+    b: |
+      ```yaml
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: { name: api }
+      spec:
+        replicas: 3
+        selector: { matchLabels: { app: api } }
+        template:
+          metadata: { labels: { app: api } }
+          spec:
+            containers:
+              - name: api
+                image: registry.example.com/api:1.4.0
+                ports: [{ containerPort: 3000 }]
+      ```
+
+      The Deployment keeps 3 pods running and replaces any that die.
+    try:
+    - A node dies with one api pod on it. What happens?
+    - The Deployment creates a new pod on another node to keep 3.
+  - t: Services give a stable name
+    b: |
+      Pods come and go with new IPs. A **Service** gives a fixed name and spreads traffic to pods with matching **labels**.
+
+      ```yaml
+      kind: Service
+      metadata: { name: api }
+      spec:
+        selector: { app: api }
+        ports: [{ port: 80, targetPort: 3000 }]
+      ```
+    try:
+    - How does the Service know which pods to send traffic to?
+    - 'By the label selector, `app: api`.'
+  - t: kubectl
+    b: |
+      ```bash
+      kubectl apply -f api.yaml
+      kubectl get pods
+      kubectl logs deploy/api
+      kubectl describe pod api-7d9f
+      ```
+
+      You describe what you want, and Kubernetes keeps reality matching it.
+    try:
+    - Which command applies a YAML file to the cluster?
+    - '`kubectl apply -f file.yaml`.'
+  next: The next lesson adds config, health checks, scaling and updates.
+
 scenes:
   - title: Desired state and self healing
     stats: [Step, Desired, Running]

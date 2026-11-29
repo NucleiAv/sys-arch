@@ -13,6 +13,56 @@ idea: |
 
   !eli5 Your laptop has your notebook. GitHub has the class notebook on the wall. You copy your new pages to the wall notebook. Before a page goes into the main chapter, the class reads it and agrees.
 
+walk:
+  goals:
+  - Clone, push, fetch and pull.
+  - Open and review a pull request.
+  - Protect main with rules and code owners.
+  steps:
+  - t: Remotes
+    b: |
+      A **remote** is a copy of the repository on a server, such as GitHub, usually named `origin`.
+
+      ```bash
+      git clone https://github.com/acme/app.git
+      ```
+
+      `clone` downloads the whole history.
+    try:
+    - What is `origin`?
+    - The default name of the remote you cloned from.
+  - t: Push and pull
+    b: |
+      ```bash
+      git push -u origin login-page
+      git fetch
+      git pull
+      ```
+
+      `push` sends your commits. `fetch` downloads others' commits without changing your files. `pull` fetches and merges.
+    try:
+    - Which command downloads new commits without changing your working files?
+    - '`git fetch`.'
+  - t: Pull requests
+    b: |
+      A **pull request**, PR, asks to merge your branch into `main`. Teammates read the diff, comment, and approve. Checks such as tests run automatically on the PR.
+    try:
+    - What is a pull request for?
+    - To review and discuss changes before they are merged.
+  - t: Good reviews
+    b: |
+      Keep PRs small. Reviewers check design, correctness, tests and readability, and stay kind. Aim for a review within hours, so work does not stall.
+    try:
+    - Why keep pull requests small?
+    - Small changes are faster to review well and safer to merge.
+  - t: Protect main
+    b: |
+      **Branch protection** can require a PR, approvals and passing checks before merge. A **CODEOWNERS** file names who must review changes to certain folders.
+    try:
+    - What file names required reviewers for a folder?
+    - CODEOWNERS.
+  next: The next lesson runs tests and deploys automatically with GitHub Actions.
+
 scenes:
   - title: From a laptop to main through a pull request
     stats: [Step, Where the change is]

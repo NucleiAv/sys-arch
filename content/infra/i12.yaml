@@ -11,6 +11,44 @@ idea: |
 
   !eli5 A normal server is a shop that stays open all day, even with no customers. Serverless is a food truck that appears only when someone is hungry, and you pay the cook only for the minutes they cook.
 
+walk:
+  goals:
+  - Explain serverless and Lambda.
+  - Connect triggers like API Gateway and SQS.
+  - Handle cold starts, concurrency and retries.
+  steps:
+  - t: Code without servers to manage
+    b: |
+      With **serverless**, you upload code and the cloud runs it when needed. No servers to patch or scale. You pay per request and run time. **AWS Lambda** runs functions.
+    try:
+    - What do you not manage with Lambda?
+    - The servers, their patching and scaling.
+  - t: Triggers
+    b: |
+      A function runs when a **trigger** fires, such as an HTTP request through **API Gateway**, a new file in S3, a message in **SQS**, or a schedule.
+    try:
+    - Name two things that can trigger a Lambda function.
+    - An HTTP request through API Gateway, and a new object in S3.
+  - t: Cold starts and concurrency
+    b: |
+      The first run in a new environment is slower, a **cold start**. Each request at the same moment uses one environment, so 100 requests at once means **concurrency** 100. Limit concurrency so a spike does not overload your database.
+    try:
+    - Why cap Lambda concurrency in front of a database?
+    - So a traffic spike does not open too many database connections.
+  - t: Queues and events
+    b: |
+      **SQS** queues hold work until a function handles it. **SNS** sends one message to many subscribers. **EventBridge** routes events by rules. Together they decouple services.
+    try:
+    - Which service sends one message to many subscribers?
+    - SNS.
+  - t: Retries and failures
+    b: |
+      Failed messages are retried. After the visibility timeout the message returns to the queue. After several failures, send it to a **dead letter queue**. Make handlers idempotent.
+    try:
+    - Why must Lambda handlers be idempotent?
+    - Triggers can deliver the same event more than once.
+  next: Level 4 automates everything with code.
+
 scenes:
   - title: An image upload handled with serverless parts
     stats: [Step, Servers you manage]

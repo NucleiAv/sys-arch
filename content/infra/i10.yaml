@@ -13,6 +13,44 @@ idea: |
 
   !eli5 The cloud is like electricity. You do not build a power plant at home. You plug in and pay for what you use. AWS is one big power company with many kinds of sockets.
 
+walk:
+  goals:
+  - Explain regions, zones and shared responsibility.
+  - Use IAM users, roles and policies.
+  - Launch an EC2 instance behind an Auto Scaling group.
+  steps:
+  - t: Renting computers
+    b: |
+      The **cloud** lets you rent servers, storage and databases by the hour or second, instead of buying hardware. AWS is the biggest provider.
+    try:
+    - What do you pay for in the cloud?
+    - What you use, often per second or per GB, instead of buying hardware.
+  - t: Regions and zones
+    b: |
+      A **region** is a place, such as Mumbai, `ap-south-1`. Each has several **availability zones**, separate data centers. Spread servers across zones so one failure does not stop you.
+    try:
+    - Why run servers in two availability zones?
+    - So the app keeps running if one zone fails.
+  - t: Shared responsibility
+    b: |
+      AWS secures the buildings, hardware and its services. You secure what you put in the cloud, your data, users, settings and code. A public bucket is your mistake, not AWS's.
+    try:
+    - Who is responsible for a database left open to the internet?
+    - You, the customer.
+  - t: IAM
+    b: |
+      **IAM** controls who can do what. **Policies** are JSON rules that allow actions on resources. People sign in through SSO. Apps use **roles**, which give temporary credentials, never long lived keys in code.
+    try:
+    - How should an app on EC2 get AWS access?
+    - Through an IAM role attached to the instance.
+  - t: EC2 and Auto Scaling
+    b: |
+      **EC2** gives virtual servers, **instances**, started from an **AMI**, a machine image. An **Auto Scaling group** keeps a number of instances running across zones and adds or removes them with load.
+    try:
+    - An instance dies in an Auto Scaling group. What happens?
+    - The group launches a replacement.
+  next: The next lesson builds networks and storage on AWS.
+
 scenes:
   - title: How AWS is laid out
     stats: [Level, Example]

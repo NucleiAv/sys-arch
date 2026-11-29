@@ -13,6 +13,56 @@ idea: |
 
   !eli5 A bakery has a taster at the door. Every new cake goes to the taster first. If it tastes good, it goes on the shelf. If not, it goes back to the baker with a note. CI is the taster. CD is the delivery van that takes good cakes to the shops.
 
+walk:
+  goals:
+  - Read and write a GitHub Actions workflow.
+  - Use secrets safely.
+  - Build a pipeline from test to deploy.
+  steps:
+  - t: Robots that run on every change
+    b: |
+      **CI**, continuous integration, runs tests on every push, so broken code is caught early. **CD**, continuous delivery, then deploys passing code. GitHub Actions does both.
+    try:
+    - What does CI do on every push?
+    - Builds the code and runs the tests automatically.
+  - t: A workflow file
+    b: |
+      ```yaml
+      name: ci
+      on: [push, pull_request]
+      jobs:
+        test:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v4
+            - run: npm ci
+            - run: npm test
+      ```
+
+      An **event** starts it, a **job** runs on a **runner**, and **steps** run commands or reusable **actions**.
+    try:
+    - In this file, what starts the workflow?
+    - A push or a pull request.
+  - t: Secrets
+    b: |
+      Store passwords and keys as repository **secrets**, and use them as `${{ secrets.NAME }}`. They are hidden in logs. Better still, use **OIDC** so the workflow gets short lived cloud credentials with no stored key.
+    try:
+    - Why prefer OIDC over a stored cloud access key?
+    - No long lived key exists to leak, and each credential expires quickly.
+  - t: From test to deploy
+    b: |
+      A typical pipeline is lint, test, build an image, scan it, push it, deploy to staging, then deploy to production after approval. Each job can depend on the previous with `needs`.
+    try:
+    - How do you make the deploy job wait for tests?
+    - 'Add `needs: test` to the deploy job.'
+  - t: Make checks required
+    b: |
+      Turn on branch protection so the CI check must pass before merging. Then broken code cannot reach `main`.
+    try:
+    - What stops a PR with failing tests from being merged?
+    - A required status check in branch protection.
+  next: Level 2 moves to servers and containers.
+
 scenes:
   - title: A pull request runs the pipeline
     stats: [Stage, Result]

@@ -13,6 +13,58 @@ idea: |
 
   !eli5 Instead of telling a builder "put a brick here, then here", you give them a drawing of the finished wall. The builder looks at what is already built and adds only what is missing.
 
+walk:
+  goals:
+  - Explain infrastructure as code.
+  - Write a small Terraform config and run plan and apply.
+  - Manage state, modules and drift.
+  steps:
+  - t: Clicking does not scale
+    b: |
+      Building infrastructure by clicking in a console is slow, error prone and leaves no history. **Infrastructure as code** describes it in files kept in Git, reviewed and repeatable.
+    try:
+    - Name one problem with clicking in the console.
+    - It is not repeatable or reviewed, and there is no history of changes.
+  - t: Declarative
+    b: |
+      Terraform is **declarative**. You describe what should exist, and Terraform works out the steps.
+
+      ```hcl
+      provider "aws" { region = "ap-south-1" }
+
+      resource "aws_s3_bucket" "logs" {
+        bucket = "acme-logs-prod"
+      }
+      ```
+    try:
+    - Do you tell Terraform the steps or the end result?
+    - The end result.
+  - t: Plan, then apply
+    b: |
+      ```bash
+      terraform init
+      terraform plan
+      terraform apply
+      ```
+
+      `plan` shows what will change. Review it carefully, especially anything it will destroy, then `apply`.
+    try:
+    - Which command shows changes without making them?
+    - '`terraform plan`.'
+  - t: State
+    b: |
+      Terraform keeps a **state** file mapping your code to real resources. Store it in a **remote backend**, such as S3, with locking, so two people cannot apply at once. State can contain secrets, so encrypt it.
+    try:
+    - Why use a remote backend with locking?
+    - So the team shares one state and two applies cannot run at the same time.
+  - t: Modules and drift
+    b: |
+      A **module** is a reusable group of resources, such as a standard VPC. **Drift** is when someone changes things by hand. `terraform plan` shows drift, and you bring it back to code.
+    try:
+    - Someone changed a security group by hand. How do you notice?
+    - '`terraform plan` shows the difference as drift.'
+  next: The final lesson ships changes safely.
+
 scenes:
   - title: The Terraform workflow
     stats: [Command, Result]
