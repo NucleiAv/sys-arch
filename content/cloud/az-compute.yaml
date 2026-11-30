@@ -1,0 +1,240 @@
+short: Azure compute
+title: Azure compute, VMs, scale sets, App Service, Functions, Container Apps and AKS
+time: about 50 minutes
+tags: [Virtual Machines, scale sets, App Service, Functions, Container Apps, AKS]
+lede: Azure offers a ladder of compute, from full virtual machines you manage to functions that run on demand. Learn each step of the ladder, how zones and scale sets keep apps up, how the pricing options work, and how to pick the right one for a workload.
+
+idea: |
+  Think of Azure compute as a ladder. The higher you go, the less you manage and the less you control.
+
+  - **Virtual Machines**, VMs, are full servers. You patch the OS. **Virtual Machine Scale Sets** run many identical VMs and add or remove them by load.
+  - **AKS**, Azure Kubernetes Service, is managed Kubernetes. Azure runs the control plane, and you run node pools and workloads.
+  - **Azure Container Apps** runs containers without managing Kubernetes. It is built on Kubernetes, scales with KEDA rules, and can scale to zero.
+  - **App Service** hosts web apps and APIs from code or a container, with built in deployment slots, TLS and autoscale.
+  - **Azure Functions** runs small pieces of code on events, such as an HTTP call or a queue message.
+
+  For high availability, spread instances across **availability zones**, separate data centres in a region. To save money, use **reservations** or a **savings plan** for steady load, **Spot VMs** for work that can be interrupted, and **Azure Hybrid Benefit** to reuse existing Windows Server and SQL Server licences.
+
+  !eli5 You can rent an empty kitchen and do everything yourself, that is a VM. You can rent a kitchen where the owner keeps the ovens working, that is App Service. Or you can just order dishes when guests arrive and pay per plate, that is Functions.
+
+walk:
+  goals:
+  - Place each Azure compute service on the managed ladder and map it to AWS.
+  - Design for zones and autoscaling.
+  - Choose the right pricing option and compute type for a workload.
+  steps:
+  - t: VMs and scale sets
+    b: |
+      Use VMs for software that needs full OS control, such as legacy apps. Put them in a **scale set** across three zones behind a load balancer, with autoscale rules on CPU or a custom metric.
+    try:
+    - What is the Azure match for an AWS Auto Scaling group?
+    - A Virtual Machine Scale Set.
+  - t: App Service
+    b: |
+      App Service runs web apps on an **App Service plan**, the VMs you pay for. **Deployment slots** let you deploy to a staging slot, warm it up, then **swap** it into production, with swap back as rollback.
+    try:
+    - How do deployment slots make releases safer?
+    - You deploy and test in a staging slot, then swap, and swap back if needed.
+  - t: Functions
+    b: |
+      Functions run on **triggers**, such as HTTP, timers, queues and Event Grid. Plans include **Flex Consumption**, pay per use with fast scaling and VNet support, **Premium** with prewarmed instances, and **Dedicated** on an App Service plan.
+    try:
+    - Name three kinds of Function triggers.
+    - HTTP, timer, queue or Event Grid, for example.
+  - t: Container Apps
+    b: |
+      Container Apps runs microservices and jobs from containers. It scales on HTTP traffic, queue length or other KEDA rules, down to zero, and supports revisions for traffic splitting. You never touch the Kubernetes API.
+    try:
+    - When would you pick Container Apps over AKS?
+    - When you want containers that scale, including to zero, without running Kubernetes yourself.
+  - t: AKS
+    b: |
+      Pick AKS when you need the full Kubernetes API, custom operators or a platform for many teams. Use node pools across zones, the cluster autoscaler, **Microsoft Entra Workload ID** for pods to reach Azure services, and Azure Policy for Kubernetes.
+    try:
+    - How should an AKS pod access Key Vault without a secret?
+    - With Microsoft Entra Workload ID, federated to a managed identity.
+  - t: Pay less
+    b: |
+      Reservations commit to a specific VM size for one or three years. A savings plan commits to an hourly spend that applies across compute services. **Spot VMs** use spare capacity at a big discount but can be evicted with about 30 seconds' notice.
+    try:
+    - Which option fits a nightly batch that can restart?
+    - Spot VMs.
+  next: The next lesson covers Azure storage, databases and messaging.
+
+scenes:
+  - title: A traffic spike on Container Apps
+    stats: [Step, Requests per second, Replicas, Cost]
+    nodes:
+      user: {label: Users, x: 0, y: 1, kind: box}
+      env: {label: Container Apps environment, x: 2, y: 1, kind: def, tag: KEDA scaling}
+      r1: {label: orders replica, x: 4, y: 0, kind: raised}
+      rn: {label: more replicas, x: 4, y: 2, kind: raised}
+      sb: {label: Service Bus queue, x: 6, y: 1, kind: box}
+    links: [[user, env], [env, r1], [env, rn], [r1, sb], [rn, sb]]
+    steps:
+      - title: Quiet night
+        text: No traffic, so the orders app scales to zero replicas.
+        on: [env]
+        stats: [Idle, 0, 0, nothing for compute]
+      - title: First request
+        text: A request arrives. One replica starts, with a short cold start.
+        on: [user, env, r1]
+        flow: [[user, env, ink], [env, r1, ink]]
+        stats: [Wake, 1, 1, low]
+      - title: Sale starts
+        text: Traffic jumps to 900 requests per second. The HTTP scale rule targets 100 concurrent requests per replica, so it adds replicas.
+        on: [user, env, r1, rn]
+        flow: [[user, env, atk], [env, rn, def]]
+        stats: [Spike, 900, 10, rising]
+      - title: Queue work
+        text: Orders go to a Service Bus queue. A separate job scales on queue length.
+        on: [r1, rn, sb]
+        flow: [[r1, sb, ink], [rn, sb, ink]]
+        mark: {sb: ok}
+        stats: [Process, 900, 10, rising]
+      - title: Scale back
+        text: After the sale, traffic falls and replicas drop back, then to zero overnight.
+        on: [env]
+        mark: {env: ok}
+        stats: [Calm, 0, 0, back to nothing]
+
+terms:
+  - [Virtual Machine Scale Set, "A group of identical VMs that scale together."]
+  - [Availability zone, "A separate data centre location within an Azure region."]
+  - [App Service plan, "The compute that App Service apps run on and are billed for."]
+  - [Deployment slot, "A live staging copy of an App Service app that can be swapped into production."]
+  - [Azure Functions, "Event driven serverless code."]
+  - [Azure Container Apps, "Serverless containers with KEDA scaling, built on Kubernetes."]
+  - [AKS, "Azure Kubernetes Service, managed Kubernetes."]
+  - [Spot VM, "A discounted VM on spare capacity that can be evicted."]
+  - [Azure Hybrid Benefit, "Using existing Windows Server or SQL Server licences on Azure."]
+
+how: |
+  ### AWS to Azure, compute
+
+  | AWS | Azure |
+  | --- | --- |
+  | EC2 | Virtual Machines |
+  | Auto Scaling group | Virtual Machine Scale Sets |
+  | Elastic Beanstalk | App Service |
+  | Lambda | Azure Functions |
+  | ECS on Fargate, App Runner | Azure Container Apps |
+  | EKS | AKS |
+  | Fargate single tasks | Azure Container Instances |
+  | Spot Instances | Spot VMs |
+  | Savings Plans and RIs | Savings plan for compute and reservations |
+
+  ### Choosing
+
+  | Need | Pick |
+  | --- | --- |
+  | Legacy app needing OS control | VMs in a scale set |
+  | Web app or API from code | App Service |
+  | Small event handlers | Functions |
+  | Containerised microservices, no Kubernetes skills | Container Apps |
+  | Many teams, full Kubernetes, custom operators | AKS |
+
+  !key Go as high up the managed ladder as the workload allows, spread across zones, and match the pricing model to how steady the load is.
+
+diagrams:
+  - type: flow
+    title: The managed ladder
+    nodes: [["VMs", "box", "you run the OS"], ["AKS", "raised", "you run nodes and apps"], ["Container Apps", "def", "you run containers"], ["App Service", "def", "you run code"], ["Functions", "def", "you run functions"]]
+    edges: ["", "", "", ""]
+    caption: Each step right means less to manage and less control.
+
+life:
+  - ["Lift and shift with licences", "Companies moving Windows and SQL Server workloads often save a large share of cost by applying Azure Hybrid Benefit with licences they already own."]
+  - ["Slot swap rollback", "Teams on App Service roll back a bad release in seconds by swapping the previous version back from the staging slot."]
+  - ["Scale to zero", "Internal tools and test environments on Container Apps cost almost nothing at night because they scale to zero replicas."]
+
+tradeoffs:
+  - ["AKS", "Full Kubernetes power and portability.", "You run upgrades, node pools and add ons."]
+  - ["Container Apps", "Simple, scales to zero.", "Less control than raw Kubernetes."]
+  - ["Spot VMs", "Large discounts.", "Can be evicted at short notice."]
+
+mistakes:
+  - Running VMs for a plain web app that App Service could host.
+  - All instances in one zone.
+  - Choosing AKS without the skills to run it.
+  - Spot VMs for work that cannot be interrupted.
+  - Forgetting Hybrid Benefit when moving licensed Windows workloads.
+
+security: |
+  Use managed identities and Workload ID instead of secrets, keep VMs without public IPs and reach them through Bastion, and turn on Defender for Servers and Defender for Containers. Restrict App Service and Container Apps ingress to Front Door or private networks, patch images often, and enforce baselines with Azure Policy.
+
+quiz:
+  - type: sort
+    q: Match AWS to Azure.
+    rows:
+      - ["Lambda", "Azure Functions"]
+      - ["EKS", "AKS"]
+      - ["Auto Scaling group", "VM Scale Sets"]
+    opts: ["Azure Functions", "AKS", "VM Scale Sets"]
+    why: Close matches.
+  - type: fill
+    q: An App Service staging copy you can swap into production is a deployment ____.
+    a: ["slot"]
+    why: Swap back to roll back.
+  - q: Which service runs containers, scales to zero, and hides the Kubernetes API?
+    opts: ["Azure Container Apps", "AKS", "VM Scale Sets"]
+    a: 0
+    why: Built on Kubernetes, but managed for you.
+  - q: Spot the problem. "Our payment API runs on Spot VMs to save money."
+    opts: ["Spot VMs can be evicted at short notice, unsafe for a critical API", "Nothing", "Spot is slower"]
+    a: 0
+    why: Use Spot for interruptible work.
+
+interview:
+  - q: A company has a Windows .NET web app, a set of new microservices and a nightly batch. Choose Azure compute for each and explain.
+    keys:
+      - ["App Service with deployment slots for the web app", [app service, slot]]
+      - ["Container Apps or AKS for microservices, with the reason", [container apps, aks, kubernetes]]
+      - ["Spot VMs or batch on scale to zero for the nightly job", [spot, batch, job, scale to zero]]
+      - ["Zones and autoscale for availability", [zone, autoscal]]
+      - ["Pricing, reservations, savings plan or Hybrid Benefit", [reservation, savings plan, hybrid benefit]]
+    a: |
+      The .NET web app goes on App Service across zones, with autoscale and a staging slot for safe swaps, and Azure Hybrid Benefit if it needs Windows licences. The microservices go on Container Apps if the team wants simple scaling and scale to zero, or AKS if they need the full Kubernetes API and a shared platform. The nightly batch runs as a Container Apps job or on Spot VMs in a scale set, because it can restart if evicted. Steady base load is covered by a savings plan or reservations.
+    fb: Explaining the Container Apps versus AKS choice by team skills shows judgment.
+
+desk:
+  title: Everything on VMs
+  lede: A company moved to Azure by copying every server to a VM. The bill is high and patching takes a week each month.
+  situation: |
+    Forty VMs run simple web apps and scheduled scripts. All are in one zone. None use reservations.
+  rounds:
+    - title: Round 1. Diagnose
+      items:
+        - type: sort
+          q: What does each fact cause?
+          rows:
+            - ["Web apps on VMs", "Patching work that App Service would remove"]
+            - ["All in one zone", "A zone failure takes everything down"]
+            - ["No reservations or savings plan", "Paying full price for steady load"]
+          opts: ["Patching work that App Service would remove", "A zone failure takes everything down", "Paying full price for steady load"]
+          why: Operations, availability and cost.
+        - q: Where should the scheduled scripts go?
+          opts: ["Functions with timer triggers or Container Apps jobs", "A bigger VM", "AKS"]
+          a: 0
+          why: Pay only when they run.
+    - title: Round 2. Fix
+      items:
+        - type: open
+          q: Write a modernisation plan in three lines.
+          a: "Move web apps to App Service across zones with deployment slots. Move scheduled scripts to Functions timer triggers or Container Apps jobs. Keep the few legacy VMs in zone spread scale sets and cover steady load with a savings plan or reservations."
+        - q: What is a benefit of moving web apps to App Service?
+          opts: ["Azure patches the OS and platform", "It is always free", "No configuration needed"]
+          a: 0
+          why: Less to run.
+  card: |
+    - Ladder, VMs, AKS, Container Apps, App Service, Functions.
+    - Scale sets across zones.
+    - Deployment slots for safe swaps.
+    - Reservations, savings plan, Spot, Hybrid Benefit.
+    - Managed identities and Workload ID.
+
+refs:
+  - "Microsoft Learn. [Choose an Azure compute service](https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/compute-decision-tree)."
+  - "Microsoft Learn. [Azure Container Apps overview](https://learn.microsoft.com/en-us/azure/container-apps/overview)."
+  - "Microsoft Learn. [Azure Functions hosting options](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale)."
+  - "Microsoft Learn. [Use Azure Spot Virtual Machines](https://learn.microsoft.com/en-us/azure/virtual-machines/spot-vms)."

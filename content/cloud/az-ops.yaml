@@ -1,0 +1,251 @@
+short: Azure operations and security
+title: Azure operations and security, Monitor, Defender for Cloud, Sentinel, Backup, Site Recovery and Bicep
+time: about 55 minutes
+tags: [Azure Monitor, KQL, Defender for Cloud, Sentinel, Backup, Site Recovery, Bicep]
+lede: Running Azure well means seeing everything, defending it, recovering from disasters and building it all as code. Learn Azure Monitor and Log Analytics with KQL, Defender for Cloud for posture and workload protection, Microsoft Sentinel as the SIEM, Azure Backup and Site Recovery for resilience, and Bicep for infrastructure as code.
+
+idea: |
+  - **Azure Monitor** collects **metrics** and **logs**. Logs go to a **Log Analytics workspace**, queried with **KQL**, the Kusto Query Language. **Application Insights** adds app traces and failures. The **Activity Log** records control plane actions, such as who deleted a resource, and keeps them for 90 days unless you export them.
+  - **Microsoft Defender for Cloud** gives **posture management**, with a secure score and recommendations, and **workload protection** plans, such as Defender for Servers, Storage, SQL and Containers.
+  - **Microsoft Sentinel** is Microsoft's cloud **SIEM** and **SOAR**. It stores data in Log Analytics, detects threats with KQL analytics rules, groups alerts into incidents, and runs playbooks built on Logic Apps. Microsoft is moving Sentinel into the unified Defender portal, and the Azure portal experience is planned to end on March 31, 2027.
+  - **Azure Backup** protects VMs, databases and files in vaults. **Azure Site Recovery** replicates VMs to another region and fails them over.
+  - **Bicep** is Azure's own infrastructure as code language. It compiles to ARM templates, the JSON format Azure Resource Manager uses.
+
+  !eli5 Monitor is the building's cameras and meters. Defender for Cloud is the inspector who checks every door and lock. Sentinel is the security control room that watches all the cameras together. Backup and Site Recovery are the spare keys and the second building you can move into. Bicep is the architect's drawing used to build it all again.
+
+walk:
+  goals:
+  - Collect logs centrally and query them with KQL.
+  - Use Defender for Cloud and Sentinel together for posture and detection.
+  - Plan backup and disaster recovery, and deploy with Bicep and what if.
+  steps:
+  - t: Logs in one place
+    b: |
+      Use **diagnostic settings** on each resource to send logs and metrics to a central Log Analytics workspace. Assign Azure Policy to set this up automatically. Export the Activity Log too, so it lasts longer than 90 days.
+    try:
+    - How long does the Azure Activity Log keep events by default?
+    - 90 days, unless exported.
+  - t: KQL
+    b: |
+      KQL reads like a pipeline. `SigninLogs | where ResultType != "0" | summarize count() by UserPrincipalName | top 10 by count_` finds the users with the most failed sign ins.
+    try:
+    - In KQL, which operator groups and counts rows?
+    - summarize.
+  - t: Defender for Cloud
+    b: |
+      Free foundational posture management checks settings against the **Microsoft cloud security benchmark** and gives a **secure score**. Paid **Defender CSPM** adds attack path analysis. Workload plans detect threats, such as malware on servers or unusual storage access.
+    try:
+    - What does secure score measure?
+    - How many security recommendations you have addressed, as a percentage.
+  - t: Sentinel
+    b: |
+      Connect data sources, such as Entra ID, Azure Activity, Defender alerts and firewalls. **Analytics rules** run KQL on a schedule and raise alerts that group into **incidents**. **Playbooks** respond automatically, such as disabling a user or isolating a machine.
+    try:
+    - What runs Sentinel's automated responses?
+    - Playbooks, built on Logic Apps.
+  - t: Backup and recovery
+    b: |
+      Azure Backup keeps restore points in a vault. Turn on **soft delete** and **immutable vaults** so ransomware or an attacker cannot delete backups. **Site Recovery** replicates VMs to another region, with **recovery plans** and **test failovers** that do not touch production.
+    try:
+    - How do you prove Site Recovery works without an outage?
+    - Run a test failover into an isolated network.
+  - t: Bicep and what if
+    b: |
+      Bicep files describe resources, then `az deployment group what-if` shows what would change, like `terraform plan`. Deploy from a pipeline, not from laptops. Terraform with the azurerm provider is a common alternative.
+    try:
+    - Which command previews a Bicep deployment?
+    - az deployment group what-if.
+  next: The next lesson covers AI and data services on Azure.
+
+scenes:
+  - title: Stolen admin token, detected and contained
+    stats: [Step, Signal, Tool, Action]
+    nodes:
+      att: {label: Attacker, x: 0, y: 1, kind: atk}
+      entra: {label: Entra ID, x: 2, y: 0, kind: def}
+      sub: {label: Subscription, x: 2, y: 2, kind: box}
+      law: {label: Log Analytics, x: 4, y: 1, kind: raised}
+      sen: {label: Sentinel, x: 6, y: 1, kind: def, tag: rules and playbooks}
+    links: [[att, entra], [att, sub], [entra, law], [sub, law], [law, sen]]
+    steps:
+      - title: Odd sign in
+        text: A stolen session token is used from an unfamiliar country. Entra ID logs the sign in with high risk.
+        on: [att, entra, law]
+        flow: [[att, entra, atk], [entra, law, ink]]
+        stats: [Sign in, risky sign in, Entra ID Protection, logged]
+      - title: Suspicious actions
+        text: The token creates a new VM and a role assignment. The Activity Log records both.
+        on: [att, sub, law]
+        flow: [[att, sub, atk], [sub, law, ink]]
+        stats: [Activity, new role assignment, Activity Log, logged]
+      - title: Rule fires
+        text: A Sentinel analytics rule joins the risky sign in and the role change for the same user within an hour, and opens a high severity incident.
+        on: [law, sen]
+        flow: [[law, sen, ink]]
+        mark: {sen: ok}
+        stats: [Detect, correlated incident, Sentinel, incident opened]
+      - title: Contain
+        text: A playbook revokes the user's sessions and disables the account, then notifies the SOC. Analysts remove the role assignment and VM.
+        on: [sen, entra, sub]
+        flow: [[sen, entra, def], [sen, sub, def]]
+        mark: {entra: ok}
+        stats: [Respond, sessions revoked, playbook, contained]
+
+terms:
+  - [Azure Monitor, "Azure's service for metrics, logs and alerts."]
+  - [Log Analytics workspace, "Where Azure log data is stored and queried with KQL."]
+  - [KQL, "Kusto Query Language, used in Log Analytics and Sentinel."]
+  - [Activity Log, "Record of control plane actions on Azure resources, kept for 90 days by default."]
+  - [Defender for Cloud, "Posture management and workload threat protection."]
+  - [Secure score, "Percentage of security recommendations addressed."]
+  - [Microsoft Sentinel, "Microsoft's cloud SIEM and SOAR."]
+  - [Playbook, "An automated response in Sentinel, built on Logic Apps."]
+  - [Azure Site Recovery, "Replication and failover of VMs to another region."]
+  - [Bicep, "Azure's infrastructure as code language, compiled to ARM templates."]
+
+how: |
+  ### AWS to Azure, operations and security
+
+  | AWS | Azure |
+  | --- | --- |
+  | CloudWatch metrics and logs | Azure Monitor and Log Analytics |
+  | CloudWatch Logs Insights queries | KQL |
+  | X-Ray | Application Insights |
+  | CloudTrail | Activity Log, plus Entra logs |
+  | Security Hub and Config | Defender for Cloud and Azure Policy |
+  | GuardDuty | Defender for Cloud workload plans |
+  | No native SIEM, Security Lake | Microsoft Sentinel |
+  | AWS Backup | Azure Backup |
+  | Elastic Disaster Recovery | Azure Site Recovery |
+  | CloudFormation and CDK | ARM templates and Bicep |
+
+  ### A small Bicep file
+
+  ```bicep
+  param location string = resourceGroup().location
+
+  resource logs 'Microsoft.Storage/storageAccounts@2023-05-01' = {
+    name: 'acmelogsprod01'
+    location: location
+    sku: { name: 'Standard_GZRS' }
+    kind: 'StorageV2'
+    properties: {
+      allowSharedKeyAccess: false
+      publicNetworkAccess: 'Disabled'
+      minimumTlsVersion: 'TLS1_2'
+    }
+  }
+  ```
+
+  ```bash
+  az deployment group what-if -g rg-logs-prod -f main.bicep
+  az deployment group create  -g rg-logs-prod -f main.bicep
+  ```
+
+  !key Centralise logs, measure posture, detect and respond with Sentinel, protect backups from deletion, test failover, and build everything from code.
+
+diagrams:
+  - type: flow
+    title: Detect and respond on Azure
+    nodes: [["Resources and Entra", "box", "diagnostic settings"], ["Log Analytics", "raised", "KQL"], ["Defender for Cloud", "def", "posture and alerts"], ["Sentinel", "def", "rules and incidents"], ["Playbooks", "atk", "contain"]]
+    edges: ["logs", "", "alerts", "respond"]
+    caption: Logs and alerts flow into Sentinel, which correlates them and starts automated responses.
+
+life:
+  - ["Backups deleted first", "Ransomware groups often try to delete backups before encrypting. Immutable vaults and soft delete mean the restore points survive."]
+  - ["The 91 day question", "During an investigation, a team needed to know who changed a firewall rule four months earlier, but the Activity Log was never exported. Now it goes to Log Analytics and long term storage."]
+  - ["Tested failover", "Teams that run Site Recovery test failovers each quarter find broken DNS and firewall rules in tests instead of during a real disaster."]
+
+tradeoffs:
+  - ["One central workspace", "Easy to query across everything.", "Access control and cost need care."]
+  - ["Sentinel", "Native to Microsoft data, strong automation.", "Ingestion cost grows with data volume."]
+  - ["Bicep", "First class Azure support, no state file.", "Azure only, unlike Terraform."]
+
+mistakes:
+  - Not exporting the Activity Log, losing history after 90 days.
+  - Ingesting every verbose log into Sentinel without a cost plan.
+  - Backups in a vault an attacker with Contributor can delete.
+  - Never running a test failover.
+  - Deploying Bicep from laptops without what if or review.
+
+security: |
+  Send Entra sign in and audit logs, the Activity Log and resource diagnostics to a protected workspace, with access limited to the SOC. Turn on Defender plans for the workloads you run, act on secure score recommendations, and map Sentinel rules to MITRE ATT&CK. Protect backups with immutability, soft delete and multi user authorisation for destructive actions.
+
+quiz:
+  - type: sort
+    q: Match AWS to Azure.
+    rows:
+      - ["CloudTrail", "Activity Log"]
+      - ["GuardDuty", "Defender for Cloud workload plans"]
+      - ["CloudFormation", "Bicep or ARM templates"]
+    opts: ["Activity Log", "Defender for Cloud workload plans", "Bicep or ARM templates"]
+    why: Close matches.
+  - type: fill
+    q: The query language used in Log Analytics and Sentinel is ____.
+    a: ["KQL", "Kusto Query Language"]
+    why: A pipeline style language.
+  - q: How do you stop attackers from deleting backups?
+    opts: ["Immutable vaults with soft delete", "More backups in the same vault with no protection", "Rename the vault"]
+    a: 0
+    why: Deletion is blocked or recoverable.
+  - q: Spot the problem. "We never export the Activity Log."
+    opts: ["History older than 90 days is lost for investigations", "Nothing", "It is kept forever"]
+    a: 0
+    why: Export it to Log Analytics or storage.
+
+interview:
+  - q: Design security monitoring and incident response for an Azure estate with 30 subscriptions.
+    tool: sketch
+    keys:
+      - ["Central Log Analytics workspace with diagnostic settings by policy", [log analytics, workspace, diagnostic, policy]]
+      - ["Entra and Activity logs collected and kept", [entra, activity log, sign in]]
+      - ["Defender for Cloud posture and workload plans", [defender, secure score, posture, workload]]
+      - ["Sentinel analytics rules, incidents and playbooks", [sentinel, analytics rule, incident, playbook]]
+      - ["Protected backups and tested recovery", [backup, immutable, site recovery, test failover]]
+    a: |
+      Azure Policy at the root management group sets diagnostic settings so every resource sends logs to a central Log Analytics workspace, along with Entra sign in and audit logs and the Activity Log. Defender for Cloud covers all subscriptions with posture recommendations and workload plans for servers, storage, SQL and containers. Sentinel sits on the workspace with data connectors, KQL analytics rules mapped to ATT&CK, incidents, and Logic Apps playbooks that revoke sessions or isolate hosts. Backups use immutable vaults with soft delete, and Site Recovery failovers are tested each quarter.
+    fb: Using policy to make logging automatic for new subscriptions shows you think at scale.
+
+desk:
+  title: Blind in Azure
+  lede: After a suspicious invoice payment, the security team cannot tell who changed the app's settings two weeks ago.
+  situation: |
+    No diagnostic settings are configured. Defender for Cloud is on the free tier only. Sentinel is not used. Backups are in a normal vault.
+  rounds:
+    - title: Round 1. Diagnose
+      items:
+        - type: sort
+          q: What is the gap behind each problem?
+          rows:
+            - ["Cannot see app setting changes", "No log collection or long term Activity Log"]
+            - ["No threat alerts", "No workload protection or SIEM"]
+            - ["Backups at risk", "No immutability or soft delete"]
+          opts: ["No log collection or long term Activity Log", "No workload protection or SIEM", "No immutability or soft delete"]
+          why: Visibility, detection and resilience.
+        - q: Where can they still look today for the last 90 days of changes?
+          opts: ["The Activity Log", "Defender secure score", "Bicep files"]
+          a: 0
+          why: It keeps 90 days by default.
+    - title: Round 2. Fix
+      items:
+        - type: open
+          q: Write the plan in four lines.
+          a: "Use Azure Policy to send diagnostics and the Activity Log to a central Log Analytics workspace. Turn on Defender plans for the workloads in use. Deploy Sentinel with Entra and Azure connectors, analytics rules and playbooks. Move backups to an immutable vault with soft delete and test restores."
+        - q: What is a benefit of a Sentinel playbook?
+          opts: ["Containment starts in seconds, even at night", "It replaces logging", "It is free"]
+          a: 0
+          why: Automation speeds response.
+  card: |
+    - Diagnostic settings to Log Analytics. KQL.
+    - Activity Log 90 days by default, export it.
+    - Defender for Cloud, secure score and workload plans.
+    - Sentinel, rules, incidents, playbooks.
+    - Immutable backups, tested Site Recovery.
+    - Bicep with what if.
+
+refs:
+  - "Microsoft Learn. [Azure Monitor overview](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview)."
+  - "Microsoft Learn. [What is Microsoft Defender for Cloud?](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction)."
+  - "Microsoft Learn. [What is Microsoft Sentinel?](https://learn.microsoft.com/en-us/azure/sentinel/overview)."
+  - "Microsoft Tech Community. [New timeline for transitioning the Sentinel experience to the Defender portal](https://techcommunity.microsoft.com/t5/microsoft-sentinel-blog/update-new-timeline-for-transitioning-sentinel-experience-to/ba-p/4490464), 2026."
+  - "Microsoft Learn. [What is Bicep?](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview)."

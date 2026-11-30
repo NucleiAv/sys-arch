@@ -1,5 +1,5 @@
 title: AWS and cloud, from zero to architect
-lede: A full track on AWS and the cloud, in plain words. What the cloud is, identity, networking, compute, storage, databases, serverless, containers, operations, cost, security from both the defender's and the attacker's side, multi-cloud, the SAA-C03 exam, and real designs for every tier of application. Animated diagrams, quizzes, code and config to read, interview questions with feedback, and free hands on labs.
+lede: A full track on AWS and the cloud, in plain words, with a deep level on Azure. What the cloud is, identity, networking, compute, storage, databases, serverless, containers, operations, cost, security from both the defender's and the attacker's side, multi-cloud, the SAA-C03 exam, and real designs for every tier of application. Animated diagrams, quizzes, code and config to read, interview questions with feedback, and free hands on labs.
 tracker_note: Tick "Mark this page done" at the end of each page. Your progress saves in this browser only and fills in here.
 
 why_t: Cloud is infrastructure and architecture
@@ -11,14 +11,14 @@ why: |
 
   It also changes architecture decisions. Regions and zones shape how you design for failure. Managed services change what you run yourself. Pay per use turns cost into a design choice. And security is shared with the provider.
 
-  This track teaches both sides with AWS as the main example, because it is the most used cloud and the SAA-C03 exam is a common goal. Level 7 maps everything to Microsoft Azure and Google Cloud.
+  This track teaches both sides with AWS as the main example, because it is the most used cloud and the SAA-C03 exam is a common goal. Level 7 maps everything to Microsoft Azure and Google Cloud, and level 9 goes deep into Azure, service by service.
 
 diagrams:
   - type: flow
     title: How the track builds up
-    nodes: [["Foundations", "box", "what, where, who owns what"], ["Identity and networks", "def", "who can do what, how traffic flows"], ["Compute, storage, data", "def", "the building blocks"], ["Run, secure, pay", "raised", "operate, defend, control cost"], ["Design by tier", "atk", "tiers 0 to 4"]]
-    edges: ["", "", "", ""]
-    caption: Each level uses the words from the one before. The designs at the end use every level.
+    nodes: [["Foundations", "box", "what, where, who owns what"], ["Identity and networks", "def", "who can do what, how traffic flows"], ["Compute, storage, data", "def", "the building blocks"], ["Run, secure, pay", "raised", "operate, defend, control cost"], ["Design by tier", "atk", "tiers 0 to 4"], ["Azure in depth", "def", "the same ideas on Azure"]]
+    edges: ["", "", "", "", ""]
+    caption: Each level uses the words from the one before. The designs use every level, and the Azure level maps it all to a second cloud.
 
 how: |
   - **Lessons.** Each one has the idea in one minute, an animated diagram, key words, how it works, real cases, trade-offs, mistakes, a security lens, a quiz, interview questions with feedback and a practice desk.
@@ -58,6 +58,13 @@ labs:
       - {t: Prowler, u: "https://github.com/prowler-cloud/prowler", type: tool, kind: cl, n: "Open source tool that checks your account against hundreds of security controls, including CIS."}
       - {t: Stratus Red Team, u: "https://stratus-red-team.cloud/", type: detection, kind: cl, n: "Runs real attack techniques in a test account, so you can check that your alerts fire."}
 
+  - t: 4. Azure
+    d: For level 9. Build on Azure, then attack and defend a lab you deploy yourself.
+    items:
+      - {t: Microsoft Learn Azure training, u: "https://learn.microsoft.com/en-us/training/azure/", type: courses, kind: def, n: "Free Azure modules and learning paths, some with a free sandbox subscription that needs no card."}
+      - {t: Azure free account, u: "https://azure.microsoft.com/en-us/pricing/free-services/", type: account, kind: def, n: "Free services and starter credit. Set a budget alert before you build anything."}
+      - {t: AzureGoat, u: "https://github.com/ine-labs/AzureGoat", type: lab, kind: atk, n: "A deliberately vulnerable Azure app from the makers of AWSGoat, with attack and defence manuals. Deploy it only in your own subscription."}
+      - {t: Prowler for Azure, u: "https://github.com/prowler-cloud/prowler", type: tool, kind: cl, n: "The same open source checker also scans Azure subscriptions against CIS and other controls."}
 resources_intro: |
   The AWS Certified Solutions Architect Associate exam, **SAA-C03**, tests the same ideas as this track. Lesson 7.2 explains the exam domains and question patterns. These free community resources are useful for revision. They are written by other people, so check facts against the official AWS documentation.
 

@@ -111,7 +111,7 @@ def wrap(label, width_px, size=13):
         cur = ""
         words = []
         for w in part.split():
-            while len(w) > per:
+            while len(w) > per + 1:
                 cut = max(w.rfind(c, 1, per) for c in "/.(_-")
                 cut = cut if cut > 0 else per
                 words.append(w[:cut])
@@ -164,7 +164,7 @@ def d_flow(d):
         nodes = lane["nodes"]
         edges = lane.get("edges", [])
         n = len(nodes)
-        gap = 64 if any(edges) else 36
+        gap = 64 if any(edges) else (26 if n >= 6 else 36)
         w = min(170, (W - (n - 1) * gap) / n)
         total = n * w + (n - 1) * gap
         x0 = (W - total) / 2
@@ -581,7 +581,7 @@ TRACKS = {
                   ov_lede="Git, GitHub, GitHub Actions, Linux, Docker, Kubernetes, AWS, Terraform, safe deploys, Ansible, Vault, supply chain security, Prometheus and platform engineering. Each lesson ends with practice that includes real commands and config files. Each level ends with a practice page."),
     "cloud": dict(label="Cloud", crumb="Cloud", kind="cl", eyebrow="Lesson", home="../cloud-track.html",
                   ov_title="AWS and cloud, from zero to architect",
-                  ov_lede="Eight levels. Cloud basics, identity, networking, compute, storage, databases, serverless, containers, operations, cost, security from both sides, multi-cloud and the SAA-C03 exam, then real designs for every tier of application."),
+                  ov_lede="Nine levels. Cloud basics, identity, networking, compute, storage, databases, serverless, containers, operations, cost, security from both sides, multi-cloud and the SAA-C03 exam, real designs for every tier of application, then Azure in depth."),
     "design": dict(label="Design it", crumb="Design it", kind="atk", eyebrow="Design",
                    ov_title="Design real systems, one at a time",
                    ov_lede="Each page is a full design task. You pin down the requirements, do the math, sketch the API and data, watch the system work, study the hard parts and then design it yourself with feedback."),

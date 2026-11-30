@@ -1,0 +1,241 @@
+short: Azure networking
+title: Azure networking, VNets, NSGs, private endpoints, hub and spoke, Front Door and ExpressRoute
+time: about 55 minutes
+tags: [VNet, NSG, Private Endpoint, hub and spoke, Front Door, Application Gateway]
+lede: Azure networks look like AWS VPCs with different names and a few real differences. Learn virtual networks and subnets, network security groups, private endpoints for PaaS services, hub and spoke with Azure Firewall, the four load balancing services, and how to connect offices and data centres.
+
+idea: |
+  A **virtual network**, VNet, is a private network in one Azure region, split into **subnets**. Unlike AWS, Azure subnets span all zones of the region, so you do not need one subnet per zone.
+
+  - A **network security group**, NSG, is a stateful set of allow and deny rules on a subnet or a network interface.
+  - **Azure Firewall** is a managed, stateful firewall for central control of traffic between networks and to the internet.
+  - A **private endpoint** gives a PaaS service, such as Storage or Azure SQL, a private IP inside your VNet, so traffic never uses its public address. This is **Private Link**.
+  - **VNet peering** links two VNets. It is not transitive, so many companies use a **hub and spoke** design, with shared services and the firewall in the hub.
+
+  Since March 2026, subnets in new VNets are **private by default**, they get no automatic outbound internet access. Plan outbound traffic explicitly, usually with a **NAT Gateway** or through the firewall.
+
+  !eli5 A VNet is a gated estate. Subnets are streets. NSGs are guards at each street. The hub is the main gate with a big security checkpoint, and each spoke estate connects only through it. A private endpoint is a private door from your estate straight into a shop, so you never walk on the public road.
+
+walk:
+  goals:
+  - Design VNets, subnets, NSGs and explicit outbound access.
+  - Reach PaaS services privately with private endpoints.
+  - Choose hub and spoke, load balancing and hybrid connectivity options.
+  steps:
+  - t: VNets and subnets
+    b: |
+      Plan non overlapping address spaces, such as 10.10.0.0/16 for prod in Central India. Create subnets per tier, such as web, app and data. Some services need their own dedicated subnet, such as Azure Firewall and Azure Bastion.
+    try:
+    - Do Azure subnets belong to one zone like AWS subnets?
+    - No. Azure subnets span all zones in the region.
+  - t: NSGs
+    b: |
+      NSG rules have a priority, lower numbers first, source, destination, port and allow or deny. **Application security groups** let you write rules by role, such as "web to app on 8080", instead of IP addresses.
+    try:
+    - Two NSG rules match, priority 100 deny and priority 200 allow. Which wins?
+    - Priority 100, the lower number is processed first.
+  - t: Private endpoints
+    b: |
+      A private endpoint puts a network interface for the service into your subnet. Private DNS zones make the normal name, such as `orders.database.windows.net`, resolve to the private IP. Then disable public network access on the service.
+    try:
+    - Why are private DNS zones needed with private endpoints?
+    - So the service's normal name resolves to the private IP inside the VNet.
+  - t: Hub and spoke
+    b: |
+      Peering is not transitive, so spokes cannot talk to each other through the hub on their own. Route spoke traffic through Azure Firewall in the hub with user defined routes. **Azure Virtual WAN** is a managed version of this design for many sites and regions.
+    try:
+    - Spoke A and spoke B both peer with the hub. Can A reach B directly?
+    - No. Peering is not transitive, so traffic must be routed through a firewall or router in the hub.
+  - t: Four load balancers
+    b: |
+      **Azure Load Balancer** is layer 4 and regional. **Application Gateway** is layer 7 and regional, with an optional WAF. **Front Door** is a global layer 7 entry point with CDN and WAF. **Traffic Manager** balances with DNS.
+    try:
+    - Which service is a global HTTP entry point with caching and WAF?
+    - Azure Front Door.
+  - t: Hybrid connections
+    b: |
+      **VPN Gateway** connects over encrypted tunnels on the internet. **ExpressRoute** is a private circuit through a connectivity provider, with more steady performance. **Azure Bastion** gives browser based RDP and SSH to VMs without public IPs.
+    try:
+    - How do admins reach VMs without public IPs?
+    - Through Azure Bastion.
+  next: The next lesson covers compute on Azure.
+
+scenes:
+  - title: A request through hub and spoke to a private database
+    stats: [Step, Hop, Control, Result]
+    nodes:
+      user: {label: User, x: 0, y: 1, kind: box}
+      fd: {label: Front Door and WAF, x: 2, y: 1, kind: def}
+      hub: {label: Hub VNet, x: 4, y: 0, kind: raised, tag: Azure Firewall}
+      spoke: {label: Spoke VNet, x: 4, y: 2, kind: box, tag: app subnet with NSG}
+      pe: {label: Private endpoint, x: 6, y: 2, kind: def, tag: Azure SQL}
+    links: [[user, fd], [fd, spoke], [spoke, hub], [spoke, pe]]
+    steps:
+      - title: Edge
+        text: The user's HTTPS request reaches Front Door at the nearest edge. The WAF checks it.
+        on: [user, fd]
+        flow: [[user, fd, ink]]
+        mark: {fd: ok}
+        stats: [Edge, Front Door, WAF rules, allowed]
+      - title: To the app
+        text: Front Door forwards to the app, which is reached through Private Link, so the app has no public endpoint.
+        on: [fd, spoke]
+        flow: [[fd, spoke, ink]]
+        stats: [Origin, spoke app, NSG allows Front Door only, reached]
+      - title: Database
+        text: The app connects to orders.database.windows.net. Private DNS resolves it to 10.20.3.4, the private endpoint.
+        on: [spoke, pe]
+        flow: [[spoke, pe, def]]
+        stats: [Data, private endpoint, public access disabled, query runs]
+      - title: Outbound
+        text: The app calls an external payment API. A user defined route sends the traffic through Azure Firewall in the hub, which allows only that domain.
+        on: [spoke, hub]
+        flow: [[spoke, hub, ink]]
+        mark: {hub: ok}
+        stats: [Egress, hub firewall, FQDN allow list, allowed and logged]
+
+terms:
+  - [VNet, "An Azure virtual network in one region."]
+  - [NSG, "Network security group. Stateful allow and deny rules on subnets or interfaces."]
+  - [Application security group, "A label for VMs so NSG rules can be written by role."]
+  - [Private endpoint, "A private IP in your VNet for a PaaS service, using Private Link."]
+  - [VNet peering, "A link between two VNets. Not transitive."]
+  - [Hub and spoke, "A shared hub VNet with firewall and services, and workload spokes peered to it."]
+  - [Azure Front Door, "A global layer 7 entry point with CDN and WAF."]
+  - [Application Gateway, "A regional layer 7 load balancer with optional WAF."]
+  - [ExpressRoute, "A private connection from your network to Azure through a provider."]
+  - [Azure Bastion, "Managed browser based RDP and SSH to VMs without public IPs."]
+
+how: |
+  ### AWS to Azure, networking
+
+  | AWS | Azure |
+  | --- | --- |
+  | VPC | VNet |
+  | Security group | NSG with application security groups |
+  | Network ACL | NSG on the subnet |
+  | VPC endpoints and PrivateLink | Private endpoints and Private Link |
+  | Transit Gateway | Hub and spoke, or Virtual WAN |
+  | NAT Gateway | NAT Gateway |
+  | ALB | Application Gateway |
+  | NLB | Azure Load Balancer |
+  | CloudFront with WAF | Front Door with WAF |
+  | Route 53 routing | Traffic Manager and Azure DNS |
+  | Direct Connect | ExpressRoute |
+  | Session Manager | Azure Bastion |
+
+  ### Outbound access
+
+  | Option | Use |
+  | --- | --- |
+  | NAT Gateway | Simple, scalable outbound from private subnets |
+  | Azure Firewall | Central filtering and logging of outbound traffic |
+  | Load balancer outbound rules | When a Standard Load Balancer is already in use |
+  | Public IP on a VM | Rarely. It exposes the VM |
+
+  !warn Private by default subnets apply to new VNets created with newer API versions after March 31, 2026. Existing VNets keep default outbound access until you change them, but explicit outbound is still the safer design.
+
+diagrams:
+  - type: flow
+    title: Hub and spoke
+    nodes: [["On premises", "box", "ExpressRoute or VPN"], ["Hub VNet", "raised", "Firewall, Bastion, gateway"], ["Spoke prod", "def", "apps"], ["Private endpoints", "def", "SQL, Storage, Key Vault"]]
+    edges: ["", "peering", ""]
+    caption: Shared controls live in the hub, and workloads live in spokes that reach PaaS services privately.
+
+life:
+  - ["Public by accident", "Many Azure data exposures came from storage accounts and databases left reachable from the internet. Private endpoints with public access disabled close that path."]
+  - ["Overlapping ranges", "Two acquired companies both used 10.0.0.0/16, so their VNets could not be peered without renumbering. Central IP planning avoids this."]
+  - ["Global front door", "Retailers put Front Door in front of apps in two regions, so a regional failure moves traffic automatically and attacks are filtered at the edge."]
+
+tradeoffs:
+  - ["Hub and spoke with Azure Firewall", "Central control and logging.", "Firewall cost and an extra hop."]
+  - ["Virtual WAN", "Managed routing for many sites and regions.", "Less fine control, its own pricing."]
+  - ["ExpressRoute", "Private, steady performance.", "Monthly cost and provider lead time."]
+
+mistakes:
+  - Overlapping address spaces across VNets and offices.
+  - Private endpoints without private DNS, so names still resolve to public IPs.
+  - Leaving public network access on after adding a private endpoint.
+  - RDP or SSH open to the internet instead of Bastion.
+  - Expecting peering to be transitive.
+
+security: |
+  Default to private. Use private endpoints and disable public access on PaaS services, route outbound through a firewall or NAT Gateway, and reach VMs with Bastion. Put WAF on Front Door or Application Gateway, enable DDoS Protection for important public IPs, and send NSG flow logs and firewall logs to Log Analytics.
+
+quiz:
+  - type: sort
+    q: Match AWS to Azure.
+    rows:
+      - ["Transit Gateway", "Hub and spoke or Virtual WAN"]
+      - ["CloudFront with WAF", "Front Door with WAF"]
+      - ["Direct Connect", "ExpressRoute"]
+    opts: ["Hub and spoke or Virtual WAN", "Front Door with WAF", "ExpressRoute"]
+    why: Close matches.
+  - type: fill
+    q: The Azure feature that gives a PaaS service a private IP in your VNet is a private ____.
+    a: ["endpoint"]
+    why: Built on Private Link.
+  - q: Is VNet peering transitive?
+    opts: ["No", "Yes", "Only in one region"]
+    a: 0
+    why: Use a hub with routing.
+  - q: Spot the problem. "Port 3389 is open to the internet on the jump VM."
+    opts: ["RDP exposed to the internet, use Azure Bastion", "Nothing", "Change the port number"]
+    a: 0
+    why: A common entry point for attackers.
+
+interview:
+  - q: Design the network for a regulated app on Azure that must not expose databases or VMs to the internet.
+    tool: sketch
+    keys:
+      - ["Hub and spoke with Azure Firewall and planned address ranges", [hub, spoke, firewall, address]]
+      - ["Private endpoints with private DNS and public access disabled", [private endpoint, private dns, public access]]
+      - ["NSGs and explicit outbound through firewall or NAT", [nsg, outbound, nat, route]]
+      - ["Front Door or Application Gateway with WAF at the edge", [front door, application gateway, waf]]
+      - ["Bastion and ExpressRoute or VPN for admins and offices", [bastion, expressroute, vpn]]
+    a: |
+      Plan non overlapping ranges, then build a hub VNet with Azure Firewall, Bastion and an ExpressRoute or VPN gateway, and a spoke per workload peered to it. Spoke subnets have NSGs with application security groups, and user defined routes send outbound and spoke to spoke traffic through the firewall with FQDN allow lists. Azure SQL, Storage and Key Vault use private endpoints with private DNS zones, and public network access is disabled. Users enter through Front Door with WAF, which reaches the app privately. Admins reach VMs only through Bastion, and flow and firewall logs go to Log Analytics.
+    fb: Remembering private DNS zones with private endpoints is a classic sign of hands on experience.
+
+desk:
+  title: The database answered from the internet
+  lede: A penetration test reached the production Azure SQL server from a home connection.
+  situation: |
+    Apps use a private endpoint, but public network access is still on with an allow all firewall rule. Spokes peer directly with each other.
+  rounds:
+    - title: Round 1. Diagnose
+      items:
+        - type: sort
+          q: What does each setting cause?
+          rows:
+            - ["Public access on with allow all", "Database reachable from the internet"]
+            - ["Spokes peered directly", "Traffic between workloads skips the firewall"]
+          opts: ["Database reachable from the internet", "Traffic between workloads skips the firewall"]
+          why: Two separate gaps.
+        - q: Does adding a private endpoint turn off public access by itself?
+          opts: ["No, you must disable public network access", "Yes, always", "Only for Storage"]
+          a: 0
+          why: Both paths exist until you close one.
+    - title: Round 2. Fix
+      items:
+        - type: open
+          q: Write the fix in three lines.
+          a: "Disable public network access on Azure SQL and remove the allow all rule, keeping the private endpoint with private DNS. Remove direct spoke peering and route spoke traffic through Azure Firewall in the hub. Add an Azure Policy that denies PaaS resources with public network access."
+        - q: How do you stop this from happening again?
+          opts: ["An Azure Policy that denies public network access", "A yearly reminder", "Rename the server"]
+          a: 0
+          why: Guardrails beat memory.
+  card: |
+    - VNet per region, subnets span zones.
+    - NSGs with priorities, application security groups.
+    - Private endpoints plus private DNS, public access off.
+    - Hub and spoke, peering not transitive.
+    - Load Balancer, Application Gateway, Front Door, Traffic Manager.
+    - Explicit outbound, Bastion, ExpressRoute.
+
+refs:
+  - "Microsoft Learn. [What is Azure Virtual Network?](https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview)."
+  - "Microsoft Learn. [What is a private endpoint?](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview)."
+  - "Microsoft Learn. [Hub and spoke network topology in Azure](https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke)."
+  - "Microsoft Learn. [Default outbound access in Azure](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access)."
+  - "Microsoft Learn. [Load balancing options](https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/load-balancing-overview)."

@@ -1,0 +1,243 @@
+short: Azure identity and governance
+title: Azure identity and governance, Entra ID, RBAC, managed identities, Key Vault and Policy
+time: about 55 minutes
+tags: [Entra ID, Azure RBAC, managed identity, PIM, Key Vault, Azure Policy]
+lede: Lesson 7.1 mapped AWS to Azure at a high level. Now go deeper into Azure, starting where every design starts, identity and control. Learn how tenants, management groups and subscriptions are organised, how Entra ID and Azure RBAC decide who can do what, how apps sign in without secrets, and how Key Vault and Azure Policy keep the estate safe.
+
+idea: |
+  Azure arranges everything in a hierarchy.
+
+  - An **Entra tenant** is your organisation's directory of users, groups and apps. **Microsoft Entra ID**, formerly Azure Active Directory, is the identity service.
+  - **Management groups** hold subscriptions, so rules can be applied to many at once.
+  - A **subscription** is a billing and access boundary, close to an AWS account.
+  - A **resource group** holds resources that share a life cycle, such as one app's database and web app.
+
+  Access to resources uses **Azure RBAC**. A **role assignment** has three parts, **who** (a user, group, service principal or managed identity), **what** (a role definition, such as Reader or Contributor) and **where** (a scope, a management group, subscription, resource group or single resource). Assignments at a higher scope are inherited below it.
+
+  Apps should not hold passwords. A **managed identity** gives an Azure resource its own identity in Entra ID, and Azure handles the credentials.
+
+  !eli5 The tenant is the company's staff list. Management groups are departments, subscriptions are offices, resource groups are rooms. A role assignment says "this person may do this job in this room", and permission given for an office covers every room inside it.
+
+walk:
+  goals:
+  - Explain tenants, management groups, subscriptions and resource groups.
+  - Build least privilege role assignments and use managed identities.
+  - Protect admins with Conditional Access and PIM, and guard the estate with Key Vault and Azure Policy.
+  steps:
+  - t: The hierarchy
+    b: |
+      Tenant, then management groups, then subscriptions, then resource groups, then resources. Split subscriptions by environment and workload, such as prod and dev, so access, cost and limits are separated.
+    try:
+    - What is the closest Azure match to an AWS account?
+    - A subscription.
+  - t: Role assignments
+    b: |
+      A role assignment is principal plus role plus scope. Built in roles include **Owner**, **Contributor**, **Reader** and **User Access Administrator**, plus many service specific roles. Assign to groups, not individuals, and at the smallest scope that works.
+    try:
+    - Name the three parts of a role assignment.
+    - Who, which role, and which scope.
+  - t: Two kinds of roles
+    b: |
+      **Entra roles**, such as Global Administrator, control the directory itself, users, apps and settings. **Azure RBAC roles**, such as Contributor, control Azure resources. They are separate systems, and a Global Administrator can raise themself to manage all subscriptions, so protect that role carefully.
+    try:
+    - Which kind of role controls who can create users in the tenant?
+    - An Entra role.
+  - t: Managed identities
+    b: |
+      A **system assigned** managed identity is tied to one resource and deleted with it. A **user assigned** one is a separate resource that several resources can share. A web app with a managed identity can read from Key Vault or Storage with no secret in its config.
+    try:
+    - How does a web app read Key Vault without a stored secret?
+    - It uses its managed identity, granted a role on the vault.
+  - t: Protect admins
+    b: |
+      **Conditional Access** checks signals, such as user, device, location and risk, before allowing sign in, for example "require MFA and a compliant device for admins". **Privileged Identity Management**, PIM, makes admin roles **eligible** instead of permanent, so people activate them just in time, with approval and a time limit.
+    try:
+    - What does PIM change about an admin role?
+    - It is activated just in time for a limited period instead of being held all the time.
+  - t: Key Vault and Policy
+    b: |
+      **Key Vault** stores secrets, keys and certificates, with access through Azure RBAC, soft delete and purge protection. **Azure Policy** checks resources against rules, with effects such as **Deny**, **Audit**, **Modify** and **DeployIfNotExists**. Assign policies at management groups so every subscription follows them.
+    try:
+    - Which Azure Policy effect blocks a non compliant resource from being created?
+    - Deny.
+  next: The next lesson builds Azure networks.
+
+scenes:
+  - title: A web app reads a secret with no password
+    stats: [Step, Identity, Permission, Result]
+    nodes:
+      app: {label: App Service, x: 0, y: 1, kind: box, tag: managed identity}
+      entra: {label: Entra ID, x: 2, y: 0, kind: def}
+      rbac: {label: Azure RBAC, x: 2, y: 2, kind: def, tag: Key Vault Secrets User}
+      kv: {label: Key Vault, x: 4, y: 1, kind: raised, tag: orders-db-password}
+      log: {label: Activity and diagnostic logs, x: 6, y: 1, kind: box}
+    links: [[app, entra], [app, kv], [kv, rbac], [kv, log]]
+    steps:
+      - title: Get a token
+        text: The app asks the local identity endpoint for a token for Key Vault. Entra ID issues it for the app's managed identity.
+        on: [app, entra]
+        flow: [[app, entra, ink], [entra, app, def]]
+        stats: [Token, orders-web identity, none yet, token issued]
+      - title: Call Key Vault
+        text: The app calls Key Vault with the token to read orders-db-password.
+        on: [app, kv]
+        flow: [[app, kv, ink]]
+        stats: [Request, orders-web identity, checking, waiting]
+      - title: Check RBAC
+        text: Key Vault checks Azure RBAC. The identity has Key Vault Secrets User on this vault only.
+        on: [kv, rbac]
+        flow: [[kv, rbac, ink]]
+        mark: {rbac: ok}
+        stats: [Authorize, orders-web identity, secrets user on one vault, allowed]
+      - title: Return and log
+        text: The secret is returned, and diagnostic logs record who read which secret.
+        on: [kv, app, log]
+        flow: [[kv, app, def], [kv, log, ink]]
+        stats: [Done, orders-web identity, secrets user on one vault, secret read and logged]
+
+terms:
+  - [Microsoft Entra ID, "Microsoft's cloud identity service, formerly Azure Active Directory."]
+  - [Management group, "A container above subscriptions for applying access and policy to many at once."]
+  - [Subscription, "A billing and access boundary for Azure resources."]
+  - [Resource group, "A container for resources that share a life cycle."]
+  - [Role assignment, "A principal, a role definition and a scope."]
+  - [Managed identity, "An Entra identity for an Azure resource, with credentials handled by Azure."]
+  - [Conditional Access, "Entra rules that allow, block or require MFA at sign in based on signals."]
+  - [PIM, "Privileged Identity Management. Just in time, time limited admin roles."]
+  - [Key Vault, "Azure's service for secrets, keys and certificates."]
+  - [Azure Policy, "Rules that audit or enforce settings on resources."]
+
+how: |
+  ### AWS to Azure, identity and governance
+
+  | AWS | Azure |
+  | --- | --- |
+  | Organization and OUs | Tenant and management groups |
+  | Account | Subscription |
+  | Tags or stacks | Resource groups |
+  | IAM roles for services | Managed identities |
+  | IAM Identity Center | Entra ID with single sign on |
+  | SCPs | Azure Policy, mostly with Deny |
+  | Secrets Manager and KMS | Key Vault |
+
+  ### Scopes and inheritance
+
+  | Scope | Example assignment |
+  | --- | --- |
+  | Management group | Security team Reader on everything |
+  | Subscription | Platform team Contributor on prod-shared |
+  | Resource group | Orders team Contributor on rg-orders-prod |
+  | Resource | One app Key Vault Secrets User on one vault |
+
+  ### Key settings
+
+  - Require MFA through Conditional Access, and block legacy authentication.
+  - Use PIM for Owner, User Access Administrator and Global Administrator. PIM needs Entra ID P2 or Entra ID Governance licences.
+  - Use Azure RBAC for Key Vault access instead of older access policies, and turn on purge protection.
+  - Assign Azure Policy initiatives, such as the Microsoft cloud security benchmark, at the top management group.
+
+  !warn Owner and User Access Administrator can grant access to others, so treat them like the root of that scope.
+
+diagrams:
+  - type: flow
+    title: The Azure hierarchy
+    nodes: [["Entra tenant", "raised", "identities"], ["Management groups", "def", "policy and access"], ["Subscriptions", "def", "billing boundary"], ["Resource groups", "box", "life cycle"], ["Resources", "box"]]
+    edges: ["", "", "", ""]
+    caption: Policy and role assignments flow down the hierarchy.
+
+life:
+  - ["Secrets removed from config", "Teams moving apps to managed identities delete connection strings with passwords from app settings, so a leaked config file no longer exposes the database."]
+  - ["Standing admin rights", "Breach reviews often find that a phished admin had permanent Global Administrator rights. PIM with approval and short activation windows shrinks that exposure."]
+  - ["Guardrails at the top", "Companies assign policies such as allowed regions and no public storage at the root management group, so new subscriptions are safe from the first day."]
+
+tradeoffs:
+  - ["Many subscriptions", "Clear boundaries for access, cost and limits.", "More to manage, needs management groups and automation."]
+  - ["User assigned identity", "Shared and survives resource deletion.", "Must be managed and cleaned up separately."]
+  - ["Deny policies", "Stop mistakes before they happen.", "Can block teams if rolled out without audit first."]
+
+mistakes:
+  - Assigning Owner at subscription scope to individuals.
+  - Storing app passwords in settings instead of using managed identities.
+  - Permanent Global Administrators without PIM.
+  - Rolling out Deny policies without testing in Audit mode first.
+  - Key Vault without purge protection.
+
+security: |
+  Identity is the main control plane in Azure. Protect Entra ID first, with MFA for everyone, Conditional Access, PIM for privileged roles, and break glass accounts that are monitored. Use managed identities and least privilege RBAC at small scopes. Send Entra sign in and audit logs and the Azure Activity Log to a central workspace, and enforce baselines with Azure Policy at management groups.
+
+quiz:
+  - type: sort
+    q: Match AWS to Azure.
+    rows:
+      - ["AWS account", "Subscription"]
+      - ["IAM role for an EC2 instance", "Managed identity"]
+      - ["Service control policy", "Azure Policy"]
+    opts: ["Subscription", "Managed identity", "Azure Policy"]
+    why: Close, though not identical, matches.
+  - type: fill
+    q: An Azure role assignment combines a principal, a role definition and a ____.
+    a: ["scope"]
+    why: Scopes are inherited downward.
+  - q: What does PIM do?
+    opts: ["Makes admin roles just in time and time limited", "Encrypts disks", "Creates subscriptions"]
+    a: 0
+    why: Eligible, not permanent.
+  - q: Spot the problem. "The function app's settings hold the storage account key."
+    opts: ["Use a managed identity with an RBAC role instead of a stored key", "Nothing", "Rotate it yearly"]
+    a: 0
+    why: No secrets to leak.
+
+interview:
+  - q: Set up identity and governance for a company moving 40 apps to Azure.
+    tool: sketch
+    keys:
+      - ["Management groups and subscriptions per environment and workload", [management group, subscription]]
+      - ["RBAC assigned to groups at small scopes", [rbac, role, group, scope, least privilege]]
+      - ["Managed identities instead of secrets", [managed identit]]
+      - ["Conditional Access, MFA and PIM for admins", [conditional access, mfa, pim, just in time]]
+      - ["Key Vault and Azure Policy at the top", [key vault, policy, deny, audit]]
+    a: |
+      Build a management group tree for platform, landing zones split by prod and non prod, and a sandbox, with a subscription per workload and environment. Assign Azure RBAC roles to Entra groups at the smallest scope that works, usually resource groups. Every app uses a managed identity to reach Key Vault, Storage and databases, so no secrets live in config. All users need MFA through Conditional Access, and Owner and Global Administrator are eligible only through PIM with approval. Key Vault holds remaining secrets with purge protection, and Azure Policy at the root enforces allowed regions, no public storage and diagnostic logging, first in Audit then Deny.
+    fb: Mentioning the split between Entra roles and Azure RBAC roles shows real Azure experience.
+
+desk:
+  title: Too many owners
+  lede: An audit finds 85 people with Owner on the production subscription, and app passwords in settings everywhere.
+  situation: |
+    Access was granted person by person over five years. No policies are assigned. Two Global Administrators have no MFA.
+  rounds:
+    - title: Round 1. Prioritise
+      items:
+        - type: sort
+          q: Which fix fits each finding?
+          rows:
+            - ["Global Administrators without MFA", "Conditional Access with MFA and PIM"]
+            - ["85 Owners on prod", "Group based least privilege roles at small scopes"]
+            - ["Passwords in app settings", "Managed identities and Key Vault"]
+          opts: ["Conditional Access with MFA and PIM", "Group based least privilege roles at small scopes", "Managed identities and Key Vault"]
+          why: Fix the biggest exposure first.
+        - q: Which should be fixed first?
+          opts: ["Admins without MFA", "Resource group names", "Tag spelling"]
+          a: 0
+          why: Tenant wide takeover risk.
+    - title: Round 2. Fix
+      items:
+        - type: open
+          q: Write a four step plan.
+          a: "Turn on MFA through Conditional Access for all users and move admin roles to PIM. Replace individual Owner assignments with group based Contributor or narrower roles on resource groups. Move apps to managed identities and remaining secrets to Key Vault. Assign Azure Policy baselines at the management group in Audit, then Deny."
+        - q: Why start Azure Policy in Audit mode?
+          opts: ["To see what would break before blocking it", "Audit is stronger", "Deny is not supported"]
+          a: 0
+          why: Safe rollout.
+  card: |
+    - Tenant, management groups, subscriptions, resource groups.
+    - Role assignment is who, role and scope. Inherited down.
+    - Entra roles for the directory, Azure RBAC for resources.
+    - Managed identities, not secrets.
+    - Conditional Access, PIM, Key Vault, Azure Policy.
+
+refs:
+  - "Microsoft Learn. [What is Azure role based access control?](https://learn.microsoft.com/en-us/azure/role-based-access-control/overview)."
+  - "Microsoft Learn. [What are managed identities for Azure resources?](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview)."
+  - "Microsoft Learn. [What is Privileged Identity Management?](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure)."
+  - "Microsoft Learn. [Azure Policy definition structure, effects](https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effect-basics)."

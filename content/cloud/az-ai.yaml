@@ -1,0 +1,241 @@
+short: Azure AI and data platform
+title: Azure AI and data, Microsoft Foundry, Azure OpenAI, AI Search, Data Factory, Fabric and Databricks
+time: about 50 minutes
+tags: [Microsoft Foundry, Azure OpenAI, AI Search, Content Safety, Data Factory, Fabric]
+lede: Many companies choose Azure for AI because of its OpenAI partnership and enterprise controls. Learn how Microsoft Foundry hosts models and agents, how Azure AI Search powers retrieval, how Content Safety and Prompt Shields filter risky input and output, and how Data Factory, Fabric and Databricks feed clean data to it all.
+
+idea: |
+  - **Microsoft Foundry**, called Azure AI Foundry until late 2025, is Azure's platform for building AI apps and agents. It gives access to many models, including OpenAI models through **Azure OpenAI**, plus tools for prompts, evaluations, agents and monitoring.
+  - **Azure AI Search** indexes your content for **vector**, keyword and **hybrid** search, with an optional **semantic ranker**. It is the usual retrieval layer for RAG on Azure.
+  - **Azure AI Content Safety** classifies harmful text and images, and **Prompt Shields** detect prompt injection attacks in user input and documents.
+  - **Data Factory** builds pipelines that copy and transform data. **Microsoft Fabric** is a software as a service analytics platform built on **OneLake**, one data lake for the whole company. **Azure Databricks** is a managed Spark and lakehouse platform.
+
+  The same architecture rules from Concepts level 8 apply. Keep data private, check permissions at retrieval, treat model output as untrusted, and evaluate before and after launch.
+
+  !eli5 Foundry is the workshop where you build the robot. AI Search is the robot's library card catalog. Content Safety is the guard at the library door checking for tricks. Data Factory, Fabric and Databricks are the trucks and warehouses that bring books to the library.
+
+walk:
+  goals:
+  - Place Foundry, Azure OpenAI, AI Search and Content Safety in a RAG design.
+  - Secure an Azure AI app with private networking, managed identities and filters.
+  - Choose between Data Factory, Fabric and Databricks for data preparation.
+  steps:
+  - t: Models in Foundry
+    b: |
+      A Foundry project deploys models, such as a GPT model and an embedding model, as **deployments** with names, quotas and content filters. Apps call the deployment endpoint. Choose a deployment type by data location needs, such as a regional or data zone deployment.
+    try:
+    - What do apps call in Foundry, a model name or a deployment?
+    - A deployment, which has its own name, quota and filters.
+  - t: Retrieval with AI Search
+    b: |
+      Index document chunks with their embeddings and fields such as department. Use **hybrid search**, keyword plus vector, with the semantic ranker for best results. Add a **security filter** on fields like group IDs so users only retrieve documents they may see.
+    try:
+    - How do you stop a user retrieving documents they cannot access?
+    - Store allowed groups on each chunk and filter by the user's groups at query time.
+  - t: Filters and shields
+    b: |
+      Content filters run on prompts and completions for categories such as hate, violence, sexual content and self harm. **Prompt Shields** look for jailbreak attempts in user prompts and hidden instructions in documents, which is indirect prompt injection.
+    try:
+    - What do Prompt Shields detect?
+    - Jailbreak attempts and prompt injection hidden in documents.
+  - t: Private and keyless
+    b: |
+      Put Foundry, AI Search and Storage behind private endpoints with public access disabled. Use managed identities between services and Entra ID for users, not API keys. Send logs to Log Analytics.
+    try:
+    - How should the app authenticate to the model endpoint?
+    - With a managed identity through Entra ID, not an API key.
+  - t: Data pipelines
+    b: |
+      **Data Factory** copies and transforms data from hundreds of sources on a schedule. **Fabric** gives one SaaS platform for engineering, warehousing, real time analytics and Power BI on OneLake. **Databricks** suits teams that want Spark, notebooks and ML on a lakehouse.
+    try:
+    - Which service is a SaaS analytics platform built on OneLake?
+    - Microsoft Fabric.
+  - t: Evaluate and watch
+    b: |
+      Use Foundry evaluations to score groundedness, relevance and safety on a test set before release, then monitor quality, cost and latency in production. Rate limit by user and set budgets on deployments.
+    try:
+    - Name two qualities to evaluate in a RAG app.
+    - Groundedness and relevance, plus safety.
+  next: The level 9 practice page mixes Azure questions.
+
+scenes:
+  - title: A secure RAG question on Azure
+    stats: [Step, Service, Check, Result]
+    nodes:
+      user: {label: Employee, x: 0, y: 1, kind: box, tag: Entra sign in}
+      app: {label: Chat app, x: 2, y: 1, kind: def, tag: managed identity}
+      cs: {label: Content Safety, x: 2, y: 3, kind: raised, tag: Prompt Shields}
+      search: {label: AI Search, x: 4, y: 0, kind: raised, tag: hybrid and filters}
+      model: {label: Foundry model deployment, x: 4, y: 2, kind: def}
+      log: {label: Log Analytics, x: 6, y: 1, kind: box}
+    links: [[user, app], [app, cs], [app, search], [app, model], [app, log]]
+    steps:
+      - title: Ask
+        text: An HR employee asks about the parental leave policy. The app knows their Entra groups.
+        on: [user, app]
+        flow: [[user, app, ink]]
+        stats: [Ask, chat app, signed in user, question received]
+      - title: Shield
+        text: Prompt Shields check the question for jailbreak attempts. It is clean.
+        on: [app, cs]
+        flow: [[app, cs, ink], [cs, app, def]]
+        mark: {cs: ok}
+        stats: [Screen, Content Safety, prompt attack check, clean]
+      - title: Retrieve
+        text: Hybrid search with the semantic ranker returns the top five chunks, filtered to documents the user's groups may see.
+        on: [app, search]
+        flow: [[app, search, ink], [search, app, def]]
+        stats: [Retrieve, AI Search, group filter, 5 allowed chunks]
+      - title: Generate
+        text: The model deployment answers using only the chunks, with citations. Content filters check the output.
+        on: [app, model]
+        flow: [[app, model, ink], [model, app, def]]
+        stats: [Answer, Foundry deployment, output filters, grounded answer]
+      - title: Log
+        text: The app logs the question ID, chunks used, tokens and filter results, without storing personal data beyond policy.
+        on: [app, log]
+        flow: [[app, log, ink]]
+        mark: {app: ok}
+        stats: [Record, Log Analytics, audit and cost, logged]
+
+terms:
+  - [Microsoft Foundry, "Azure's platform for building AI apps and agents, formerly Azure AI Foundry."]
+  - [Azure OpenAI, "OpenAI models offered through Azure with enterprise controls."]
+  - [Model deployment, "A named, configured instance of a model with quota and filters."]
+  - [Azure AI Search, "Search service for vector, keyword and hybrid retrieval."]
+  - [Semantic ranker, "An AI Search feature that reorders results by meaning."]
+  - [Content Safety, "Azure service that classifies harmful content."]
+  - [Prompt Shields, "Detection of jailbreaks and indirect prompt injection."]
+  - [Data Factory, "Azure's data pipeline and integration service."]
+  - [Microsoft Fabric, "SaaS analytics platform built on OneLake."]
+  - [Azure Databricks, "Managed Spark and lakehouse platform on Azure."]
+
+how: |
+  ### AWS to Azure, AI and data
+
+  | AWS | Azure |
+  | --- | --- |
+  | Amazon Bedrock | Microsoft Foundry models, including Azure OpenAI |
+  | Bedrock Agents | Foundry Agent Service |
+  | Amazon OpenSearch or Kendra | Azure AI Search |
+  | Bedrock Guardrails | Content Safety and Prompt Shields |
+  | SageMaker | Azure Machine Learning and Foundry |
+  | Glue | Data Factory |
+  | Redshift and Lake Formation | Fabric, or Synapse |
+  | EMR or Databricks | Azure Databricks |
+
+  ### A secure Azure RAG baseline
+
+  1. Entra sign in, and managed identities between services.
+  2. Private endpoints for Foundry, AI Search and Storage, public access disabled.
+  3. Security filters in AI Search based on the user's groups.
+  4. Prompt Shields on input and documents, content filters on output.
+  5. Evaluations before release, monitoring and budgets after.
+
+  !warn Product names in this area change often. Azure AI Studio became Azure AI Foundry, then Microsoft Foundry. Learn the jobs each service does, and check current names in the docs.
+
+diagrams:
+  - type: flow
+    title: Data to answers on Azure
+    nodes: [["Sources", "box"], ["Data Factory or Fabric", "def", "clean and chunk"], ["AI Search", "raised", "vectors and filters"], ["Foundry model", "def", "grounded answer"], ["App with shields", "box", "filters and logs"]]
+    edges: ["ingest", "index", "retrieve", ""]
+    caption: Clean data feeds the index, the index grounds the model, and filters guard both ends.
+
+life:
+  - ["Enterprise copilots", "Many large companies build internal assistants on Azure because identity, data and compliance controls already live in Microsoft 365 and Entra ID."]
+  - ["Leaky search", "Early internal RAG pilots sometimes answered from documents the user should not see. Security filters on group IDs in AI Search fixed it."]
+  - ["Injection in a document", "Indirect prompt injection hidden in uploaded files led teams to scan documents with Prompt Shields before they reach the model."]
+
+tradeoffs:
+  - ["Managed RAG on Azure", "Integrated identity, networking and safety tools.", "Azure specific, and costs for search units and tokens add up."]
+  - ["Fabric", "One SaaS platform for analytics.", "Less low level control than Databricks or custom stacks."]
+  - ["Strict content filters", "Fewer harmful outputs.", "Some false positives that block good requests."]
+
+mistakes:
+  - Using API keys stored in app settings instead of managed identities.
+  - Retrieval with no per user security filter.
+  - Public endpoints on AI Search and Storage.
+  - No evaluation set before launch.
+  - Trusting product names from old tutorials.
+
+security: |
+  Treat prompts, documents and model output as untrusted. Use Prompt Shields and content filters, enforce document permissions in retrieval, and never let model output run actions without checks. Keep the whole stack private with endpoints, use managed identities, log usage with care for personal data, and review data residency for each deployment type. The Prompt to Patch site covers LLM attacks and defences in depth.
+
+quiz:
+  - type: sort
+    q: Match AWS to Azure.
+    rows:
+      - ["Amazon Bedrock", "Microsoft Foundry models"]
+      - ["Bedrock Guardrails", "Content Safety and Prompt Shields"]
+      - ["AWS Glue", "Data Factory"]
+    opts: ["Microsoft Foundry models", "Content Safety and Prompt Shields", "Data Factory"]
+    why: Close matches.
+  - type: fill
+    q: The Azure feature that detects jailbreaks and injected instructions in documents is Prompt ____.
+    a: ["Shields"]
+    why: Part of Content Safety.
+  - q: How do you keep users from retrieving documents they cannot see?
+    opts: ["Security filters on group fields in AI Search", "A longer system prompt", "Bigger chunks"]
+    a: 0
+    why: Enforce permissions at retrieval.
+  - q: Spot the problem. "The chat app calls the model with an API key stored in its settings."
+    opts: ["Use a managed identity with Entra ID instead of a key", "Nothing", "Rotate it once a year"]
+    a: 0
+    why: Keyless is safer.
+
+interview:
+  - q: Design a secure internal knowledge assistant on Azure for 20,000 employees.
+    tool: sketch
+    keys:
+      - ["Data pipeline that cleans and chunks documents with permissions", [data factory, fabric, pipeline, chunk, ingest]]
+      - ["AI Search hybrid retrieval with security filters", [ai search, hybrid, vector, filter, group]]
+      - ["Foundry model deployment with grounded answers", [foundry, deployment, openai, ground, citation]]
+      - ["Prompt Shields and content filters", [prompt shield, content safety, filter, injection]]
+      - ["Private endpoints, managed identities, evaluations and monitoring", [private endpoint, managed identit, evaluat, monitor]]
+    a: |
+      Data Factory or Fabric pipelines pull documents from SharePoint and file shares, clean and chunk them, and keep each document's allowed groups. Chunks and embeddings go into Azure AI Search, and queries use hybrid search with the semantic ranker and a security filter on the user's Entra groups. A Foundry model deployment answers only from retrieved chunks, with citations. Prompt Shields screen user input and documents, and content filters check output. Everything sits behind private endpoints with managed identities, evaluations for groundedness run before each release, and usage, cost and quality are monitored in Log Analytics.
+    fb: Enforcing document permissions at retrieval is the part interviewers check first.
+
+desk:
+  title: The assistant that knew too much
+  lede: A pilot assistant answered a question about salaries using an HR document the employee should never have seen.
+  situation: |
+    All documents were indexed into one AI Search index with no permission fields. The app uses an API key. Search has a public endpoint.
+  rounds:
+    - title: Round 1. Diagnose
+      items:
+        - type: sort
+          q: What does each fact cause?
+          rows:
+            - ["No permission fields in the index", "Anyone can retrieve any document"]
+            - ["API key in the app", "A leaked key gives full model access"]
+            - ["Public search endpoint", "The index is reachable from the internet"]
+          opts: ["Anyone can retrieve any document", "A leaked key gives full model access", "The index is reachable from the internet"]
+          why: Authorisation, credentials and network.
+        - q: Can a stronger system prompt fix the salary leak?
+          opts: ["No, permissions must be enforced at retrieval", "Yes, always", "Only with GPT models"]
+          a: 0
+          why: Models cannot enforce access control.
+    - title: Round 2. Fix
+      items:
+        - type: open
+          q: Write the fix in three lines.
+          a: "Re index with allowed group IDs on every chunk and filter by the user's Entra groups at query time. Replace the API key with a managed identity. Put AI Search, Foundry and Storage behind private endpoints with public access disabled."
+        - q: What should you add before relaunch?
+          opts: ["An evaluation set that includes permission tests", "More documents", "A new logo"]
+          a: 0
+          why: Prove the fix.
+  card: |
+    - Foundry, model deployments, Azure OpenAI.
+    - AI Search, hybrid, semantic ranker, security filters.
+    - Content Safety and Prompt Shields.
+    - Private endpoints, managed identities.
+    - Data Factory, Fabric, Databricks.
+    - Evaluate and monitor.
+
+refs:
+  - "Microsoft Learn. [What is Microsoft Foundry?](https://learn.microsoft.com/en-us/azure/ai-foundry/what-is-azure-ai-foundry)."
+  - "Microsoft Learn. [Retrieval augmented generation in Azure AI Search](https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview)."
+  - "Microsoft Learn. [Security filters for trimming results in Azure AI Search](https://learn.microsoft.com/en-us/azure/search/search-security-trimming-for-azure-search)."
+  - "Microsoft Learn. [Prompt Shields](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection)."
+  - "Microsoft Learn. [What is Microsoft Fabric?](https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview)."

@@ -1,0 +1,59 @@
+kind: practice
+title: Cloud level 9 practice, Azure in depth
+time: about 30 minutes
+lede: Mixed questions on Azure identity, networking, compute, data, operations and AI, with AWS mappings.
+
+rounds:
+  - title: Round 1. Map and pick
+    items:
+      - type: sort
+        q: Match AWS to Azure.
+        rows:
+          - ["AWS account", "Subscription"]
+          - ["Transit Gateway", "Hub and spoke or Virtual WAN"]
+          - ["DynamoDB", "Cosmos DB"]
+          - ["CloudFormation", "Bicep"]
+        opts: ["Subscription", "Hub and spoke or Virtual WAN", "Cosmos DB", "Bicep"]
+        why: Learn AWS well, then learn the names.
+      - type: sort
+        q: Which Azure service fits?
+        rows:
+          - ["Containers that scale to zero without running Kubernetes", "Container Apps"]
+          - ["Order commands with sessions and dead letters", "Service Bus"]
+          - ["Cloud SIEM with KQL rules and playbooks", "Sentinel"]
+        opts: ["Container Apps", "Service Bus", "Sentinel"]
+        why: Match the job to the service.
+  - title: Round 2. Spot it
+    items:
+      - q: Find the issue. "We added a private endpoint to Azure SQL, so the database is now private."
+        opts: ["Public network access must also be disabled", "Private endpoints always disable public access", "Nothing"]
+        a: 0
+        why: Both paths stay open until you close one.
+      - q: Identify the GRC issue. "Twelve people hold permanent Global Administrator."
+        opts: ["Too many standing privileged admins, use PIM with approval and few eligible admins", "Global Administrator is harmless", "Nothing"]
+        a: 0
+        why: Just in time access shrinks exposure.
+      - q: Find the issue. "Year old compliance logs we may need in minutes are kept in Archive tier."
+        opts: ["Archive needs hours of rehydration, use Cool or Cold", "Archive is fastest", "Nothing"]
+        a: 0
+        why: Match tier to read speed needs.
+      - q: Find the security gap. "Our RAG index has no permission fields, but the system prompt says not to share secrets."
+        opts: ["Permissions must be enforced with security filters at retrieval", "The prompt is enough", "Nothing"]
+        a: 0
+        why: Models cannot enforce access control.
+  - title: Round 3. Benefits and workarounds
+    items:
+      - q: What is a benefit of managed identities?
+        opts: ["Apps reach Azure services with no stored secrets", "They are faster", "They replace RBAC"]
+        a: 0
+        why: Nothing to leak or rotate.
+      - type: open
+        q: An app in a new VNet cannot reach an external API because subnets are now private by default. Give a quick workaround and a proper fix.
+        a: "Workaround, attach a NAT Gateway to the app subnet so it has explicit outbound access. Proper fix, route outbound traffic through Azure Firewall in the hub with an FQDN allow list for that API, and log it."
+card: |
+  - Tenant, management groups, subscriptions, resource groups. RBAC, managed identities, PIM.
+  - VNets, NSGs, private endpoints with DNS, hub and spoke, explicit outbound.
+  - VMs, scale sets, App Service, Functions, Container Apps, AKS.
+  - Blob tiers and redundancy, Azure SQL, Cosmos DB, Service Bus, Event Grid, Event Hubs.
+  - Monitor, KQL, Defender for Cloud, Sentinel, Backup, Site Recovery, Bicep.
+  - Foundry, AI Search filters, Prompt Shields.
