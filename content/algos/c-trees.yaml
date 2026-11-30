@@ -1,0 +1,392 @@
+- id: trees
+  name: Binary trees
+  full: Traversals, depth first and level order
+  cat: trees
+  demo: trees
+  title: Binary trees and the four traversals
+  lede: A binary tree is a set of nodes where each node has at most two children. Most tree problems are a traversal plus a little work at each node. Learn pre order, in order, post order and level order, and when to use each.
+  facts: {Traversal: "O(n)", Recursion space: "O(height)", Level order uses: a queue}
+  overview: |
+    ### Words
+
+    The top node is the **root**. Nodes with no children are **leaves**. The **height** is the number of levels on the longest path from root to a leaf. A tree with n nodes has height between about log2 n, when balanced, and n, when it is a line.
+
+    ### Four traversals
+
+    | Order | Visit | Good for |
+    | --- | --- | --- |
+    | Pre order | node, left, right | Copying a tree, printing structure |
+    | In order | left, node, right | Sorted output from a binary search tree |
+    | Post order | left, right, node | Deleting, computing sizes and heights |
+    | Level order | level by level with a queue | Shortest depth, printing by level |
+
+    ```python
+    def inorder(t, out):
+        if t:
+            inorder(t.left, out)
+            out.append(t.val)
+            inorder(t.right, out)
+
+    from collections import deque
+    def level_order(root):
+        q, out = deque([root] if root else []), []
+        while q:
+            t = q.popleft()
+            out.append(t.val)
+            q.extend(c for c in (t.left, t.right) if c)
+        return out
+    ```
+
+    ### The recursive pattern
+
+    Many problems follow "solve left, solve right, combine", such as height = 1 plus the larger child height, or checking whether two trees are mirrors.
+
+    ### In real systems
+
+    - HTML and JSON documents are trees, walked by browsers and parsers.
+    - Compilers build abstract syntax trees and walk them in post order to generate code.
+    - File systems are trees of folders.
+  quiz:
+    - type: sort
+      q: Which traversal fits each job?
+      rows:
+        - ["Print a BST in sorted order", "In order"]
+        - ["Free every node safely", "Post order"]
+        - ["Find the shallowest leaf", "Level order"]
+      opts: ["In order", "Post order", "Level order"]
+      why: Order of visits matches the job.
+    - type: fill
+      q: Level order traversal uses a ____.
+      a: ["queue"]
+      why: Breadth first.
+    - q: What extra space does recursive traversal use?
+      opts: ["O(height) for the call stack", "O(1)", "O(n²)"]
+      a: 0
+      why: One frame per level on the current path.
+  refs:
+    - "Sedgewick and Wayne. Algorithms, 4th edition, chapter 3.2."
+
+- id: bst
+  name: Binary search trees
+  full: Ordered search, insert and delete
+  cat: trees
+  demo: bst
+  title: Binary search trees, ordered data with fast search
+  lede: In a binary search tree, every key on the left of a node is smaller and every key on the right is larger. Search, insert and delete walk one path, so they are fast when the tree is balanced and slow when it is not.
+  facts: {Search balanced: "O(log n)", Search worst: "O(n)", In order gives: sorted keys}
+  overview: |
+    ### The rule
+
+    For every node, keys in the left subtree are smaller and keys in the right subtree are larger. So in order traversal lists keys in sorted order.
+
+    ### Operations
+
+    - **Search**. Compare with the node, go left or right, repeat.
+    - **Insert**. Search until you fall off the tree, then add the key there.
+    - **Delete**. A leaf is removed. A node with one child is replaced by it. A node with two children is replaced by its **in order successor**, the smallest key in its right subtree.
+
+    ```python
+    def insert(t, k):
+        if not t:
+            return Node(k)
+        if k < t.key:
+            t.left = insert(t.left, k)
+        else:
+            t.right = insert(t.right, k)
+        return t
+    ```
+
+    ### Balance matters
+
+    Inserting keys in sorted order makes a line. Every operation becomes O(n). Self balancing trees, such as AVL and red-black trees, keep height O(log n).
+
+    ### What BSTs give over hash maps
+
+    | Need | Hash map | BST |
+    | --- | --- | --- |
+    | Exact lookup | O(1) average | O(log n) |
+    | Sorted iteration | No | Yes |
+    | Range query, keys between a and b | No | Yes |
+    | Floor, ceiling, next key | No | Yes |
+
+    ### Typical interview prompts
+
+    Validate a BST, find the k-th smallest, lowest common ancestor in a BST, convert a sorted array to a balanced BST.
+  quiz:
+    - q: Which traversal of a BST returns keys in sorted order?
+      opts: ["In order", "Pre order", "Level order"]
+      a: 0
+      why: Left, node, right follows the ordering rule.
+    - type: fill
+      q: Inserting already sorted keys into a plain BST makes its height grow to ____.
+      a: ["n", "O(n)"]
+      why: Every node becomes a right child.
+    - q: You need all keys between 100 and 200. Which structure helps?
+      opts: ["A balanced BST", "A hash map", "A stack"]
+      a: 0
+      why: Range queries need order.
+  refs:
+    - "Cormen and others. Introduction to Algorithms, chapter 12, binary search trees."
+
+- id: balanced
+  name: Balanced trees
+  full: AVL, red-black and B-trees
+  cat: trees
+  demo: balanced
+  title: Self balancing trees, AVL, red-black and B-trees
+  lede: Balanced trees keep their height near log n no matter what order keys arrive in. Learn AVL rotations, how red-black trees relax the rules, and why databases and file systems use wide B-trees instead.
+  facts: {Height: "O(log n)", Search insert delete: "O(log n)", Databases use: "B+ trees"}
+  overview: |
+    ### AVL trees
+
+    Every node's **balance factor**, left height minus right height, must be minus 1, 0 or 1. After an insert, walk up and fix the first node that breaks the rule with a **rotation**.
+
+    | Shape | Fix |
+    | --- | --- |
+    | Left left | Right rotation |
+    | Right right | Left rotation |
+    | Left right | Left rotation on the child, then right rotation |
+    | Right left | Right rotation on the child, then left rotation |
+
+    A rotation moves the middle key up while keeping in order sequence the same. AVL height is at most about 1.44 log2 n.
+
+    ### Red-black trees
+
+    Each node is red or black, with rules such as no red node has a red child, and every path to a leaf has the same number of black nodes. Height is at most 2 log2 (n plus 1). Balance is looser than AVL, so inserts and deletes need fewer rotations. Java TreeMap and most C++ std::map implementations use red-black trees.
+
+    ### B-trees and B+ trees
+
+    A B-tree node holds many keys, often hundreds, and has many children. One node fits one disk or memory page, so a tree over a billion keys is only 3 or 4 levels deep. That means 3 or 4 page reads per lookup.
+
+    A **B+ tree** keeps all values in the leaves and links the leaves, so range scans just walk along. This is the standard index in PostgreSQL, MySQL InnoDB and SQLite, and in many file systems.
+
+    ### Compare
+
+    | Tree | Strength | Typical home |
+    | --- | --- | --- |
+    | AVL | Tighter balance, faster lookups | In memory, read heavy |
+    | Red-black | Cheaper updates | Language libraries, Linux kernel |
+    | B+ tree | Few page reads, fast range scans | Databases, file systems |
+    | LSM tree | Very fast writes | Cassandra, RocksDB |
+  quiz:
+    - type: fill
+      q: An AVL node's balance factor must be minus 1, 0 or ____.
+      a: ["1", "one"]
+      why: Otherwise rotate.
+    - q: Why do databases use B+ trees instead of binary trees for indexes?
+      opts: ["Wide nodes match disk pages, so lookups need few reads", "Binary trees cannot store numbers", "B+ trees are unordered"]
+      a: 0
+      why: Height of 3 or 4 even for billions of rows.
+    - q: Inserting 10, 20, 30 into an AVL tree needs which fix?
+      opts: ["A left rotation at 10", "A right rotation at 30", "No rotation"]
+      a: 0
+      why: Right right shape.
+  refs:
+    - "Adelson-Velsky and Landis. An algorithm for the organization of information, 1962."
+    - "Douglas Comer. The ubiquitous B-tree, ACM Computing Surveys, 1979."
+    - "PostgreSQL Documentation. [B-tree indexes](https://www.postgresql.org/docs/current/btree.html)."
+
+- id: heap
+  name: Heaps
+  full: Priority queues
+  cat: trees
+  demo: heap
+  title: Heaps and priority queues
+  lede: A binary heap always keeps the smallest item, or the largest, at the top, and stores the tree inside a plain array. Learn push and pop in O(log n), building a heap in O(n), and the problems heaps make easy.
+  facts: {Peek: "O(1)", Push and pop: "O(log n)", Heapify: "O(n)"}
+  overview: |
+    ### The rule
+
+    In a **min heap**, every parent is smaller than or equal to its children. The tree is complete, filled level by level, so it fits in an array with no pointers.
+
+    | Position | Index |
+    | --- | --- |
+    | Parent of i | (i minus 1) divided by 2, rounded down |
+    | Left child of i | 2i plus 1 |
+    | Right child of i | 2i plus 2 |
+
+    ### Operations
+
+    - **Push**. Add at the end, then **sift up**, swapping with the parent while it is bigger.
+    - **Pop**. Take the root, move the last item to the root, then **sift down**, swapping with the smaller child.
+    - **Heapify** an array bottom up in O(n), not O(n log n).
+
+    ```python
+    import heapq
+    h = []
+    for x in [5, 9, 3, 7, 1, 8]:
+        heapq.heappush(h, x)
+    smallest = heapq.heappop(h)          # 1
+    top3 = heapq.nsmallest(3, [5, 9, 3, 7, 1, 8])
+    ```
+
+    Python's heapq is a min heap. For a max heap, push negative values.
+
+    ### Problems heaps solve
+
+    | Problem | How |
+    | --- | --- |
+    | k largest items in a stream | Min heap of size k |
+    | Merge k sorted lists | Heap of the current head of each list |
+    | Running median | A max heap and a min heap |
+    | Dijkstra and Prim | Pop the closest node next |
+    | Heap sort | Heapify, then pop n times, O(n log n) |
+
+    ### In real systems
+
+    Timers and schedulers keep the next event at the top of a heap. Job queues with priorities, and top k queries in search engines, use heaps.
+  quiz:
+    - type: fill
+      q: In an array heap, the left child of index i is at 2i plus ____.
+      a: ["1", "one"]
+      why: Right child is 2i plus 2.
+    - q: How do you keep the 10 largest items from a stream of a billion numbers?
+      opts: ["A min heap of size 10", "Sort everything", "A max heap of all items"]
+      a: 0
+      why: O(n log k) time and O(k) memory.
+    - q: What does building a heap bottom up from an array cost?
+      opts: ["O(n)", "O(n log n)", "O(n²)"]
+      a: 0
+      why: Most nodes are near the bottom and sift only a little.
+  refs:
+    - "Python Documentation. [heapq](https://docs.python.org/3/library/heapq.html)."
+    - "Cormen and others. Introduction to Algorithms, chapter 6, heapsort."
+
+- id: trie
+  name: Tries
+  full: Prefix trees
+  cat: trees
+  demo: trie
+  title: Tries, prefix trees for words
+  lede: A trie stores strings letter by letter, so words that share a prefix share nodes. Lookups depend on the word length, not on how many words are stored. Learn insert, search and prefix queries, and where tries appear in real systems.
+  facts: {Insert and search: "O(length)", Prefix query: "O(prefix length plus matches)", Memory: can be large}
+  overview: |
+    ### The idea
+
+    Each node has children keyed by a character and a flag that marks the end of a word. To insert, walk the letters, creating nodes as needed, and set the flag on the last node.
+
+    ```python
+    class Trie:
+        def __init__(self):
+            self.root = {}
+        def insert(self, w):
+            t = self.root
+            for ch in w:
+                t = t.setdefault(ch, {})
+            t["$"] = True
+        def starts_with(self, p):
+            t = self.root
+            for ch in p:
+                if ch not in t:
+                    return False
+                t = t[ch]
+            return True
+    ```
+
+    ### Costs
+
+    | Operation | Cost |
+    | --- | --- |
+    | Insert a word of length L | O(L) |
+    | Exact search | O(L) |
+    | All words with a prefix | O(prefix length plus output size) |
+
+    ### Variants
+
+    - **Compressed tries**, radix trees, merge single child chains to save memory.
+    - **Ternary search trees** use less memory per node.
+    - **Aho-Corasick** adds failure links to match many patterns at once.
+
+    ### In real systems
+
+    - Search box autocomplete and spell checkers.
+    - IP routing tables use radix tries for longest prefix match.
+    - The Linux kernel and Redis use radix trees. Ethereum stores state in a Merkle Patricia trie.
+
+    ### Typical interview prompts
+
+    Implement a trie, word search II on a grid, replace words with their shortest root, design autocomplete.
+  quiz:
+    - q: What does a trie lookup's time depend on?
+      opts: ["The length of the word", "The number of words stored", "The alphabet order"]
+      a: 0
+      why: Walk one node per letter.
+    - type: fill
+      q: Routers find the longest matching ____ for an IP address using radix tries.
+      a: ["prefix"]
+      why: Longest prefix match.
+    - q: Which words does the prefix ca match among car, cat, cart and dog?
+      opts: ["car, cat and cart", "Only car", "All four"]
+      a: 0
+      why: Every word under the c then a node.
+  refs:
+    - "Edward Fredkin. Trie memory, Communications of the ACM, 1960."
+    - "Aho and Corasick. Efficient string matching, Communications of the ACM, 1975."
+
+- id: segment
+  name: Segment and Fenwick trees
+  full: Range queries with updates
+  cat: trees
+  demo: segment
+  title: Segment trees and Fenwick trees, range queries with updates
+  lede: Prefix sums answer range sums instantly but cannot handle changes cheaply. Segment trees and Fenwick trees answer range queries and apply point updates in O(log n). Learn how they split ranges and when to use each.
+  facts: {Build: "O(n)", Query and update: "O(log n)", Fenwick memory: "n plus 1 numbers"}
+  overview: |
+    ### Segment tree
+
+    Each node stores a summary of a range, such as its sum, minimum or maximum. The root covers the whole array. Each node splits its range into two halves for its children. Leaves are single items.
+
+    - **Query** a range by combining the few nodes whose ranges fit inside it, at most about 2 per level.
+    - **Update** one item by changing its leaf and fixing the sums on the path to the root.
+
+    With **lazy propagation**, segment trees also update whole ranges in O(log n).
+
+    ### Fenwick tree, binary indexed tree
+
+    A compact array where index i stores the sum of a range whose length is the lowest set bit of i. It supports prefix sums and point updates in O(log n), with very little code.
+
+    ```python
+    class Fenwick:
+        def __init__(self, n):
+            self.t = [0] * (n + 1)
+        def add(self, i, d):         # 1 based index
+            while i < len(self.t):
+                self.t[i] += d
+                i += i & -i
+        def prefix(self, i):
+            s = 0
+            while i:
+                s += self.t[i]
+                i -= i & -i
+            return s
+    ```
+
+    Range sum l to r is prefix(r) minus prefix(l minus 1).
+
+    ### Choosing
+
+    | Need | Pick |
+    | --- | --- |
+    | Range sums, no changes | Prefix sums |
+    | Sums with point updates | Fenwick tree |
+    | Min, max or custom merges, range updates | Segment tree |
+
+    ### In real systems
+
+    Time series databases and monitoring tools keep tree shaped rollups, such as minute, hour and day summaries, for fast range queries. Games use them for leaderboards with rank queries.
+  quiz:
+    - q: What does each segment tree node store?
+      opts: ["A summary of one range, such as its sum", "One item only", "A pointer to the root"]
+      a: 0
+      why: Leaves are single items, parents merge children.
+    - type: fill
+      q: In a Fenwick tree, i plus (i AND minus i) moves to the next node to ____.
+      a: ["update"]
+      why: Querying subtracts the lowest bit instead.
+    - q: Values change often and you need range minimums. Which fits?
+      opts: ["Segment tree", "Prefix sums", "Fenwick tree for sums only"]
+      a: 0
+      why: Fenwick trees suit sums. Segment trees take any associative merge.
+  refs:
+    - "Peter Fenwick. A new data structure for cumulative frequency tables, 1994."
+    - "[CP-Algorithms, segment tree](https://cp-algorithms.com/data_structures/segment_tree.html)."

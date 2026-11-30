@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem("site.theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithms and data structures, animated</title>
+<meta name="description" content="Data structures and algorithms with animations generated from real runs, key facts, code and practice.">
+<link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=20261130c">
+</head>
+<body data-root="" data-track="algorithms">
+<a class="skip" href="#main">Skip to content</a>
+<header id="top"></header>
+<div class="px ax" id="ax">
+  <aside class="px-list" id="ax-list" aria-label="Algorithms">
+    <div class="px-list-head"><h2>All topics <span class="mono" id="ax-count">35</span></h2><button class="px-close btn btn-quiet btn-sm" type="button" aria-label="Close the list">Close</button></div>
+    <label class="px-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="ax-q" placeholder="Search topics" aria-label="Search topics" autocomplete="off"></label>
+    <div class="px-tabs" role="group" aria-label="Filter"><button type="button" data-cat="" aria-pressed="true">All</button><button type="button" data-cat="basics" aria-pressed="false">Basics</button><button type="button" data-cat="linear" aria-pressed="false">Linear</button><button type="button" data-cat="trees" aria-pressed="false">Trees</button><button type="button" data-cat="graphs" aria-pressed="false">Graphs</button><button type="button" data-cat="techniques" aria-pressed="false">Techniques</button></div>
+    <div class="px-rows" id="ax-rows"></div>
+  </aside>
+  <main id="main" class="px-main">
+    <div class="px-bar"><button class="btn btn-quiet btn-sm px-open" type="button" id="ax-open">All topics</button><nav class="crumbs" id="ax-crumbs"></nav></div>
+    <header class="px-head"><div class="eyebrow mono" id="ax-eyebrow"></div><h1 id="ax-title"></h1><p class="lede" id="ax-lede"></p><div class="px-facts" id="ax-facts"></div></header>
+    <div class="px-work"><div class="px-col-a">
+    <section class="px-stage-card">
+      <div class="px-stage-top"><span class="mono">Real run, step by step</span><span class="mono px-stepno" id="ax-stepno"></span></div>
+      <div class="px-stats" id="ax-stats"></div>
+      <div class="px-stage ax-stage" id="ax-stage"></div>
+      <div class="px-legend small" id="ax-legend"></div>
+      <div class="px-controls">
+        <button class="px-play" type="button" id="ax-play" aria-label="Play">Play</button>
+        <button class="btn btn-quiet btn-sm" type="button" id="ax-prev" aria-label="Previous step">Back</button>
+        <button class="btn btn-quiet btn-sm" type="button" id="ax-next" aria-label="Next step">Next</button>
+        <div class="px-prog" id="ax-prog"></div>
+        <select id="ax-speed" aria-label="Playback speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option><option value="2">2x</option></select>
+        <button class="btn btn-quiet btn-sm" type="button" id="ax-restart" aria-label="Start over">Restart</button>
+      </div>
+    </section>
+    <section class="px-rail-card"><div class="px-rail-top"><span class="mono">In this run</span><span class="mono" id="ax-railno"></span></div><div class="px-rail" id="ax-rail"></div></section>
+    </div><div class="px-col-b">
+    <section class="px-detail">
+      <div class="seg px-tabs2" role="group" aria-label="Details"><button type="button" data-tab="step" aria-pressed="true">Current step</button><button type="button" data-tab="over" aria-pressed="false">Key info</button><button type="button" data-tab="prac" aria-pressed="false">Practice</button></div>
+      <div id="ax-tab-step"></div><div id="ax-tab-over" hidden></div><div id="ax-tab-prac" hidden></div>
+    </section>
+    </div></div>
+    <div class="px-intro prose"><h3>How to use this page</h3>
+<p>Pick a topic on the left. Press Play, or step with Next and the arrow keys. Every animation is a real run of the algorithm in Python at build time, so each step shows exactly what the code does. <b>Key info</b> has the idea, costs, code, where it is used in real systems and typical interview prompts. <b>Practice</b> checks what you learned.</p>
+<p>Work through the groups in order if you are new. Basics, then linear structures, then trees, graphs and techniques. The Concepts track explains where these ideas appear in system design, such as B+ tree indexes, consistent hashing and rate limiter windows.</p></div>
+  </main>
+</div><footer id="foot"></footer>
+<script src="assets/js/site.js?v=20261130c"></script>
+<script src="assets/js/sketch.js?v=20261130c"></script>
+<script src="assets/js/endpoints.js?v=20261130c"></script>
+<script src="assets/js/sequence.js?v=20261130c"></script>
+<script src="assets/js/learn.js?v=20261130c"></script>
+<script src="assets/js/scene.js?v=20261130c"></script>
+<script src="assets/js/algo-data.js?v=20261130c"></script>
+<script src="assets/js/algorithms.js?v=20261130c"></script>
+</body>
+</html>

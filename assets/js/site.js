@@ -10,6 +10,7 @@
     ["infra/index.html", "Infra"],
     ["cloud-track.html", "Cloud"],
     ["protocols.html", "Protocols"],
+    ["algorithms.html", "Algorithms"],
     ["design/index.html", "Design it"],
     ["interview.html", "Interview"],
     ["library.html", "Library"]
@@ -17,7 +18,7 @@
   const REPO = "https://github.com/NucleiAv/sys-arch";
   const R = (document.body && document.body.dataset.root) || "";
   const TRACK = (document.body && document.body.dataset.track) || "";
-  const here = TRACK === "protocols" ? "protocols.html" : TRACK === "cloud" ? "cloud-track.html" : TRACK ? TRACK + "/index.html" : (location.pathname.split("/").pop() || "index.html").toLowerCase();
+  const here = TRACK === "protocols" ? "protocols.html" : TRACK === "algorithms" ? "algorithms.html" : TRACK === "cloud" ? "cloud-track.html" : TRACK ? TRACK + "/index.html" : (location.pathname.split("/").pop() || "index.html").toLowerCase();
 
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));

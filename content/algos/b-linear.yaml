@@ -1,0 +1,639 @@
+- id: arrays
+  name: Arrays
+  full: Static and dynamic arrays
+  cat: linear
+  demo: arrays
+  title: Arrays and dynamic arrays, the most used data structure
+  lede: An array stores items side by side in memory, so reading any position is instant. A dynamic array, such as a Python list or Java ArrayList, grows by copying into a bigger block. Learn why append is still fast on average.
+  facts: {Index: "O(1)", Append: "amortized O(1)", Insert middle: "O(n)"}
+  overview: |
+    ### The idea
+
+    Items sit in one continuous block. The address of item i is start plus i times item size, so **indexing is O(1)**. Continuous memory is also cache friendly, which makes scans very fast in practice.
+
+    A **dynamic array** keeps spare capacity. When it is full, it allocates a bigger block, often double the size, and copies everything. Because doubling makes total copies less than 2n, **append is amortized O(1)**.
+
+    ### Costs
+
+    | Operation | Cost |
+    | --- | --- |
+    | Read or write a[i] | O(1) |
+    | Append at the end | amortized O(1) |
+    | Insert or delete in the middle | O(n), items shift |
+    | Search unsorted | O(n) |
+    | Search sorted | O(log n) with binary search |
+
+    ### Python
+
+    ```python
+    a = [7, 3, 9]
+    a.append(4)        # amortized O(1)
+    a.insert(1, 5)     # O(n), shifts items
+    a.pop()            # O(1) from the end
+    a.pop(0)           # O(n), use collections.deque instead
+    ```
+
+    ### In real systems
+
+    - Column stores and analytics engines keep columns as arrays for fast scans.
+    - Ring buffers, fixed size arrays used in a circle, power log buffers and network queues.
+    - Growing by a factor, often 1.5 or 2, is used by most language runtimes.
+
+    ### Typical interview prompts
+
+    - Rotate an array, remove duplicates in place, merge two sorted arrays, move zeros to the end.
+  quiz:
+    - type: sort
+      q: Which cost fits each array operation?
+      rows:
+        - ["Read a[500]", "O(1)"]
+        - ["Insert at index 0", "O(n)"]
+        - ["Append when there is spare capacity", "O(1)"]
+      opts: ["O(1)", "O(n)"]
+      why: Indexing is direct, inserting at the front shifts everything.
+    - type: fill
+      q: Append on a doubling dynamic array is ____ O(1).
+      a: ["amortized"]
+      why: Rare copies are spread over many cheap appends.
+    - q: Why is list.pop(0) slow in Python?
+      opts: ["Every other item shifts left by one", "It sorts the list", "It copies to a new list twice"]
+      a: 0
+      why: Use collections.deque for a queue.
+  refs:
+    - "Python Documentation. [Time complexity of list operations](https://wiki.python.org/moin/TimeComplexity)."
+    - "Cormen and others. Introduction to Algorithms, section 17.4, dynamic tables."
+
+- id: prefix
+  name: Prefix sums and Kadane
+  full: Range sums and best subarray
+  cat: linear
+  demo: prefix
+  title: Prefix sums and Kadane's algorithm
+  lede: Precompute running totals once, then answer any range sum with one subtraction. Then find the subarray with the largest sum in a single pass with Kadane's algorithm.
+  facts: {Build prefix: "O(n)", Range query: "O(1)", Kadane: "O(n) time, O(1) space"}
+  overview: |
+    ### Prefix sums
+
+    pre[0] = 0 and pre[i plus 1] = pre[i] plus a[i]. The sum of a[l] to a[r] is **pre[r plus 1] minus pre[l]**.
+
+    ```python
+    pre = [0]
+    for x in a:
+        pre.append(pre[-1] + x)
+    def range_sum(l, r):
+        return pre[r + 1] - pre[l]
+    ```
+
+    The same idea works in 2D for rectangle sums, and with a hash map of prefix sums it counts subarrays that sum to k in O(n).
+
+    ### Kadane's algorithm
+
+    Walk left to right keeping the best sum of a subarray that **ends here**. At each item, either extend the current run or start fresh at this item, whichever is larger.
+
+    ```python
+    def max_subarray(a):
+        cur = best = a[0]
+        for x in a[1:]:
+            cur = max(x, cur + x)
+            best = max(best, cur)
+        return best
+    ```
+
+    It is a tiny dynamic programming solution, O(n) time and O(1) space.
+
+    ### When to use
+
+    | Need | Tool |
+    | --- | --- |
+    | Many range sum queries, no updates | Prefix sums |
+    | Range sums with updates | Fenwick or segment tree |
+    | Largest sum contiguous subarray | Kadane |
+    | Count subarrays with sum k | Prefix sums plus a hash map |
+
+    ### In real systems
+
+    Dashboards precompute cumulative counts so any time range is one subtraction. Image processing uses 2D prefix sums, called integral images, for fast box filters.
+  quiz:
+    - type: fill
+      q: With prefix array pre, the sum of a[2] to a[5] is pre[6] minus pre[____].
+      a: ["2"]
+      why: pre[r plus 1] minus pre[l].
+    - q: In Kadane's algorithm, what is the choice at each item?
+      opts: ["Extend the current run or start a new run here", "Sort the items", "Skip negative items"]
+      a: 0
+      why: cur = max(x, cur plus x).
+    - q: You must answer a million range sum queries, and values change often. What fits better than prefix sums?
+      opts: ["A Fenwick or segment tree", "A linked list", "Sorting first"]
+      a: 0
+      why: Prefix sums need O(n) to rebuild after each change.
+  refs:
+    - "Jon Bentley. Programming Pearls, column 8, algorithm design techniques."
+
+- id: strings
+  name: Strings
+  full: Counting, two pointers and building strings
+  cat: linear
+  demo: strings
+  title: String basics, counting characters, two pointers and building strings
+  lede: Strings are arrays of characters with a few traps. Learn the counting pattern for anagrams, two pointers for palindromes, and why building strings in a loop can be slow.
+  facts: {Count chars: "O(n)", Palindrome check: "O(n)", Concatenate in loop: "can be O(n²)"}
+  overview: |
+    ### Counting pattern
+
+    Many string problems become counting problems. Count each character with a hash map or a fixed array of 26 for lowercase letters. Two strings are **anagrams** if their counts match.
+
+    ```python
+    from collections import Counter
+    def is_anagram(s, t):
+        return Counter(s) == Counter(t)
+    ```
+
+    ### Two pointers
+
+    Put one pointer at each end and move inward, such as for checking a palindrome or reversing in place.
+
+    ### Building strings
+
+    In Python and Java, strings are **immutable**. Adding to a string in a loop can copy it each time, O(n²) in the worst case. Collect parts in a list and join once.
+
+    ```python
+    parts = []
+    for word in words:
+        parts.append(word.upper())
+    result = " ".join(parts)
+    ```
+
+    ### Unicode
+
+    A character on screen may be several code points, such as an emoji with a skin tone, and a code point may be several bytes in UTF-8. Length and reverse depend on which one you mean.
+
+    ### Costs
+
+    | Task | Cost |
+    | --- | --- |
+    | Count characters | O(n) |
+    | Compare two strings | O(n) |
+    | Substring copy | O(k) for length k |
+    | Naive search for pattern | O(n times m) |
+
+    ### Typical interview prompts
+
+    Valid anagram, group anagrams, valid palindrome, longest common prefix, reverse words in a string.
+  quiz:
+    - q: Two strings have the same letter counts. What are they?
+      opts: ["Anagrams", "Palindromes", "Prefixes"]
+      a: 0
+      why: Same letters, any order.
+    - type: fill
+      q: In Python, collect pieces in a list and call ____ once, instead of adding strings in a loop.
+      a: ["join", "str.join", "\"\".join"]
+      why: Strings are immutable, so repeated adds copy.
+    - q: Why can reversing a string by code points break some emoji?
+      opts: ["One visible character can be several code points", "Emoji are not text", "Reversing is O(n²)"]
+      a: 0
+      why: Graphemes can combine many code points.
+  refs:
+    - "Python Documentation. [collections.Counter](https://docs.python.org/3/library/collections.html#collections.Counter)."
+    - "Unicode Consortium. [Unicode text segmentation](https://www.unicode.org/reports/tr29/)."
+
+- id: matching
+  name: String matching
+  full: KMP, Rabin-Karp and Z
+  cat: linear
+  demo: matching
+  title: String matching with KMP, Rabin-Karp and the Z algorithm
+  lede: Finding a pattern in text the simple way can be slow on repetitive input. Learn how KMP reuses what it has already matched so it never moves back in the text, how Rabin-Karp compares rolling hashes, and where the Z algorithm fits.
+  facts: {Naive: "O(n times m)", KMP: "O(n plus m)", Rabin-Karp: "O(n plus m) expected"}
+  overview: |
+    ### Why naive search is slow
+
+    The naive method tries every start position and compares up to m characters, O(n times m). For text AAAA...AB and pattern AAAB it redoes almost all its work at each shift.
+
+    ### KMP, Knuth Morris Pratt
+
+    First build the **failure table**, often called lps. lps[i] is the length of the longest proper prefix of pattern[0..i] that is also a suffix of it. On a mismatch after matching j characters, jump j back to lps[j minus 1] and keep the text pointer where it is.
+
+    ```python
+    def kmp_search(text, pat):
+        lps, k = [0] * len(pat), 0
+        for i in range(1, len(pat)):
+            while k and pat[i] != pat[k]:
+                k = lps[k - 1]
+            if pat[i] == pat[k]:
+                k += 1
+            lps[i] = k
+        res, j = [], 0
+        for i, ch in enumerate(text):
+            while j and ch != pat[j]:
+                j = lps[j - 1]
+            if ch == pat[j]:
+                j += 1
+            if j == len(pat):
+                res.append(i - j + 1)
+                j = lps[j - 1]
+        return res
+    ```
+
+    ### Rabin-Karp
+
+    Compute a hash of the pattern and a **rolling hash** of each window of the text. Updating the window hash is O(1). Only compare characters when hashes match. It shines when searching for many patterns at once. Bad hash choices cause many false matches.
+
+    ### Z algorithm
+
+    Z[i] is the length of the longest substring starting at i that matches a prefix of the string. Run it on pattern, a separator, then text, and any Z value equal to m is a match. O(n plus m).
+
+    ### Compare
+
+    | Method | Time | Notes |
+    | --- | --- | --- |
+    | Naive | O(n times m) | Fine for short patterns |
+    | KMP | O(n plus m) | Never moves back in the text, good for streams |
+    | Rabin-Karp | O(n plus m) expected | Many patterns, plagiarism checks |
+    | Z | O(n plus m) | Simple to code once learned |
+
+    ### In real systems
+
+    grep tools mix several methods, such as Boyer-Moore style skipping. Intrusion detection systems use Aho-Corasick, a multi pattern extension of KMP ideas, to match thousands of signatures at once. Rabin-Karp style rolling hashes power rsync and content defined chunking in backup tools.
+  quiz:
+    - type: fill
+      q: In KMP, after a mismatch with j characters matched, j becomes lps[j ____ 1].
+      a: ["-", "minus"]
+      why: Fall back to the longest border, keep the text pointer.
+    - q: What is the lps table for the pattern ABABC?
+      opts: ["0 0 1 2 0", "0 1 2 3 4", "0 0 0 0 0"]
+      a: 0
+      why: AB repeats, so positions 2 and 3 have borders of 1 and 2.
+    - q: Which method fits searching many patterns using hashes?
+      opts: ["Rabin-Karp", "KMP with one pattern", "Bubble sort"]
+      a: 0
+      why: Compare each window hash against a set of pattern hashes.
+  refs:
+    - "Knuth, Morris and Pratt. Fast pattern matching in strings, SIAM Journal on Computing, 1977."
+    - "Karp and Rabin. Efficient randomized pattern matching algorithms, IBM Journal, 1987."
+
+- id: linked
+  name: Linked lists
+  full: Nodes and pointers
+  cat: linear
+  demo: linked
+  title: Linked lists, nodes joined by pointers
+  lede: A linked list stores each item in its own node with a pointer to the next one. Inserting next to a known node is instant, but reaching the i-th item means walking. Learn singly and doubly linked lists and the classic pointer moves.
+  facts: {Access by index: "O(n)", Insert after a node: "O(1)", Extra memory: one or two pointers per node}
+  overview: |
+    ### The idea
+
+    Each node holds a value and a pointer to the next node. The list keeps a pointer to the **head**. A **doubly linked list** also points to the previous node, so you can remove a node in O(1) when you have it.
+
+    ### Costs
+
+    | Operation | Singly | Doubly |
+    | --- | --- | --- |
+    | Read item i | O(n) | O(n) |
+    | Insert or delete at head | O(1) | O(1) |
+    | Delete a given node | O(n), need its previous | O(1) |
+    | Search | O(n) | O(n) |
+
+    ### Reverse in place
+
+    ```python
+    def reverse(head):
+        prev, cur = None, head
+        while cur:
+            nxt = cur.next
+            cur.next = prev
+            prev, cur = cur, nxt
+        return prev
+    ```
+
+    ### Tricks
+
+    - A **dummy head** node removes special cases at the front.
+    - Two pointers, one moving faster, find the middle or a cycle.
+
+    ### Arrays or lists
+
+    Arrays win for scans and indexing because memory is continuous and cache friendly. Linked lists win when you splice nodes in and out at known places.
+
+    ### In real systems
+
+    - An **LRU cache** is a hash map plus a doubly linked list, so it can move a key to the front and evict from the back in O(1).
+    - Operating system kernels keep run queues and free lists as linked lists.
+    - Blockchains link blocks by hash, a linked list with tamper evidence.
+  quiz:
+    - q: Which pair of structures gives an O(1) LRU cache?
+      opts: ["Hash map plus doubly linked list", "Array plus binary search", "Two stacks"]
+      a: 0
+      why: The map finds the node, the list reorders it in O(1).
+    - type: fill
+      q: Reversing a linked list in place needs prev, cur and ____ pointers.
+      a: ["next", "nxt"]
+      why: Save next before changing cur.next.
+    - q: Why is reading the 1,000th item slow in a linked list?
+      opts: ["You must walk node by node from the head", "Lists are sorted", "Pointers are encrypted"]
+      a: 0
+      why: No address arithmetic as in arrays.
+  refs:
+    - "Cormen and others. Introduction to Algorithms, section 10.2, linked lists."
+
+- id: fastslow
+  name: Fast and slow pointers
+  full: Floyd's cycle detection
+  cat: linear
+  demo: fastslow
+  title: Fast and slow pointers, cycles and middles
+  lede: Move two pointers at different speeds through a list. If there is a loop, the fast one laps the slow one. Learn Floyd's cycle detection, how to find where the cycle starts, and other uses of the pattern.
+  facts: {Time: "O(n)", Space: "O(1)", Also finds: "middle node, cycle start"}
+  overview: |
+    ### The idea
+
+    **Slow** moves one step, **fast** moves two. With no cycle, fast reaches the end. With a cycle, fast gains one step per move inside the loop, so they must meet.
+
+    ### Finding the start of the cycle
+
+    After they meet, put one pointer back at the head. Move both one step at a time. They meet again exactly at the first node of the cycle. The maths works because the distance from head to cycle start equals the distance from the meeting point to the start, going around the loop.
+
+    ```python
+    def cycle_start(head):
+        slow = fast = head
+        while fast and fast.next:
+            slow, fast = slow.next, fast.next.next
+            if slow is fast:
+                slow = head
+                while slow is not fast:
+                    slow, fast = slow.next, fast.next
+                return slow
+        return None
+    ```
+
+    ### Other uses
+
+    - **Middle of a list**. When fast reaches the end, slow is in the middle.
+    - **Find the duplicate number** in an array of n plus 1 numbers from 1 to n, by treating values as next pointers.
+    - **Happy number** checks, where repeated digit squares either reach 1 or loop.
+
+    ### Compare with a hash set
+
+    A hash set of visited nodes also finds cycles, but uses O(n) memory. Floyd uses O(1).
+
+    ### In real systems
+
+    The same idea detects cycles in sequences produced by functions, such as in Pollard's rho factoring and when testing random number generators for period length.
+  quiz:
+    - q: How fast does each pointer move in Floyd's algorithm?
+      opts: ["One step and two steps", "Both one step", "Two steps and three steps"]
+      a: 0
+      why: The gap grows by one each move.
+    - type: fill
+      q: To find the cycle start, move one pointer back to the ____ and step both by one.
+      a: ["head", "start"]
+      why: They meet at the cycle start.
+    - q: What extra space does Floyd's algorithm use?
+      opts: ["O(1)", "O(n)", "O(log n)"]
+      a: 0
+      why: Only two pointers.
+  refs:
+    - "Knuth. The Art of Computer Programming, volume 2, exercise 3.1.6, credits Floyd."
+
+- id: stacks
+  name: Stacks
+  full: LIFO and monotonic stacks
+  cat: linear
+  demo: stacks
+  title: Stacks and the monotonic stack pattern
+  lede: A stack adds and removes at the same end, last in, first out. It powers undo, call stacks and bracket matching. A monotonic stack keeps items in order and solves next greater element problems in one pass.
+  facts: {Push and pop: "O(1)", Order: last in first out, Monotonic pass: "O(n)"}
+  overview: |
+    ### The idea
+
+    **Push** adds on top, **pop** removes from the top, **peek** looks at the top. All are O(1). A Python list works as a stack with append and pop.
+
+    ### Classic uses
+
+    - **Matching brackets**. Push each opening bracket. On a closing one, the top must match.
+    - **Undo**. Push each action, pop to undo.
+    - **Evaluate expressions** in postfix order.
+    - **Depth first search** without recursion.
+
+    ### Monotonic stack
+
+    Keep the stack in decreasing order of value. When a new item is bigger than the top, the top has found its **next greater element**. Pop it and record the answer. Each index is pushed and popped once, so the pass is O(n).
+
+    ```python
+    def next_greater(a):
+        ans, st = [-1] * len(a), []
+        for i, x in enumerate(a):
+            while st and a[st[-1]] < x:
+                ans[st.pop()] = x
+            st.append(i)
+        return ans
+    ```
+
+    The same pattern solves daily temperatures, stock span, and the largest rectangle in a histogram.
+
+    ### In real systems
+
+    - Every running program has a call stack.
+    - Browsers keep back and forward stacks.
+    - Parsers and compilers use stacks to read nested code.
+  quiz:
+    - type: fill
+      q: A stack is last in, ____ out.
+      a: ["first"]
+      why: LIFO.
+    - q: For [2, 7, 3, 5], what is the next greater element of 3?
+      opts: ["5", "7", "None"]
+      a: 0
+      why: 5 is the first larger value to its right.
+    - q: Why is the monotonic stack pass O(n) and not O(n²)?
+      opts: ["Each index is pushed once and popped at most once", "It sorts first", "It stops early"]
+      a: 0
+      why: Total work is bounded by 2n operations.
+  refs:
+    - "Sedgewick and Wayne. Algorithms, 4th edition, section 1.3, bags, queues and stacks."
+
+- id: queues
+  name: Queues and deques
+  full: FIFO, deques and sliding windows
+  cat: linear
+  demo: queues
+  title: Queues, deques and the sliding window maximum
+  lede: A queue adds at the back and removes from the front, first in, first out. A deque allows both ends. Learn where queues appear, and how a deque finds the maximum of every sliding window in linear time.
+  facts: {Enqueue and dequeue: "O(1)", Deque both ends: "O(1)", Window max: "O(n)"}
+  overview: |
+    ### The idea
+
+    A **queue** is first in, first out. Use `collections.deque` in Python, not a list, because popping from the front of a list is O(n).
+
+    A **deque**, double ended queue, supports O(1) push and pop at both ends.
+
+    ### Sliding window maximum
+
+    Keep a deque of indexes whose values are decreasing from front to back.
+
+    1. Drop the front index if it left the window.
+    2. Drop back indexes whose values are not bigger than the new item, they can never be the maximum again.
+    3. Push the new index. The front is the window maximum.
+
+    ```python
+    from collections import deque
+    def window_max(a, k):
+        dq, out = deque(), []
+        for i, x in enumerate(a):
+            if dq and dq[0] <= i - k:
+                dq.popleft()
+            while dq and a[dq[-1]] <= x:
+                dq.pop()
+            dq.append(i)
+            if i >= k - 1:
+                out.append(a[dq[0]])
+        return out
+    ```
+
+    ### Other queues
+
+    - A **circular buffer** is a queue in a fixed array.
+    - A **priority queue** pops the smallest or largest item, usually built on a heap.
+
+    ### In real systems
+
+    - Message queues, such as SQS and RabbitMQ, decouple producers and consumers.
+    - Breadth first search uses a queue.
+    - Rate limiters use sliding windows of timestamps.
+    - Operating systems schedule work with run queues.
+  quiz:
+    - q: Which Python type should you use for a queue?
+      opts: ["collections.deque", "list with pop(0)", "tuple"]
+      a: 0
+      why: deque pops from the left in O(1).
+    - type: fill
+      q: A queue is first in, ____ out.
+      a: ["first"]
+      why: FIFO.
+    - q: In the window maximum deque, why drop smaller items from the back?
+      opts: ["A newer, larger item will outlive them in every future window", "To save memory only", "To sort the input"]
+      a: 0
+      why: They can never be the maximum again.
+  refs:
+    - "Python Documentation. [collections.deque](https://docs.python.org/3/library/collections.html#collections.deque)."
+
+- id: hashing
+  name: Hash tables
+  full: Hash functions, collisions and resizing
+  cat: linear
+  demo: hashing
+  title: Hash tables, how O(1) lookup really works
+  lede: A hash table turns a key into a bucket number with a hash function, so it can find the key without searching. Learn collisions, chaining and open addressing, the load factor, and why resizing keeps lookups fast.
+  facts: {Lookup average: "O(1)", Lookup worst: "O(n)", Resize: "O(n), amortized away"}
+  overview: |
+    ### The idea
+
+    A **hash function** maps a key to a number. Take it modulo the number of buckets to pick a bucket. A good hash spreads keys evenly.
+
+    Two keys can land in the same bucket, a **collision**. Two main fixes.
+
+    - **Chaining**. Each bucket holds a short list. Java's HashMap does this, and turns long chains into small trees.
+    - **Open addressing**. On a collision, probe other buckets, such as the next one. Python's dict uses open addressing.
+
+    ### Load factor and resizing
+
+    The **load factor** is items divided by buckets. When it grows too high, chains or probe sequences get long. The table grows, often doubling, and **rehashes** every key. Like a dynamic array, this is amortized O(1) per insert.
+
+    ### Costs
+
+    | Operation | Average | Worst |
+    | --- | --- | --- |
+    | Insert | O(1) | O(n) |
+    | Lookup | O(1) | O(n) |
+    | Delete | O(1) | O(n) |
+
+    The worst case happens when many keys collide, by bad luck or by attack.
+
+    ### Hash flooding
+
+    If an attacker can predict the hash, they can send keys that all collide and slow a server to O(n) per request. Languages now use randomly seeded hashes, such as SipHash, for strings.
+
+    ### In real systems
+
+    - Caches, symbol tables, sets and database hash joins.
+    - **Consistent hashing** spreads keys over servers so adding a server moves few keys.
+    - Bloom filters use several hashes to test set membership in tiny memory.
+  quiz:
+    - type: fill
+      q: Items divided by buckets is the ____ factor.
+      a: ["load"]
+      why: High load means long chains, so the table resizes.
+    - q: What causes hash table lookups to become O(n)?
+      opts: ["Many keys landing in the same bucket", "Too few keys", "Keys that are numbers"]
+      a: 0
+      why: Every lookup scans one long chain.
+    - q: Why do modern languages seed string hashes randomly?
+      opts: ["To stop hash flooding attacks", "To sort keys", "To save memory"]
+      a: 0
+      why: Attackers cannot predict collisions.
+  refs:
+    - "Crosby and Wallach. Denial of service via algorithmic complexity attacks, USENIX Security 2003."
+    - "Python Developer's Guide. [Dictionaries implementation notes](https://github.com/python/cpython/blob/main/Objects/dictnotes.txt)."
+
+- id: hashmap
+  name: Hash maps and sets
+  full: Patterns with maps and sets
+  cat: linear
+  demo: hashmap
+  title: Hash maps and sets, the most useful interview tool
+  lede: Most O(n²) pair searches become O(n) with a hash map. Learn the patterns, seen before, count, group by key and complement lookup, with two sum as the classic example.
+  facts: {Typical gain: "O(n²) to O(n)", Extra space: "O(n)", Keys must be: hashable and stable}
+  overview: |
+    ### Patterns
+
+    | Pattern | Example |
+    | --- | --- |
+    | Seen before | Does the array contain a duplicate? |
+    | Complement lookup | Two sum, store each value, look up target minus x |
+    | Count | Top k frequent words, anagram check |
+    | Group by key | Group anagrams by sorted letters |
+    | Index of last seen | Longest substring without repeats |
+    | Prefix sum to count | Number of subarrays with sum k |
+
+    ### Two sum
+
+    ```python
+    def two_sum(a, target):
+        seen = {}
+        for i, x in enumerate(a):
+            if target - x in seen:
+                return seen[target - x], i
+            seen[x] = i
+    ```
+
+    One pass. Checking every pair would be O(n²).
+
+    ### Sets
+
+    A set is a hash map with keys only. Use it for membership tests and to remove duplicates. In Python, `x in my_set` is O(1) on average, but `x in my_list` is O(n).
+
+    ### Keys
+
+    Keys must be hashable and must not change while in the map. Use tuples, not lists, as keys in Python.
+
+    ### Ordered alternatives
+
+    Hash maps do not keep keys sorted. If you need sorted keys or range queries, use a balanced tree map, such as Java's TreeMap, or keep a sorted list.
+
+    ### In real systems
+
+    Caches, deduplication of events by ID, joins in data pipelines and counting in analytics all lean on hash maps.
+  quiz:
+    - q: In two sum, what do you look up for each x?
+      opts: ["target minus x", "x squared", "the index of x"]
+      a: 0
+      why: The complement that would complete the pair.
+    - type: fill
+      q: In Python, use a ____ instead of a list for fast membership tests.
+      a: ["set", "dict", "hash set"]
+      why: O(1) average versus O(n).
+    - q: You need keys in sorted order and range queries. What fits better than a hash map?
+      opts: ["A balanced tree map", "A stack", "A queue"]
+      a: 0
+      why: Hash maps have no order.
+  refs:
+    - "Python Documentation. [Mapping types, dict](https://docs.python.org/3/library/stdtypes.html#mapping-types-dict)."

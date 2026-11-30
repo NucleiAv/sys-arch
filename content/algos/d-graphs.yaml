@@ -1,0 +1,324 @@
+- id: bfsdfs
+  name: BFS and DFS
+  full: Graph traversal
+  cat: graphs
+  demo: bfsdfs
+  title: Graphs, breadth first and depth first search
+  lede: A graph is a set of nodes joined by edges, such as cities and roads or users and follows. Almost every graph algorithm builds on two ways to explore, breadth first with a queue and depth first with a stack or recursion.
+  facts: {Time: "O(V plus E)", BFS uses: a queue, DFS uses: a stack or recursion}
+  overview: |
+    ### Storing a graph
+
+    | Form | Space | Good for |
+    | --- | --- | --- |
+    | Adjacency list | O(V plus E) | Most graphs, which are sparse |
+    | Adjacency matrix | O(V²) | Dense graphs, quick edge checks |
+    | Edge list | O(E) | Kruskal, sorting edges |
+
+    ### Breadth first search
+
+    Visit nodes in rings of distance from the start using a queue. In an unweighted graph, BFS finds the **shortest path** in number of edges.
+
+    ```python
+    from collections import deque
+    def bfs(adj, s):
+        dist, q = {s: 0}, deque([s])
+        while q:
+            u = q.popleft()
+            for v in adj[u]:
+                if v not in dist:
+                    dist[v] = dist[u] + 1
+                    q.append(v)
+        return dist
+    ```
+
+    ### Depth first search
+
+    Go as deep as possible, then back up. DFS finds connected components, detects cycles, gives topological order, and finds bridges and strongly connected components.
+
+    ```python
+    def dfs(adj, u, seen):
+        seen.add(u)
+        for v in adj[u]:
+            if v not in seen:
+                dfs(adj, v, seen)
+    ```
+
+    ### Grids are graphs
+
+    Each cell is a node with up to four neighbours. Counting islands, flood fill and shortest path in a maze are BFS or DFS on a grid.
+
+    ### In real systems
+
+    - Social networks find friends of friends with BFS.
+    - Web crawlers explore links breadth first.
+    - Garbage collectors mark reachable objects with a graph walk.
+    - Package managers walk dependency graphs.
+  quiz:
+    - q: Which search finds the fewest edges from A to F in an unweighted graph?
+      opts: ["BFS", "DFS", "Either, always"]
+      a: 0
+      why: BFS explores by distance.
+    - type: fill
+      q: BFS and DFS both run in O(V plus ____).
+      a: ["E", "edges"]
+      why: Each node and edge is handled once.
+    - q: Which storage suits a sparse graph with a million nodes?
+      opts: ["Adjacency list", "Adjacency matrix", "One big string"]
+      a: 0
+      why: A matrix would need 10¹² cells.
+  refs:
+    - "Cormen and others. Introduction to Algorithms, chapter 20 in the 4th edition, elementary graph algorithms."
+
+- id: topo
+  name: Topological sort
+  full: Ordering with dependencies
+  cat: graphs
+  demo: topo
+  title: Topological sort, ordering tasks with dependencies
+  lede: When tasks depend on other tasks, you need an order where every task comes after the ones it needs. Learn Kahn's algorithm with in-degrees, the depth first version, and how both detect cycles.
+  facts: {Time: "O(V plus E)", Needs: a DAG, Detects: cycles}
+  overview: |
+    ### The idea
+
+    A **directed acyclic graph**, DAG, has arrows and no cycles. A **topological order** lists nodes so every arrow points forward. There can be many valid orders.
+
+    ### Kahn's algorithm
+
+    1. Count incoming arrows, the **in-degree**, for every node.
+    2. Put all nodes with in-degree 0 in a queue.
+    3. Take a node, add it to the order, and lower the in-degree of its targets. Any that reach 0 join the queue.
+    4. If the order has fewer nodes than the graph, there is a **cycle**.
+
+    ```python
+    from collections import deque
+    def topo(nodes, edges):
+        indeg = {n: 0 for n in nodes}
+        adj = {n: [] for n in nodes}
+        for a, b in edges:
+            adj[a].append(b)
+            indeg[b] += 1
+        q = deque(n for n in nodes if indeg[n] == 0)
+        order = []
+        while q:
+            u = q.popleft()
+            order.append(u)
+            for v in adj[u]:
+                indeg[v] -= 1
+                if indeg[v] == 0:
+                    q.append(v)
+        return order if len(order) == len(nodes) else None
+    ```
+
+    ### DFS version
+
+    Run DFS and add each node when it **finishes**. Reverse that list. A back edge to a node still on the stack means a cycle.
+
+    ### In real systems
+
+    - Build tools, such as Make and Bazel, compile in dependency order.
+    - Package managers install dependencies first.
+    - Spreadsheets recalculate cells in dependency order.
+    - Workflow engines, such as Airflow, run DAGs of tasks.
+    - Course schedule problems in interviews are topological sorts.
+  quiz:
+    - type: fill
+      q: Kahn's algorithm starts with nodes whose in-degree is ____.
+      a: ["0", "zero"]
+      why: They depend on nothing.
+    - q: Kahn's algorithm finishes with fewer nodes than the graph has. What does that mean?
+      opts: ["There is a cycle", "The graph is a tree", "The order is reversed"]
+      a: 0
+      why: Nodes in a cycle never reach in-degree 0.
+    - q: Which tool relies on topological sort?
+      opts: ["A build system compiling modules", "A hash map", "A heap"]
+      a: 0
+      why: Build each target after its inputs.
+  refs:
+    - "Arthur Kahn. Topological sorting of large networks, Communications of the ACM, 1962."
+    - "Apache Airflow Documentation. [DAGs](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html)."
+
+- id: shortest
+  name: Shortest paths
+  full: Dijkstra, Bellman-Ford and more
+  cat: graphs
+  demo: shortest
+  title: Shortest paths with Dijkstra, Bellman-Ford, Floyd-Warshall and A*
+  lede: When edges have weights, such as distances or costs, BFS is not enough. Learn Dijkstra's algorithm with a priority queue, Bellman-Ford for negative weights, Floyd-Warshall for all pairs, and A* for maps.
+  facts: {Dijkstra: "O((V plus E) log V)", Bellman-Ford: "O(V times E)", Floyd-Warshall: "O(V³)"}
+  overview: |
+    ### Dijkstra
+
+    Keep the best known distance to each node. Repeatedly **settle** the unsettled node with the smallest distance, using a min heap, then **relax** its edges, improving neighbours if a shorter route goes through it. Works only with **non negative** weights.
+
+    ```python
+    import heapq
+    def dijkstra(adj, s):
+        dist, pq = {s: 0}, [(0, s)]
+        while pq:
+            d, u = heapq.heappop(pq)
+            if d > dist[u]:
+                continue
+            for v, w in adj[u]:
+                nd = d + w
+                if nd < dist.get(v, float("inf")):
+                    dist[v] = nd
+                    heapq.heappush(pq, (nd, v))
+        return dist
+    ```
+
+    ### The family
+
+    | Algorithm | Handles | Time | Use |
+    | --- | --- | --- | --- |
+    | BFS | Unweighted | O(V plus E) | Fewest hops |
+    | Dijkstra | Weights at least 0 | O((V plus E) log V) | Roads, networks |
+    | Bellman-Ford | Negative weights, finds negative cycles | O(V times E) | Currency arbitrage, distance vector routing |
+    | Floyd-Warshall | All pairs | O(V³) | Small dense graphs |
+    | A* | Weights at least 0 plus a good estimate | Often far faster than Dijkstra | Maps, games |
+
+    ### A*
+
+    A* is Dijkstra that adds an estimate of the remaining distance, such as straight line distance on a map. If the estimate never overestimates, A* still finds the shortest path, and explores far fewer nodes.
+
+    ### In real systems
+
+    - OSPF routing runs Dijkstra on the network map. RIP and BGP style routing relate to Bellman-Ford ideas.
+    - Map apps use A* and precomputed shortcuts, such as contraction hierarchies.
+    - Games use A* for character movement.
+  quiz:
+    - q: Why does Dijkstra fail with negative edge weights?
+      opts: ["A settled node could later get a cheaper path", "It needs a matrix", "Heaps cannot store negatives"]
+      a: 0
+      why: Use Bellman-Ford for negative weights.
+    - type: fill
+      q: Updating a neighbour's distance when a shorter route is found is called ____ the edge.
+      a: ["relaxing", "relax"]
+      why: Core step in Dijkstra and Bellman-Ford.
+    - q: Which algorithm does the OSPF routing protocol use?
+      opts: ["Dijkstra", "Floyd-Warshall", "Kruskal"]
+      a: 0
+      why: Link state routing computes shortest path trees.
+  refs:
+    - "Edsger Dijkstra. A note on two problems in connexion with graphs, 1959."
+    - "Hart, Nilsson and Raphael. A formal basis for the heuristic determination of minimum cost paths, 1968."
+
+- id: mst
+  name: Union find and MST
+  full: Disjoint sets and spanning trees
+  cat: graphs
+  demo: mst
+  title: Union find and minimum spanning trees
+  lede: Union find tracks groups that merge over time, and answers "are these two in the same group?" almost instantly. Use it to build a minimum spanning tree with Kruskal's algorithm, and learn Prim's algorithm as the alternative.
+  facts: {Union find: "almost O(1) per operation", Kruskal: "O(E log E)", Prim: "O(E log V)"}
+  overview: |
+    ### Union find, disjoint set union
+
+    Each group is a tree with a **root**. **Find** follows parents to the root. **Union** links one root under another. Two tricks make it nearly constant time.
+
+    - **Path compression**. Point nodes directly at the root while finding.
+    - **Union by rank or size**. Attach the smaller tree under the larger.
+
+    ```python
+    parent = list(range(n))
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra == rb:
+            return False
+        parent[rb] = ra
+        return True
+    ```
+
+    With both tricks, a sequence of operations runs in O(α(n)) each, where α is the inverse Ackermann function, below 5 for any practical n.
+
+    ### Minimum spanning tree
+
+    A **spanning tree** connects every node with V minus 1 edges and no cycles. The **minimum** one has the smallest total weight.
+
+    - **Kruskal**. Sort edges by weight. Add each edge unless union find says its ends are already connected.
+    - **Prim**. Grow one tree from a start node, always adding the cheapest edge leaving it, using a heap.
+
+    ### In real systems
+
+    - Designing cheapest cable, pipe or road networks.
+    - Clustering, by building an MST and cutting its heaviest edges.
+    - Union find detects cycles, groups connected accounts in fraud checks, and merges duplicates in data pipelines.
+    - Ethernet spanning tree protocol builds a loop free tree, though by root election, not by weight minimisation alone.
+  quiz:
+    - q: In Kruskal's algorithm, why is an edge skipped?
+      opts: ["Its two ends are already connected, so it would make a cycle", "It is too cheap", "It is the first edge"]
+      a: 0
+      why: Union find answers this in nearly O(1).
+    - type: fill
+      q: Pointing nodes straight at the root during find is called path ____.
+      a: ["compression"]
+      why: Makes later finds faster.
+    - q: How many edges does a spanning tree of 6 nodes have?
+      opts: ["5", "6", "15"]
+      a: 0
+      why: V minus 1.
+  refs:
+    - "Robert Tarjan. Efficiency of a good but not linear set union algorithm, Journal of the ACM, 1975."
+    - "Joseph Kruskal. On the shortest spanning subtree of a graph, 1956."
+
+- id: scc
+  name: Advanced graphs
+  full: Strongly connected components, bridges, Euler paths
+  cat: graphs
+  demo: scc
+  title: Strongly connected components, bridges and Euler paths
+  lede: Some questions need more than a simple walk. Which groups of nodes can all reach each other? Which single link would split a network? Can you cross every edge exactly once? Learn Kosaraju and Tarjan, bridges and articulation points, and Euler paths.
+  facts: {SCC: "O(V plus E)", Bridges: "O(V plus E)", Euler path: "O(E) with Hierholzer"}
+  overview: |
+    ### Strongly connected components
+
+    In a directed graph, an SCC is a largest group where every node can reach every other.
+
+    - **Kosaraju**. DFS once to get finish order. Reverse every edge. DFS again in reverse finish order. Each tree of the second pass is one SCC.
+    - **Tarjan**. One DFS with discovery times and **low-link** values. When a node's low-link equals its own time, pop its SCC off a stack.
+
+    Collapsing each SCC to one node always gives a DAG, called the **condensation**.
+
+    ### Bridges and articulation points
+
+    In an undirected graph, a **bridge** is an edge whose removal disconnects the graph, and an **articulation point** is such a node. One DFS with discovery times and low values finds them all. An edge u to v is a bridge if low[v] is greater than disc[u].
+
+    ### Euler paths and circuits
+
+    An **Euler circuit** uses every edge exactly once and returns to the start. It exists in a connected undirected graph if every node has even degree. An Euler path exists if exactly zero or two nodes have odd degree. **Hierholzer's algorithm** builds it in O(E).
+
+    ### Compare
+
+    | Question | Tool |
+    | --- | --- |
+    | Which nodes mutually reach each other? | SCC, Kosaraju or Tarjan |
+    | Which link or server is a single point of failure? | Bridges and articulation points |
+    | Visit every edge once | Euler path, Hierholzer |
+    | Visit every node once | Hamiltonian path, NP complete, no fast method known |
+
+    ### In real systems
+
+    - Finding single points of failure in networks and service dependency graphs.
+    - SCCs find circular dependencies between modules and compress call graphs in compilers.
+    - Euler paths appear in DNA sequence assembly with de Bruijn graphs.
+  quiz:
+    - q: In Kosaraju's algorithm, what happens before the second DFS?
+      opts: ["Reverse every edge", "Sort the edges", "Delete leaves"]
+      a: 0
+      why: Then each search stays inside one component.
+    - type: fill
+      q: An edge whose removal disconnects an undirected graph is a ____.
+      a: ["bridge"]
+      why: A single point of failure link.
+    - q: When does an Euler circuit exist in a connected undirected graph?
+      opts: ["Every node has even degree", "There are no cycles", "Every node has degree 1"]
+      a: 0
+      why: Each visit enters and leaves a node.
+  refs:
+    - "Robert Tarjan. Depth first search and linear graph algorithms, SIAM Journal on Computing, 1972."
+    - "Sharir. A strong connectivity algorithm and its applications in data flow analysis, 1981, the Kosaraju Sharir algorithm."

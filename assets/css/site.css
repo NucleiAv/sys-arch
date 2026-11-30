@@ -1257,3 +1257,48 @@ i.lg.k-req { background: var(--k-req); } i.lg.k-res { background: var(--k-res); 
   .doc .scene { max-width: 1400px; }
   .iv-page.narrow { max-width: 1400px; }
 }
+
+/* ---------- Algorithms explorer, reuses the protocol explorer layout ---------- */
+body[data-track="algorithms"] .foot { display: none; }
+.ax-stage { padding: 14px 10px; }
+.ax-svg { display: block; width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+.ax-in .ax-svg { animation: axIn .35s var(--ease); }
+@keyframes axIn { from { opacity: .45; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+.ax-svg .ax-cell rect, .ax-svg .ax-node rect { fill: var(--card); stroke: var(--line-2); stroke-width: 1.5; transition: fill .3s, stroke .3s; }
+.ax-svg .ax-bar rect { fill: var(--raised); stroke: var(--line-2); stroke-width: 1.2; }
+.ax-svg .ax-v { font: 600 14px var(--mono); fill: var(--ink); }
+.ax-svg .ax-rl, .ax-svg .ax-idx { font: 500 11px var(--mono); fill: var(--ink-3); }
+.ax-svg .ax-nl, .ax-svg .ax-rngt { font: 500 11px var(--mono); fill: var(--ink-2); }
+.ax-svg .ax-ptr { font: 700 11px var(--mono); fill: var(--pencil); }
+.ax-svg .ax-ptrln { stroke: var(--pencil); stroke-width: 1.5; fill: none; }
+.ax-svg .ax-edge { stroke: var(--ink-3); stroke-width: 1.6; fill: none; transition: stroke .3s; }
+.ax-svg .ax-mk { fill: var(--ink-3); }
+.ax-svg .ax-elab rect { fill: var(--card); stroke: var(--line-2); }
+.ax-svg .ax-elab text { font: 600 11px var(--mono); fill: var(--ink-2); }
+.ax-svg .ax-rng { fill: none; stroke: var(--def); stroke-width: 2; }
+.ax-svg .ax-gc.empty rect { fill: transparent; stroke: var(--line); }
+.ax-svg .ax-gc.fill rect { fill: var(--raised); stroke: var(--ink-3); }
+.ax-svg .ax-node.nul rect { fill: transparent; stroke-dasharray: 4 3; }
+.ax-svg .ax-node.nul text { fill: var(--ink-3); font-size: 12px; }
+/* kinds, after the base rules so they win */
+.ax-svg .k-cur rect { fill: var(--pencil-soft); stroke: var(--pencil); stroke-width: 2.4; }
+.ax-svg .k-cmp rect { fill: var(--def-soft); stroke: var(--def); stroke-width: 2.2; }
+.ax-svg .k-ok rect { fill: rgba(47, 122, 79, .16); stroke: var(--ok); stroke-width: 2.2; }
+.ax-svg .k-bad rect { fill: var(--atk-soft); stroke: var(--atk); stroke-width: 2; stroke-dasharray: 5 3; }
+.ax-svg .k-sel rect { fill: var(--def-soft); }
+.ax-svg .k-mute { opacity: .38; }
+.ax-svg .ax-bar.k-cur rect { fill: var(--pencil); stroke: var(--pencil); }
+.ax-svg .ax-bar.k-cmp rect { fill: var(--def); stroke: var(--def); opacity: .75; }
+.ax-svg .ax-bar.k-ok rect { fill: var(--ok); stroke: var(--ok); opacity: .8; }
+.ax-svg .ax-bar.k-sel rect { fill: var(--def-soft); stroke: var(--def); }
+.ax-svg .ax-edge.k-cur { stroke: var(--pencil); stroke-width: 3; }
+.ax-svg .ax-edge.k-ok { stroke: var(--ok); stroke-width: 3.2; }
+.ax-svg .ax-edge.k-bad { stroke: var(--atk); stroke-width: 2.4; stroke-dasharray: 6 4; }
+.ax-svg .ax-edge.k-mute { opacity: .25; }
+.ax-svg .ax-mk.k-cur { fill: var(--pencil); } .ax-svg .ax-mk.k-ok { fill: var(--ok); } .ax-svg .ax-mk.k-bad { fill: var(--atk); }
+.ax-svg .ax-rng.k-ok { stroke: var(--ok); } .ax-svg .ax-rng.k-cmp { stroke: var(--atk); } .ax-svg .ax-rngt.k-ok { fill: var(--ok); }
+.lg.ax-lg { border-radius: 4px; }
+.lg.ax-lg.k-cur { background: var(--pencil); } .lg.ax-lg.k-cmp { background: var(--def); } .lg.ax-lg.k-ok { background: var(--ok); }
+.lg.ax-lg.k-bad { background: var(--atk); } .lg.ax-lg.k-sel { background: var(--def-soft); border: 1px solid var(--def); } .lg.ax-lg.k-mute { background: var(--line-2); }
+.ax-facts { margin-bottom: 14px; }
+.ax-svg .ax-notebg { fill: var(--paper); opacity: .92; }

@@ -1,0 +1,6 @@
+intro: |
+  ### How to use this page
+
+  Pick a topic on the left. Press Play, or step with Next and the arrow keys. Every animation is a real run of the algorithm in Python at build time, so each step shows exactly what the code does. **Key info** has the idea, costs, code, where it is used in real systems and typical interview prompts. **Practice** checks what you learned.
+
+  Work through the groups in order if you are new. Basics, then linear structures, then trees, graphs and techniques. The Concepts track explains where these ideas appear in system design, such as B+ tree indexes, consistent hashing and rate limiter windows.

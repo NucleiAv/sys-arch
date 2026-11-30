@@ -1,0 +1,664 @@
+- id: sorting
+  name: Comparison sorts
+  full: Quicksort, merge sort, heap sort and more
+  cat: techniques
+  demo: sorting
+  title: Comparison sorting, quicksort and its family
+  lede: Sorting is the most studied problem in computing, and comparison sorts cannot beat O(n log n) in the worst case. Learn quicksort step by step, how it compares with merge sort, heap sort and insertion sort, and what real libraries do.
+  facts: {Lower bound: "Ω(n log n) comparisons", Quicksort average: "O(n log n)", Quicksort worst: "O(n²)"}
+  overview: |
+    ### Quicksort
+
+    Pick a **pivot**. **Partition** so smaller items go left and larger go right. The pivot is now in its final place. Sort each side the same way.
+
+    ```python
+    def quicksort(a, lo=0, hi=None):
+        if hi is None:
+            hi = len(a) - 1
+        if lo >= hi:
+            return
+        p, i = a[hi], lo
+        for j in range(lo, hi):
+            if a[j] < p:
+                a[i], a[j] = a[j], a[i]
+                i += 1
+        a[i], a[hi] = a[hi], a[i]
+        quicksort(a, lo, i - 1)
+        quicksort(a, i + 1, hi)
+    ```
+
+    A pivot that is always the smallest or largest, such as the last item of a sorted list, gives O(n²). Random pivots or median of three avoid this in practice.
+
+    ### Compare
+
+    | Sort | Average | Worst | Extra space | Stable |
+    | --- | --- | --- | --- | --- |
+    | Insertion | O(n²) | O(n²) | O(1) | Yes |
+    | Merge | O(n log n) | O(n log n) | O(n) | Yes |
+    | Quick | O(n log n) | O(n²) | O(log n) stack | No |
+    | Heap | O(n log n) | O(n log n) | O(1) | No |
+
+    A **stable** sort keeps equal items in their original order, which matters when you sort by one key after another.
+
+    ### Why n log n is the limit
+
+    Each comparison has two outcomes. To tell apart all n! orderings you need about log2(n!) comparisons, which is about n log2 n.
+
+    ### What libraries use
+
+    - Python and Java objects use **Timsort**, a stable merge and insertion sort hybrid that is fast on partly sorted data.
+    - C++ std::sort uses **introsort**, quicksort that switches to heap sort if recursion gets too deep, and insertion sort for tiny ranges.
+  quiz:
+    - q: When does the last element pivot make quicksort O(n²)?
+      opts: ["When the input is already sorted", "When the input is random", "Never"]
+      a: 0
+      why: Every partition is lopsided.
+    - type: fill
+      q: A sort that keeps equal items in their original order is ____.
+      a: ["stable"]
+      why: Merge sort and Timsort are stable.
+    - q: Which sort does Python use for sorted() and list.sort()?
+      opts: ["Timsort", "Bubble sort", "Pure quicksort"]
+      a: 0
+      why: Stable and fast on real data.
+  refs:
+    - "C. A. R. Hoare. Quicksort, The Computer Journal, 1962."
+    - "Tim Peters. [listsort.txt, the Timsort notes](https://github.com/python/cpython/blob/main/Objects/listsort.txt)."
+
+- id: linearsort
+  name: Linear time sorts
+  full: Counting, radix and bucket sort
+  cat: techniques
+  demo: linearsort
+  title: Counting sort, radix sort and bucket sort
+  lede: If keys are small integers or have a fixed number of digits, you can sort without comparing items, in linear time. Learn counting sort, how radix sort builds on it digit by digit, and when bucket sort fits.
+  facts: {Counting sort: "O(n plus k)", Radix sort: "O(d times (n plus b))", Comparisons: none}
+  overview: |
+    ### Counting sort
+
+    For integer keys from 0 to k minus 1, count how many times each value appears, turn counts into running totals, then place each item in its slot. Walking the input from the right keeps it **stable**.
+
+    ```python
+    def counting_sort(a, k):
+        cnt = [0] * k
+        for x in a:
+            cnt[x] += 1
+        for i in range(1, k):
+            cnt[i] += cnt[i - 1]
+        out = [0] * len(a)
+        for x in reversed(a):
+            cnt[x] -= 1
+            out[cnt[x]] = x
+        return out
+    ```
+
+    Time O(n plus k). Great when k is small, wasteful when k is huge.
+
+    ### Radix sort
+
+    Sort by the lowest digit, then the next, and so on, using a stable sort such as counting sort each time. With d digits in base b, time is O(d times (n plus b)). It sorts fixed length keys, such as 32 bit integers, IP addresses or dates, in linear time.
+
+    ### Bucket sort
+
+    Spread values that are evenly distributed over a range into buckets, sort each small bucket, and join them. Expected O(n) for uniform data.
+
+    ### When to use
+
+    | Data | Sort |
+    | --- | --- |
+    | Small integer range, such as ages or grades | Counting sort |
+    | Fixed width keys, such as integers or IDs | Radix sort |
+    | Floats spread evenly | Bucket sort |
+    | Anything else | A comparison sort |
+
+    ### In real systems
+
+    Databases and GPU libraries use radix sort for large integer key sorts. Counting sort powers histogram style grouping in analytics.
+  quiz:
+    - q: Why can counting sort beat O(n log n)?
+      opts: ["It never compares items, it counts keys in a small range", "It uses a heap", "It sorts in place"]
+      a: 0
+      why: The lower bound only applies to comparison sorts.
+    - type: fill
+      q: Radix sort needs the sort for each digit to be ____.
+      a: ["stable"]
+      why: Earlier digit order must survive.
+    - q: Which is a poor fit for counting sort?
+      opts: ["Sorting 100 numbers between 0 and 1 billion", "Sorting exam grades 0 to 100", "Sorting ages"]
+      a: 0
+      why: k is huge compared with n.
+  refs:
+    - "Cormen and others. Introduction to Algorithms, chapter 8, sorting in linear time."
+
+- id: binsearch
+  name: Binary search
+  full: Sorted arrays and searching the answer
+  cat: techniques
+  demo: binsearch
+  title: Binary search, on arrays and on the answer
+  lede: Binary search halves the search space each step, so a billion items need only about 30 checks. Learn the lower bound form that avoids off by one bugs, and the powerful idea of binary searching over possible answers.
+  facts: {Time: "O(log n)", Needs: sorted or monotonic, Python: bisect module}
+  overview: |
+    ### Lower bound, the safe template
+
+    Find the first index where a[i] is at least t. Use a half open range lo to hi.
+
+    ```python
+    def lower_bound(a, t):
+        lo, hi = 0, len(a)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if a[mid] >= t:
+                hi = mid
+            else:
+                lo = mid + 1
+        return lo
+    ```
+
+    **Upper bound** uses greater than instead of at least. The count of t is upper bound minus lower bound. Python's `bisect_left` and `bisect_right` do exactly this.
+
+    ### Binary search on the answer
+
+    If a yes or no question is **monotonic**, false up to some value and true after it, binary search finds the boundary. Examples.
+
+    - Slowest eating speed to finish piles within h hours.
+    - Smallest ship capacity to deliver packages within d days.
+    - Earliest day enough flowers bloom.
+
+    Write a check function, then search the range of possible answers.
+
+    ### Pitfalls
+
+    - Off by one errors. Pick one template and stick to it.
+    - Overflow in (lo plus hi) divided by 2 in fixed width languages. Use lo plus (hi minus lo) divided by 2.
+    - Searching data that is not sorted.
+
+    ### In real systems
+
+    - git bisect finds the commit that introduced a bug by binary search over history.
+    - B-tree nodes and sorted string tables binary search their keys.
+    - Load testing tools binary search the highest request rate that still meets the latency target.
+  quiz:
+    - q: About how many checks does binary search need for a billion sorted items?
+      opts: ["30", "1,000", "500 million"]
+      a: 0
+      why: 2 to the power 30 is about a billion.
+    - type: fill
+      q: The command that binary searches commit history for the change that broke something is git ____.
+      a: ["bisect"]
+      why: Mark good and bad commits, it halves the range.
+    - q: What property makes binary search on the answer possible?
+      opts: ["The check is monotonic, false then true", "The input is a tree", "The answer is even"]
+      a: 0
+      why: There is one boundary to find.
+  refs:
+    - "Python Documentation. [bisect](https://docs.python.org/3/library/bisect.html)."
+    - "Git Documentation. [git bisect](https://git-scm.com/docs/git-bisect)."
+    - "Joshua Bloch. [Nearly all binary searches and mergesorts are broken](https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/), 2006."
+
+- id: twopointers
+  name: Two pointers and sliding window
+  full: Linear scans with two indexes
+  cat: techniques
+  demo: twopointers
+  title: Two pointers and the sliding window
+  lede: Many problems that look like they need nested loops can be solved by moving two indexes through the data. Learn the sliding window for substrings and subarrays, and opposite end pointers on sorted arrays.
+  facts: {Time: "O(n)", Space: "O(1) or O(k)", Replaces: nested loops}
+  overview: |
+    ### Sliding window
+
+    Keep a window from left to right. Grow the right end one step at a time. When the window breaks a rule, shrink it from the left until it is valid again. Each index enters and leaves once, so the scan is O(n).
+
+    ```python
+    def longest_unique(s):
+        last, left, best = {}, 0, 0
+        for right, ch in enumerate(s):
+            if ch in last and last[ch] >= left:
+                left = last[ch] + 1
+            last[ch] = right
+            best = max(best, right - left + 1)
+        return best
+    ```
+
+    Fixed size windows work too, such as the average of every 5 values.
+
+    ### Opposite ends
+
+    On a sorted array, put one pointer at each end. If the sum is too small, move the left one right. If too big, move the right one left.
+
+    ### Same direction, fast and slow
+
+    Remove duplicates in place by keeping a write pointer behind a read pointer.
+
+    ### Recognise the pattern
+
+    | Clue | Pattern |
+    | --- | --- |
+    | Longest or shortest subarray or substring with a rule | Sliding window |
+    | Pair or triple in a sorted array with a target sum | Opposite ends |
+    | Modify an array in place | Read and write pointers |
+    | Merge two sorted lists | One pointer in each |
+
+    ### In real systems
+
+    Rate limiters count requests in a sliding time window. TCP uses a sliding window for flow control. Streaming jobs compute windowed aggregates.
+  quiz:
+    - q: Why is the sliding window O(n) even with an inner shrink loop?
+      opts: ["Each index enters and leaves the window at most once", "It sorts first", "It stops early"]
+      a: 0
+      why: Total pointer moves are at most 2n.
+    - type: fill
+      q: What is the longest substring without repeating letters in abcabcbb? Answer the length, ____.
+      a: ["3", "three"]
+      why: abc.
+    - q: Sorted array, find a pair with sum 15. The current sum is 11. Which pointer moves?
+      opts: ["The left pointer moves right", "The right pointer moves left", "Both move"]
+      a: 0
+      why: A larger left value raises the sum.
+  refs:
+    - "RFC 9293. [Transmission Control Protocol, sliding window](https://www.rfc-editor.org/rfc/rfc9293)."
+
+- id: divide
+  name: Divide and conquer
+  full: Merge sort and the master theorem
+  cat: techniques
+  demo: divide
+  title: Divide and conquer, merge sort and recurrences
+  lede: Split a problem into smaller copies, solve them, and combine the answers. Merge sort is the classic example. Learn how to write the running time as a recurrence and solve it with the master theorem.
+  facts: {Merge sort: "O(n log n) always", Extra space: "O(n)", Recurrence: "T(n) = 2T(n/2) plus O(n)"}
+  overview: |
+    ### Three steps
+
+    1. **Divide** the input into parts.
+    2. **Conquer** each part, usually by recursion.
+    3. **Combine** the answers.
+
+    ### Merge sort
+
+    ```python
+    def merge_sort(a):
+        if len(a) <= 1:
+            return a
+        mid = len(a) // 2
+        left, right = merge_sort(a[:mid]), merge_sort(a[mid:])
+        out, i, j = [], 0, 0
+        while i < len(left) and j < len(right):
+            if left[i] <= right[j]:
+                out.append(left[i]); i += 1
+            else:
+                out.append(right[j]); j += 1
+        return out + left[i:] + right[j:]
+    ```
+
+    Using `<=` when merging keeps it stable.
+
+    ### Recurrences and the master theorem
+
+    For T(n) = a T(n / b) plus f(n), compare f(n) with n to the power log_b a.
+
+    | Recurrence | Result | Example |
+    | --- | --- | --- |
+    | T(n) = 2T(n/2) plus O(n) | O(n log n) | Merge sort |
+    | T(n) = T(n/2) plus O(1) | O(log n) | Binary search |
+    | T(n) = 2T(n/2) plus O(1) | O(n) | Tree traversal |
+    | T(n) = 7T(n/2) plus O(n²) | about O(n^2.81) | Strassen matrix multiply |
+
+    ### Other examples
+
+    Quicksort, closest pair of points, Karatsuba multiplication, fast Fourier transform, and counting inversions with merge sort.
+
+    ### In real systems
+
+    - **External merge sort** sorts data bigger than memory by sorting chunks and merging them. Databases and MapReduce shuffles do this.
+    - MapReduce and Spark are divide and conquer across machines.
+  quiz:
+    - q: What is the recurrence for merge sort?
+      opts: ["T(n) = 2T(n/2) plus O(n)", "T(n) = T(n minus 1) plus O(1)", "T(n) = T(n/2) plus O(1)"]
+      a: 0
+      why: Two halves plus a linear merge.
+    - type: fill
+      q: Sorting data larger than memory by sorting chunks and merging them is called ____ merge sort.
+      a: ["external"]
+      why: Used by databases.
+    - q: Which part of merge sort makes it stable?
+      opts: ["Taking from the left half when items are equal", "Splitting in half", "Recursion"]
+      a: 0
+      why: Equal items keep their order.
+  refs:
+    - "Cormen and others. Introduction to Algorithms, chapter 4, divide and conquer."
+
+- id: backtrack
+  name: Backtracking
+  full: Search with pruning
+  cat: techniques
+  demo: backtrack
+  title: Backtracking, try, check and undo
+  lede: Backtracking builds a solution one choice at a time and abandons a path as soon as it breaks a rule. Learn the choose, explore, unchoose template with N-Queens, subsets and permutations.
+  facts: {Worst case: exponential, Key idea: prune early, Template: "choose, explore, unchoose"}
+  overview: |
+    ### The template
+
+    ```python
+    def backtrack(state):
+        if is_complete(state):
+            record(state)
+            return
+        for choice in choices(state):
+            if is_valid(state, choice):
+                make(state, choice)       # choose
+                backtrack(state)          # explore
+                undo(state, choice)       # unchoose
+    ```
+
+    ### N-Queens
+
+    Place one queen per row. For each column, check it is not attacked by queens above. If no column works, return and move the previous queen. Pruning bad partial boards early is what makes it practical.
+
+    ### Common shapes
+
+    | Problem | Choices at each step | Count |
+    | --- | --- | --- |
+    | Subsets | Take or skip item i | 2ⁿ |
+    | Permutations | Any unused item | n! |
+    | Combinations of size k | Next item after the last | n choose k |
+    | Sudoku, N-Queens | Values that keep rules | Pruned heavily |
+    | Word search in a grid | Neighbouring cells | Pruned by the word |
+
+    ### Making it faster
+
+    - Check constraints as early as possible.
+    - Try the most constrained choice first.
+    - Use sets or bitmasks for quick validity checks.
+    - Memoize if the same state repeats, which turns it into dynamic programming.
+
+    ### In real systems
+
+    SAT and constraint solvers, used in package managers to resolve versions and in chip verification, are advanced backtracking with learning. Regex engines with backtracking can blow up on some patterns, which has caused real outages.
+  quiz:
+    - type: fill
+      q: The backtracking template is choose, explore, ____.
+      a: ["unchoose", "undo"]
+      why: Undo the choice before trying the next one.
+    - q: How many subsets does a set of 4 items have?
+      opts: ["16", "8", "24"]
+      a: 0
+      why: 2 to the power 4.
+    - q: What makes backtracking faster than trying every full combination?
+      opts: ["Pruning a path as soon as it breaks a rule", "Sorting the output", "Using a queue"]
+      a: 0
+      why: Whole subtrees are skipped.
+  refs:
+    - "Donald Knuth. The Art of Computer Programming, volume 4B, backtrack programming."
+    - "Cloudflare. [Details of the Cloudflare outage on July 2, 2019](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/), a backtracking regex."
+
+- id: greedy
+  name: Greedy algorithms
+  full: Local choices that work globally
+  cat: techniques
+  demo: greedy
+  title: Greedy algorithms, and how to know when they work
+  lede: A greedy algorithm makes the best looking choice at each step and never looks back. It is fast and simple, but only correct for some problems. Learn interval scheduling, the exchange argument, and classic cases where greedy fails.
+  facts: {Typical time: "O(n log n) for sorting", Proof tool: exchange argument, Risk: wrong answers}
+  overview: |
+    ### Interval scheduling
+
+    To fit the most meetings in one room, sort by **end time** and take each meeting that starts after the last chosen one ends.
+
+    ```python
+    def max_meetings(iv):
+        iv.sort(key=lambda x: x[1])
+        end, count = float("-inf"), 0
+        for s, e in iv:
+            if s >= end:
+                count += 1
+                end = e
+        return count
+    ```
+
+    ### Why it works, the exchange argument
+
+    Take any best schedule. Swap its first meeting for the one that ends earliest. The schedule is still valid and just as large. Repeat for the rest. So greedy is optimal.
+
+    ### Greedy wins
+
+    | Problem | Greedy rule |
+    | --- | --- |
+    | Interval scheduling | Earliest end first |
+    | Minimum spanning tree | Cheapest safe edge, Kruskal or Prim |
+    | Huffman coding | Merge the two rarest symbols |
+    | Dijkstra | Settle the closest node |
+    | Fractional knapsack | Best value per kilogram first |
+
+    ### Greedy fails
+
+    - **Coin change** with coins 1, 3 and 4 for amount 6. Greedy takes 4, 1, 1. The best is 3, 3.
+    - **0 1 knapsack**, where items cannot be split.
+    - Sorting meetings by **start time** or by **shortest length** for interval scheduling.
+
+    Use dynamic programming when choices interact.
+
+    ### In real systems
+
+    Huffman coding is part of DEFLATE, used by gzip and PNG. Schedulers and load balancers often use greedy rules, such as send to the least loaded server.
+  quiz:
+    - q: For the most non overlapping meetings, sort by what?
+      opts: ["End time", "Start time", "Length"]
+      a: 0
+      why: Earliest end leaves the most room.
+    - q: Coins 1, 3 and 4, amount 6. How many coins does greedy use?
+      opts: ["3", "2", "6"]
+      a: 0
+      why: 4 plus 1 plus 1. The best is 3 plus 3.
+    - type: fill
+      q: Proving greedy is optimal by swapping choices in a best solution is the ____ argument.
+      a: ["exchange"]
+      why: Swap without making the solution worse.
+  refs:
+    - "Kleinberg and Tardos. Algorithm Design, chapter 4, greedy algorithms."
+    - "RFC 1951. [DEFLATE compressed data format](https://www.rfc-editor.org/rfc/rfc1951)."
+
+- id: dpbasics
+  name: Dynamic programming basics
+  full: Overlapping subproblems and tables
+  cat: techniques
+  demo: dpbasics
+  title: Dynamic programming foundations
+  lede: Dynamic programming solves a problem by solving each smaller subproblem once and storing the answer. Learn how to spot DP problems, define the state, write the transition, and choose top down memoization or bottom up tables.
+  facts: {Needs: overlapping subproblems, Also needs: optimal substructure, Cost: "states times work per state"}
+  overview: |
+    ### When DP applies
+
+    - **Overlapping subproblems**. The same smaller question is asked many times, as in naive fib.
+    - **Optimal substructure**. The best answer is built from best answers to smaller questions.
+
+    ### Four steps
+
+    1. **State**. What does dp[i] mean? For stairs, ways to reach step i.
+    2. **Transition**. How does it come from smaller states? ways(i) = ways(i minus 1) plus ways(i minus 2).
+    3. **Base cases**. ways(0) = 1, ways(1) = 1.
+    4. **Order and answer**. Fill from small to large, return dp[n].
+
+    ### Top down or bottom up
+
+    ```python
+    from functools import lru_cache
+
+    @lru_cache(maxsize=None)
+    def ways(i):                     # top down, memoized
+        return 1 if i < 2 else ways(i - 1) + ways(i - 2)
+
+    def ways_table(n):               # bottom up
+        dp = [1, 1] + [0] * (n - 1)
+        for i in range(2, n + 1):
+            dp[i] = dp[i - 1] + dp[i - 2]
+        return dp[n]
+    ```
+
+    | Style | Strength |
+    | --- | --- |
+    | Top down | Easy to write from recursion, computes only needed states |
+    | Bottom up | No recursion limit, easy to save space |
+
+    ### Cost
+
+    Time is the number of states times the work per state. Space can often shrink by keeping only the last row or last few values.
+
+    ### In real systems
+
+    Diff tools, spell checkers, speech recognition with the Viterbi algorithm, route planners and database query optimisers all use dynamic programming.
+  quiz:
+    - type: fill
+      q: Storing answers to subproblems in a recursive solution is called ____.
+      a: ["memoization", "memoisation", "caching"]
+      why: Top down dynamic programming.
+    - q: How many ways are there to climb 5 steps taking 1 or 2 at a time?
+      opts: ["8", "5", "10"]
+      a: 0
+      why: 1, 1, 2, 3, 5, 8.
+    - q: What is the time cost of a DP solution?
+      opts: ["Number of states times work per state", "Always O(n)", "Always O(n²)"]
+      a: 0
+      why: Count states and transitions.
+  refs:
+    - "Richard Bellman. Dynamic Programming, Princeton University Press, 1957."
+    - "Erik Demaine. [MIT 6.006, dynamic programming lectures](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/)."
+
+- id: classicdp
+  name: Classic DP
+  full: LCS, edit distance and knapsack
+  cat: techniques
+  demo: classicdp
+  title: Classic dynamic programming, LCS, edit distance and knapsack
+  lede: A few two dimensional DP problems teach most of the ideas you need. Learn longest common subsequence step by step on a grid, then edit distance and the 0 1 knapsack, and how to trace back the actual answer.
+  facts: {LCS: "O(m times n)", Edit distance: "O(m times n)", Knapsack: "O(n times W)"}
+  overview: |
+    ### Longest common subsequence
+
+    L[i][j] is the LCS of the first i letters of a and the first j letters of b.
+
+    - If a[i minus 1] equals b[j minus 1], L[i][j] = L[i minus 1][j minus 1] plus 1.
+    - Otherwise L[i][j] = the larger of L[i minus 1][j] and L[i][j minus 1].
+
+    Trace back from the bottom right corner to recover the letters.
+
+    ### Edit distance
+
+    The fewest inserts, deletes and replacements to turn one word into another, also called Levenshtein distance.
+
+    ```python
+    def edit(a, b):
+        m, n = len(a), len(b)
+        d = [[0] * (n + 1) for _ in range(m + 1)]
+        for i in range(m + 1): d[i][0] = i
+        for j in range(n + 1): d[0][j] = j
+        for i in range(1, m + 1):
+            for j in range(1, n + 1):
+                same = a[i - 1] == b[j - 1]
+                d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (0 if same else 1))
+        return d[m][n]
+    ```
+
+    ### 0 1 knapsack
+
+    K[i][c] is the best value using the first i items with capacity c. Either skip item i, K[i minus 1][c], or take it if it fits, K[i minus 1][c minus w] plus v.
+
+    This is **pseudo polynomial**, O(n times W). It is fast when W is small, but the problem is NP hard in general.
+
+    ### Compare
+
+    | Problem | State | Time |
+    | --- | --- | --- |
+    | LCS | prefix of a, prefix of b | O(mn) |
+    | Edit distance | prefix of a, prefix of b | O(mn) |
+    | 0 1 knapsack | items used, capacity left | O(nW) |
+    | Longest increasing subsequence | ends at i | O(n log n) with binary search |
+
+    ### In real systems
+
+    git diff and the Unix diff tool find a longest common subsequence of lines, using the Myers algorithm. Spell checkers and fuzzy search use edit distance. DNA alignment uses related DP such as Needleman-Wunsch.
+  quiz:
+    - q: In the LCS grid, what do you do when the letters match?
+      opts: ["Take the diagonal value plus 1", "Take the larger of up and left", "Reset to 0"]
+      a: 0
+      why: Extend the common subsequence by one letter.
+    - type: fill
+      q: The fewest inserts, deletes and replacements between two words is the edit, or ____, distance.
+      a: ["Levenshtein"]
+      why: Used in spell checkers.
+    - q: Why is 0 1 knapsack DP called pseudo polynomial?
+      opts: ["Its time depends on the numeric capacity W, not just the number of items", "It is always slow", "It uses floats"]
+      a: 0
+      why: W can be huge in digits.
+  refs:
+    - "Eugene Myers. An O(ND) difference algorithm and its variations, Algorithmica, 1986."
+    - "Wagner and Fischer. The string to string correction problem, Journal of the ACM, 1974."
+
+- id: dppatterns
+  name: DP patterns
+  full: Recognising common DP shapes
+  cat: techniques
+  demo: dppatterns
+  title: Dynamic programming patterns, and when greedy is not enough
+  lede: Most DP problems follow a handful of shapes. Learn to recognise linear, grid, knapsack, interval, string, tree and bitmask DP, with coin change as the worked example where greedy gives the wrong answer.
+  facts: {Coin change: "O(amount times coins)", Patterns: seven common shapes, Check: try a small example by hand}
+  overview: |
+    ### Coin change, fewest coins
+
+    dp[x] = 1 plus the smallest dp[x minus c] over every coin c that fits. dp[0] = 0.
+
+    ```python
+    def min_coins(coins, amount):
+        INF = float("inf")
+        dp = [0] + [INF] * amount
+        for x in range(1, amount + 1):
+            for c in coins:
+                if c <= x:
+                    dp[x] = min(dp[x], dp[x - c] + 1)
+        return dp[amount] if dp[amount] < INF else -1
+    ```
+
+    ### Seven shapes
+
+    | Pattern | State looks like | Examples |
+    | --- | --- | --- |
+    | Linear | dp[i] over a sequence | House robber, climbing stairs, LIS |
+    | Grid | dp[r][c] | Unique paths, minimum path sum |
+    | Knapsack | dp[i][capacity] or dp[amount] | Coin change, subset sum, partition |
+    | Two strings | dp[i][j] over prefixes | LCS, edit distance, regex matching |
+    | Interval | dp[l][r] over a range | Burst balloons, matrix chain order, palindrome partition |
+    | Tree | dp at each node from children | House robber on a tree, tree diameter |
+    | Bitmask | dp[mask][i] over subsets | Travelling salesman for small n |
+
+    ### Recognise DP
+
+    - The question asks for a count, a minimum, a maximum or yes or no over many choices.
+    - Choices interact, so greedy fails on a small example.
+    - The input is small enough for states times transitions to fit, such as n up to a few thousand for O(n²).
+
+    ### Counting versus minimum
+
+    Counting ways to make an amount, where order does not matter, loops coins in the outer loop. Loop amounts outside instead and you count ordered sequences. This small detail is a common bug.
+
+    ### In real systems
+
+    Query optimisers pick join orders with interval style DP. Text layout engines, such as TeX, break paragraphs into lines with DP to minimise ugliness.
+  quiz:
+    - q: Coins 1, 3 and 4. What is the fewest coins for 6?
+      opts: ["2", "3", "6"]
+      a: 0
+      why: 3 plus 3. Greedy gives 3 coins.
+    - type: sort
+      q: Which DP pattern fits each problem?
+      rows:
+        - ["Edit distance between two words", "Two strings"]
+        - ["Unique paths in a grid", "Grid"]
+        - ["Subset sum to a target", "Knapsack"]
+      opts: ["Two strings", "Grid", "Knapsack"]
+      why: Match the shape of the state.
+    - q: What is a quick sign that greedy will not work?
+      opts: ["A small hand example where the best local choice gives a worse total", "The input is sorted", "The answer is a number"]
+      a: 0
+      why: Try small cases first.
+  refs:
+    - "Donald Knuth and Michael Plass. Breaking paragraphs into lines, Software Practice and Experience, 1981."
+    - "Selinger and others. Access path selection in a relational database management system, SIGMOD 1979."

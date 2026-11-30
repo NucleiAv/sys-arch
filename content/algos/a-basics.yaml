@@ -1,0 +1,270 @@
+- id: bigo
+  name: Big-O
+  full: Complexity and growth
+  cat: basics
+  demo: bigo
+  title: Big-O, how work grows with input size
+  lede: Big-O describes how the number of steps or the memory grows as the input grows. It lets you compare two solutions before you write them, and predict what happens when data grows from a thousand to a billion rows.
+  facts: {Notation: "O(f(n))", Measures: worst case growth, Ignores: constants and small terms}
+  overview: |
+    ### The idea
+
+    Count the basic steps an algorithm takes as a function of the input size **n**. Keep only the fastest growing term and drop constants. 3n² plus 5n plus 7 is **O(n²)**.
+
+    ### Common classes, fastest first
+
+    | Class | Name | n = 1,000,000 | Example |
+    | --- | --- | --- | --- |
+    | O(1) | constant | 1 | Array index, hash lookup on average |
+    | O(log n) | logarithmic | about 20 | Binary search, balanced tree lookup |
+    | O(n) | linear | 1,000,000 | One pass over a list |
+    | O(n log n) | linearithmic | about 20,000,000 | Merge sort, heap sort |
+    | O(n²) | quadratic | 10¹² | Check every pair |
+    | O(2ⁿ) | exponential | too many | All subsets |
+
+    ### Best, average and worst
+
+    Quicksort is O(n log n) on average but O(n²) in the worst case. Hash lookups are O(1) on average but O(n) if every key collides. Say which case you mean.
+
+    ### Amortized cost
+
+    Some operations are usually cheap and rarely expensive, such as appending to a dynamic array. **Amortized** cost spreads the rare expensive step over many cheap ones. Append is amortized O(1).
+
+    ### Space
+
+    Count memory the same way. Recursion uses stack space, one frame per level of depth.
+
+    ### In real systems
+
+    - A database index turns an O(n) table scan into an O(log n) B-tree lookup.
+    - An O(n²) loop that took 1 second on 1,000 rows takes about 3 hours on 100,000 rows.
+    - Constants still matter in practice. Cache friendly O(n) code often beats pointer heavy O(log n) code for small n.
+
+    ### Typical interview prompts
+
+    - State the time and space complexity of your solution.
+    - Can you do better than O(n²)?
+    - What happens to your solution when n is 10 million?
+  quiz:
+    - type: sort
+      q: Which class fits each operation?
+      rows:
+        - ["Read a[i]", "O(1)"]
+        - ["Binary search in a sorted array", "O(log n)"]
+        - ["Compare every pair of items", "O(n²)"]
+      opts: ["O(1)", "O(log n)", "O(n²)"]
+      why: Constant, halving each step, and nested loops.
+    - type: fill
+      q: The cost averaged over a long run of operations, where rare slow steps are spread out, is called ____ cost.
+      a: ["amortized"]
+      why: Dynamic array append is amortized O(1).
+    - q: An O(n²) job takes 1 second for 1,000 items. About how long for 10,000 items?
+      opts: ["100 seconds", "10 seconds", "2 seconds"]
+      a: 0
+      why: 10 times the input gives 10 squared, 100 times the work.
+  refs:
+    - "Cormen, Leiserson, Rivest and Stein. Introduction to Algorithms, chapter 3, MIT Press."
+    - "[Big-O cheat sheet](https://www.bigocheatsheet.com/)."
+
+- id: recursion
+  name: Recursion
+  full: Calls, base cases and the stack
+  cat: basics
+  demo: recursion
+  title: Recursion, solving a problem with smaller copies of itself
+  lede: A recursive function calls itself on a smaller input until it reaches a case it can answer directly. Learn base cases, the call stack, recursion trees and why naive recursion can repeat work.
+  facts: {Needs: base case and progress, Space: O(depth), Risk: stack overflow}
+  overview: |
+    ### The idea
+
+    A recursive solution has two parts.
+
+    - A **base case** that answers directly, such as fib(0) = 0 and fib(1) = 1.
+    - A **recursive case** that reduces the problem, such as fib(n) = fib(n minus 1) plus fib(n minus 2).
+
+    Each call gets a **stack frame** with its own variables. The frames pile up until a base case returns, then unwind.
+
+    ```python
+    def fib(n):
+        if n < 2:
+            return n
+        return fib(n - 1) + fib(n - 2)
+    ```
+
+    ### The recursion tree
+
+    Draw each call as a node and its calls as children. Naive fib has about 2ⁿ nodes, because the same values are computed again and again. That is exponential time.
+
+    ### Fixing repeated work
+
+    **Memoization** stores each answer the first time it is computed. fib becomes O(n) time and O(n) space. This is the top down form of dynamic programming.
+
+    ```python
+    from functools import lru_cache
+
+    @lru_cache(maxsize=None)
+    def fib(n):
+        return n if n < 2 else fib(n - 1) + fib(n - 2)
+    ```
+
+    ### Costs
+
+    | Version | Time | Space |
+    | --- | --- | --- |
+    | Naive fib | O(2ⁿ) | O(n) stack |
+    | Memoized fib | O(n) | O(n) |
+    | Loop with two variables | O(n) | O(1) |
+
+    ### Pitfalls
+
+    - No base case, or no progress toward it, means infinite recursion.
+    - Deep recursion can overflow the stack. CPython's default limit is about 1,000 frames.
+    - Tail recursion is not optimised in Python or Java, so convert deep recursion to a loop.
+
+    ### In real systems
+
+    Parsers, file system walks, tree and graph traversals, and divide and conquer algorithms are naturally recursive.
+  quiz:
+    - type: fill
+      q: The case a recursive function answers without calling itself is the ____ case.
+      a: ["base"]
+      why: Without it, recursion never stops.
+    - q: How many calls does naive fib(5) make?
+      opts: ["15", "5", "6"]
+      a: 0
+      why: Watch the animation. Repeated subproblems inflate the count.
+    - q: Why can deep recursion crash a program?
+      opts: ["Each call uses a stack frame, and the stack has a limit", "Recursion is always slow", "Base cases use memory"]
+      a: 0
+      why: Convert to a loop or raise the limit carefully.
+  refs:
+    - "Python Documentation. [functools.lru_cache](https://docs.python.org/3/library/functools.html#functools.lru_cache)."
+    - "Abelson and Sussman. Structure and Interpretation of Computer Programs, section 1.2."
+
+- id: numbers
+  name: Number toolkit
+  full: Primes, GCD and modular arithmetic
+  cat: basics
+  demo: numbers
+  title: The number toolkit, primes, GCD and modular arithmetic
+  lede: A few number tricks appear again and again, from hashing to cryptography. Learn the sieve of Eratosthenes, Euclid's algorithm for the greatest common divisor, and the basics of working modulo a number.
+  facts: {Sieve: "O(n log log n)", GCD: "O(log min(a, b))", Mod pow: "O(log e)"}
+  overview: |
+    ### Sieve of Eratosthenes
+
+    To list every prime up to n, cross out multiples of each prime p, starting at p². Stop when p² is over n.
+
+    ```python
+    def primes_up_to(n):
+        is_p = [True] * (n + 1)
+        is_p[0] = is_p[1] = False
+        p = 2
+        while p * p <= n:
+            if is_p[p]:
+                for m in range(p * p, n + 1, p):
+                    is_p[m] = False
+            p += 1
+        return [i for i, v in enumerate(is_p) if v]
+    ```
+
+    ### Euclid's GCD
+
+    gcd(a, b) = gcd(b, a mod b), and gcd(a, 0) = a. It shrinks fast, in O(log min(a, b)) steps. The least common multiple is a times b divided by gcd(a, b).
+
+    ### Modular arithmetic
+
+    Working modulo m keeps numbers small. Sums and products can be reduced at each step.
+
+    - (a plus b) mod m = ((a mod m) plus (b mod m)) mod m.
+    - **Fast power** computes aᵉ mod m by squaring, in O(log e) steps. Python's `pow(a, e, m)` does this.
+    - Many contest answers are asked modulo 1,000,000,007, a large prime.
+
+    ### In real systems
+
+    - RSA and Diffie Hellman rely on modular exponentiation with huge numbers.
+    - Hash functions and hash table indexes use mod.
+    - Round robin and sharding use key mod number of shards, which is why adding a shard moves most keys. Consistent hashing fixes that.
+
+    ### Pitfalls
+
+    - Checking primality by dividing up to n instead of the square root of n.
+    - Integer overflow in languages with fixed size integers. Reduce modulo m after each step.
+  quiz:
+    - q: What is gcd(252, 105)?
+      opts: ["21", "7", "35"]
+      a: 0
+      why: 252 mod 105 is 42, 105 mod 42 is 21, 42 mod 21 is 0.
+    - type: fill
+      q: In the sieve, crossing out multiples of p can start at p ____.
+      a: ["squared", "²", "times p"]
+      why: Smaller multiples were crossed out by smaller primes.
+    - q: Why does sharding by key mod N move most keys when N changes?
+      opts: ["Most keys get a different remainder", "Mod is slow", "Keys are deleted"]
+      a: 0
+      why: Consistent hashing moves only about 1 over N of the keys.
+  refs:
+    - "Python Documentation. [pow with three arguments](https://docs.python.org/3/library/functions.html#pow)."
+    - "Knuth. The Art of Computer Programming, volume 2, section 4.5.2, the greatest common divisor."
+
+- id: bits
+  name: Bit tricks
+  full: Masks, shifts and counting bits
+  cat: basics
+  demo: bits
+  title: Bit manipulation, masks, shifts and quick tricks
+  lede: Numbers are stored as bits, and a few operators work on all bits at once. Learn AND, OR, XOR and shifts, the tricks built from them, and where systems use bitsets and masks.
+  facts: {Operators: "& | ^ ~ << >>", Popcount: O(number of 1 bits), Bitset: 1 bit per item}
+  overview: |
+    ### The operators
+
+    | Operator | Meaning | 6 op 3 in 4 bits |
+    | --- | --- | --- |
+    | `a & b` | 1 where both are 1 | 0110 & 0011 = 0010 |
+    | a OR b, written with a bar | 1 where either is 1 | 0111 |
+    | `a ^ b` | 1 where they differ | 0101 |
+    | `~a` | flip every bit | depends on width |
+    | `a << k` | shift left, times 2ᵏ | 6 << 1 = 12 |
+    | `a >> k` | shift right, divide by 2ᵏ | 6 >> 1 = 3 |
+
+    ### Handy tricks
+
+    ```python
+    x & 1             # 1 if x is odd
+    x & (x - 1)       # clear the lowest 1 bit
+    x & -x            # keep only the lowest 1 bit
+    x | (1 << k)      # set bit k
+    x & ~(1 << k)     # clear bit k
+    x ^ (1 << k)      # flip bit k
+    (x >> k) & 1      # read bit k
+    x > 0 and x & (x - 1) == 0   # x is a power of two
+    ```
+
+    **Brian Kernighan's trick** counts 1 bits by clearing the lowest one each loop, so it runs once per 1 bit.
+
+    **XOR tricks.** a ^ a = 0 and a ^ 0 = a, so XOR of a list where every number appears twice except one leaves that one.
+
+    ### Bitmasks for subsets
+
+    With n items, each integer from 0 to 2ⁿ minus 1 is a subset. Bit i set means item i is in. Bitmask DP uses this for problems such as the travelling salesman on small n.
+
+    ### In real systems
+
+    - Unix file permissions, rwx, are bits.
+    - Bloom filters and bitmap indexes store one bit per item.
+    - Feature flags and network masks, such as /24, use bit masks.
+  quiz:
+    - type: fill
+      q: The expression that clears the lowest 1 bit of x is x & (x ____ 1).
+      a: ["-", "minus"]
+      why: x minus 1 flips the lowest 1 and the zeros below it.
+    - q: What does x & 1 tell you?
+      opts: ["Whether x is odd", "Whether x is a power of two", "The number of 1 bits"]
+      a: 0
+      why: The lowest bit is 1 for odd numbers.
+    - q: Every number appears twice except one. Which operator finds it in one pass and O(1) space?
+      opts: ["XOR all the numbers", "AND all the numbers", "Sort and scan"]
+      a: 0
+      why: Pairs cancel to 0 under XOR.
+  refs:
+    - "Henry S. Warren. Hacker's Delight, Addison-Wesley."
+    - "[Bit Twiddling Hacks](https://graphics.stanford.edu/~seander/bithacks.html), Sean Eron Anderson."

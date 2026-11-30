@@ -21,7 +21,7 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-V = "20261129s"
+V = "20261130c"
 E = lambda s: html.escape(str(s), quote=True)
 
 
@@ -947,6 +947,87 @@ def build_protocols():
     return out
 
 
+# ---------------------------------------------------------------- algorithms
+ACATS = {"basics": "Basics", "linear": "Linear", "trees": "Trees", "graphs": "Graphs", "techniques": "Techniques"}
+AKINDS = {"cur", "cmp", "ok", "bad", "sel", "mute"}
+
+
+def build_algos():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from algos import DEMOS
+    items = []
+    for f in sorted(os.listdir("content/algos")):
+        if f.endswith(".yaml") and not f.startswith("_"):
+            items += load(f"content/algos/{f}")
+    ids, out = set(), []
+    bad = re.compile("[—–]")
+    for a in items:
+        aid = a["id"]
+        if aid in ids:
+            sys.exit(f"duplicate algorithm id {aid}")
+        ids.add(aid)
+        if a["cat"] not in ACATS:
+            sys.exit(f"{aid}: bad cat {a['cat']}")
+        if a["demo"] not in DEMOS:
+            sys.exit(f"{aid}: unknown demo {a['demo']}")
+        frames = DEMOS[a["demo"]]()
+        for i, fr in enumerate(frames):
+            for key in ("t", "d"):
+                if bad.search(fr[key]) or re.search(r"[A-Za-z]:\s", fr[key]):
+                    sys.exit(f"{aid} frame {i + 1}: style rule broken in {key}: {fr[key]}")
+            if fr["v"] not in ("arr", "grid", "graph", "buckets"):
+                sys.exit(f"{aid} frame {i + 1}: bad view {fr['v']}")
+            kinds = list((fr.get("c") or {}).values()) if isinstance(fr.get("c"), dict) else [x[2] for x in fr.get("c", [])]
+            kinds += list(fr.get("nc", {}).values()) + [x[2] for x in fr.get("ec", [])] + [x[2] for x in fr.get("r", [])]
+            if set(kinds) - AKINDS:
+                sys.exit(f"{aid} frame {i + 1}: bad kinds {set(kinds) - AKINDS}")
+            fr["d"] = inline(fr["d"])
+        out.append({"id": aid, "name": a["name"], "full": a["full"], "cat": a["cat"], "title": a["title"], "lede": inline(a["lede"]),
+                    "facts": [[str(k), str(v)] for k, v in a.get("facts", {}).items()], "overview": md(a.get("overview", "")),
+                    "frames": frames, "quiz": [prep_q(q) for q in a.get("quiz", [])], "refs": [inline(r) for r in a.get("refs", [])]})
+    js = "window.ALGOS=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";window.ACATS=" + json.dumps(ACATS) + ";"
+    open("assets/js/algo-data.js", "w", encoding="utf-8", newline="\n").write(js)
+    intro = load("content/algos/_page.yaml") if os.path.exists("content/algos/_page.yaml") else {}
+    main = f"""<div class="px ax" id="ax">
+  <aside class="px-list" id="ax-list" aria-label="Algorithms">
+    <div class="px-list-head"><h2>All topics <span class="mono" id="ax-count">{len(out)}</span></h2><button class="px-close btn btn-quiet btn-sm" type="button" aria-label="Close the list">Close</button></div>
+    <label class="px-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="ax-q" placeholder="Search topics" aria-label="Search topics" autocomplete="off"></label>
+    <div class="px-tabs" role="group" aria-label="Filter"><button type="button" data-cat="" aria-pressed="true">All</button>{"".join(f'<button type="button" data-cat="{k}" aria-pressed="false">{v}</button>' for k, v in ACATS.items())}</div>
+    <div class="px-rows" id="ax-rows"></div>
+  </aside>
+  <main id="main" class="px-main">
+    <div class="px-bar"><button class="btn btn-quiet btn-sm px-open" type="button" id="ax-open">All topics</button><nav class="crumbs" id="ax-crumbs"></nav></div>
+    <header class="px-head"><div class="eyebrow mono" id="ax-eyebrow"></div><h1 id="ax-title"></h1><p class="lede" id="ax-lede"></p><div class="px-facts" id="ax-facts"></div></header>
+    <div class="px-work"><div class="px-col-a">
+    <section class="px-stage-card">
+      <div class="px-stage-top"><span class="mono">Real run, step by step</span><span class="mono px-stepno" id="ax-stepno"></span></div>
+      <div class="px-stats" id="ax-stats"></div>
+      <div class="px-stage ax-stage" id="ax-stage"></div>
+      <div class="px-legend small" id="ax-legend"></div>
+      <div class="px-controls">
+        <button class="px-play" type="button" id="ax-play" aria-label="Play">Play</button>
+        <button class="btn btn-quiet btn-sm" type="button" id="ax-prev" aria-label="Previous step">Back</button>
+        <button class="btn btn-quiet btn-sm" type="button" id="ax-next" aria-label="Next step">Next</button>
+        <div class="px-prog" id="ax-prog"></div>
+        <select id="ax-speed" aria-label="Playback speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option><option value="2">2x</option></select>
+        <button class="btn btn-quiet btn-sm" type="button" id="ax-restart" aria-label="Start over">Restart</button>
+      </div>
+    </section>
+    <section class="px-rail-card"><div class="px-rail-top"><span class="mono">In this run</span><span class="mono" id="ax-railno"></span></div><div class="px-rail" id="ax-rail"></div></section>
+    </div><div class="px-col-b">
+    <section class="px-detail">
+      <div class="seg px-tabs2" role="group" aria-label="Details"><button type="button" data-tab="step" aria-pressed="true">Current step</button><button type="button" data-tab="over" aria-pressed="false">Key info</button><button type="button" data-tab="prac" aria-pressed="false">Practice</button></div>
+      <div id="ax-tab-step"></div><div id="ax-tab-over" hidden></div><div id="ax-tab-prac" hidden></div>
+    </section>
+    </div></div>
+    <div class="px-intro prose">{md(intro.get("intro", ""))}</div>
+  </main>
+</div>"""
+    write("algorithms.html", "Algorithms and data structures, animated", "Data structures and algorithms with animations generated from real runs, key facts, code and practice.", "algorithms", main,
+          extra=f'\n<script src="assets/js/algo-data.js?v={V}"></script>\n<script src="assets/js/algorithms.js?v={V}"></script>')
+    return out
+
+
 # ---------------------------------------------------------------- cloud landing
 def build_cloud_landing(lessons, levels):
     C = load("content/cloud/_landing.yaml")
@@ -1040,16 +1121,19 @@ if __name__ == "__main__":
     design, _ = build_track("design")
     nb = build_basics()
     protos = build_protocols()
+    algos = build_algos()
     niv = build_interview(tracks, design)
-    pages = {"basics.html": "Start here", "interview.html": "Interview questions", "protocols.html": "Protocols", "cloud-track.html": "Cloud track",
+    pages = {"basics.html": "Start here", "interview.html": "Interview questions", "protocols.html": "Protocols", "algorithms.html": "Algorithms", "cloud-track.html": "Cloud track",
              "learn/index.html": "Concepts", "infra/index.html": "Infra", "design/index.html": "All designs"}
     for t, (ls, _) in list(tracks.items()) + [("design", (design, None))]:
         for L in ls:
             pages[f"{t}/{L['slug']}.html"] = f'{L["num"]}. {L["title"]}' if t != "design" else L["title"]
     for p in protos:
         pages[f"protocols.html#/{p['id']}"] = p["name"]
+    for a in algos:
+        pages[f"algorithms.html#/{a['id']}"] = a["name"]
     build_plan(pages)
     build_library()
     build_home(tracks, design, nb, niv, protos)
     print(f"built {nb} basics steps, " + ", ".join(f"{len(v[0])} {k} pages" for k, v in tracks.items())
-          + f", {len(design)} designs, {len(protos)} protocols, {niv} interview questions")
+          + f", {len(design)} designs, {len(protos)} protocols, {len(algos)} algorithm topics, {niv} interview questions")

@@ -25,13 +25,18 @@ cards:
   - href: cloud-track.html
     num: '<span class="dot cl"></span> Cloud'
     t: AWS and cloud, zero to architect
-    d: Eight levels. Regions, IAM, VPCs, compute, storage, databases, serverless, containers, cost, cloud security and attacks, AWS beside Azure and Google Cloud, and secure designs for tier 0 to tier 4 apps. With a progress tracker and free hands on labs.
+    d: Nine levels. Regions, IAM, VPCs, compute, storage, databases, serverless, containers, cost, cloud security and attacks, AWS beside Azure and Google Cloud, secure designs for tier 0 to tier 4 apps, and Azure in depth. With a progress tracker and free hands on labs.
     go: Open the cloud track
   - href: protocols.html
     num: "62 protocols"
     t: Protocols, animated
     d: Watch HTTP, TLS, DNS, TCP, QUIC, SSH, SMB, Kerberos, Wi-Fi and many more move packet by packet, in network and sequence views.
     go: See protocols move
+  - href: algorithms.html
+    num: "35 topics"
+    t: Algorithms and data structures, animated
+    d: Big-O, arrays, hashing, trees, heaps, tries, graphs, shortest paths, sorting, binary search, backtracking, greedy and dynamic programming. Every animation is a real run of the code, with key facts and practice.
+    go: Watch algorithms run
   - href: design/index.html
     num: '<span class="dot atk"></span> Design it'
     t: Real design tasks
