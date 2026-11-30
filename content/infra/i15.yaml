@@ -234,4 +234,4 @@ refs:
   - "Vincent Driessen. [A successful Git branching model](https://nvie.com/posts/a-successful-git-branching-model/), with the 2020 note."
   - "GitHub Docs. [About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)."
   - "GitHub Docs. [About push protection](https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection)."
-  - "CISA. [Supply chain compromise of third party tj-actions/changed-files](https://www.cisa.gov/news-events/alerts/2025/03/18/supply-chain-compromise-third-party-tj-actionschanged-files-cve-2025-30066-and-reviewdogaction)."
+  - "CISA. [Supply chain compromise of third party GitHub Action, CVE-2025-30066](https://www.cisa.gov/news-events/alerts/2025/03/18/supply-chain-compromise-third-party-github-action-cve-2025-30066), 2025."
