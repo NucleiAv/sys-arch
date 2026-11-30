@@ -1,0 +1,252 @@
+short: Event sourcing and CQRS
+title: Event sourcing and CQRS, keep every change and read from views
+time: about 50 minutes
+tags: [event sourcing, CQRS, projections, snapshots, event store]
+lede: Most databases keep only the latest state and forget how it got there. Event sourcing keeps every change as an event and builds the state from them. CQRS splits the code that changes data from the code that reads it. Learn what each gives you, how they fit together, and when they are not worth it.
+
+idea: |
+  A normal table stores **current state**. A cart row says "2 items, total 900". It does not say that the shopper added three items and removed one.
+
+  **Event sourcing** stores the **events** instead, such as `ItemAdded`, `ItemRemoved` and `CheckedOut`, in an append only log. The current state is worked out by replaying the events in order. Events are never edited or deleted. A mistake is fixed by adding a new event.
+
+  **CQRS**, command query responsibility segregation, splits the **write side**, which accepts commands and records events, from the **read side**, which keeps **read models** shaped for each screen. Read models are built from the events and can lag a little behind.
+
+  They are separate ideas. You can use CQRS without event sourcing. But they fit well together, because the events feed the read models.
+
+  !eli5 A bank passbook lists every deposit and withdrawal. Your balance is just the total of those lines. If a line is wrong, the bank adds a correcting line, it does not rub one out. Event sourcing is the passbook. CQRS is printing a separate one page summary for the customer, made from the passbook.
+
+walk:
+  goals:
+  - Explain event sourcing with a real example.
+  - Build state by replaying events, and speed it up with snapshots.
+  - Explain CQRS and read models, and when both are worth it.
+  steps:
+  - t: State versus history
+    b: |
+      A `carts` row says `items = 2`. You cannot tell what happened before. With events you keep `ItemAdded(pen)`, `ItemAdded(book)`, `ItemAdded(lamp)`, `ItemRemoved(pen)`. Replaying them gives the same 2 items, and you also know the shopper removed a pen.
+    try:
+    - Name one question events can answer that a current state row cannot.
+    - What the user removed before checkout, or what the cart looked like at any earlier time.
+  - t: Events are facts in the past tense
+    b: |
+      An event records something that **already happened**, such as `PaymentCaptured`, with the data needed to apply it. A **command** is a request that may be refused, such as `CapturePayment`. The write side checks the command against the current state, then appends events if it is allowed.
+    try:
+    - Is `ShipOrder` an event or a command?
+    - A command. The event, if allowed, is `OrderShipped`.
+  - t: Replay builds the state
+    b: |
+      To load a cart, read its events in order and apply each one. For an account with 50 thousand events, that is slow, so store a **snapshot** every few hundred events and replay only the events after it.
+    try:
+    - Why store snapshots?
+    - So loading does not replay every event from the start.
+  - t: CQRS splits reading from writing
+    b: |
+      Screens need data in very different shapes, such as "orders by customer", "sales per day", "search by product name". With CQRS, **projections** read the events and update a separate read model for each screen, perhaps a SQL table, a cache, or a search index.
+    try:
+    - The sales dashboard needs totals per day. Where does that table come from?
+    - A projection that reads order events and keeps daily totals in its own read model.
+  - t: The read side lags a little
+    b: |
+      Projections run after the events are saved, so a read model can be a moment behind. After a user places an order, show the result from the command reply, or wait for the projection to catch up, so the user does not see an old view.
+    try:
+    - A user places an order and the order list does not show it for a second. Why?
+    - The read model is updated asynchronously from the events and is slightly behind.
+  - t: When it is worth it
+    b: |
+      Use event sourcing where history matters, such as money, audit, or complex workflows. It adds real cost. Changing event formats, rebuilding projections, and deleting personal data are all harder. For a simple CRUD app, a normal table is better.
+    try:
+    - A simple settings page. Event sourcing or a normal table?
+    - A normal table. Event sourcing would add cost with little benefit.
+  next: The next level covers keeping systems alive, starting with failure.
+
+scenes:
+  - title: A cart built from events and read from views
+    stats: [Step, Events stored, Cart total, Read model]
+    nodes:
+      app: {label: Shop app, x: 0, y: 1, kind: box}
+      cmd: {label: Command handler, x: 2, y: 1, kind: def, tag: checks rules}
+      es: {label: Event store, x: 4, y: 1, kind: raised, tag: append only}
+      proj: {label: Projections, x: 6, y: 0, kind: def}
+      rm: {label: Read models, x: 6, y: 2, kind: raised, tag: per screen}
+    links: [[app, cmd], [cmd, es], [es, proj], [proj, rm], [rm, app]]
+    steps:
+      - title: A command arrives
+        text: The app sends `AddItem(lamp, 1500)` to the command handler, which loads the cart by replaying its events.
+        on: [app, cmd, es]
+        flow: [[app, cmd, ink], [es, cmd, ink]]
+        stats: [Command, 2, 900, up to date]
+      - title: Rules pass, an event is appended
+        text: The cart is open, so the handler appends `ItemAdded(lamp, 1500)` to the event store. Nothing is updated in place.
+        on: [cmd, es]
+        flow: [[cmd, es, def]]
+        mark: {es: ok}
+        stats: [Append, 3, "2,400", one event behind]
+      - title: Projections update the views
+        text: Projections read the new event and update the cart view and the daily sales view.
+        on: [es, proj, rm]
+        flow: [[es, proj, ink], [proj, rm, ink]]
+        stats: [Project, 3, "2,400", up to date]
+      - title: A wrong price is corrected
+        text: The lamp price was wrong. Instead of editing the old event, the handler appends `PriceCorrected(lamp, 1200)`. History shows both.
+        on: [cmd, es, proj]
+        flow: [[cmd, es, def], [es, proj, ink]]
+        mark: {es: ok}
+        stats: [Correct, 4, "2,100", up to date]
+      - title: A new screen, from old events
+        text: Months later the team wants a "most removed items" report. They write a new projection and replay all past events to fill it.
+        on: [es, proj, rm]
+        flow: [[es, proj, def], [proj, rm, def]]
+        mark: {rm: ok}
+        stats: [Replay, all history, unchanged, new view built]
+
+terms:
+  - [Event sourcing, "Storing every change as an event and deriving state by replaying them."]
+  - [Event, "A fact that already happened, named in the past tense."]
+  - [Command, "A request to change something, which can be refused."]
+  - [Event store, "An append only log of events, usually ordered per entity."]
+  - [Projection, "Code that reads events and keeps a read model up to date."]
+  - [Read model, "Data shaped for one screen or query, built from events."]
+  - [Snapshot, "Saved state at a point, so replay starts there instead of the beginning."]
+  - [CQRS, "Command query responsibility segregation. Separate models for writing and reading."]
+  - [Upcasting, "Converting old event formats to the new format when reading them."]
+
+how: |
+  ### The write path
+
+  1. Load the entity, such as one cart, by reading its snapshot and later events.
+  2. Check the command against the rules.
+  3. Append new events with an **expected version**. If another writer appended first, the version check fails with a conflict, so you reload and retry. One writer wins each time. This is **optimistic concurrency**.
+
+  ### The read path
+
+  - Each projection keeps a position in the event stream and processes events in order.
+  - Projections must be **idempotent**, because an event can be delivered twice.
+  - To change a read model, build a new one by replaying, then switch reads to it.
+
+  ### Tools
+
+  Teams use dedicated stores such as EventStoreDB, a plain table with an append only rule and a version column, or a log such as Kafka for distribution to projections. Many use the **outbox pattern**, lesson 3.5, to publish events reliably.
+
+  ### The hard parts
+
+  - **Changing events.** Old events stay forever. Add fields with defaults, or upcast old versions when reading.
+  - **Deleting personal data.** Logs are meant to be permanent. A common answer is **crypto shredding**, encrypting each person's data with their own key and deleting the key when they ask.
+  - **Eventual consistency** on the read side.
+
+  !key Event sourcing keeps history as the source of truth. CQRS gives every screen its own read model. Use them where history and many read shapes matter, not by default.
+
+diagrams:
+  - type: flow
+    title: CQRS with event sourcing
+    nodes: [["Command", "box"], ["Command handler", "def", "rules"], ["Event store", "raised", "append only"], ["Projections", "def"], ["Read models", "raised", "per screen"]]
+    edges: ["", "append", "stream", "update"]
+    caption: Writes go left to right once. Reads come only from the read models on the right.
+
+life:
+  - ["Ledgers have always worked this way", "Accounting ledgers record every entry and never erase one. Double entry ledgers, lesson 7.2, are a natural fit for event sourcing."]
+  - ["Git is an event log", "Git stores commits, and the files you see are built from that history. You can check out any past state, which is the same idea."]
+  - ["The projection that saved a migration", "A team needed a new search page. Because order events were kept, they built the new index by replaying two years of events instead of writing a risky data migration."]
+
+tradeoffs:
+  - ["Event sourcing", "Full history, audit, replay into new views.", "Harder to change event formats, delete data and query current state directly."]
+  - ["CQRS read models", "Each screen gets fast, simple queries.", "Read side lags, more moving parts to run."]
+  - ["Plain CRUD tables", "Simple and familiar.", "History is lost unless you add audit tables."]
+
+mistakes:
+  - Using event sourcing for simple CRUD data.
+  - Editing or deleting old events to fix mistakes.
+  - Events that describe database changes, such as RowUpdated, instead of business facts.
+  - Projections that are not idempotent.
+  - Forgetting the read side is behind and showing stale data right after a write.
+
+security: |
+  The event store is a permanent record, which is good for audit and bad for privacy. Keep personal data out of events where you can, or encrypt it per person so it can be shredded. Protect the store with strict write access, because only the command handler should append. Because history cannot be quietly edited, event sourcing also makes tampering easier to detect, especially with hash chained events.
+
+quiz:
+  - q: In event sourcing, how do you fix a wrong price recorded last week?
+    opts: ["Append a correcting event", "Edit the old event", "Delete the old event"]
+    a: 0
+    why: Events are never changed. Corrections are new facts.
+  - type: fill
+    q: Code that reads events and keeps a read model up to date is called a ____.
+    a: ["projection", "projector"]
+    why: Each projection builds one view.
+  - type: sort
+    q: Is each one a command or an event?
+    rows:
+      - ["PlaceOrder", "Command"]
+      - ["OrderPlaced", "Event"]
+      - ["CancelOrder", "Command"]
+      - ["PaymentRefunded", "Event"]
+    opts: ["Command", "Event"]
+    why: Commands ask, events state what happened.
+  - q: Why store snapshots?
+    opts: ["To avoid replaying every event from the start", "To replace the events", "To delete old events"]
+    a: 0
+    why: Snapshots speed up loading. Events stay the source of truth.
+  - q: Spot the problem. "We used event sourcing for the user profile settings page."
+    opts: ["Extra complexity for data that needs no history", "Settings cannot be stored as events", "Nothing is wrong"]
+    a: 0
+    why: Use it where history matters.
+
+interview:
+  - q: When would you use event sourcing and CQRS, and what are the costs?
+    keys:
+      - ["Store events as the source of truth, state from replay", [event, append, replay, source of truth]]
+      - ["Good for audit, history, money and complex workflows", [audit, history, ledger, money, workflow]]
+      - ["CQRS read models per screen, built by projections", [read model, projection, cqrs, per screen, view]]
+      - ["Costs, eventual consistency, event changes, data deletion", [eventual, lag, schema, version, upcast, delete, gdpr, shred]]
+      - ["Not for simple CRUD", [crud, simple, not always, overkill]]
+    a: |
+      Event sourcing stores every change as an event in an append only store and rebuilds state by replaying them, often from a snapshot. It fits where history is the point, such as money, audit trails or long workflows, and it lets you build new views later by replaying. CQRS separates the write model from read models, and projections keep one read model per screen, such as a search index or a reporting table. The costs are real. Read models are eventually consistent, event formats must be versioned and upcast because old events never change, deleting personal data needs tricks such as crypto shredding, and there are more parts to run. For simple CRUD data I would use normal tables.
+    fb: Naming the costs as clearly as the benefits is what interviewers look for.
+  - q: Two requests try to add to the same cart at the same moment in an event sourced system. How do you avoid a lost update?
+    tool: sequence
+    keys:
+      - ["Load events and note the version", [version, load, current]]
+      - ["Append with an expected version check", [expected version, optimistic, check, conflict]]
+      - ["One wins, the other gets a conflict and retries", [retry, conflict, reload, one wins]]
+    a: |
+      Each request loads the cart's events and notes its version, say 7. Each appends its new event with expected version 7. The store accepts only the first and makes the cart version 8. The second append fails the version check, so that request reloads the cart at version 8, checks the rules again, and appends with expected version 8. No update is lost. This is optimistic concurrency.
+    fb: Expected version on append is the precise mechanism.
+
+desk:
+  title: Audit wants the history
+  lede: A loan app stores only the current loan status. Auditors ask who changed each loan and when.
+  situation: |
+    The `loans` table is updated in place. There is no history. The team wants a new dashboard of status changes per day.
+  rounds:
+    - title: Round 1. Choose
+      items:
+        - q: What would give auditors full history?
+          opts: ["Store loan events such as LoanApproved, and build status from them", "Add a last_updated column", "Take a nightly backup"]
+          a: 0
+          why: Events record every change with who and when.
+        - type: sort
+          q: Which part does each job?
+          rows:
+            - ["Checks that a loan can be approved", "Command handler"]
+            - ["Keeps the status per day dashboard current", "Projection"]
+            - ["Stores LoanApproved forever", "Event store"]
+          opts: ["Command handler", "Projection", "Event store"]
+          why: Write side, read side and storage.
+    - title: Round 2. Risks
+      items:
+        - type: open
+          q: Name two risks of this change and how you handle them.
+          a: "Personal data in permanent events, handled by keeping it out of events or encrypting it per person so it can be shredded. Read models lagging behind, handled by showing results from the command reply and telling staff dashboards update within seconds. Event format changes, handled by versioned events and upcasting."
+        - q: What is a benefit of keeping events for the new dashboard?
+          opts: ["It can be built by replaying past events, including old history", "It needs no code", "It makes writes faster"]
+          a: 0
+          why: Replay fills new views.
+  card: |
+    - Events are facts in the past tense. Commands can be refused.
+    - State is replayed from events. Snapshots speed it up.
+    - CQRS read models per screen, built by projections.
+    - Optimistic concurrency with expected versions.
+    - Costs, lag, event versioning, deleting personal data.
+
+refs:
+  - "Martin Fowler. [Event Sourcing](https://martinfowler.com/eaaDev/EventSourcing.html)."
+  - "Martin Fowler. [CQRS](https://martinfowler.com/bliki/CQRS.html)."
+  - "Microsoft. [Event Sourcing pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing)."

@@ -1,0 +1,254 @@
+short: Agentic patterns
+title: Agentic patterns, ReAct, planning, reflection, routing and human in the loop
+time: about 50 minutes
+tags: [ReAct, planning, reflection, routing, workflows]
+lede: Most useful AI systems are not one big prompt. They are small patterns joined together, a chain of steps, a router, parallel workers, a critic, or a loop of think, act and observe. Learn each pattern, when it fits, and how to add guardrails and a person where the stakes are high.
+
+idea: |
+  There are two broad shapes.
+
+  - **Workflows**, where your code decides the steps and calls the model at fixed points. They are predictable and easy to test.
+  - **Agents**, where the model decides the next step in a loop, using tools, until the task is done. They are flexible but harder to predict.
+
+  Anthropic's guide "Building effective agents" names common workflow patterns. **Prompt chaining**, one step's output feeds the next. **Routing**, a classifier sends each input to the right handler. **Parallelization**, several calls run at once and are combined. **Orchestrator and workers**, one model splits a task and others do the parts. **Evaluator and optimizer**, one model drafts and another critiques until it is good enough.
+
+  The classic agent loop is **ReAct**, from a 2022 paper. The model alternates **reasoning**, an **action** such as a tool call, and an **observation** of the result. **Planning** writes a plan first, then executes it. **Reflection** has the model review its own output or failure and try again.
+
+  !eli5 A kitchen can work two ways. With a fixed recipe, every step is written down, which is a workflow. With a chef who tastes and adjusts as they go, that is an agent. Big kitchens mix both. A head chef hands out jobs, cooks work in parallel, and someone tastes before the plate goes out.
+
+walk:
+  goals:
+  - Tell workflows from agents.
+  - Use chaining, routing, parallelization, orchestrator and workers, and evaluator and optimizer.
+  - Explain ReAct, planning and reflection, and where to put guardrails and people.
+  steps:
+  - t: Start simple
+    b: |
+      Many tasks need one good prompt with retrieval, not an agent. Add steps only when a single call is not enough. Each extra step adds latency, cost and new ways to fail.
+    try:
+    - When should you not build an agent?
+    - When one well designed call, maybe with retrieval, already does the task reliably.
+  - t: Chaining and routing
+    b: |
+      **Chaining** breaks a task into fixed steps, such as outline, then draft, then translate, with checks between them. **Routing** classifies the input first, such as refund, bug or sales, and sends each to its own prompt or a cheaper model.
+    try:
+    - Support messages are refunds, bugs or sales. Which pattern sends each to its own handler?
+    - Routing.
+  - t: Parallel work
+    b: |
+      **Sectioning** splits a task into independent parts that run at once, such as checking a contract's payment, liability and privacy clauses in parallel. **Voting** runs the same task several times and combines the answers, such as asking three times whether code is vulnerable.
+    try:
+    - Why run the same safety check three times and vote?
+    - To reduce the chance that one random wrong answer decides the result.
+  - t: Orchestrator and workers
+    b: |
+      An **orchestrator** model reads the task, decides the subtasks at run time, hands them to **worker** calls, and combines the results. Unlike sectioning, the parts are not known in advance, such as which files a code change must touch.
+    try:
+    - How is orchestrator and workers different from fixed sectioning?
+    - The orchestrator decides the subtasks at run time instead of following a fixed split.
+  - t: The ReAct loop
+    b: |
+      The model writes a thought, chooses an action such as `search_orders`, gets an observation, and repeats until it can answer. Give it a **step limit**, clear tools, and a way to stop when stuck.
+    try:
+    - Name the three parts that repeat in ReAct.
+    - Reasoning, action and observation.
+  - t: Reflection and evaluators
+    b: |
+      With **reflection**, the model reviews its own answer or error and tries again. With **evaluator and optimizer**, a separate call grades the draft against criteria and sends feedback. Both help when quality can be checked, such as tests passing.
+    try:
+    - When does an evaluator loop work best?
+    - When there are clear criteria or tests to judge the output.
+  - t: Guardrails and people
+    b: |
+      Put **guardrails**, checks on inputs, outputs and actions, at each step. For risky actions, such as payments or deleting data, pause for **human in the loop** approval with the full context. Stop conditions, budgets and logs make loops safe to run.
+    try:
+    - An agent wants to issue a 900 dollar refund. What should happen?
+    - Pause for a person to approve it, with the reasoning and evidence shown.
+  next: The next lesson connects several agents together.
+
+scenes:
+  - title: A support request through routing and a ReAct agent
+    stats: [Step, Pattern, Model calls, Cost so far]
+    nodes:
+      user: {label: Customer message, x: 0, y: 1, kind: box}
+      router: {label: Router, x: 2, y: 1, kind: def, tag: small model}
+      faq: {label: FAQ answerer, x: 4, y: 0, kind: raised}
+      agent: {label: Refund agent, x: 4, y: 2, kind: raised, tag: ReAct loop}
+      tools: {label: Order tools, x: 6, y: 2, kind: box}
+      human: {label: Support lead, x: 6, y: 0, kind: def, tag: approves big refunds}
+    links: [[user, router], [router, faq], [router, agent], [agent, tools], [agent, human]]
+    steps:
+      - title: Route first
+        text: A small, cheap model classifies the message as a refund request, not a general question.
+        on: [user, router]
+        flow: [[user, router, ink]]
+        stats: [Route, routing, 1, low]
+      - title: Think and act
+        text: The refund agent reasons that it needs the order, and calls `get_order(812)`.
+        on: [router, agent, tools]
+        flow: [[router, agent, ink], [agent, tools, ink]]
+        stats: [Act, ReAct, 2, low]
+      - title: Observe and continue
+        text: The order shows a late delivery. The agent reasons a refund of 900 rupees fits the policy, but it is above its 500 rupee limit.
+        on: [tools, agent]
+        flow: [[tools, agent, def]]
+        stats: [Observe, ReAct, 3, low]
+      - title: Ask a person
+        text: The agent pauses and sends the refund with its reasoning and evidence to the support lead, who approves it.
+        on: [agent, human]
+        flow: [[agent, human, pen], [human, agent, def]]
+        mark: {human: ok}
+        stats: [Approve, human in the loop, 3, low]
+      - title: Act and reflect
+        text: The agent issues the refund with an idempotency key, then checks its reply against the policy before sending it.
+        on: [agent, tools, user]
+        flow: [[agent, tools, def], [agent, user, def]]
+        mark: {agent: ok}
+        stats: [Finish, reflection check, 5, moderate]
+
+terms:
+  - [Workflow, "A system where code decides the steps and calls the model at fixed points."]
+  - [Agent, "A system where the model decides the next step in a loop, using tools."]
+  - [Prompt chaining, "Splitting a task into fixed steps where each output feeds the next."]
+  - [Routing, "Classifying an input and sending it to a specialised handler."]
+  - [Parallelization, "Running calls at once, by splitting the work or by voting."]
+  - [Orchestrator and workers, "One model plans subtasks at run time and others do them."]
+  - [Evaluator and optimizer, "One call drafts, another grades and gives feedback, in a loop."]
+  - [ReAct, "An agent loop of reasoning, acting and observing."]
+  - [Reflection, "The model reviewing its own output or failure and trying again."]
+  - [Human in the loop, "A person approves or corrects a step before it takes effect."]
+
+how: |
+  ### Choosing a pattern
+
+  | Situation | Pattern |
+  | --- | --- |
+  | Fixed steps you can write down | Prompt chaining |
+  | Different kinds of input | Routing |
+  | Independent parts, or need confidence | Parallelization, sectioning or voting |
+  | Parts not known in advance | Orchestrator and workers |
+  | Clear quality criteria or tests | Evaluator and optimizer, reflection |
+  | Open ended tasks with tools | Agent with a ReAct loop |
+
+  ### Planning
+
+  **Plan and execute** writes a step list first, then runs each step, replanning when something fails. It makes long tasks easier to follow and to show to a person before acting.
+
+  ### Making loops safe
+
+  - Limit steps, time and cost per run.
+  - Detect loops, such as the same tool call repeated.
+  - Validate tool arguments in code, not only in the prompt.
+  - Use idempotency keys for actions that change things.
+  - Log every thought, action and observation for review.
+
+  ### Where people fit
+
+  Approve before irreversible or costly actions. Review samples of automatic decisions. Give people a clear diff of what will happen, not a wall of text.
+
+  !key Prefer the simplest workflow that works. Use agents for open ended tasks, with limits, guardrails and a person at the risky steps.
+
+diagrams:
+  - type: cycle
+    title: The ReAct loop
+    nodes: [["Reason", "def", "what next"], ["Act", "raised", "call a tool"], ["Observe", "box", "read the result"]]
+    center: Stop when done, stuck or over budget
+    caption: Every turn of the loop costs a model call, so limits matter.
+
+life:
+  - ["ReAct, 2022", "The ReAct paper by Yao and colleagues showed that letting a model interleave reasoning with actions such as search improved results on question answering and decision tasks compared with reasoning alone."]
+  - ["Building effective agents", "In December 2024 Anthropic published a guide arguing that the most successful teams used simple, composable patterns rather than complex frameworks, and named the workflow patterns used in this lesson."]
+  - ["The router that cut cost", "A support team routed simple questions to a small model and only hard cases to a large one. Quality stayed the same and model spend fell sharply."]
+
+tradeoffs:
+  - ["Workflows", "Predictable, testable, cheaper.", "Less flexible for open ended tasks."]
+  - ["Agents", "Handle open ended tasks.", "Harder to predict, more cost and failure modes."]
+  - ["Reflection and evaluator loops", "Better quality.", "More calls, slower answers."]
+  - ["Human approval", "Safe for risky actions.", "Slower, people can get approval fatigue."]
+
+mistakes:
+  - Building an agent where one prompt would do.
+  - No step, time or cost limits on loops.
+  - Trusting the model to validate its own tool arguments.
+  - Approval requests without the context a person needs.
+  - Reflection without real criteria, so the model just rephrases.
+
+security: |
+  Each pattern moves untrusted text between steps, so a prompt injection in one step can steer the next. Validate outputs before they become inputs, keep tools least privilege, check every action in code, and require approval for high impact actions. Routers can be fooled into sending a request to a more powerful handler, so authorize in each handler too. Lesson 8.7 covers agent security in depth.
+
+quiz:
+  - type: sort
+    q: Which pattern fits each case?
+    rows:
+      - ["Emails are sales, support or spam, each with its own prompt", "Routing"]
+      - ["Outline, then draft, then translate", "Prompt chaining"]
+      - ["Check three contract clauses at the same time", "Parallelization"]
+      - ["Draft, grade against a rubric, improve", "Evaluator and optimizer"]
+    opts: ["Routing", "Prompt chaining", "Parallelization", "Evaluator and optimizer"]
+    why: Each pattern matches a shape of task.
+  - type: fill
+    q: The agent loop of reasoning, acting and observing is called ____.
+    a: ["react"]
+    why: From the 2022 ReAct paper.
+  - q: What is the key difference between a workflow and an agent?
+    opts: ["In a workflow code decides the steps, in an agent the model decides", "Agents never use tools", "Workflows cannot use models"]
+    a: 0
+    why: Control of the steps.
+  - q: Spot the problem. "Our agent loop has no step limit, it stops when the model says it is done."
+    opts: ["It can loop forever and run up cost", "Step limits make agents dumb", "Nothing is wrong"]
+    a: 0
+    why: Always cap steps, time and cost.
+
+interview:
+  - q: Design an AI system that answers customer emails, from simple questions to refunds.
+    tool: sketch
+    keys:
+      - ["Routing by type, cheap model for simple cases", [rout, classif, small model, cheap]]
+      - ["Agent with tools for refunds, ReAct loop", [agent, tool, react, loop]]
+      - ["Limits on steps and cost, validation in code", [limit, budget, step, validat]]
+      - ["Human approval for large refunds", [human, approv, review]]
+      - ["Evaluator or reflection before sending", [evaluat, reflect, check, review before]]
+    a: |
+      A small model first routes each email by type. FAQs go to a simple answerer with retrieval over the help center. Refunds and order issues go to an agent with a ReAct loop and narrow tools such as get_order and issue_refund. The loop has limits on steps, time and cost, and tool arguments are validated in code against policy. Refunds above a threshold pause for a person to approve, with the order, policy and reasoning shown. Before any reply goes out, an evaluator step checks it against the policy and tone rules and sends it back for one revision if needed. Everything is logged, and a sample of automatic replies is reviewed each week.
+    fb: Using the cheapest pattern per case and a person only at the risky step shows good judgment.
+
+desk:
+  title: The agent that tries everything
+  lede: A team's research agent is slow, expensive and sometimes never finishes.
+  situation: |
+    Every request, even "what is our refund policy", goes to a single agent with 25 tools and no step limit. It reflects on every answer three times.
+  rounds:
+    - title: Round 1. Diagnose
+      items:
+        - type: sort
+          q: What does each fact cause?
+          rows:
+            - ["Every request goes to the agent", "Simple questions are slow and costly"]
+            - ["25 tools", "The model picks wrong tools more often"]
+            - ["No step limit", "Runs that never end"]
+          opts: ["Simple questions are slow and costly", "The model picks wrong tools more often", "Runs that never end"]
+          why: Routing, tool design and limits.
+        - q: Which change helps simple questions most?
+          opts: ["Route them to a retrieval answer without the agent", "Add more tools", "Reflect five times"]
+          a: 0
+          why: Use the simplest pattern that works.
+    - title: Round 2. Redesign
+      items:
+        - type: open
+          q: Write the new design in three lines.
+          a: "Add a router that sends simple questions to a retrieval answer and only open research to the agent. Give the agent a small set of focused tools, limits on steps, time and cost, and loop detection. Replace three reflections with one evaluator check against clear criteria."
+        - q: What is a benefit of planning before acting for long tasks?
+          opts: ["The plan can be shown, checked and followed, and replanned on failure", "It removes the need for tools", "It makes answers shorter"]
+          a: 0
+          why: Visible, checkable progress.
+  card: |
+    - Workflows when steps are known, agents when they are not.
+    - Chaining, routing, parallel, orchestrator and workers, evaluator and optimizer.
+    - ReAct, reason, act, observe. Plan and reflect when useful.
+    - Limits, validation in code, idempotent actions.
+    - Guardrails everywhere, people at risky steps.
+
+refs:
+  - "Anthropic. [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)."
+  - "Shunyu Yao and others. [ReAct, synergizing reasoning and acting in language models](https://arxiv.org/abs/2210.03629), 2022."
+  - "Noah Shinn and others. [Reflexion, language agents with verbal reinforcement learning](https://arxiv.org/abs/2303.11366), 2023."

@@ -1,0 +1,245 @@
+short: Multi-agent systems
+title: Multi-agent systems, supervisors, handoffs and agent to agent protocols
+time: about 45 minutes
+tags: [multi-agent, orchestrator, handoff, A2A, coordination]
+lede: Some tasks are too big or too varied for one agent. Splitting the work across several agents can help, but it multiplies cost and failure modes. Learn the main ways agents work together, how they share state and talk, when several agents beat one, and how to keep the whole system under control.
+
+idea: |
+  A **multi-agent system** uses several agents, each with its own instructions, tools and context, that work on parts of a task and pass results to each other.
+
+  Common shapes are these.
+
+  - **Orchestrator and workers**, sometimes called supervisor. One lead agent plans, hands subtasks to workers, and combines results.
+  - **Handoff**, where one agent passes the whole conversation to another, such as from a triage agent to a billing agent.
+  - **Hierarchy**, where supervisors manage teams of workers, for very large tasks.
+  - **Shared workspace**, sometimes called a blackboard, where agents read and write a common store.
+
+  Several agents help when work splits into **independent parts** that can run in parallel, or needs **different tools and context** that would overload one agent. They cost more tokens, and errors in one agent can spread to the others.
+
+  Agents in different systems can talk through protocols such as **A2A**, the Agent2Agent protocol introduced by Google in 2025, where each agent publishes an **Agent Card** describing what it can do.
+
+  !eli5 One person can write a school project alone. For a big project, a team lead splits it, one friend draws, one researches, one writes, and the lead puts it together. It goes faster, but only if everyone knows their job, they do not repeat each other's work, and someone checks the final result.
+
+walk:
+  goals:
+  - Name the main multi-agent shapes.
+  - Decide when several agents beat one.
+  - Design shared state, communication, limits and checks.
+  steps:
+  - t: One agent first
+    b: |
+      Start with one agent and good tools. Move to several only when one agent's context gets overloaded with tools and instructions, or the work can run in parallel. Many tasks are better as a single agent or a workflow.
+    try:
+    - Name two signs you might need more than one agent.
+    - Too many tools and instructions for one context, or independent parts that could run in parallel.
+  - t: Orchestrator and workers
+    b: |
+      A lead agent reads the goal, writes a plan, and starts workers with clear, narrow tasks, such as "find pricing pages for these five competitors". Workers return short results, and the lead combines them. Each worker has a fresh, focused context.
+    try:
+    - Why give each worker a narrow task and a fresh context?
+    - So it stays focused, uses fewer tokens and does not get confused by unrelated work.
+  - t: Handoffs
+    b: |
+      In a **handoff**, an agent transfers control and the conversation to a specialist, such as triage to refunds. The receiving agent has its own tools and rules. Handoffs suit customer journeys where one specialist should own the next part.
+    try:
+    - A triage agent passes a billing question to a billing agent. What pattern is this?
+    - A handoff.
+  - t: Sharing state
+    b: |
+      Agents need a common record of the task. Use a **shared store**, such as a task table or document, with clear fields for plan, findings and status. Pass **summaries**, not whole transcripts, between agents to save tokens and avoid confusion.
+    try:
+    - Why pass summaries instead of full transcripts?
+    - To save tokens and keep each agent's context focused.
+  - t: Costs and failure modes
+    b: |
+      Anthropic reported in 2025 that its multi-agent research system used about 15 times more tokens than a chat. Agents can duplicate work, disagree, or pass a wrong fact along so others build on it. Set budgets, give each agent a clear role, and check results before combining them.
+    try:
+    - One worker reports a wrong figure and the lead uses it. What helps?
+    - Checking or cross verifying worker results before combining, for example with sources or a second agent.
+  - t: Agents across systems
+    b: |
+      When agents belong to different teams or companies, a protocol helps. **A2A** lets an agent discover another through its **Agent Card**, send it tasks and receive results, while **MCP** connects an agent to tools and data. Treat outside agents as untrusted.
+    try:
+    - Which protocol connects agents to tools, and which connects agents to other agents?
+    - MCP for tools and data, A2A for agent to agent.
+  next: Level 9 covers AI for operations with AIOps and MLOps.
+
+scenes:
+  - title: A research task split across agents
+    stats: [Step, Agents working, Tokens used, Status]
+    nodes:
+      user: {label: User goal, x: 0, y: 1, kind: box}
+      lead: {label: Lead agent, x: 2, y: 1, kind: def, tag: plans and combines}
+      w1: {label: Worker 1, x: 4, y: 0, kind: raised, tag: competitor A and B}
+      w2: {label: Worker 2, x: 4, y: 2, kind: raised, tag: competitor C and D}
+      store: {label: Shared task store, x: 6, y: 1, kind: box, tag: plan and findings}
+    links: [[user, lead], [lead, w1], [lead, w2], [w1, store], [w2, store], [store, lead]]
+    steps:
+      - title: Plan
+        text: The lead reads "compare pricing of four competitors", writes a plan to the shared store and splits the work.
+        on: [user, lead, store]
+        flow: [[user, lead, ink], [lead, store, ink]]
+        stats: [Plan, 1, "8,000", planned]
+      - title: Workers in parallel
+        text: Two workers start with fresh contexts and narrow tasks, and search at the same time.
+        on: [lead, w1, w2]
+        flow: [[lead, w1, def], [lead, w2, def]]
+        stats: [Work, 3, "60,000", running]
+      - title: Summaries, not transcripts
+        text: Each worker writes a short summary with sources to the store, not its whole conversation.
+        on: [w1, w2, store]
+        flow: [[w1, store, ink], [w2, store, ink]]
+        stats: [Report, 3, "95,000", findings saved]
+      - title: Check before combining
+        text: The lead spots that worker 2's price for C has no source and asks it to verify. The corrected figure has a source.
+        on: [lead, w2, store]
+        flow: [[store, lead, ink], [lead, w2, pen], [w2, store, def]]
+        mark: {lead: ok}
+        stats: [Verify, 2, "110,000", corrected]
+      - title: Combine and stop
+        text: The lead writes the comparison and stops, well within the run's budget of 200 thousand tokens.
+        on: [lead, user]
+        flow: [[lead, user, def]]
+        mark: {user: ok}
+        stats: [Done, 1, "120,000", answered]
+
+terms:
+  - [Multi-agent system, "Several agents with their own roles, tools and context working on one task."]
+  - [Orchestrator, "The lead agent that plans, delegates and combines results."]
+  - [Worker agent, "An agent that does one delegated subtask."]
+  - [Handoff, "Passing control of a conversation from one agent to another."]
+  - [Shared store, "A common record of plan, findings and status that agents read and write."]
+  - [A2A, "Agent2Agent, a protocol for agents in different systems to discover and work with each other."]
+  - [Agent Card, "A description an A2A agent publishes of what it can do and how to reach it."]
+  - [Error propagation, "A mistake by one agent being used and built on by others."]
+
+how: |
+  ### Choosing a shape
+
+  | Need | Shape |
+  | --- | --- |
+  | Broad research, parallel parts | Orchestrator and workers |
+  | Customer journey with specialists | Handoffs |
+  | Very large task with teams | Hierarchy of supervisors |
+  | Many agents adding to one result | Shared workspace |
+
+  ### Design rules
+
+  - Give each agent **one clear role**, its own tools and a short instruction.
+  - Write **narrow task briefs** with the goal, the output format and the stop condition.
+  - Pass **summaries with sources** through a shared store.
+  - Set **budgets** per run and per agent, and a limit on how many workers can start.
+  - **Verify** worker outputs before combining, such as checking sources or using a second agent.
+  - **Trace** every agent's steps with one run id, so you can see who did what.
+
+  ### MCP and A2A
+
+  MCP connects an agent to tools and data sources. A2A connects agents to other agents, possibly run by other teams, with tasks, messages and artifacts. Both need authentication, and outside agents and tools are untrusted inputs.
+
+  !key Several agents help with parallel, varied work, at a real cost in tokens and coordination. Keep roles narrow, share summaries, set budgets and verify before you combine.
+
+diagrams:
+  - type: split
+    title: Orchestrator and workers
+    source: ["Lead agent", "def"]
+    targets:
+      - ["Worker, search the web", "raised", "fresh context"]
+      - ["Worker, read internal docs", "raised", "own tools"]
+      - ["Worker, run the numbers", "raised", "sandbox"]
+    caption: Each worker returns a short summary with sources. The lead checks and combines them.
+
+life:
+  - ["A multi-agent research system", "Anthropic described in June 2025 how its research feature uses a lead agent that starts parallel subagents. It found large gains on broad research questions, at about 15 times the tokens of a chat."]
+  - ["Agent2Agent", "Google introduced the A2A protocol in April 2025 so agents built by different vendors can discover each other and exchange tasks, and later moved it to the Linux Foundation."]
+  - ["The agents that agreed on a mistake", "In a test, one agent invented a statistic and two others repeated it as fact. Adding a rule that every figure needs a source, and a checker agent, removed most of these errors."]
+
+tradeoffs:
+  - ["Several agents", "Parallel speed, focused contexts.", "Many more tokens, coordination and debugging cost."]
+  - ["One agent", "Simple, cheap, easy to trace.", "Context overload on varied or huge tasks."]
+  - ["Shared store", "Clear common state.", "Needs schema and access rules."]
+
+mistakes:
+  - Using several agents for a task one agent handles well.
+  - Vague briefs, so workers duplicate or miss work.
+  - Passing full transcripts between agents.
+  - No budget on how many agents can start.
+  - Combining results without checking them.
+
+security: |
+  More agents mean more places for an injected instruction to enter and spread. Give each agent least privilege tools, so a tricked worker cannot do much. Treat messages from other agents, especially outside agents over A2A, as untrusted input, authenticate them, and never let an agent grant another more rights than it has. Keep one trace across agents for audit, and a kill switch that stops the whole run.
+
+quiz:
+  - type: sort
+    q: Which shape fits each case?
+    rows:
+      - ["A lead splits research into parallel searches", "Orchestrator and workers"]
+      - ["Triage passes a billing question to a billing agent", "Handoff"]
+      - ["Agents all add findings to one shared document", "Shared workspace"]
+    opts: ["Orchestrator and workers", "Handoff", "Shared workspace"]
+    why: Each describes how agents coordinate.
+  - q: Which protocol is for agents in different systems to work with each other?
+    opts: ["A2A", "MCP", "SMTP"]
+    a: 0
+    why: MCP connects agents to tools and data. A2A connects agents to agents.
+  - type: fill
+    q: An A2A agent describes what it can do in an Agent ____.
+    a: ["card"]
+    why: The Agent Card is used for discovery.
+  - q: Spot the problem. "Workers send their full conversations to the lead."
+    opts: ["Wastes tokens and buries the useful findings", "It is required by A2A", "Nothing is wrong"]
+    a: 0
+    why: Send summaries with sources.
+
+interview:
+  - q: Design a multi-agent system that writes a market research report from the web and internal documents.
+    tool: sketch
+    keys:
+      - ["Lead agent plans and delegates to workers", [lead, orchestrat, plan, delegat, supervisor]]
+      - ["Workers with narrow tasks, own tools, fresh context", [worker, narrow, tool, context, parallel]]
+      - ["Shared store with summaries and sources", [shared, store, summar, source]]
+      - ["Budgets and limits", [budget, limit, token, cost]]
+      - ["Verify before combining, trace everything", [verif, check, trace, citation]]
+    a: |
+      A lead agent reads the brief, writes a plan to a shared task store, and starts workers in parallel, such as one per market segment for web research and one for internal documents. Each worker has a narrow brief, its own tools, a fresh context and an output format with sources. Workers write short summaries with citations to the store. The lead checks each finding, asking a worker to verify anything without a source, then combines them into the report. The run has a token and time budget, a cap on how many workers can start, one trace id across all agents, and least privilege tools so the internal documents worker cannot reach the web.
+    fb: Budgets and verification are what separate a demo from a production design.
+
+desk:
+  title: Too many cooks
+  lede: A team replaced one support agent with eight specialist agents. Costs rose and answers got worse.
+  situation: |
+    Every message passes through all eight agents in turn. Each receives the full conversation so far. No one checks the final answer, and there is no budget.
+  rounds:
+    - title: Round 1. Diagnose
+      items:
+        - type: sort
+          q: What does each fact cause?
+          rows:
+            - ["Every message through all eight agents", "High cost and slow answers"]
+            - ["Full conversation passed to each", "Huge prompts and confused agents"]
+            - ["No final check", "Wrong answers reach customers"]
+          opts: ["High cost and slow answers", "Huge prompts and confused agents", "Wrong answers reach customers"]
+          why: Routing, context and verification.
+        - q: Which pattern should replace "through all eight in turn"?
+          opts: ["Triage with handoff to the one right specialist", "Add a ninth agent", "Reflect three times"]
+          a: 0
+          why: Send each message to the agent that owns it.
+    - title: Round 2. Fix
+      items:
+        - type: open
+          q: Write the new design in three lines.
+          a: "A triage agent hands each conversation to one specialist agent with its own tools. Agents pass short summaries in a shared case record, not full transcripts. A final check validates answers against policy, and each run has a token budget and a trace."
+        - q: What is a benefit of one trace id across all agents?
+          opts: ["You can see which agent did what in one run when debugging or auditing", "It lowers token cost", "It removes the need for logs"]
+          a: 0
+          why: End to end visibility.
+  card: |
+    - One agent first. Several for parallel or varied work.
+    - Orchestrator and workers, handoffs, hierarchy, shared workspace.
+    - Narrow briefs, own tools, summaries with sources.
+    - Budgets, verification, one trace.
+    - MCP for tools, A2A for agents. Outside agents are untrusted.
+
+refs:
+  - "Anthropic. [How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)."
+  - "A2A Project. [Agent2Agent protocol](https://a2a-protocol.org/)."
+  - "Anthropic. [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)."

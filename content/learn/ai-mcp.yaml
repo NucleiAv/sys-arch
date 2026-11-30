@@ -1,0 +1,285 @@
+short: MCP in depth
+title: The Model Context Protocol, hosts, clients, servers and sessions
+time: about 50 minutes
+tags: [MCP, JSON-RPC, tools, resources, prompts]
+lede: Every AI app used to wire each tool in its own way. The Model Context Protocol gives agents one standard plug for tools and data. Learn its three roles, how a session starts and runs, the three things a server can offer, the two transports, and how authorization works for remote servers.
+
+idea: |
+  The **Model Context Protocol**, MCP, is an open standard, first published by Anthropic in November 2024, for connecting AI applications to tools and data. Write one MCP server for your ticket system, and any app that speaks MCP can use it.
+
+  There are three roles.
+
+  - The **host** is the AI application the user works in, such as a chat app or an IDE.
+  - Inside the host, one **client** keeps a connection to one server.
+  - A **server** offers capabilities, such as "search tickets", over that connection.
+
+  Messages are **JSON-RPC 2.0** requests, responses and notifications. A session starts with an **initialize** handshake where both sides agree a protocol version and say what they support.
+
+  A server can offer three kinds of things. **Tools** are actions the model can choose to call. **Resources** are data the application can read, named by a URI. **Prompts** are templates the user can pick.
+
+  !eli5 MCP is like USB for AI apps. Before USB, every printer and mouse had its own plug. With one standard plug, any device works with any computer. An MCP server is the device, the host is the computer, and the client is the port it plugs into.
+
+walk:
+  goals:
+  - Name the host, client and server roles.
+  - Walk through a session from initialize to a tool call.
+  - Tell tools, resources and prompts apart, and pick a transport.
+  steps:
+  - t: The problem MCP solves
+    b: |
+      Ten AI apps and ten tools would need up to a hundred custom connectors. With a shared protocol, each app implements MCP once and each tool ships one MCP server. That is about twenty pieces of work instead of a hundred.
+    try:
+    - Why does a standard protocol cut the work so much?
+    - Each side implements the protocol once, instead of every pair needing its own connector.
+  - t: Three roles
+    b: |
+      The **host** runs the model and the user interface. For each server, the host creates a **client**, which holds that one connection. The **server** exposes capabilities. A host with three servers has three clients.
+    try:
+    - A host connects to a files server and a database server. How many clients does it run?
+    - Two, one per server.
+  - t: The handshake
+    b: |
+      1. The client sends `initialize` with its protocol version, its capabilities and its name.
+      2. The server replies with the version it will use, its capabilities, such as tools and resources, and its name.
+      3. The client sends the notification `notifications/initialized`.
+
+      Only then does normal work begin. If they cannot agree a version, the client should disconnect.
+    try:
+    - What does the client send right after the server answers initialize?
+    - The notification `notifications/initialized`.
+  - t: Tools, resources and prompts
+    b: |
+      | Primitive | Who controls it | Example |
+      | --- | --- | --- |
+      | Tool | The model decides to call it | `create_ticket` |
+      | Resource | The application chooses what to read | `file:///reports/q3.md` |
+      | Prompt | The user picks it | "Summarise this incident" |
+
+      The client finds them with `tools/list`, `resources/list` and `prompts/list`, and uses them with `tools/call`, `resources/read` and `prompts/get`.
+    try:
+    - Which primitive does the model decide to use on its own?
+    - Tools.
+  - t: The client can offer things too
+    b: |
+      Servers can ask the client for help. **Sampling** lets a server ask the host's model to generate text. **Roots** tell a server which folders it may work in. **Elicitation** lets a server ask the user for a missing detail through the host. The spec says a person should be able to approve or deny these.
+    try:
+    - A server needs the host's model to summarise a file. Which feature does it use?
+    - Sampling.
+  - t: Two transports
+    b: |
+      **stdio** runs the server as a local process and sends messages over standard input and output. **Streamable HTTP** runs the server as a web service with one endpoint, and can stream replies. Remote HTTP servers should use **OAuth 2.1** for authorization.
+    try:
+    - A tool that reads files on your laptop. Which transport fits?
+    - stdio, as a local process.
+  next: The next lesson gives agents memory.
+
+scenes:
+  - title: A session from handshake to tool call
+    stats: [Step, Message, Direction, State]
+    nodes:
+      user: {label: User, x: 0, y: 1, kind: box}
+      host: {label: Host app with model, x: 2, y: 1, kind: raised}
+      cli: {label: MCP client, x: 4, y: 1, kind: def}
+      srv: {label: Ticket MCP server, x: 6, y: 1, kind: def}
+      sys: {label: Ticket system, x: 6, y: 3, kind: box}
+    links: [[user, host], [host, cli], [cli, srv], [srv, sys]]
+    steps:
+      - title: Initialize
+        text: The client sends `initialize` with protocol version, its capabilities and client info.
+        on: [cli, srv]
+        flow: [[cli, srv, ink]]
+        stats: [Handshake, initialize, client to server, connecting]
+      - title: The server answers
+        text: The server replies with the agreed version and its capabilities, tools and resources. The client confirms with `notifications/initialized`.
+        on: [cli, srv]
+        flow: [[srv, cli, def], [cli, srv, ink]]
+        stats: [Handshake, initialized, both ways, ready]
+      - title: Discover tools
+        text: The client calls `tools/list`. The server returns `search_tickets` and `create_ticket` with input schemas. The host shows them to the model.
+        on: [host, cli, srv]
+        flow: [[cli, srv, ink], [srv, cli, def], [cli, host, ink]]
+        stats: [Discover, tools/list, client to server, 2 tools known]
+      - title: The model picks a tool
+        text: The user asks "any open tickets about login?". The model chooses `search_tickets` with a query. The host can ask the user to approve.
+        on: [user, host]
+        flow: [[user, host, ink]]
+        stats: [Decide, model proposes a call, inside host, awaiting approval]
+      - title: Call and result
+        text: The client sends `tools/call`. The server queries the ticket system and returns the result, which the host gives to the model to write the answer.
+        on: [cli, srv, sys, host]
+        flow: [[cli, srv, ink], [srv, sys, ink], [sys, srv, def], [srv, cli, def], [cli, host, def]]
+        mark: {host: ok}
+        stats: [Act, tools/call, round trip, answered]
+
+terms:
+  - [MCP, "Model Context Protocol, an open standard for connecting AI apps to tools and data."]
+  - [Host, "The AI application the user works in, which runs the model."]
+  - [Client, "The connector inside the host that keeps one session with one server."]
+  - [Server, "A program that offers tools, resources or prompts over MCP."]
+  - [Tool, "An action the model can choose to call, such as creating a ticket."]
+  - [Resource, "Data the application can read, identified by a URI."]
+  - [Prompt, "A reusable template the user can choose."]
+  - [Sampling, "A server asking the host's model to generate a reply."]
+  - [Elicitation, "A server asking the user for missing information through the host."]
+  - [Streamable HTTP, "The remote transport, one HTTP endpoint that can stream responses."]
+
+how: |
+  ### Messages
+
+  Every message is JSON-RPC 2.0. A tool call looks like this.
+
+  ```json
+  {"jsonrpc": "2.0", "id": 7, "method": "tools/call",
+   "params": {"name": "search_tickets", "arguments": {"query": "login"}}}
+  ```
+
+  The reply carries the same `id` and a `result`, or an `error`.
+
+  ### The lifecycle in short
+
+  1. **Initialize.** Agree the protocol version and exchange capabilities.
+  2. **Operate.** List and call tools, read resources, get prompts. Either side can send notifications, such as `notifications/tools/list_changed` when the tool list changes.
+  3. **Shut down.** There is no special message. The client closes the connection, or for stdio closes the server's input and ends the process.
+
+  ### Transports
+
+  | | stdio | Streamable HTTP |
+  | --- | --- | --- |
+  | Where the server runs | Local process | Remote service |
+  | How messages travel | Standard input and output | HTTP POST and an optional event stream |
+  | Sessions | One process per client | `Mcp-Session-Id` header |
+  | Auth | From the environment | OAuth 2.1 with PKCE, bearer tokens |
+
+  Streamable HTTP replaced the older HTTP plus SSE transport of the 2024-11-05 spec.
+
+  ### Designing a good server
+
+  - Small, clear tools with precise input schemas and descriptions.
+  - Read only tools separate from tools that change things.
+  - Return useful errors the model can act on.
+  - Never pass the client's token through to other APIs. Get your own credentials.
+  - Treat tool descriptions and results as untrusted text, because they can carry injected instructions.
+
+  The spec is versioned by date and keeps evolving, so check the current version at modelcontextprotocol.io before you build.
+
+  !key MCP standardises how hosts find and use tools, resources and prompts, over JSON-RPC, with an initialize handshake, two transports, and OAuth for remote servers.
+
+diagrams:
+  - type: split
+    title: One host, many servers
+    source: ["Host with one client per server", "def"]
+    targets:
+      - ["Files server", "raised", "stdio, local"]
+      - ["Tickets server", "raised", "Streamable HTTP, OAuth"]
+      - ["Database server", "raised", "read only tools"]
+    caption: Each server is a separate session with its own capabilities and permissions.
+
+life:
+  - ["From launch to wide adoption", "Anthropic released MCP in November 2024. During 2025 major AI apps, IDEs and cloud platforms added MCP support, and many companies published MCP servers for their products."]
+  - ["Remote servers need real auth", "Early servers ran locally over stdio. As remote servers spread, the spec added OAuth 2.1 based authorization for HTTP transports, with protected resource metadata and audience checks on tokens."]
+  - ["The tool list that changed", "A team's server added tools at run time. Because it sent `notifications/tools/list_changed`, hosts refreshed their tool lists without reconnecting."]
+
+tradeoffs:
+  - ["One MCP server per system", "Reusable by any MCP host.", "Another service to run, version and secure."]
+  - ["stdio servers", "Simple and local, no network exposure.", "One per user machine, harder to manage centrally."]
+  - ["Remote HTTP servers", "Shared, central control and logs.", "Needs OAuth, network security and scaling."]
+
+mistakes:
+  - Huge tools that do many things, which models misuse.
+  - Write tools without a human approval step for risky actions.
+  - Passing the user's token straight through to upstream APIs.
+  - Installing third party servers without reviewing what they can do.
+  - Assuming the spec never changes.
+
+security: |
+  Every MCP server extends what a model can do, so treat it like a new privileged integration. Review third party servers before installing them, give each server only the scopes it needs, and keep a human approval step for tools that change data. Remember that tool descriptions and tool results are text the model reads, so they can carry prompt injection. Lesson 8.7 covers securing agents, and the Prompt to Patch site covers MCP attacks in depth.
+
+quiz:
+  - q: Which role keeps one connection to one MCP server?
+    opts: ["The client", "The host", "The model"]
+    a: 0
+    why: The host runs one client per server.
+  - type: sort
+    q: Who controls each primitive?
+    rows:
+      - ["Tools", "The model"]
+      - ["Resources", "The application"]
+      - ["Prompts", "The user"]
+    opts: ["The model", "The application", "The user"]
+    why: That is how the spec describes them.
+  - type: fill
+    q: MCP messages use the JSON-____ 2.0 format.
+    a: ["rpc"]
+    why: JSON-RPC 2.0 requests, responses and notifications.
+  - q: What must happen before a client calls tools/list?
+    opts: ["The initialize handshake and the initialized notification", "A tools/call", "Nothing"]
+    a: 0
+    why: Initialization comes first.
+  - q: Which transport fits a remote, shared MCP server?
+    opts: ["Streamable HTTP with OAuth", "stdio", "Email"]
+    a: 0
+    why: stdio is for local processes.
+
+interview:
+  - q: Walk through what happens between an MCP client and server, from connecting to the first tool call.
+    tool: sequence
+    keys:
+      - ["initialize with version and capabilities", [initialize, version, capabilit]]
+      - ["Server replies, then initialized notification", [initialized, notification, reply, respond]]
+      - ["tools/list to discover tools", [tools/list, list, discover]]
+      - ["Model chooses, host may ask for approval", [model, choose, approv, human]]
+      - ["tools/call and the result back to the model", [tools/call, call, result]]
+    a: |
+      The client opens the transport and sends `initialize` with the protocol version it supports, its capabilities and its client info. The server answers with the version it will use, its own capabilities, such as tools and resources, and its server info. The client then sends `notifications/initialized`. Next it calls `tools/list` and gets each tool's name, description and input schema, which the host gives to the model. When the user asks something, the model proposes a tool call and the host may ask the user to approve it. The client sends `tools/call` with the arguments, the server does the work and returns a result, and the host passes it back to the model to write the answer.
+    fb: Getting the handshake order right, including the initialized notification, is the detail that shows you read the spec.
+  - q: You are building an MCP server for your company's CRM. What design and security choices do you make?
+    keys:
+      - ["Small, clear tools with schemas", [small, schema, descript, clear]]
+      - ["Separate read and write tools, approval for writes", [read only, write, approv, human]]
+      - ["Remote over Streamable HTTP with OAuth 2.1", [oauth, http, token, pkce]]
+      - ["Least privilege scopes, no token passthrough", [scope, least privilege, passthrough, own credential]]
+      - ["Treat descriptions and results as untrusted text", [inject, untrusted, sanitiz]]
+    a: |
+      I would expose a few focused tools, such as `find_customer` and `log_call`, each with a precise input schema and description, and resources for read only data. Read tools and write tools stay separate, and write tools are marked so hosts ask for approval. Because many people will use it, it runs remotely over Streamable HTTP with OAuth 2.1, PKCE and audience checks, and it calls the CRM with its own least privilege service credentials instead of passing user tokens through. Results are limited to the fields needed, and I treat any text from the CRM as untrusted, since it can carry injected instructions. Every call is logged with the user and tool.
+    fb: Calling out token passthrough and injection through tool results shows security depth.
+
+desk:
+  title: Plug the agent into company tools
+  lede: A team wants their assistant to use the wiki, the ticket system and the build server.
+  situation: |
+    Each tool has a custom plugin written for one chat app. The team now wants the same tools in the IDE and in a second chat app.
+  rounds:
+    - title: Round 1. Shape
+      items:
+        - q: What reduces the work to support three apps?
+          opts: ["One MCP server per tool, used by any MCP host", "A new plugin per app per tool", "Copy the code into each app"]
+          a: 0
+          why: Implement the protocol once on each side.
+        - type: sort
+          q: Which primitive fits each need?
+          rows:
+            - ["Model creates a ticket", "Tool"]
+            - ["App reads the on call runbook page", "Resource"]
+            - ["User picks 'Write a release note'", "Prompt"]
+          opts: ["Tool", "Resource", "Prompt"]
+          why: Model, application and user control.
+    - title: Round 2. Run it safely
+      items:
+        - type: open
+          q: The build server can deploy. How do you expose it safely?
+          a: "Expose read tools such as build status freely, and a separate deploy tool that hosts must confirm with the user. Run the server remotely with OAuth, scope tokens to the projects the user can deploy, log every call, and rate limit deploys."
+        - q: Which transport for a server that reads the user's local files?
+          opts: ["stdio", "Streamable HTTP", "FTP"]
+          a: 0
+          why: Local process, no network exposure.
+  card: |
+    - Host, one client per server, server.
+    - JSON-RPC 2.0. initialize, reply, notifications/initialized.
+    - Tools for the model, resources for the app, prompts for the user.
+    - Sampling, roots, elicitation from the client side.
+    - stdio locally, Streamable HTTP with OAuth 2.1 remotely.
+
+refs:
+  - "Model Context Protocol. [Specification](https://modelcontextprotocol.io/specification)."
+  - "Model Context Protocol. [Lifecycle, 2025-06-18](https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle)."
+  - "Anthropic. [Introducing the Model Context Protocol](https://www.anthropic.com/news/model-context-protocol)."

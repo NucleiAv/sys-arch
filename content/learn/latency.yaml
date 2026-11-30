@@ -1,0 +1,247 @@
+short: Latency, throughput and percentiles
+title: Latency, throughput and percentiles, measuring speed honestly
+time: about 45 minutes
+tags: [latency, throughput, p99, tail latency, queueing]
+lede: A fast system means nothing until you say fast for whom. Learn the difference between latency and throughput, why the average lies, what p50, p95 and p99 mean, why the slowest requests get worse as systems grow, and how busy servers turn small delays into big ones.
+
+idea: |
+  **Latency** is how long one request takes, such as 120 ms. **Throughput** is how many requests the system finishes per second, such as 5,000. They are different. A highway can carry many cars an hour and still have each trip take an hour.
+
+  Requests do not all take the same time. So we sort them and read **percentiles**. **p50**, the median, is the time half of the requests beat. **p99** is the time 99 percent beat, so 1 in 100 is slower. The slow end is called the **tail**.
+
+  The average hides the tail. If 99 requests take 10 ms and one takes 5 seconds, the average is about 60 ms, which describes nobody. Users remember the slow ones, so teams set targets on p95 or p99.
+
+  !eli5 A class runs a race. The average time sounds fine, but one child took ten minutes because they got lost. Percentiles ask "how long did the slowest few take?" That is the question that matters when you are the one who got lost.
+
+walk:
+  goals:
+  - Tell latency from throughput.
+  - Read p50, p95 and p99 and explain why the average misleads.
+  - Explain why fan out makes the tail worse, and how busy servers slow everyone.
+  steps:
+  - t: Two different numbers
+    b: |
+      A coffee shop serves 60 customers an hour. That is **throughput**. Each customer waits 4 minutes from order to cup. That is **latency**. Adding a second barista can raise throughput without making one coffee faster.
+    try:
+    - A service answers 2,000 requests a second and each takes 80 ms. Which number is latency?
+    - 80 ms is latency. 2,000 a second is throughput.
+  - t: Sort the times and read percentiles
+    b: |
+      Record every request's time and sort them. Out of 1,000 requests, p50 is the 500th, p95 the 950th, and p99 the 990th. If p99 is 900 ms, then 10 requests in every 1,000 took longer than 900 ms.
+    try:
+    - p95 is 300 ms. Out of 10,000 requests, about how many took longer than 300 ms?
+    - About 500, which is 5 percent.
+  - t: Why the average lies
+    b: |
+      Nine requests take 10 ms and one takes 1,000 ms. The average is 109 ms. No request took 109 ms. The median, 10 ms, describes most users, and p99, about 1,000 ms, describes the unlucky one. Use percentiles, not averages, for speed.
+    try:
+    - Can you average the p99 of two servers to get the p99 of both together?
+    - No. Percentiles do not average. Combine the raw histograms, then read the percentile.
+  - t: Fan out makes the tail common
+    b: |
+      One page calls 100 backend servers and waits for all of them. Each server is slow 1 percent of the time. The chance that at least one is slow is 1 minus 0.99 to the power 100, about 63 percent. A rare slow server becomes a common slow page.
+    try:
+    - A page waits for 10 servers, each slow 1 percent of the time. Roughly how often is the page slow?
+    - About 10 percent, since 1 minus 0.99 to the power 10 is about 0.096.
+  - t: Busy servers make queues
+    b: |
+      When a server is busy, new requests wait in a queue. As utilization nears 100 percent, the wait grows very fast, not slowly. A server at 50 percent busy has short waits. At 95 percent, waits can be many times longer. Teams keep headroom, often below about 70 percent.
+    try:
+    - CPU is at 95 percent and p99 jumped. Why could adding one more server fix p99 even though p50 barely changed?
+    - The extra capacity lowers utilization, so queues shrink, and queueing hurts the tail most.
+  - t: Little's law ties it together
+    b: |
+      **Little's law** says the average number of requests in the system equals arrival rate times average time in the system. At 1,000 requests a second and 0.2 seconds each, about 200 are in flight at once. Use it to size thread pools and connection pools.
+    try:
+    - 500 requests a second, 40 ms each. How many are in flight on average?
+    - 500 times 0.04, which is 20.
+  next: Level 2 moves from servers to data. Lesson 4.2 shows how to alert on these percentiles with SLOs.
+
+scenes:
+  - title: One slow server spoils the page
+    stats: [Step, Requests, p50, p99]
+    nodes:
+      user: {label: User, x: 0, y: 1, kind: box}
+      web: {label: Page service, x: 2, y: 1, kind: raised, tag: waits for all}
+      a: {label: Server A, x: 4, y: 0, kind: def}
+      b: {label: Server B, x: 4, y: 1, kind: def}
+      c: {label: Server C, x: 4, y: 2, kind: atk, tag: slow 1 percent of the time}
+    links: [[user, web], [web, a], [web, b], [web, c]]
+    steps:
+      - title: A normal request
+        text: The page service calls three servers in parallel. All answer in about 20 ms, so the page takes about 25 ms.
+        on: [user, web, a, b, c]
+        flow: [[user, web, ink], [web, a, ink], [web, b, ink], [web, c, ink]]
+        stats: [Normal, "1,000 a second", 25 ms, 60 ms]
+      - title: One server hiccups
+        text: Server C pauses for garbage collection. Its reply takes 800 ms. The page must wait for the slowest reply, so this page takes 800 ms.
+        on: [web, c]
+        flow: [[c, web, atk]]
+        mark: {c: warn}
+        stats: [Hiccup, "1,000 a second", 25 ms, 800 ms]
+      - title: More fan out, more slow pages
+        text: The page now calls 100 servers. If each is slow 1 percent of the time, about 63 percent of pages wait for at least one slow reply.
+        on: [web, a, b, c]
+        mark: {web: bad}
+        stats: [Fan out 100, "1,000 a second", 30 ms, "1,100 ms"]
+      - title: Hedge the slow ones
+        text: After the usual p95 time, the page sends a second copy of a late request to another replica and uses whichever answers first. A few percent more load cuts the tail.
+        on: [web, b, c]
+        flow: [[web, b, def]]
+        mark: {web: ok}
+        stats: [Hedged requests, "1,050 a second", 30 ms, 120 ms]
+      - title: Keep headroom
+        text: The team also keeps servers below about 70 percent busy, so queues stay short, and sets an SLO on p99, not the average.
+        on: [a, b, c]
+        mark: {a: ok, b: ok, c: ok}
+        stats: [Headroom and SLO, "1,050 a second", 25 ms, 90 ms]
+
+terms:
+  - [Latency, "How long one request takes, from start to finish."]
+  - [Throughput, "How many requests are finished per second."]
+  - [Percentile, "The value below which a given share of results fall. p99 means 99 percent are faster."]
+  - [Tail latency, "The slow end of the distribution, such as p99 and p99.9."]
+  - [Utilization, "How busy a resource is, as a share of its capacity."]
+  - [Fan out, "One request calling many others in parallel."]
+  - [Hedged request, "Sending a second copy of a slow request to another replica and taking the first answer."]
+  - [Histogram, "Counts of requests in time buckets, used to compute percentiles accurately."]
+  - [Little's law, "Requests in flight equals arrival rate times time in the system."]
+
+how: |
+  ### Numbers worth knowing
+
+  | Action | Rough time |
+  | --- | --- |
+  | Read from memory | about 100 nanoseconds |
+  | Random read from an SSD | about 100 microseconds |
+  | Round trip inside one data center | about 0.5 milliseconds |
+  | Round trip Mumbai to Frankfurt | about 120 to 150 milliseconds |
+
+  These are rough. Use them to compare options, not as exact facts.
+
+  ### Measure it properly
+
+  - Record a **histogram** of latencies per endpoint, not just an average.
+  - Report p50, p95, p99, and p99.9 for the busiest paths.
+  - Measure where the user feels it, end to end, as well as per service.
+  - Watch out for **coordinated omission**. A load tester that waits for each reply before sending the next hides queueing delay, so the tail looks better than it is.
+
+  ### Shrink the tail
+
+  1. **Keep headroom.** Lower utilization shortens queues.
+  2. **Cut fan out** or make it partial, such as showing results from 95 of 100 shards. Use **traces** to find which downstream dependency is slow.
+  3. **Hedged or tied requests** for idempotent reads.
+  4. **Timeouts and deadlines** so one slow call cannot hold the page.
+  5. **Cache hot data** and avoid slow paths like cold disks or cross region calls.
+
+  ### Throughput limits
+
+  Throughput is capped by the slowest shared part, the **bottleneck**, such as one database or one lock. Adding app servers does not help if the database is full.
+
+  !key Set targets on percentiles, measure with histograms, and remember that fan out and busy servers make rare slowness common.
+
+diagrams:
+  - type: flow
+    title: Where latency comes from in one request
+    nodes: [["Network to the edge", "box", "distance"], ["Queue wait", "atk", "grows when busy"], ["Work in the service", "raised"], ["Calls to others", "raised", "fan out"], ["Network back", "box"]]
+    caption: Queue wait and fan out are the two parts that make the tail long.
+
+life:
+  - ["The tail at scale", "Google engineers Jeff Dean and Luiz Barroso described in 2013 how fan out across many servers turns rare slow responses into common slow pages, and how hedged and tied requests cut the tail with little extra load."]
+  - ["Amazon and milliseconds", "Large retailers have long reported that small increases in page latency reduce sales, which is why they set targets on high percentiles and track them per page."]
+  - ["The average that hid an outage", "A team watched average latency stay at 80 ms during an incident while p99 rose to 6 seconds for users of one region. Alerts on p99 per region would have caught it in minutes."]
+
+tradeoffs:
+  - ["Lower utilization", "Short queues and a small tail.", "More servers and higher cost."]
+  - ["Hedged requests", "Much smaller tail for reads.", "A few percent more load, only safe for idempotent calls."]
+  - ["Partial results", "Pages stay fast when a shard is slow.", "Answers can be slightly incomplete."]
+
+mistakes:
+  - Alerting on average latency.
+  - Averaging percentiles from different servers.
+  - Running servers near 100 percent busy to save money.
+  - Load tests that hide queueing because of coordinated omission.
+  - Measuring only inside the service and not what the user feels.
+
+security: |
+  Attackers can push the tail on purpose with slow, heavy requests, such as large searches or slow uploads, to exhaust workers. Set request size limits, timeouts and per client rate limits, and watch p99 per endpoint so an abuse pattern stands out. Timing differences can also leak information, such as whether a username exists, so make sensitive checks take similar time.
+
+quiz:
+  - q: Out of 1,000 requests sorted by time, which one is p99?
+    opts: ["The 990th", "The 99th", "The average of all"]
+    a: 0
+    why: 99 percent of the requests are at or below it.
+  - type: fill
+    q: The slow end of a latency distribution, such as p99, is called the ____.
+    a: ["tail", "tail latency"]
+    why: Tail latency is what unlucky users feel.
+  - type: num
+    q: A page waits for 50 servers, each slow 1 percent of the time. About what percent of pages are slow? Round to the nearest whole number.
+    a: 39
+    tol: 1
+    unit: percent
+    why: 1 minus 0.99 to the power 50 is about 0.395.
+  - q: Spot the problem. "Average latency is 90 ms, so users are happy."
+    opts: ["The average can hide a long tail of very slow requests", "90 ms is too slow for anyone", "Latency does not matter"]
+    a: 0
+    why: Look at p95 and p99.
+  - type: sort
+    q: Which fix fits each cause of a long tail?
+    rows:
+      - ["Servers run at 95 percent CPU", "Add capacity to keep headroom"]
+      - ["One slow replica among many", "Hedged requests to another replica"]
+      - ["A dependency sometimes hangs", "Timeouts and deadlines"]
+    opts: ["Add capacity to keep headroom", "Hedged requests to another replica", "Timeouts and deadlines"]
+    why: Each cause needs a different fix.
+
+interview:
+  - q: Your API's p50 is fine but p99 is ten times worse than last month. How do you investigate and fix it?
+    keys:
+      - ["Look at histograms per endpoint and region, not averages", [histogram, per endpoint, region, distribution]]
+      - ["Check utilization and queueing", [utilization, queue, cpu, busy, saturat]]
+      - ["Check fan out and slow dependencies with traces", [fan out, trace, dependency, downstream]]
+      - ["Fixes like headroom, hedging, timeouts, caching", [headroom, hedg, timeout, cache, capacity]]
+      - ["Set SLOs and alerts on p99", [slo, alert, p99, target]]
+    a: |
+      I break p99 down by endpoint, region and instance using histograms, so I know where the tail lives. I compare utilization over time, because rising CPU or connection use makes queues longer and hits p99 first. I pull traces of slow requests to see whether one downstream call, a database query, or a large fan out causes it, and check for events like garbage collection pauses or a new deploy. Fixes depend on the cause. More capacity for headroom, timeouts so one dependency cannot hold the request, hedged reads to another replica for idempotent calls, caching hot data, or reducing fan out. Finally I set an SLO and alert on p99 per endpoint, so it is caught early next time.
+    fb: Saying percentiles do not average, and checking utilization first, shows real experience.
+
+desk:
+  title: The slow checkout
+  lede: Shoppers say checkout feels slow, but the dashboard shows an average of 120 ms.
+  situation: |
+    Checkout calls 12 services in parallel. Database CPU runs at 92 percent at peak. Alerts fire only when average latency passes 500 ms.
+  rounds:
+    - title: Round 1. Read the signals
+      items:
+        - type: sort
+          q: What does each fact cause?
+          rows:
+            - ["12 parallel calls", "A slow call in any one makes checkout slow"]
+            - ["Database at 92 percent", "Long queues at peak, a long tail"]
+            - ["Alerts on the average", "The tail is invisible"]
+          opts: ["A slow call in any one makes checkout slow", "Long queues at peak, a long tail", "The tail is invisible"]
+          why: Fan out, utilization and monitoring.
+        - q: Which number should the checkout alert use?
+          opts: ["p99 latency of checkout", "Average CPU of web servers", "Number of servers"]
+          a: 0
+          why: Alert on what users feel, at the tail.
+    - title: Round 2. Fix it
+      items:
+        - type: open
+          q: Write three changes for this week.
+          a: "Change the alert to p99 checkout latency per region. Add database read replicas or a cache to bring peak CPU under about 70 percent. Add timeouts to the 12 calls and show checkout without optional parts, such as recommendations, if they are late."
+        - q: What is a benefit of a histogram over an average?
+          opts: ["It keeps the shape of the data, so any percentile can be read", "It is always smaller", "It removes slow requests"]
+          a: 0
+          why: Percentiles come from the shape.
+  card: |
+    - Latency is one request. Throughput is many.
+    - Read p50, p95, p99. Never average percentiles.
+    - Fan out makes rare slowness common.
+    - Busy servers make long queues. Keep headroom.
+    - Little's law sizes pools.
+
+refs:
+  - "Jeffrey Dean and Luiz Andre Barroso. [The Tail at Scale](https://research.google/pubs/the-tail-at-scale/). Communications of the ACM, 2013."
+  - "Google SRE book. [Monitoring distributed systems](https://sre.google/sre-book/monitoring-distributed-systems/)."
