@@ -134,7 +134,7 @@ terms:
 how: |
   ### A Deployment and a Service
 
-  ```
+  ```yaml
   apiVersion: apps/v1
   kind: Deployment
   metadata:
@@ -179,7 +179,7 @@ how: |
 
   ### kubectl commands
 
-  ```
+  ```bash
   kubectl apply -f shop.yaml          # create or update from a file
   kubectl get pods                    # list pods
   kubectl describe pod shop-7d9f-x2   # details and events
@@ -228,7 +228,7 @@ quiz:
     why: etcd is a Raft based key value store.
   - q: Why does this Service send traffic to no pods?
     info: |
-      ```
+      ```yaml
       # pod template labels
       labels:
         app: shop-api

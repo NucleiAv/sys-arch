@@ -49,6 +49,7 @@ tools/build.py                   turns the YAML into HTML pages, SVG diagrams, a
 tools/algos.py                   runs each algorithm on a small input and records the animation frames
 tools/check_yaml.py              reports YAML syntax errors in one line each
 tools/check_content.py           checks scenes, quizzes and practice rounds for missing or wrong answers
+tools/check_code.py              checks every code block is written as its language really is, Python compiles, JSON and YAML parse, braces balance and nest with indentation
 tools/check_style.py             checks the writing rules
 tools/check_answers.py           checks every model answer hits all its key points, and every key point is taught on its page
 tools/check_placement.py         flags practice questions that may belong in another lesson, for review by hand
@@ -64,6 +65,7 @@ python tools/check_style.py
 python tools/build.py
 python tools/check_content.py
 python tools/check_answers.py
+python tools/check_code.py
 ```
 
 ### Content format

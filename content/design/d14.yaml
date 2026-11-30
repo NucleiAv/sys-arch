@@ -79,7 +79,7 @@ estimate:
     !key Requests are few but each one is slow, taking seconds, and expensive. The design is about streaming, controlling tokens, caching and handling a slow, rate limited dependency.
 
 api: |
-  ```
+  ```text
   POST /v1/conversations                       -> conversation_id
   POST /v1/conversations/{id}/messages         { text }
     reply  text/event-stream                   streamed tokens, then sources and message id

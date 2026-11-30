@@ -72,7 +72,7 @@ estimate:
     !key Low volume, very high stakes. Use a relational database with transactions, idempotency everywhere, and a double entry ledger.
 
 api: |
-  ```
+  ```text
   POST /v1/payments
     headers  Idempotency-Key: order_8812_attempt_1
     body     { order_id, amount: 4999, currency: "INR", payment_method_token }

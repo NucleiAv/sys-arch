@@ -188,9 +188,10 @@ quiz:
   - q: Spot the security bug.
     info: |
       ```python
-      hits = vdb.search(embed(question), top_k=5)
-      prompt = build_prompt(question, hits)
-      return llm.generate(prompt)
+      def answer(question):
+          hits = vdb.search(embed(question), top_k=5)
+          prompt = build_prompt(question, hits)
+          return llm.generate(prompt)
       ```
     opts: ["No permission check, so the model can see and repeat documents the user may not read", "top_k should be 50", "The question should not be embedded"]
     a: 0

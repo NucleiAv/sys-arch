@@ -81,7 +81,7 @@ estimate:
     !key When the numbers are small, the design is driven by trust boundaries, safety and evidence. Say that out loud in an interview.
 
 api: |
-  ```
+  ```text
   Device to hospital gateway      MQTT over TLS 1.3, mutual TLS with a device certificate
     publish  ward3/inc-0042/readings     { t_air, t_skin, humidity, ts }
     publish  ward3/inc-0042/alarms       { code, level, ts }

@@ -78,7 +78,7 @@ estimate:
     !key A few GB and a few thousand writes a second fit on one in memory sorted set. Start simple. Shard only when you must.
 
 api: |
-  ```
+  ```text
   POST /v1/matches/{id}/result     server to server, signed { player_id, points }
   GET  /v1/leaderboard?month=2026-11&top=100
   GET  /v1/leaderboard/me?around=5

@@ -78,7 +78,7 @@ estimate:
     !key Cart changes are many and simple. Checkout is rare and strict. Design them differently.
 
 api: |
-  ```
+  ```text
   GET    /v1/cart                         cart for the session or user
   PUT    /v1/cart/items/{sku}             { "quantity": 2 }     set, not add, so retries are safe
   DELETE /v1/cart/items/{sku}

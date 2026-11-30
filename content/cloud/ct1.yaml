@@ -86,7 +86,7 @@ estimate:
     !key Tier 1 is expensive on purpose. Each region is sized for the whole peak, and each region for an AZ loss, so failure needs no scaling during the crisis.
 
 api: |
-  ```
+  ```text
   POST /v1/payments
   Idempotency-Key: 7f3c...        (required, unique per payment)
   { "from": "acct_123", "to": "vpa:asha@bank", "amount": 1250.00, "currency": "INR" }

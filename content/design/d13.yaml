@@ -72,7 +72,7 @@ estimate:
     !key Each document is small and its editors are few. So route all editors of one document to the same server. That makes ordering simple and keeps cross server traffic low.
 
 api: |
-  ```
+  ```text
   WebSocket /docs/{id}/session
     client sends  { op: insert, pos: 120, text: "hi", base_rev: 341, client_id, seq }
     server sends  { op: ..., rev: 342, author }        broadcast to all editors

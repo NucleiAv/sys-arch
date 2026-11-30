@@ -79,7 +79,7 @@ estimate:
     !key Location writes dwarf everything else, and only the latest location matters. Keep them in memory, not in a disk database row per update.
 
 api: |
-  ```
+  ```text
   driver WebSocket   sends { lat, lng, heading, ts } every 4 s
   POST /v1/rides     { pickup, dropoff }       -> ride_id, status searching
   driver receives    { type: "offer", ride_id, pickup, expires_in: 15 }

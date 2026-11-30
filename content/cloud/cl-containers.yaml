@@ -201,7 +201,10 @@ quiz:
   - q: Spot the problem.
     info: |
       ```json
-      "taskRoleArn": "arn:aws:iam::123456789012:role/AdminForAllServices"
+      {
+        "family": "orders-api",
+        "taskRoleArn": "arn:aws:iam::123456789012:role/AdminForAllServices"
+      }
       ```
     opts: ["Every service shares an admin role, so one compromised container controls the account", "Task roles are not allowed", "The ARN is too long"]
     a: 0

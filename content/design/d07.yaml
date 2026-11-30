@@ -79,7 +79,7 @@ estimate:
     !key Storage is enormous and many users store the same files. Splitting files into chunks and storing each chunk once, deduplication, saves a lot.
 
 api: |
-  ```
+  ```text
   POST /v1/files/commit     { path, chunk_hashes: [...], base_version }  -> missing chunks or new version
   PUT  {upload_url}/chunk/{hash}   upload a missing chunk
   GET  /v1/changes?cursor=...      long poll for changes since cursor

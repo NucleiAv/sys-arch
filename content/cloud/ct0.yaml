@@ -101,7 +101,7 @@ estimate:
 api: |
   The foundation's interface is **self service**, as code.
 
-  ```
+  ```text
   account-request   { app: "upi-switch", tier: 1, env: "prod", owner: "payments-team",
                       data_class: "restricted", regions: ["ap-south-1", "ap-south-2"] }
   network-request   { account: "...", cidr_size: "/20", needs: ["onprem", "shared-services"] }

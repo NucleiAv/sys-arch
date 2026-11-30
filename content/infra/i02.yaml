@@ -117,7 +117,7 @@ terms:
 how: |
   ### Everyday branch commands
 
-  ```
+  ```bash
   git branch                 # list branches
   git switch -c fix-login    # create a branch and move to it
   git switch main            # move back to main
@@ -141,7 +141,7 @@ how: |
 
   Git marks the clash in the file.
 
-  ```
+  ```text
   <<<<<<< HEAD
   price = 100
   =======
@@ -194,7 +194,7 @@ quiz:
     why: Git only moves the label forward. No merge commit is needed.
   - q: What must you do with this file?
     info: |
-      ```
+      ```text
       <<<<<<< HEAD
       color = "blue"
       =======

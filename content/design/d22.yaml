@@ -84,10 +84,9 @@ estimate:
     !key The busiest moment for logs is also the moment you need them most. A durable buffer between collection and indexing is the core of the design.
 
 api: |
-  ```
+  ```text
   Structured log line, one JSON object per line
-  {"ts":"2026-11-26T10:15:03.120Z","level":"ERROR","service":"checkout",
-   "request_id":"r-81f2","msg":"payment timeout","duration_ms":3012}
+  {"ts":"2026-11-26T10:15:03.120Z","level":"ERROR","service":"checkout","request_id":"r-81f2","msg":"payment timeout","duration_ms":3012}
 
   GET /v1/logs/search?q=level:ERROR AND service:checkout&from=-15m
   POST /v1/alerts   { "query": "level:ERROR service:checkout", "threshold": 100, "window": "1m" }

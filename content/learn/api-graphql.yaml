@@ -31,9 +31,21 @@ walk:
       GraphQL starts with a **schema**, a typed list of everything the API offers.
 
       ```graphql
-      type User  { id: ID!  name: String  orders(first: Int): [Order] }
-      type Order { id: ID!  total: Int  items: [Item] }
-      type Query { user(id: ID!): User }
+      type User {
+        id: ID!
+        name: String
+        orders(first: Int): [Order]
+      }
+
+      type Order {
+        id: ID!
+        total: Int
+        items: [Item]
+      }
+
+      type Query {
+        user(id: ID!): User
+      }
       ```
 
       `!` means the field is never empty. The schema is the contract, like a REST API's docs, but machine readable.
@@ -45,7 +57,17 @@ walk:
       The client sends one query, shaped like the answer it wants.
 
       ```graphql
-      { user(id: "7") { name orders(first: 3) { total items { name } } } }
+      {
+        user(id: "7") {
+          name
+          orders(first: 3) {
+            total
+            items {
+              name
+            }
+          }
+        }
+      }
       ```
 
       The server returns JSON with exactly that shape, in one round trip. Changes use **mutations**, and live updates use **subscriptions**.
@@ -126,20 +148,23 @@ terms:
 how: |
   ### A schema
 
-  ```
+  ```graphql
   type User {
     id: ID!
     name: String!
     orders(last: Int): [Order!]!
   }
+
   type Order {
     id: ID!
     total: Int!
     items: [Item!]!
   }
+
   type Query {
     user(id: ID!): User
   }
+
   type Mutation {
     createOrder(items: [ItemInput!]!): Order!
   }
@@ -149,18 +174,31 @@ how: |
 
   ### A query and its answer
 
-  ```
+  ```graphql
   query {
     user(id: "7") {
       name
-      orders(last: 3) { id total }
+      orders(last: 3) {
+        id
+        total
+      }
     }
   }
   ```
 
-  ```
-  {"data": {"user": {"name": "Asha",
-    "orders": [{"id": "91", "total": 450}, {"id": "88", "total": 120}, {"id": "80", "total": 999}]}}}
+  ```json
+  {
+    "data": {
+      "user": {
+        "name": "Asha",
+        "orders": [
+          { "id": "91", "total": 450 },
+          { "id": "88", "total": 120 },
+          { "id": "80", "total": 999 }
+        ]
+      }
+    }
+  }
   ```
 
   ### How it travels
@@ -223,8 +261,12 @@ quiz:
     why: DataLoader batches the per item lookups into one query.
   - q: What does this query return?
     info: |
-      ```
-      query { user(id: "7") { name } }
+      ```graphql
+      query {
+        user(id: "7") {
+          name
+        }
+      }
       ```
     opts: ["The whole user object with every field", "Only the user's name, in the shape data.user.name", "A list of all users"]
     a: 1

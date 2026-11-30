@@ -86,7 +86,7 @@ estimate:
     !key Heavy reads and light writes point to aggressive caching of thread pages and lists, a SQL store for posts, and async work for counts, search and notifications.
 
 api: |
-  ```
+  ```text
   GET  /v1/c/{community}/threads?sort=hot&after=cursor
   GET  /v1/threads/{thread_id}?sort=top&depth=4
   POST /v1/c/{community}/threads            { title, body }

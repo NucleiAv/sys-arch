@@ -116,10 +116,11 @@ how: |
 
   ### Feature flags
 
-  ```
-  if flags.enabled("new_checkout", user):
-      return new_checkout(cart)
-  return old_checkout(cart)
+  ```python
+  def checkout(cart, user):
+      if flags.enabled("new_checkout", user):
+          return new_checkout(cart)
+      return old_checkout(cart)
   ```
 
   Deploy the code with the flag off. Turn it on for staff, then 1 percent of users, then everyone. If something breaks, turn the flag off in seconds, without a deploy. Remove old flags after the release, or the code fills with dead branches.
@@ -134,9 +135,11 @@ how: |
 
   ### GitOps
 
-  ```
-  repo: deploy-config
-    apps/shop/values-prod.yaml   image: shop:1.5
+  ```text
+  deploy-config/              the Git repository Argo CD watches
+    apps/
+      shop/
+        values-prod.yaml      image: shop:1.5
   ```
 
   A tool like Argo CD or Flux runs in the cluster. It watches this repository. When you merge a change to the image tag, it pulls the change and applies it. If someone edits the cluster by hand, it notices the difference and puts it back. Git is the single source of truth, and its history is your audit log.
@@ -187,7 +190,7 @@ quiz:
     why: The agent in the cluster pulls from Git.
   - q: What does this Argo CD setting do?
     info: |
-      ```
+      ```yaml
       syncPolicy:
         automated:
           prune: true

@@ -241,7 +241,7 @@ quiz:
     why: They work at different levels and in different ways.
   - q: Find the problem in this security group rule for a database.
     info: |
-      ```
+      ```text
       Inbound  TCP 5432  Source 0.0.0.0/0
       ```
     opts: ["The database port is open to the whole internet", "5432 is the wrong port for PostgreSQL", "Inbound rules are not allowed"]

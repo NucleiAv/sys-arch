@@ -115,7 +115,7 @@ terms:
 how: |
   ### A good Dockerfile for a Node.js app
 
-  ```
+  ```dockerfile
   # stage 1, build
   FROM node:22-slim AS build
   WORKDIR /app
@@ -207,7 +207,7 @@ quiz:
     why: Docker reuses layers until something changes.
   - q: What is wrong with this Dockerfile?
     info: |
-      ```
+      ```dockerfile
       FROM node:22
       COPY . .
       COPY .env .env
@@ -241,7 +241,7 @@ desk:
   rounds:
     - title: Round 1. Read the Dockerfile
       info: |
-        ```
+        ```dockerfile
         FROM python:3.12
         COPY . /app
         WORKDIR /app

@@ -98,7 +98,7 @@ terms:
 how: |
   ### A Lambda function in Python
 
-  ```
+  ```python
   import json
 
   def handler(event, context):
@@ -181,7 +181,7 @@ quiz:
     why: Set it longer than your processing time.
   - q: What does this function return to API Gateway?
     info: |
-      ```
+      ```python
       def handler(event, context):
           return {"statusCode": 404, "body": "not found"}
       ```

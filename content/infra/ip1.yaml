@@ -24,7 +24,7 @@ rounds:
     items:
       - q: What happened?
         info: |
-          ```
+          ```text
           $ git merge feature/prices
           Auto-merging prices.py
           CONFLICT (content): Merge conflict in prices.py
@@ -41,7 +41,7 @@ rounds:
     items:
       - q: When does this workflow run?
         info: |
-          ```
+          ```yaml
           on:
             pull_request:
               branches: [main]

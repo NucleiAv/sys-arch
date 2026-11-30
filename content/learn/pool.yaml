@@ -190,10 +190,11 @@ quiz:
   - q: Spot the bug.
     info: |
       ```python
-      conn = pool.getconn()
-      rows = conn.execute(query).fetchall()
-      pool.putconn(conn)
-      return rows
+      def run(query):
+          conn = pool.getconn()
+          rows = conn.execute(query).fetchall()
+          pool.putconn(conn)
+          return rows
       ```
     opts: ["If execute raises an error, the connection is never returned, so the pool leaks", "fetchall is too slow", "putconn must come before execute"]
     a: 0

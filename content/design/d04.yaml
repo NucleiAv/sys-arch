@@ -79,7 +79,7 @@ estimate:
     !key The average is tiny and the bursts are huge. Queues in front of channel workers are the heart of this design, so bursts wait in line instead of breaking things.
 
 api: |
-  ```
+  ```text
   POST /v1/notifications
     {
       "user_id": "u42",

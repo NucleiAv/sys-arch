@@ -28,8 +28,17 @@ rounds:
       - q: Find the issue in this ECS task definition.
         info: |
           ```json
-          "containerDefinitions": [{"name": "api", "image": "myorg/api:latest",
-            "environment": [{"name": "STRIPE_KEY", "value": "sk_live_..."}]}]
+          {
+            "containerDefinitions": [
+              {
+                "name": "api",
+                "image": "myorg/api:latest",
+                "environment": [
+                  { "name": "STRIPE_KEY", "value": "sk_live_..." }
+                ]
+              }
+            ]
+          }
           ```
         opts: ["A live secret in plain configuration, and a mutable latest tag", "JSON cannot hold containers", "Names must be uppercase"]
         a: 0

@@ -103,7 +103,7 @@ terms:
 how: |
   ### Config and secrets
 
-  ```
+  ```yaml
   apiVersion: v1
   kind: ConfigMap
   metadata:
@@ -127,7 +127,7 @@ how: |
 
   ### Probes and resources
 
-  ```
+  ```yaml
   readinessProbe:
     httpGet: { path: /ready, port: 3000 }
     periodSeconds: 5
@@ -143,7 +143,7 @@ how: |
 
   ### Autoscaling
 
-  ```
+  ```yaml
   apiVersion: autoscaling/v2
   kind: HorizontalPodAutoscaler
   metadata:
@@ -163,7 +163,7 @@ how: |
 
   ### Ingress
 
-  ```
+  ```yaml
   apiVersion: networking.k8s.io/v1
   kind: Ingress
   metadata:
@@ -222,7 +222,7 @@ quiz:
     why: rollout undo returns to the previous ReplicaSet.
   - q: Is this Secret protected?
     info: |
-      ```
+      ```yaml
       kind: Secret
       data:
         password: c3VwZXJzZWNyZXQ=

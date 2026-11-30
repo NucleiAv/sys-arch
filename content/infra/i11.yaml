@@ -194,7 +194,7 @@ quiz:
     why: Return traffic is allowed automatically. Network ACLs are the stateless ones.
   - q: Which rule is safest for the database security group?
     info: |
-      ```
+      ```text
       A. inbound 5432 from 0.0.0.0/0
       B. inbound 5432 from sg-app (the app servers' group)
       C. inbound all ports from 10.0.0.0/8

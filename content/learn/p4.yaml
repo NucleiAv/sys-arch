@@ -8,7 +8,7 @@ rounds:
     items:
       - q: What is missing in this call?
         info: |
-          ```
+          ```python
           resp = requests.get("http://pricing/api/price?sku=42")
           ```
         opts: ["A header", "A timeout, so a slow pricing service cannot block this thread for a long time", "A loop"]
@@ -44,7 +44,7 @@ rounds:
     items:
       - q: What is wrong with this endpoint?
         info: |
-          ```
+          ```python
           @app.get("/invoices/{id}")
           def invoice(id, user = Depends(logged_in_user)):
               return db.get_invoice(id)
@@ -67,11 +67,12 @@ rounds:
       - q: Find the problem in this retry code.
         info: |
           ```python
-          while True:
-              try:
-                  return call_payment_api()
-              except Timeout:
-                  continue
+          def charge():
+              while True:
+                  try:
+                      return call_payment_api()
+                  except Timeout:
+                      continue
           ```
         opts: ["Infinite retries with no backoff can overload a struggling service and double charge", "Timeouts cannot happen", "continue should be break"]
         a: 0

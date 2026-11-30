@@ -51,7 +51,7 @@ rounds:
     items:
       - q: What is the problem with this server code when you run 3 copies behind a load balancer?
         info: |
-          ```
+          ```python
           sessions = {}            # in memory
           def login(user):
               sessions[user.token] = user
@@ -63,7 +63,7 @@ rounds:
         why: Keep sessions in a shared store such as Redis, or use signed tokens.
       - q: What does this response tell the client?
         info: |
-          ```
+          ```http
           HTTP/1.1 429 Too Many Requests
           Retry-After: 30
           ```

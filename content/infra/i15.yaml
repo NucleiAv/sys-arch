@@ -115,7 +115,7 @@ how: |
 
   ### A sample CODEOWNERS file
 
-  ```
+  ```text
   # Path            Owners
   /infra/           @acme/platform
   /web/checkout/    @acme/checkout

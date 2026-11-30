@@ -87,7 +87,7 @@ estimate:
     !key Hundreds of thousands of writes a second and petabytes of data point to a wide column store partitioned by chat. And hundreds of millions of open connections point to a dedicated connection layer.
 
 api: |
-  ```
+  ```text
   WebSocket wss://chat.example.com/ws   (one per device, kept open)
     client sends  { "type":"send", "chat_id":"c9", "client_msg_id":"uuid", "text":"hi" }
     server sends  { "type":"ack", "client_msg_id":"uuid", "msg_id":"18273", "ts":... }

@@ -29,7 +29,7 @@ rounds:
     items:
       - q: Find the issue in this route table for a private app subnet.
         info: |
-          ```
+          ```text
           Destination   Target
           10.0.0.0/16   local
           0.0.0.0/0     igw-0abc123

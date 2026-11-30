@@ -85,7 +85,7 @@ estimate:
     !key With peer to peer, every downloader also uploads. Capacity grows with demand instead of being crushed by it.
 
 api: |
-  ```
+  ```text
   magnet:?xt=urn:btih:<info hash>&dn=ubuntu.iso      the short link
   Peer wire messages over TCP or uTP
     handshake(info_hash, peer_id)

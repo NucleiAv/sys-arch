@@ -29,9 +29,18 @@ walk:
       Both sides share one file that lists services, methods and messages.
 
       ```proto
-      service Users { rpc GetUser (GetUserRequest) returns (User); }
-      message GetUserRequest { int64 id = 1; }
-      message User { int64 id = 1; string name = 2; }
+      service Users {
+        rpc GetUser (GetUserRequest) returns (User);
+      }
+
+      message GetUserRequest {
+        int64 id = 1;
+      }
+
+      message User {
+        int64 id = 1;
+        string name = 2;
+      }
       ```
 
       Tools read this file and **generate code** for each language. The client gets a **stub**, an object with a `GetUser` method that hides the network.
@@ -120,7 +129,7 @@ terms:
 how: |
   ### The contract
 
-  ```
+  ```proto
   syntax = "proto3";
   package shop;
 
@@ -133,6 +142,7 @@ how: |
     string sku = 1;
     int32 qty = 2;
   }
+
   message ReserveReply {
     bool ok = 1;
     int32 left = 2;
@@ -207,11 +217,18 @@ quiz:
     why: One request, many responses.
   - q: What is wrong with this change to a .proto file?
     info: |
-      ```
+      ```proto
       // before
-      message User { string name = 1; string email = 2; }
+      message User {
+        string name = 1;
+        string email = 2;
+      }
+
       // after
-      message User { string name = 1; int64 phone = 2; }
+      message User {
+        string name = 1;
+        int64 phone = 2;
+      }
       ```
     opts: ["Nothing", "Field number 2 now means something else, so old clients read wrong data", "proto3 does not allow int64"]
     a: 1

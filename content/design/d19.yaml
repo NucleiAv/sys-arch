@@ -85,7 +85,7 @@ estimate:
     !key Storage grows by hundreds of TB a day, and reads are petabytes. That points to object storage for bytes, a CDN for delivery, and a separate database only for small metadata.
 
 api: |
-  ```
+  ```text
   POST /v1/uploads                 -> { upload_id, presigned_url, expires_in: 900 }
   PUT  <presigned_url>             the phone sends bytes straight to object storage
   POST /v1/posts                   { upload_ids: [...], caption }   -> post id, status processing

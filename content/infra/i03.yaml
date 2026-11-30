@@ -110,7 +110,7 @@ terms:
 how: |
   ### Commands you use with a remote
 
-  ```
+  ```bash
   git clone https://github.com/team/shop.git
   git switch -c fix-login
   # edit, add, commit

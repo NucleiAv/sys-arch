@@ -78,7 +78,7 @@ estimate:
     !key Most requests must never touch the inventory database. A waiting room controls how many people reach the booking flow at once.
 
 api: |
-  ```
+  ```text
   GET  /v1/events/{id}                  cached static page
   POST /v1/queue/{event_id}/join        -> queue token, position
   GET  /v1/queue/{event_id}/status      -> position, or an access token when it is your turn

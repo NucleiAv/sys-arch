@@ -84,7 +84,7 @@ estimate:
     !key The data is small and the spikes are large. Caching, a CDN and a queue in front of order processing matter more than a huge database.
 
 api: |
-  ```
+  ```text
   GET  /products?category=shoes&page=2        cached at CloudFront and ElastiCache
   POST /cart/items        { "sku": "SH-42", "qty": 1 }
   POST /checkout          Idempotency-Key: ...   { "cart_id": "...", "address_id": "..." }

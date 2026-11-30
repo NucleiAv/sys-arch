@@ -112,7 +112,7 @@ terms:
 how: |
   ### A compose.yaml for a web app, a database and a cache
 
-  ```
+  ```yaml
   services:
     web:
       build: .
@@ -225,7 +225,7 @@ desk:
   rounds:
     - title: Round 1. Read the file
       info: |
-        ```
+        ```yaml
         services:
           web:
             build: .

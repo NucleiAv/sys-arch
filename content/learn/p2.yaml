@@ -23,7 +23,7 @@ rounds:
     items:
       - q: Which index makes this query fast?
         info: |
-          ```
+          ```sql
           SELECT * FROM orders
           WHERE customer_id = 42
           ORDER BY created_at DESC
@@ -34,7 +34,7 @@ rounds:
         why: Filter column first, then the sort column.
       - q: Why can this query not use a normal index on email?
         info: |
-          ```
+          ```sql
           SELECT id FROM users WHERE LOWER(email) = 'asha@mail.com';
           ```
         opts: ["Because of LIMIT", "Because the function LOWER changes the column value, so the plain index does not match", "Because of SELECT"]

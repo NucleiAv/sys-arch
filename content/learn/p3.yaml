@@ -26,7 +26,7 @@ rounds:
         why: The same message can arrive twice.
       - q: What is wrong with this consumer?
         info: |
-          ```
+          ```python
           def on_message(msg):
               queue.ack(msg)          # acknowledge first
               send_email(msg.user)    # then do the work

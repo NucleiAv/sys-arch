@@ -110,7 +110,7 @@ terms:
 how: |
   ### Your first repository
 
-  ```
+  ```bash
   git init                      # start tracking this folder
   git status                    # what changed?
   git add app.py                # stage one file
@@ -121,7 +121,7 @@ how: |
 
   ### See what changed
 
-  ```
+  ```bash
   git diff            # changes not staged yet
   git diff --staged   # changes staged for the next commit
   git show HEAD       # the last commit
@@ -186,7 +186,7 @@ quiz:
     why: revert adds a new commit that undoes the change, without rewriting shared history.
   - q: What will this show?
     info: |
-      ```
+      ```text
       $ git status
       Changes to be committed:
         modified:   login.py

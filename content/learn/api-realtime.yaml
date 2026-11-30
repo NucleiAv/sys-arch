@@ -130,7 +130,7 @@ how: |
 
   ### SSE on the wire
 
-  ```
+  ```http
   HTTP/1.1 200 OK
   Content-Type: text/event-stream
 
@@ -204,7 +204,7 @@ quiz:
     why: Never trust the body until the signature proves the sender.
   - q: What does this browser code do?
     info: |
-      ```
+      ```javascript
       const es = new EventSource("/scores");
       es.onmessage = (e) => show(JSON.parse(e.data));
       ```
@@ -254,7 +254,7 @@ desk:
       items:
         - q: Which line is missing from this webhook handler?
           info: |
-            ```
+            ```python
             def handle(request):
                 event = json.loads(request.body)
                 mark_order_paid(event["order_id"])

@@ -78,7 +78,7 @@ estimate:
     !key The graph fits in memory, so routing is about smart algorithms, not about storage. Map tiles, on the other hand, are many and small, so they are a caching problem.
 
 api: |
-  ```
+  ```text
   GET /v1/tiles/{z}/{x}/{y}.mvt                     vector map tile, cached by CDN
   GET /v1/route?from=12.97,77.59&to=12.93,77.62&mode=drive&depart=now
       -> { duration_s, distance_m, polyline, steps: [...], traffic_used: true }

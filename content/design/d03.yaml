@@ -83,7 +83,7 @@ estimate:
     !key Reads are 100 times more common than posts. So doing extra work at write time, to make reads cheap, is usually worth it. Except for celebrities.
 
 api: |
-  ```
+  ```text
   POST /v1/posts            { "text": "...", "media_ids": [...] }
   GET  /v1/feed?cursor=...&limit=20
     reply { "posts": [...], "next_cursor": "..." }

@@ -112,7 +112,7 @@ terms:
 how: |
   ### Every resource has an ARN
 
-  ```
+  ```text
   arn:aws:s3:::my-report-bucket
   arn:aws:iam::123456789012:role/app-reader
   arn:aws:ec2:ap-south-1:123456789012:instance/i-0abc123

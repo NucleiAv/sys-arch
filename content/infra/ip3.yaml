@@ -8,10 +8,24 @@ rounds:
     items:
       - q: Which policy follows least privilege for a function that only reads one table?
         info: |
+          **Policy A**
+
+          ```json
+          {
+            "Effect": "Allow",
+            "Action": "dynamodb:*",
+            "Resource": "*"
+          }
           ```
-          A. {"Effect":"Allow","Action":"dynamodb:*","Resource":"*"}
-          B. {"Effect":"Allow","Action":["dynamodb:GetItem","dynamodb:Query"],
-              "Resource":"arn:aws:dynamodb:ap-south-1:111122223333:table/orders"}
+
+          **Policy B**
+
+          ```json
+          {
+            "Effect": "Allow",
+            "Action": ["dynamodb:GetItem", "dynamodb:Query"],
+            "Resource": "arn:aws:dynamodb:ap-south-1:111122223333:table/orders"
+          }
           ```
         opts: ["A", "B"]
         a: 1

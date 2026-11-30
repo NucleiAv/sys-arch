@@ -93,7 +93,7 @@ estimate:
     !key Reads beat writes 100 to 1. That one fact shapes the design. Cache hard, and keep the redirect path as short as possible.
 
 api: |
-  ```
+  ```text
   POST /api/v1/links
     body  { "long_url": "...", "alias": "summer-sale", "expires_at": "..." }
     reply 201 { "short_url": "https://sho.rt/aZ3k9" }

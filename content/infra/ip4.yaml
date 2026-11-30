@@ -8,10 +8,14 @@ rounds:
     items:
       - q: What will this plan do?
         info: |
-          ```
-          Plan: 0 to add, 1 to change, 0 to destroy.
+          ```text
+            # aws_instance.web will be updated in-place
             ~ resource "aws_instance" "web" {
                 ~ instance_type = "t3.small" -> "t3.medium"
+                  # (30 unchanged attributes hidden)
+              }
+
+          Plan: 0 to add, 1 to change, 0 to destroy.
           ```
         opts: ["Delete the server", "Change the instance type of the web server in place or with a restart", "Add a new server"]
         a: 1

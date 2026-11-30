@@ -86,7 +86,7 @@ estimate:
     !key The load is modest. The design is driven by control, trust boundaries and evidence, like the medical device platform in d17, not by raw scale.
 
 api: |
-  ```
+  ```text
   POST /v1/agents      { "name": "refund-triage", "owner": "support-team",
                          "goal_template": "...", "tools": ["orders.read", "refunds.create<=50"],
                          "triggers": ["ticket.created:type=refund"],

@@ -79,7 +79,7 @@ estimate:
     !key The hard parts are not the volume. They are finding due jobs fast, handing each one to exactly one worker at a time, and recovering cleanly when that worker dies.
 
 api: |
-  ```
+  ```text
   POST   /v1/jobs            { "type": "send_reminder", "run_at": "2026-12-01T09:00:00Z",
                                "payload": {...}, "idempotency_key": "rem-81", "max_attempts": 5 }
   POST   /v1/schedules       { "type": "nightly_report", "cron": "0 2 * * *", "timezone": "Asia/Kolkata" }

@@ -8,7 +8,7 @@ rounds:
     items:
       - q: What does this output tell you?
         info: |
-          ```
+          ```text
           $ df -h /
           Filesystem  Size  Used Avail Use% Mounted on
           /dev/xvda1   20G   20G     0 100% /
@@ -24,7 +24,7 @@ rounds:
     items:
       - q: Which Dockerfile order builds faster after a code change?
         info: |
-          ```
+          ```text
           A.  COPY . .
               RUN npm ci
           B.  COPY package*.json ./
@@ -50,7 +50,7 @@ rounds:
         why: Logs show why the app exits. describe shows events such as OOMKilled.
       - q: Why does the HPA never add pods?
         info: |
-          ```
+          ```yaml
           containers:
             - name: api
               image: api:3.1

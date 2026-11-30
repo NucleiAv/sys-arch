@@ -116,7 +116,7 @@ how: |
 
   This policy allows reading files in one bucket.
 
-  ```
+  ```json
   {
     "Version": "2012-10-17",
     "Statement": [
@@ -186,10 +186,12 @@ quiz:
     why: Roles give short lived credentials automatically.
   - q: What does this policy allow?
     info: |
-      ```
-      {"Effect": "Allow",
-       "Action": "s3:PutObject",
-       "Resource": "arn:aws:s3:::uploads/*"}
+      ```json
+      {
+        "Effect": "Allow",
+        "Action": "s3:PutObject",
+        "Resource": "arn:aws:s3:::uploads/*"
+      }
       ```
     opts: ["Read any bucket", "Upload objects into the uploads bucket only", "Delete the uploads bucket"]
     a: 1
@@ -236,8 +238,12 @@ desk:
       items:
         - q: What is wrong with this policy for a script that only uploads reports?
           info: |
-            ```
-            {"Effect": "Allow", "Action": "*", "Resource": "*"}
+            ```json
+            {
+              "Effect": "Allow",
+              "Action": "*",
+              "Resource": "*"
+            }
             ```
           opts: ["Nothing", "It allows every action on every resource, far more than needed", "It denies everything"]
           a: 1

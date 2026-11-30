@@ -86,7 +86,7 @@ estimate:
 api: |
   The pipeline has no public API. It is a set of scheduled steps.
 
-  ```
+  ```text
   01:00  export      databases -> s3://lake-raw/orders/dt=2026-11-27/
   01:30  transform   raw -> curated, Spark on EMR Serverless or AWS Batch on Spot
   05:30  publish     curated tables registered in the Glue Data Catalog

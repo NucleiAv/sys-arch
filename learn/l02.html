@@ -47,8 +47,14 @@ service UserService {
   rpc GetUser (UserRequest) returns (UserResponse);
 }
 
-message UserRequest  { int32 user_id = 1; }
-message UserResponse { string name = 1; int32 age = 2; }</code></pre>
+message UserRequest {
+  int32 user_id = 1;
+}
+
+message UserResponse {
+  string name = 1;
+  int32 age = 2;
+}</code></pre>
 <ul><li><code>GetUser</code> is the function the client may call.</li><li><code>UserRequest</code> is what it must send. <code>UserResponse</code> is what comes back.</li><li>The numbers <code>1</code> and <code>2</code> are <b>field numbers</b>. They go on the wire instead of the field names. Never reuse or change them.</li></ul>
 <p><b>Protocol Buffers</b>, or <b>Protobuf</b>, is the format of the message. <b>gRPC</b> is the system that carries it, over HTTP/2. Tools read the <code>.proto</code> file and <b>generate code</b> in many languages, so a Go server and a Python client can talk without hand written glue.</p>
 <p><b>The stub is the receptionist.</b> The generated client object, the <b>stub</b>, hides the network. You call <code>stub.GetUser(UserRequest(user_id=123))</code> and get an object back. The stub encodes the request, sends it, waits, and decodes the reply.</p>

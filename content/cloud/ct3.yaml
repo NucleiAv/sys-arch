@@ -84,7 +84,7 @@ estimate:
     !key The load is tiny. The real design work is private access, protecting personal data, and backups you can actually restore.
 
 api: |
-  ```
+  ```text
   GET  /me/payslips?year=2026        own records only
   POST /me/leave      { "from": "2026-12-01", "to": "2026-12-03", "type": "casual" }
   POST /leave/{id}/approve           manager of that employee only

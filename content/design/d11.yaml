@@ -80,7 +80,7 @@ estimate:
 api: |
   This is an internal batch system, so instead of a public API it has components.
 
-  ```
+  ```text
   frontier.add(url, priority)
   frontier.next(worker_id) -> url        respects per host timing
   fetcher.fetch(url) -> status, headers, body

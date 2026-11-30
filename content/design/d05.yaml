@@ -77,7 +77,7 @@ estimate:
     !key Reads are enormous and freshness can lag. So precompute the answers for every popular prefix offline, and serve them from memory and caches.
 
 api: |
-  ```
+  ```text
   GET /v1/suggest?q=how%20to&limit=5
     reply { "prefix": "how to", "suggestions": ["how to tie a tie", "how to screenshot", ...] }
   ```

@@ -111,7 +111,7 @@ terms:
 how: |
   ### A small example
 
-  ```
+  ```bash
   terraform {
     required_providers {
       aws = { source = "hashicorp/aws", version = "~> 5.0" }
@@ -218,9 +218,14 @@ quiz:
     why: Without state, Terraform cannot know which real bucket is aws_s3_bucket.images.
   - q: What will this plan line do?
     info: |
-      ```
+      ```text
+        # aws_db_instance.main must be replaced
       -/+ resource "aws_db_instance" "main" {
             ~ identifier = "shop-db" -> "shop-db-v2" # forces replacement
+              # (24 unchanged attributes hidden)
+          }
+
+      Plan: 1 to add, 0 to change, 1 to destroy.
       ```
     opts: ["Rename the database safely", "Destroy the database and create a new one", "Nothing"]
     a: 1
@@ -254,7 +259,7 @@ desk:
   rounds:
     - title: Round 1. Read the code
       info: |
-        ```
+        ```hcl
         resource "aws_s3_bucket" "invoices" {
           bucket = "glowmart-invoices"
         }

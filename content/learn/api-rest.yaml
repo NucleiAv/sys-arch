@@ -165,7 +165,7 @@ how: |
 
   ### A full request and response
 
-  ```
+  ```http
   POST /v1/orders HTTP/1.1
   Host: api.shop.example
   Content-Type: application/json
@@ -250,7 +250,7 @@ quiz:
     why: The browser checks the API's CORS headers. Scripts and servers do not apply CORS.
   - q: What does this request do?
     info: |
-      ```
+      ```bash
       curl -X PATCH https://api.shop.example/v1/orders/9812 \
         -H "Content-Type: application/json" \
         -d '{"status": "cancelled"}'
