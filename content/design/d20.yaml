@@ -137,7 +137,7 @@ hld: |
   1. **Map data pipeline** turns raw map data into a routing graph, and into **tiles** for each zoom level, offline.
   2. **Tile service.** Vector tiles in object storage behind a CDN. The phone draws them, so one tile set works for any style and language.
   3. **Routing servers** each hold the whole graph and precomputed shortcuts in memory. Route requests are spread across them by a load balancer.
-  4. **Traffic pipeline.** Phones that opt in send anonymous speed samples. A stream processor, lesson 5.2, matches samples to road segments and averages speeds per minute, then publishes new edge costs to the routing servers.
+  4. **Traffic pipeline.** Phones that opt in send anonymous speed samples. A stream processor, lesson {{l22}}, matches samples to road segments and averages speeds per minute, then publishes new edge costs to the routing servers.
   5. **ETA model** adjusts times using history, such as typical rush hour slowdowns, not only current speeds.
   6. **Navigation sessions** check the route every minute or two against new traffic and offer a faster one.
 

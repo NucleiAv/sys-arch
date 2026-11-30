@@ -66,7 +66,7 @@ labs:
       - {t: AzureGoat, u: "https://github.com/ine-labs/AzureGoat", type: lab, kind: atk, n: "A deliberately vulnerable Azure app from the makers of AWSGoat, with attack and defence manuals. Deploy it only in your own subscription."}
       - {t: Prowler for Azure, u: "https://github.com/prowler-cloud/prowler", type: tool, kind: cl, n: "The same open source checker also scans Azure subscriptions against CIS and other controls."}
 resources_intro: |
-  The AWS Certified Solutions Architect Associate exam, **SAA-C03**, tests the same ideas as this track. Lesson 7.2 explains the exam domains and question patterns. These free community resources are useful for revision. They are written by other people, so check facts against the official AWS documentation.
+  The AWS Certified Solutions Architect Associate exam, **SAA-C03**, tests the same ideas as this track. Lesson {{cl-exam}} explains the exam domains and question patterns. These free community resources are useful for revision. They are written by other people, so check facts against the official AWS documentation.
 
 resources:
   - {t: AWS SAA-C03 exam page, u: "https://aws.amazon.com/certification/certified-solutions-architect-associate/", n: "The official exam guide, domains and sample questions"}

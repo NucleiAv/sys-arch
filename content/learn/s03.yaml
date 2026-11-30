@@ -13,7 +13,7 @@ idea: |
 
   1. **Laws and regulators.** For example, health data laws, or the rules for medical devices.
   2. **Standards.** Lists of good practice written by experts, like NIST SP 800-53, ISO/IEC 27001, IEC 62443 or OWASP ASVS.
-  3. **Threat modeling.** What can go wrong with this design. See lesson 6.5.
+  3. **Threat modeling.** What can go wrong with this design. See lesson {{s05}}.
   4. **The business and the users.** Contracts, customer questions and what users expect.
 
   !eli5 Before you build a tree house, your parents say "the floor must hold three kids" and "the ladder must have a rail". Those are requirements. You can check them after it is built, by putting three kids on the floor.

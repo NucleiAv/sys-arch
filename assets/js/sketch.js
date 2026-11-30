@@ -18,7 +18,7 @@
   /* System questions draw parts of a system. Data model questions draw tables and how they relate. */
   const SETS = { system: ["client", "service", "db", "cache", "queue", "ext", "note"], data: ["table", "note"] };
   const MODE = {
-    system: { what: "<b>Sketch.</b> Draw the parts of the system as boxes, such as the app, a server and a database, and join them with arrows to show what talks to what.", empty: "Pick a box type above to start drawing.", sample: "Or insert a sample layout to edit", sampleNote: "Client, load balancer, service, cache and database, already connected.", arrow: "such as HTTPS or SQL" },
+    system: { what: "<b>Sketch.</b> Draw the parts of the system as boxes, such as the app, a server and a database, and join them with arrows to show what talks to what.", empty: "Pick a box type above to start drawing.", sample: "Or insert a starting layout to edit", sampleNote: "A generic client, load balancer, service, cache and database. It is a starting shape, not the answer. Rename and change the boxes to fit the question.", arrow: "such as HTTPS or SQL" },
     data: { what: "<b>Tables.</b> Draw one box for each database table, such as accounts or transfers, and join two tables when one points to the other.", empty: "Add a table for each main thing the question talks about.", sample: "Or insert a two table example to edit", sampleNote: "Two tables linked one to many, to show the idea. Replace them with your own.", arrow: "such as 1 to many, or the key it uses, such as user_id" }
   };
   const all = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
@@ -168,7 +168,7 @@
           d.e.push({ a: c.id, b: l.id, t: "HTTPS" }, { a: l.id, b: s.id, t: "" }, { a: s.id, b: b.id, t: "SQL" }, { a: s.id, b: ca.id, t: "" });
         }
       });
-      say(mode === "data" ? "Example added. Rename the tables and add the ones your design needs." : "Sample layout added. Rename the boxes to fit the question.");
+      say(mode === "data" ? "Example added. It is not the answer. Rename the tables and add the ones your design needs." : "Starting layout added. It is not the answer. Rename the boxes for this design and add or remove parts.");
     });
     $(".sk-png").addEventListener("click", () => { if (!d.n.length) say("Draw something first."); else png(svg, id, d); });
 

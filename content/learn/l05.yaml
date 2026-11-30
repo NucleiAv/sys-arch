@@ -19,7 +19,7 @@ walk:
   - Explain what a load balancer and a reverse proxy do.
   - Pick between layer 4 and layer 7.
   - Design health checks that do not cause outages.
-  before: Read lesson 1.9 on scaling out first.
+  before: Read lesson {{l04}} on scaling out first.
   steps:
   - t: One address, many servers
     b: |

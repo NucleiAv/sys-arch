@@ -8,7 +8,7 @@ idea: |
   **GRC** stands for **governance, risk and compliance**.
 
   - **Governance** is how an organization is directed. Who decides, who is accountable, and which rules everyone follows. Leaders set the direction with **policies**.
-  - **Risk** management is what you learned in lesson 6.7. Find, score and treat risks.
+  - **Risk** management is what you learned in lesson {{s07}}. Find, score and treat risks.
   - **Compliance** means meeting the rules you must follow, laws, contracts and standards, and being able to **prove** it with evidence.
 
   Laws and security requirements are linked. A law says what outcome is needed, for example "protect health data". Your requirements turn that into concrete, testable controls, for example "encrypt health data at rest with AES-256 and log every access".

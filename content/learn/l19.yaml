@@ -115,7 +115,7 @@ terms:
 how: |
   ### Passwords done right
 
-  Never store passwords. Store a slow, salted **hash**, made with bcrypt, scrypt or Argon2. Add rate limits on login, see lesson 3.3, and offer **multi factor** login or **passkeys**.
+  Never store passwords. Store a slow, salted **hash**, made with bcrypt, scrypt or Argon2. Add rate limits on login, see lesson {{l14}}, and offer **multi factor** login or **passkeys**.
 
   ### Sessions or tokens
 
@@ -257,4 +257,4 @@ refs:
   - "Google. [BeyondCorp, a new approach to enterprise security](https://research.google/pubs/beyondcorp-a-new-approach-to-enterprise-security/)."
 
 security: |
-  This lesson is the start of security. Level 6 goes deeper, with principles, crypto, requirements, threat modeling, controls, risk, secure development, field operations and GRC. Start with lesson 6.1 when you finish level 5.
+  This lesson is the start of security. Level 6 goes deeper, with principles, crypto, requirements, threat modeling, controls, risk, secure development, field operations and GRC. Start with lesson {{s01}} when you finish level 5.

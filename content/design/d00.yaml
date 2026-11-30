@@ -69,7 +69,7 @@ hld: |
 
   ### 2. Estimates, 5 minutes
 
-  Turn users into load. Daily active users, then requests per second, then storage per year. Round hard. You want the size, not the exact number. Lesson 1.8 teaches the tricks.
+  Turn users into load. Daily active users, then requests per second, then storage per year. Round hard. You want the size, not the exact number. Lesson {{l03}} teaches the tricks.
 
   ### 3. API, 5 minutes
 
@@ -198,4 +198,4 @@ refs:
   - "Donne Martin. [How to approach a system design interview question](https://github.com/donnemartin/system-design-primer#how-to-approach-a-system-design-interview-question)."
 
 security: |
-  Add one more step to the method. After the deep dives, ask **what can go wrong** on purpose. Who would attack this, what do they want, and where are the trust boundaries? Name two or three threats and the controls for them. Lesson 6.5 shows how.
+  Add one more step to the method. After the deep dives, ask **what can go wrong** on purpose. Who would attack this, what do they want, and where are the trust boundaries? Name two or three threats and the controls for them. Lesson {{s05}} shows how.

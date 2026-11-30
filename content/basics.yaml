@@ -13,7 +13,7 @@ steps:
 
       **System design** is the detailed work inside that shape. It decides how each part does its job, such as the data it stores and the messages it sends.
 
-      !eli5 If the app is a house, architecture is the floor plan. Two floors, the kitchen next to the dining room. Design is the detail. How many cupboards the kitchen has, how big the pipes are. Lesson 1.1 in Concepts explains the difference fully.
+      !eli5 If the app is a house, architecture is the floor plan. Two floors, the kitchen next to the dining room. Design is the detail. How many cupboards the kitchen has, how big the pipes are. Lesson {{l00}} in Concepts explains the difference fully.
     diagrams:
       - type: flow
         title: A restaurant and an app are both systems
@@ -94,7 +94,7 @@ steps:
             mark: {phone: ok}
             stats: [Response, 140 ms]
     more: |
-      Lesson 1.2 in Concepts goes much deeper into DNS, TCP, HTTP and TLS.
+      Lesson {{l01}} in Concepts goes much deeper into DNS, TCP, HTTP and TLS.
     quiz:
       - q: Why does a server on the other side of the world feel slow even if it is very powerful?
         opts: ["Because it is old", "Because each trip over the network takes time, and distance adds to it", "Because DNS is broken"]

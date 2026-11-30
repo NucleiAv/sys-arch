@@ -153,7 +153,7 @@ hld: |
   1. **Agent registry.** Every agent is defined as code, reviewed, versioned and risk rated, with an owner. No unregistered agent can run.
   2. **Triggers.** Events, schedules or people start runs through a queue, with idempotency keys so one event starts one run.
   3. **Agent runtime** with **durable execution**. State is saved after every step, so crashes resume without repeating side effects. Limits on steps, time, tokens and money are enforced here, with a loop detector.
-  4. **Model gateway**, lesson 8.2. Provider keys, routing, budgets, fallbacks, input and output guardrails.
+  4. **Model gateway**, lesson {{ai-serving}}. Provider keys, routing, budgets, fallbacks, input and output guardrails.
   5. **Policy engine.** Every proposed tool call is checked against rules written as code, such as allowed tools, amount limits, allowed recipients, data scope and time of day. Decisions are allow, deny or require approval.
   6. **Tool gateway.** The only path from agents to real systems. It exchanges the run's identity for short lived, narrowly scoped credentials, calls internal APIs or reviewed MCP servers, and enforces rate limits.
   7. **Approval service.** Paused actions with full context go to the right people, with timeouts and escalation.
@@ -179,7 +179,7 @@ deep:
   - ["Identity for agents", "Each run gets its own short lived credential, derived from the agent's registered identity and the triggering event, for example with OAuth token exchange. Downstream systems see which agent and which run acted, never a shared admin account."]
   - ["Durable execution and side effects", "The runtime records each step before and after a tool call. If the worker dies, another resumes from the log. Tool calls carry idempotency keys built from the run id and step number, so a replay never refunds twice."]
   - ["Approval fatigue", "If people must approve everything, they stop reading. Route only high impact or unusual actions to people, show a clear diff of what will happen, measure how often reviewers override, and automate a class of actions only after a long record of correct proposals."]
-  - ["Rolling out a new agent", "Start in shadow mode, where the agent proposes actions but nothing runs. Then read only, then low risk writes with approval, then automatic low risk writes. Each step needs passing evals, red team cases and an owner's sign off, lessons 8.5 and 6.11."]
+  - ["Rolling out a new agent", "Start in shadow mode, where the agent proposes actions but nothing runs. Then read only, then low risk writes with approval, then automatic low risk writes. Each step needs passing evals, red team cases and an owner's sign off, lessons {{ai-evals}} and {{s11}}."]
   - ["Memory isolation", "An agent's memory can be poisoned by a hostile document, and can leak across tenants. Scope memory per tenant and per agent, store where each memory came from, and let owners review and delete it."]
   - ["Scope each run to one customer", "Give each agent run a token scoped to the current customer only, least privilege, so a tricked agent cannot read other customers' data."]
   - ["Why a replayed payment is safe", "When the runtime repeats a payment call with the same idempotency key, the payment API returns the original saved result. There is no second, double charge."]
@@ -191,7 +191,7 @@ tradeoffs:
   - ["Quarantined reading of untrusted content", "Strong defence against injection.", "More model calls, less flexible agents."]
 
 security: |
-  This whole design is a security design. Threat model it with STRIDE and the OWASP LLM Top 10. The highest risks are prompt injection through tickets and emails, excessive agency through tools, data leaks through outbound channels, poisoned memory, compromised MCP servers, and runaway cost. Govern it with an AI inventory entry per agent, owners, risk ratings, and evidence from evals, traces and approvals, as in lesson 8.8.
+  This whole design is a security design. Threat model it with STRIDE and the OWASP LLM Top 10. The highest risks are prompt injection through tickets and emails, excessive agency through tools, data leaks through outbound channels, poisoned memory, compromised MCP servers, and runaway cost. Govern it with an AI inventory entry per agent, owners, risk ratings, and evidence from evals, traces and approvals, as in lesson {{ai-grc}}.
 
 task:
   intro: |

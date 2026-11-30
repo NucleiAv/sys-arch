@@ -21,7 +21,7 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-V = "20261130g"
+V = "20261130h"
 E = lambda s: html.escape(str(s), quote=True)
 
 
@@ -30,8 +30,33 @@ def load(p):
 
 
 # ---------------------------------------------------------------- markdown-lite
+def _lesson_numbers():
+    """slug -> (track, number) from the _order.yaml files, so text can say {{idem}} and get 3.7."""
+    out = {}
+    for tr in ("learn", "infra", "cloud"):
+        p = f"content/{tr}/_order.yaml"
+        if not os.path.exists(p):
+            continue
+        for lv in yaml.safe_load(open(p, encoding="utf-8"))["levels"]:
+            for i, slug in enumerate(lv["items"], 1):
+                out[slug] = (tr, f'{lv["n"]}.{i}')
+    return out
+
+
+LESSON_NUM = _lesson_numbers()
+
+
+def lref(m):
+    slug = m.group(1)
+    if slug not in LESSON_NUM:
+        sys.exit(f"unknown lesson reference {{{{{slug}}}}}")
+    tr, n = LESSON_NUM[slug]
+    return f'<a class="lref" href="@ROOT@{tr}/{slug}.html">{n}</a>'
+
+
 def inline(s):
     s = E(s)
+    s = re.sub(r"\{\{([\w-]+)\}\}", lref, s)
     codes = []
 
     def keep(m):
@@ -431,6 +456,8 @@ def write(path, title, desc, track, main, r="", extra=""):
     if d:
         os.makedirs(d, exist_ok=True)
     out = HEAD.format(title=E(title), desc=E(desc), track=track, r=r, v=V) + main + TAIL.format(r=r, v=V, extra=extra)
+    out = re.sub(r"\{\{([\w-]+)\}\}", lambda m: LESSON_NUM[m.group(1)][1] if m.group(1) in LESSON_NUM else sys.exit(f"unknown lesson reference {m.group(0)} in {path}"), out)
+    out = out.replace("@ROOT@", r)
     open(path, "w", encoding="utf-8", newline="\n").write(out)
 
 
@@ -926,7 +953,7 @@ def build_protocols():
                     "overview": md(p.get("overview", "")), "nodes": nodes, "links": links, "steps": steps, "quiz": quiz,
                     "refs": [inline(r) for r in p.get("refs", [])]})
     js = "window.PROTOCOLS=" + json.dumps(out, ensure_ascii=False).replace("</", "<\\/") + ";window.PCATS=" + json.dumps(PCATS) + ";"
-    open("assets/js/protocol-data.js", "w", encoding="utf-8", newline="\n").write(js)
+    open("assets/js/protocol-data.js", "w", encoding="utf-8", newline="\n").write(js.replace("@ROOT@", ""))
     intro = load("content/protocols/_page.yaml") if os.path.exists("content/protocols/_page.yaml") else {}
     main = f"""<div class="px" id="px">
   <aside class="px-list" id="px-list" aria-label="Protocols">
@@ -1008,7 +1035,7 @@ def build_algos():
                     "facts": [[str(k), str(v)] for k, v in a.get("facts", {}).items()], "overview": md(a.get("overview", "")),
                     "frames": frames, "quiz": [prep_q(q) for q in a.get("quiz", [])], "refs": [inline(r) for r in a.get("refs", [])]})
     js = "window.ALGOS=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";window.ACATS=" + json.dumps(ACATS) + ";"
-    open("assets/js/algo-data.js", "w", encoding="utf-8", newline="\n").write(js)
+    open("assets/js/algo-data.js", "w", encoding="utf-8", newline="\n").write(js.replace("@ROOT@", ""))
     intro = load("content/algos/_page.yaml") if os.path.exists("content/algos/_page.yaml") else {}
     main = f"""<div class="px ax" id="ax">
   <aside class="px-list" id="ax-list" aria-label="Algorithms">

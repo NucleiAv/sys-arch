@@ -2,7 +2,7 @@ short: Azure identity and governance
 title: Azure identity and governance, Entra ID, RBAC, managed identities, Key Vault and Policy
 time: about 55 minutes
 tags: [Entra ID, Azure RBAC, managed identity, PIM, Key Vault, Azure Policy]
-lede: Lesson 7.1 mapped AWS to Azure at a high level. Now go deeper into Azure, starting where every design starts, identity and control. Learn how tenants, management groups and subscriptions are organised, how Entra ID and Azure RBAC decide who can do what, how apps sign in without secrets, and how Key Vault and Azure Policy keep the estate safe.
+lede: Lesson {{cl-multi}} mapped AWS to Azure at a high level. Now go deeper into Azure, starting where every design starts, identity and control. Learn how tenants, management groups and subscriptions are organised, how Entra ID and Azure RBAC decide who can do what, how apps sign in without secrets, and how Key Vault and Azure Policy keep the estate safe.
 
 idea: |
   Azure arranges everything in a hierarchy.

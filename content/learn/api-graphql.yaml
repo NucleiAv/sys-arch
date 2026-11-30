@@ -18,7 +18,7 @@ walk:
   - Explain the problem GraphQL solves.
   - Read a schema and write a query against it.
   - Explain the N+1 problem and how to stop expensive queries.
-  before: Read lessons 1.3 and 1.4 first.
+  before: Read lessons {{l02}} and {{api-rest}} first.
   steps:
   - t: The problem with many calls
     b: |
@@ -93,7 +93,7 @@ walk:
     try:
     - Why check authorization in resolvers, not only once per request?
     - One query can reach many objects through nested fields. Each object needs its own access check.
-  next: Lesson 1.6 covers gRPC, which is built for fast calls between your own services.
+  next: Lesson {{api-grpc}} covers gRPC, which is built for fast calls between your own services.
 
 scenes:
   - title: One query, many resolvers

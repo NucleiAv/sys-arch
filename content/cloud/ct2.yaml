@@ -43,7 +43,7 @@ walk:
     try:
     - Why not active active here?
     - The 1 hour RTO does not justify double cost and complexity.
-  next: Design 8.4 shows a tier 3 internal app.
+  next: Design {{ct3}} shows a tier 3 internal app.
 
 reqs:
   func:

@@ -130,8 +130,8 @@ how: |
   2. **Append only.** No UPDATE or DELETE on entries. Mistakes get a reversal.
   3. **Every transaction sums to zero**, checked before commit.
   4. **One database transaction** writes all entries of a money transaction, plus any stored balances.
-  5. **Serialize per account.** Lock the account rows, in a fixed order such as account id, or use a conditional update on the stored balance. This stops the lost update and avoids deadlocks, see lesson 2.7.
-  6. **Idempotency key** on every transfer request, see lesson 3.7.
+  5. **Serialize per account.** Lock the account rows, in a fixed order such as account id, or use a conditional update on the stored balance. This stops the lost update and avoids deadlocks, see lesson {{tx}}.
+  6. **Idempotency key** on every transfer request, see lesson {{idem}}.
 
   ### Fees and money in flight
 

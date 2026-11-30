@@ -197,10 +197,15 @@
     let sk = "";
     if (sketch && sketch.checks.length) {
       const bad = sketch.checks.filter(c => !c[0]);
-      const list = bad.length ? `<ul class="fb-list fb-grid">${bad.map(c => `<li class="miss"><span>${c[1]}</span> <button type="button" class="hint-btn" aria-expanded="false">Hint</button><span class="hint" hidden>${c[2]}</span></li>`).join("")}</ul>` : "";
+      /* Show every check, the ones that pass with a tick, and the ones that do not with a hint. */
+      const all = `<ul class="fb-list fb-grid">${sketch.checks.map(c => c[0]
+        ? `<li class="hit">${c[1]}</li>`
+        : `<li class="miss"><span>${c[1]}</span> <button type="button" class="hint-btn" aria-expanded="false">Hint</button><span class="hint" hidden>${c[2]}</span></li>`).join("")}</ul>`;
+      const onlyBad = bad.length ? `<ul class="fb-list fb-grid">${bad.map(c => `<li class="miss"><span>${c[1]}</span> <button type="button" class="hint-btn" aria-expanded="false">Hint</button><span class="hint" hidden>${c[2]}</span></li>`).join("")}</ul>` : "";
       sk = sketch.html
-        ? `<div class="fb-sub fb-seq">${sketch.html}${list}</div>`
-        : `<p class="fb-sub"><b>${sketch.label || "Your sketch"}.</b> ${bad.length ? `${sketch.checks.length - bad.length} of ${sketch.checks.length} checks pass. Questions to think about.` : "Every check passes. Its words count toward the key points above."}</p>${list}`;
+        ? `<div class="fb-sub fb-seq">${sketch.html}${onlyBad}</div>`
+        : `<p class="fb-sub"><b>${sketch.label || "Your sketch"}.</b> ${bad.length ? `${sketch.checks.length - bad.length} of ${sketch.checks.length} checks pass. A tick means the check passes. Open a hint for each cross.` : "Every check passes. Its words count toward the key points above."}</p>${all}
+          <p class="fb-note">These checks look at the shape of your ${sketch.label === "Your endpoints" ? "endpoints" : "drawing"}, not whether it answers this question. The model answer shows a full design.</p>`;
     }
     return `<p class="fb-line"><b>${n} of ${keys.length} key points.</b> ${line}</p><ul class="fb-list fb-grid">${keys.map(item).join("")}</ul>${sk}
       <p class="fb-note">A key word check, so it can miss a point you made in other words. It updates as you edit${sketch ? " or draw" : ""}.</p>`;

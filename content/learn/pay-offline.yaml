@@ -117,7 +117,7 @@ how: |
   2. **Sign every record** with a key inside a secure chip, and include a **counter** that only goes up. The server rejects records with a counter it has already seen.
   3. **Sync often.** As soon as the network is back, forward records and refresh limits and block lists.
   4. **Keep a local block list** of stolen cards or devices, updated at each sync.
-  5. **Reconcile** offline records like any other payment, lesson 7.5.
+  5. **Reconcile** offline records like any other payment, lesson {{pay-recon}}.
   6. **Know your worst case.** Maximum loss is about the cumulative limit times the number of devices that could be abused.
 
   ### Telling the user the truth

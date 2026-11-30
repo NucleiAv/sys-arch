@@ -110,7 +110,7 @@ how: |
   ### Patch management for products
 
   1. **Monitor.** Watch your SBOM against vulnerability feeds, and take reports from researchers.
-  2. **Assess.** Is the bug in our product? Is it reachable? What harm can it do? Use the risk method from lesson 6.7.
+  2. **Assess.** Is the bug in our product? Is it reachable? What harm can it do? Use the risk method from lesson {{s07}}.
   3. **Plan.** Fix, or use a compensating control, and tell customers.
   4. **Test.** Regression, safety and security tests. Medical devices also check if the change needs regulator review.
   5. **Release.** Staged rollout with monitoring.

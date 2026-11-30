@@ -22,7 +22,7 @@ walk:
   - Explain why plain HTTP cannot push and what the five fixes are.
   - Choose polling, SSE, WebSocket or a webhook for a case.
   - Handle reconnects, scale and webhook security.
-  before: Read lesson 1.3 first.
+  before: Read lesson {{l02}} first.
   steps:
   - t: HTTP waits for the client
     b: |
@@ -67,7 +67,7 @@ walk:
     try:
     - Why reply quickly and do the work later from a queue?
     - The sender has a short timeout. If you are slow, it marks the call failed and retries, causing duplicates.
-  next: Lesson 1.8 teaches the rough math you need before choosing any of these at scale.
+  next: Lesson {{l03}} teaches the rough math you need before choosing any of these at scale.
 
 scenes:
   - title: A WebSocket from handshake to close

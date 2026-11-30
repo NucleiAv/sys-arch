@@ -219,7 +219,7 @@ mistakes:
   - Forgetting return traffic rules in network ACLs.
 
 security: |
-  Network controls are a second line behind identity. Keep management ports closed to the internet and use Systems Manager Session Manager instead of SSH bastions, enable VPC Flow Logs, and use VPC endpoints so traffic to AWS services stays private, lesson 3.2. Review security groups regularly for 0.0.0.0/0 rules, which tools such as AWS Config and Security Hub can flag automatically.
+  Network controls are a second line behind identity. Keep management ports closed to the internet and use Systems Manager Session Manager instead of SSH bastions, enable VPC Flow Logs, and use VPC endpoints so traffic to AWS services stays private, lesson {{cl-hybrid}}. Review security groups regularly for 0.0.0.0/0 rules, which tools such as AWS Config and Security Hub can flag automatically.
 
 quiz:
   - type: num

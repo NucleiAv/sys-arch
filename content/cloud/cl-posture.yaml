@@ -258,7 +258,7 @@ desk:
         - q: What is a workaround if a team needs a bucket to be public for a website?
           opts: ["Keep the bucket private and serve it through CloudFront with origin access control", "Turn off Block Public Access for the whole account", "Ignore the finding"]
           a: 0
-          why: A private origin behind CloudFront, lesson 3.3.
+          why: A private origin behind CloudFront, lesson {{cl-edge}}.
   card: |
     - Threats, GuardDuty. Vulnerabilities, Inspector. Data, Macie. Sharing, Access Analyzer.
     - Settings, Config. One view, Security Hub.

@@ -124,13 +124,13 @@ how: |
 
   ### What to trace
 
-  For every request, record the prompt version, model, retrieved document ids, each tool call and result, tokens, cost, latency and any guardrail decision. OpenTelemetry has semantic conventions for generative AI, so traces can flow into your normal observability tools, lesson 4.2. Redact personal data in traces.
+  For every request, record the prompt version, model, retrieved document ids, each tool call and result, tokens, cost, latency and any guardrail decision. OpenTelemetry has semantic conventions for generative AI, so traces can flow into your normal observability tools, lesson {{l18}}. Redact personal data in traces.
 
   ### Guardrails
 
   - **Input.** Block or flag known jailbreak patterns, personal data the user should not send, and requests outside the product's purpose.
   - **Output.** Check format, remove secrets and personal data, check claims against sources, and block unsafe content.
-  - **Action.** For agents, check every tool call against policy, see lesson 8.7.
+  - **Action.** For agents, check every tool call against policy, see lesson {{ai-agentsec}}.
 
   Guardrails reduce risk but are not perfect. Classifiers can be fooled, so combine them with limits on what the system can do.
 

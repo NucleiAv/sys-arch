@@ -5,7 +5,7 @@ tags: [least privilege, sandbox, approvals, lethal trifecta, agent identity]
 lede: An agent that runs at night with real permissions is a new kind of insider. It can be tricked by what it reads, it can make mistakes at machine speed, and nobody is watching. Learn the controls that let agents act independently while keeping the damage small when something goes wrong.
 
 idea: |
-  Securing an agent is not mainly about the model. It is about the **system around it**. Assume the model can be confused or tricked by prompt injection, lesson 8.6. Then ask what the worst thing is that the agent could do, and make that small.
+  Securing an agent is not mainly about the model. It is about the **system around it**. Assume the model can be confused or tricked by prompt injection, lesson {{ai-threats}}. Then ask what the worst thing is that the agent could do, and make that small.
 
   A useful rule, named by Simon Willison in 2025, is the **lethal trifecta**. An agent is in serious danger when it has all three of these at once.
 
@@ -142,8 +142,8 @@ how: |
 
   ### Agents inside real systems
 
-  - Agents should call the same APIs as other clients, through the same authentication, authorization and rate limits, lesson 4.3.
-  - Run agents on **queues and workflows** with durable state, lesson 8.4, so they can be paused, retried and audited.
+  - Agents should call the same APIs as other clients, through the same authentication, authorization and rate limits, lesson {{l19}}.
+  - Run agents on **queues and workflows** with durable state, lesson {{ai-agents}}, so they can be paused, retried and audited.
   - Treat agent actions like deployments. Start read only, then allow low risk writes, then expand step by step as evals and logs show it is safe.
 
   !key Do not ask "will the model behave?". Ask "if the model is fully tricked, what can it reach, what can it change, and where can data go?". Make each answer small.
@@ -177,7 +177,7 @@ mistakes:
   - No alert when an agent is repeatedly denied.
 
 security: |
-  This lesson is about security. Add each agent to your threat model as an actor that may be under attacker control. Review its identity and scopes like any service account, include agent abuse cases in red teaming and evals, and make sure your incident response plan, lesson 6.9, covers "stop all agents and revoke their tokens".
+  This lesson is about security. Add each agent to your threat model as an actor that may be under attacker control. Review its identity and scopes like any service account, include agent abuse cases in red teaming and evals, and make sure your incident response plan, lesson {{s09}}, covers "stop all agents and revoke their tokens".
 
 quiz:
   - type: sort

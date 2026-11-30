@@ -5,7 +5,7 @@ tags: [saga, compensation, outbox, reservation, overselling]
 lede: Placing an order touches stock, payment and delivery, each owned by a different service with its own database. There is no single transaction across them. Learn how sagas undo finished steps when a later one fails, and how holds stop you selling the last phone twice.
 
 idea: |
-  In one database, a transaction makes many writes all or nothing, as in lesson 2.7. With microservices, each service has its own database. A single ACID transaction across them is not practical.
+  In one database, a transaction makes many writes all or nothing, as in lesson {{tx}}. With microservices, each service has its own database. A single ACID transaction across them is not practical.
 
   A **saga** is a chain of local transactions, one per service. Each step commits on its own. If a later step fails, the saga runs **compensating actions** for the steps that already finished, in **reverse order**. A compensation is a new action that undoes the business effect, such as a refund for a payment or a release for a stock hold.
 

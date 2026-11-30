@@ -174,7 +174,7 @@ mistakes:
   - Reflection without real criteria, so the model just rephrases.
 
 security: |
-  Each pattern moves untrusted text between steps, so a prompt injection in one step can steer the next. Validate outputs before they become inputs, keep tools least privilege, check every action in code, and require approval for high impact actions. Routers can be fooled into sending a request to a more powerful handler, so authorize in each handler too. Lesson 8.7 covers agent security in depth.
+  Each pattern moves untrusted text between steps, so a prompt injection in one step can steer the next. Validate outputs before they become inputs, keep tools least privilege, check every action in code, and require approval for high impact actions. Routers can be fooled into sending a request to a more powerful handler, so authorize in each handler too. Lesson {{ai-agentsec}} covers agent security in depth.
 
 quiz:
   - type: sort

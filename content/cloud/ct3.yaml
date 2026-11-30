@@ -43,7 +43,7 @@ walk:
     try:
     - Which DR strategy fits a 24 hour RTO?
     - Backup and restore.
-  next: Design 8.5 shows a tier 4 batch job.
+  next: Design {{ct4}} shows a tier 4 batch job.
 
 reqs:
   func:

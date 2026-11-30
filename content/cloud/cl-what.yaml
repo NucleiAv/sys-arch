@@ -142,10 +142,10 @@ how: |
 
   | Design idea on this site | Cloud service that provides it |
   | --- | --- |
-  | Load balancer, Concepts lesson 1.10 | AWS Application Load Balancer, Google Cloud Load Balancing |
-  | Queue or stream, Concepts lessons 3.2 and 3.6 | Amazon SQS, Kinesis, Pub/Sub, managed Kafka |
-  | Cache, Concepts lesson 2.5 | Amazon ElastiCache, Memorystore |
-  | Object storage and CDN, Concepts lesson 2.6 | Amazon S3, CloudFront |
+  | Load balancer, Concepts lesson {{l05}} | AWS Application Load Balancer, Google Cloud Load Balancing |
+  | Queue or stream, Concepts lessons {{l13}} and {{kafka}} | Amazon SQS, Kinesis, Pub/Sub, managed Kafka |
+  | Cache, Concepts lesson {{l10}} | Amazon ElastiCache, Memorystore |
+  | Object storage and CDN, Concepts lesson {{l11}} | Amazon S3, CloudFront |
   | Managed database and replicas | Amazon RDS, Aurora, DynamoDB, Spanner |
   | Serverless workers | AWS Lambda, Cloud Run |
   | Model serving, Concepts level 8 | Amazon Bedrock, Vertex AI, Azure OpenAI |
@@ -194,7 +194,7 @@ mistakes:
   - Picking a service without checking how it fails.
 
 security: |
-  In the cloud, **identity is the new perimeter**. Anyone with valid keys can reach your resources from anywhere, so stolen access keys are as bad as a stolen data center key. Turn on MFA for the root user and never use it day to day, use roles instead of long lived keys, and keep audit logs from day one. Lesson 2.1 covers this in depth.
+  In the cloud, **identity is the new perimeter**. Anyone with valid keys can reach your resources from anywhere, so stolen access keys are as bad as a stolen data center key. Turn on MFA for the root user and never use it day to day, use roles instead of long lived keys, and keep audit logs from day one. Lesson {{cl-iam}} covers this in depth.
 
 quiz:
   - q: You rent virtual servers and install and patch the operating system yourself. Which model is this?

@@ -64,7 +64,7 @@ walk:
     try:
     - Your estimate says a 1,000 user internal tool needs 50 servers. What do you do?
     - Recheck the assumptions. A tool that small should fit on one or two servers, so a number is likely wrong.
-  next: Lesson 1.9 shows what to do when the numbers say one server is not enough.
+  next: Lesson {{l04}} shows what to do when the numbers say one server is not enough.
 
 scenes:
   - title: From users to servers, a photo app

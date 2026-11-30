@@ -141,7 +141,7 @@ hld: |
   2. **Guest carts** keyed by a random id in a cookie, with a 30 day expiry.
   3. **Merge on login** with clear rules. Union of items, keep the larger quantity, drop unavailable items.
   4. **Checkout service** that recalculates everything from sources of truth, the catalog for prices, inventory for stock, promotions for discounts, and taxes.
-  5. **Order saga**, lesson 7.4. Hold stock, charge payment, create the order, with compensations.
+  5. **Order saga**, lesson {{pay-saga}}. Hold stock, charge payment, create the order, with compensations.
   6. **Optimistic version** on the cart, so a checkout started from an old view of the cart is caught.
 
 diagrams:

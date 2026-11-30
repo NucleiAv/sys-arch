@@ -175,7 +175,7 @@ mistakes:
   - Assuming a global service has no regional dependency.
 
 security: |
-  Turn off regions you do not use with organization policies, lesson 2.2. Attackers who steal keys often start servers in far away regions where nobody looks, for crypto mining. Enable security monitoring, such as GuardDuty and CloudTrail, in every enabled region, not only your main one.
+  Turn off regions you do not use with organization policies, lesson {{cl-org}}. Attackers who steal keys often start servers in far away regions where nobody looks, for crypto mining. Enable security monitoring, such as GuardDuty and CloudTrail, in every enabled region, not only your main one.
 
 quiz:
   - q: What is an Availability Zone?

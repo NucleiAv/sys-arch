@@ -16,7 +16,7 @@ walk:
   - Explain RPC, Protobuf and stubs in plain words.
   - Read a .proto file and pick a call type.
   - Set deadlines, use status codes and change messages safely.
-  before: Read lesson 1.3 first. Its gRPC section is a gentle start.
+  before: Read lesson {{l02}} first. Its gRPC section is a gentle start.
   steps:
   - t: Calling a function on another computer
     b: |
@@ -51,10 +51,20 @@ walk:
     b: |
       Messages are encoded with **Protocol Buffers**, a binary format. Instead of writing the field name `name` in every message, it writes the field number `2`. So messages are smaller and faster to parse than JSON, but not readable by eye.
 
-      The field numbers are the real identity of each field. Never reuse or change a number.
+      JSON sends `"name": "Alex"`, name and value, in every message. Protobuf sends only a small **tag** made from the field number, then the value. Both sides look the number up in the same `.proto` file to know it means `name`.
     try:
-    - Why must you never reuse a field number?
-    - Old clients would read the new data as the old field and get wrong values.
+    - Does a protobuf message contain the word name?
+    - No. It holds the field number as a tag. The reader maps the number to name using its own copy of the .proto file.
+  - t: The number is the field's permanent ID
+    b: |
+      Because only the number travels, the number is the field's identity, not its position or its name. Old clients, other teams' services and stored messages keep using the old meaning for years.
+
+      - **Never change** the number of an existing field.
+      - **Never reuse** a number after you delete its field.
+      - When you delete a field, mark its number and name as **reserved**, so nobody can reuse them by mistake.
+    try:
+    - You delete field 3, email. Later a teammate adds is_admin = 3. What can go wrong?
+    - Old clients and stored messages still send 3 as email, and new code reads that text as is_admin, so data is misread or rejected. Reserve 3 instead.
   - t: Four kinds of call
     b: |
       gRPC runs over HTTP/2, which allows streams in both directions on one connection.
@@ -82,7 +92,7 @@ walk:
     try:
     - A partner company wants to call your API from their web app. REST or gRPC?
     - REST is the usual choice. It works everywhere and is easy to read. gRPC fits internal calls.
-  next: Lesson 1.7 covers how servers push news to clients in real time.
+  next: Lesson {{api-realtime}} covers how servers push news to clients in real time.
 
 scenes:
   - title: A gRPC call from checkout to inventory
@@ -114,6 +124,40 @@ scenes:
         flow: [[inv, h2, def], [h2, co, def]]
         mark: {co: ok}
         stats: [Return, message and status]
+  - title: A reused field number misleads an old client
+    stats: [Version, Field 3 means, Result]
+    nodes:
+      old: {label: Old client, x: 0, y: 1, kind: box, tag: "v1, 3 is email"}
+      wire: {label: Bytes on the wire, x: 3, y: 1, kind: raised, tag: tag 3 and a value}
+      new: {label: New server, x: 6, y: 1, kind: def, tag: "v3, 3 is is_admin"}
+      store: {label: Stored messages, x: 3, y: 3, kind: raised, tag: saved by v1}
+    links: [[old, wire], [wire, new], [store, new]]
+    steps:
+      - title: Version 1
+        text: "The schema has `string email = 3`. Clients send email as field 3, and some messages are saved in a queue."
+        on: [old, wire, store]
+        flow: [[old, wire, ink]]
+        stats: [v1, email, works]
+      - title: Version 2 deletes email
+        text: Removing the field is fine. Readers skip field 3 if it still arrives.
+        on: [new]
+        stats: [v2, nothing, works]
+      - title: Version 3 reuses number 3
+        text: "A teammate adds `bool is_admin = 3`, because 3 looked free."
+        on: [new]
+        mark: {new: warn}
+        stats: [v3, is_admin, at risk]
+      - title: Old data meets new meaning
+        text: An old client and an old stored message still send field 3 as the email text. The new server reads field 3 as is_admin, so the data is misread or the message is rejected.
+        on: [old, wire, new, store]
+        flow: [[old, wire, atk], [wire, new, atk], [store, new, atk]]
+        mark: {new: bad}
+        stats: [v3, two meanings, broken]
+      - title: Reserve the number
+        text: "With `reserved 3;` and `reserved \"email\";`, the compiler refuses the reuse. is_admin gets number 4, and old messages stay readable."
+        on: [new]
+        mark: {new: ok}
+        stats: [v3 fixed, retired, works]
 
 terms:
   - [RPC, "Remote procedure call. Calling a function that runs on another machine."]
@@ -123,6 +167,10 @@ terms:
   - [HTTP/2, "A newer version of HTTP that sends many requests at once over one connection, with binary frames."]
   - [Streaming, "Sending many messages over one call, in one or both directions."]
   - [Deadline, "The latest time by which a call must finish. After it, the call is cancelled."]
+  - [Field number, "The permanent number of a protobuf field. It travels on the wire instead of the field name."]
+  - [Tag, "The bytes before each value. Field number times 8, plus the wire type."]
+  - [Wire type, "How a value is stored on the wire, such as 0 for a whole number or 2 for text and nested messages with a length."]
+  - [Reserved, "A .proto rule that retires field numbers and names so they cannot be reused."]
   - [Status code, "gRPC's own result codes, such as OK, NOT_FOUND, UNAVAILABLE and DEADLINE_EXCEEDED."]
   - [gRPC-Web, "A variant that lets browsers call gRPC services through a proxy."]
 
@@ -170,6 +218,70 @@ how: |
 
   !key A common pattern. REST or GraphQL at the edge for apps and partners, gRPC inside between services.
 
+  ### What field numbers really are
+
+  Take one reply in JSON and in protobuf.
+
+  ```json
+  {"name": "Alex", "age": 25}
+  ```
+
+  ```proto
+  message UserResponse {
+    string name = 1;
+    int32 age = 2;
+  }
+  ```
+
+  JSON writes the names `name` and `age` into every message, 27 bytes here. Protobuf writes no names at all. For each field it writes a **tag** and then the value. The tag is the field number times 8, plus a small **wire type** that says how the value is stored, such as 0 for a whole number or 2 for text with a length.
+
+  | Bytes | Meaning |
+  | --- | --- |
+  | `0A` | Tag. Field 1, wire type 2, so a length comes next. 1 times 8 plus 2 is 10, which is hex 0A |
+  | `04` | Length, 4 bytes |
+  | `41 6C 65 78` | The text Alex |
+  | `10` | Tag. Field 2, wire type 0, a whole number. 2 times 8 plus 0 is 16, which is hex 10 |
+  | `19` | The number 25 |
+
+  The whole message is 8 bytes, `0A 04 41 6C 65 78 10 19`. The reader sees tag 1, looks in its own `.proto` file, and learns that field 1 is `name`. So the number is the only link between the bytes and their meaning.
+
+  ### Why changing a number breaks things
+
+  Say version 2 swaps the numbers, so `age = 1` and `name = 2`. An old client still believes 1 means name and 2 means age. Now the bytes it receives carry the new meaning under the old numbers.
+
+  - If the two fields have the **same type**, such as two `int32` fields, the values swap silently. Nothing crashes, and the data is wrong.
+  - If the types **differ**, as here, the wire types no longer match. The parser treats the field as unknown and skips it, or fails, so the field looks empty.
+
+  Either way, old and new versions no longer understand each other.
+
+  ### Why reusing a number breaks things
+
+  Version 1 has `string email = 3`. Version 2 deletes email. Version 3 adds `bool is_admin = 3`. Old clients, other teams' services and messages saved in queues, caches or files still carry field 3 as email text. New code reads field 3 as is_admin. The data is misread, or the message is rejected, and the bug can appear months later when an old stored message is read.
+
+  ### Retire numbers with reserved
+
+  ```proto
+  message UserResponse {
+    reserved 3;
+    reserved "email";
+
+    string name = 1;
+    int32 age = 2;
+  }
+  ```
+
+  Now the compiler refuses any new field that uses number 3 or the name `email`. Reserving the name also protects the JSON form of the message, which uses field names.
+
+  !eli5 A school gives each student a permanent ID. Asha is 1, Ravi is 2, Meera is 3. Attendance sheets, library cards and old report cards all say 3 for Meera. When Meera leaves, the school does not give number 3 to the new student Kabir, because old records would suddenly point to him. Kabir gets number 4. Field numbers work the same way.
+
+  ### The three rules
+
+  1. Never change the number of an existing field.
+  2. Never reuse a number after its field is deleted.
+  3. When you delete a field, reserve its number and its name.
+
+  Changing a field's type is risky for the same reason, so add a new field with a new number instead. Renaming a field is safe on the wire, because names never travel, but it does change the JSON form.
+
   ### Why adding a field does not break old clients
 
   In proto3, a reader skips fields it does not know. So old clients ignore unknown fields that new servers send. When a new client reads an old message, any field that is missing reads as its default value, such as 0, an empty string or false. Add fields with new numbers, never reuse a number, and both sides keep working.
@@ -180,6 +292,16 @@ diagrams:
     nodes: [["Write .proto", "def"], ["Run protoc", "raised"], ["Generated client stub", "box"], ["Generated server base", "box"], ["Your code fills in logic", "def"]]
     edges: ["", "", "", ""]
     caption: One contract, code for every language. Clients and servers cannot drift apart silently.
+  - type: flow
+    title: Simplified binary message for name Alex and age 25
+    nodes: [["Tag 0A", "def", "field 1, text"], ["Length 04", "box", "4 bytes follow"], ["41 6C 65 78", "raised", "Alex"], ["Tag 10", "def", "field 2, number"], ["19", "raised", "25"]]
+    edges: ["", "", "", ""]
+    caption: Eight bytes in all. No field names travel. The reader maps 1 to name and 2 to age using its own copy of the .proto file.
+  - type: flow
+    title: The life of a field number
+    nodes: [["1. Create", "def", "email = 3"], ["2. Use", "box", "clients and servers depend on 3"], ["3. Remove", "box", "delete email from the schema"], ["4. Reserve", "atk", "reserved 3 and email, never reuse"]]
+    edges: ["", "", ""]
+    caption: A number belongs to its field forever. Once retired, it stays reserved.
 
 life:
   - ["Google's internal RPC", "gRPC grew from Stubby, the RPC system Google used inside its data centers for many years. It was designed for very high call volumes between services."]
@@ -233,6 +355,18 @@ quiz:
     opts: ["Nothing", "Field number 2 now means something else, so old clients read wrong data", "proto3 does not allow int64"]
     a: 1
     why: Add phone with a new number, such as 3, and mark 2 as reserved.
+  - q: Which bytes does protobuf send for `int32 age = 2` with the value 25?
+    opts: ["The text age then 25", "Tag 10 then 19", "Tag 02 then 25"]
+    a: 1
+    why: The tag is 2 times 8 plus wire type 0, which is 16, hex 10. The value 25 is hex 19.
+  - type: fill
+    q: "After deleting field 3, write `____ 3;` so nobody can reuse the number."
+    a: ["reserved"]
+    why: The compiler then refuses any new field with number 3.
+  - q: Why is renaming a protobuf field safe on the wire?
+    opts: ["Names never travel, only field numbers do", "Protobuf ignores names and numbers", "Renaming also changes the number"]
+    a: 0
+    why: The binary form only carries numbers. Renaming does change the JSON form, so check JSON users.
 
 interview:
   - q: Why do many companies use gRPC between internal services instead of REST?

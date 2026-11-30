@@ -101,7 +101,7 @@ data: |
   | Media table | post id, object keys per size, width, height | Lets clients pick a size |
   | CDN | Cached variants near users | Fast reads, protects origin |
 
-  Ids can carry a time part so posts sort by time without a lookup, like the Snowflake ids in lesson 3.4.
+  Ids can carry a time part so posts sort by time without a lookup, like the Snowflake ids in lesson {{l15}}.
 
 scenes:
   - title: From upload to a phone in another city

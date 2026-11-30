@@ -11,7 +11,7 @@ idea: |
 
   **API Gateway** puts an HTTPS API in front of Lambda or other backends, with authentication, throttling and request checks.
 
-  To connect services without tight coupling, AWS has several **integration** services, the cloud versions of Concepts lessons 3.2 and 3.6.
+  To connect services without tight coupling, AWS has several **integration** services, the cloud versions of Concepts lessons {{l13}} and {{kafka}}.
 
   - **SQS.** A queue. One consumer handles each message.
   - **SNS.** A topic. One message fans out to many subscribers.

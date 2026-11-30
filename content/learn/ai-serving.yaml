@@ -133,7 +133,7 @@ how: |
   - **Routing.** Cheap model for easy tasks, large model for hard ones, and fallback providers.
   - **Caching.** Exact repeats can be served from a cache. Similar question caches, called semantic caches, need care, because a similar question may need a different answer.
   - **Observability.** Log tokens, latency, cost and errors per team and feature.
-  - **Safety.** Apply input and output checks in one place, see lesson 8.5.
+  - **Safety.** Apply input and output checks in one place, see lesson {{ai-evals}}.
 
   ### Cost math
 

@@ -110,8 +110,8 @@ how: |
 
   1. **Turn off what is not used.** Idle dev servers, forgotten load balancers, unattached EBS volumes, old snapshots, unused Elastic IPs.
   2. **Rightsize.** Use Compute Optimizer and real metrics. Try Graviton.
-  3. **Use the right pricing model.** Savings Plans for the steady base, Spot for interruptible work, lesson 4.1.
-  4. **Store data in the right class** with lifecycle rules, lesson 4.2.
+  3. **Use the right pricing model.** Savings Plans for the steady base, Spot for interruptible work, lesson {{cl-compute}}.
+  4. **Store data in the right class** with lifecycle rules, lesson {{cl-storage}}.
   5. **Cut data transfer.** CloudFront for internet traffic, VPC endpoints instead of NAT gateways for AWS services, keep chatty services in the same AZ when safe.
   6. **Use managed and serverless** where it lowers total cost, including people's time.
 

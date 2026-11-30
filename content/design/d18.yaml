@@ -137,7 +137,7 @@ scenes:
 
 hld: |
   1. **API and store.** Jobs are written to a durable store, such as PostgreSQL or a sharded database, with a unique idempotency key.
-  2. **Scheduler.** A small set of scheduler instances, each owning some shards, polls for due jobs every second and moves them to a **ready queue**. Leader election, lesson 3.8, makes sure each shard has one active scheduler.
+  2. **Scheduler.** A small set of scheduler instances, each owning some shards, polls for due jobs every second and moves them to a **ready queue**. Leader election, lesson {{locks}}, makes sure each shard has one active scheduler.
   3. **Workers.** Pull from the ready queue, **claim** a job with a lease, renew it while running, then mark it done or failed.
   4. **Retries.** A failed job gets a new run_at with exponential backoff and jitter. After max attempts it moves to a **dead letter** list and alerts the owning team.
   5. **Recurring jobs.** A schedules table stores each cron rule and its next run time. When a run is created, next_run_at is advanced in the same transaction, so a crash cannot skip or double a run.

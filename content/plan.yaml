@@ -7,33 +7,33 @@ weeks:
     d: Learn the words everyone uses. Do not rush this week.
     tasks:
       - {k: Read, time: 2 hrs, t: "Read all of Start here and play with the scale simulator until the app stays up at 10 million users.", page: basics.html, done: {basics: all}}
-      - {k: Learn, time: 40 min, t: "Concepts lesson 1.1.", page: learn/l00.html}
-      - {k: Learn, time: 45 min, t: "Concepts lesson 1.2.", page: learn/l01.html}
+      - {k: Learn, time: 40 min, t: "Concepts lesson {{l00}}.", page: learn/l00.html}
+      - {k: Learn, time: 45 min, t: "Concepts lesson {{l01}}.", page: learn/l01.html}
       - {k: Watch, time: 30 min, t: "Watch DNS, TCP and HTTP move, packet by packet, in both views.", page: "protocols.html#/dns", label: "DNS, then TCP and HTTP", done: {protocols: [dns, tcp, http]}}
-      - {k: Infra, time: 45 min, t: "Infra lesson 1.1. Install Git and make your first commits.", page: infra/i01.html}
+      - {k: Infra, time: 45 min, t: "Infra lesson {{i01}}. Install Git and make your first commits.", page: infra/i01.html}
   - n: 2
     t: How programs talk
     d: The four API styles every engineer meets.
     tasks:
-      - {k: Learn, time: 45 min, t: "Concepts lesson 1.3.", page: learn/l02.html}
-      - {k: Learn, time: 55 min, t: "Concepts lesson 1.4.", page: learn/api-rest.html}
-      - {k: Learn, time: 45 min, t: "Concepts lesson 1.5.", page: learn/api-graphql.html}
-      - {k: Learn, time: 45 min, t: "Concepts lesson 1.6.", page: learn/api-grpc.html}
-      - {k: Learn, time: 50 min, t: "Concepts lesson 1.7.", page: learn/api-realtime.html}
+      - {k: Learn, time: 45 min, t: "Concepts lesson {{l02}}.", page: learn/l02.html}
+      - {k: Learn, time: 55 min, t: "Concepts lesson {{api-rest}}.", page: learn/api-rest.html}
+      - {k: Learn, time: 45 min, t: "Concepts lesson {{api-graphql}}.", page: learn/api-graphql.html}
+      - {k: Learn, time: 45 min, t: "Concepts lesson {{api-grpc}}.", page: learn/api-grpc.html}
+      - {k: Learn, time: 50 min, t: "Concepts lesson {{api-realtime}}.", page: learn/api-realtime.html}
       - {k: Watch, time: 30 min, t: "Watch HTTPS, HTTP/2, WebSocket and gRPC.", page: "protocols.html#/https", label: "HTTPS and friends", done: {protocols: [https, http2, websocket, grpc]}}
   - n: 3
     t: Numbers, servers and teamwork
     tasks:
-      - {k: Learn, time: 50 min, t: "Concepts lesson 1.8. Do every math question without a calculator.", page: learn/l03.html}
-      - {k: Learn, time: 40 min, t: "Concepts lesson 1.9.", page: learn/l04.html}
-      - {k: Learn, time: 40 min, t: "Concepts lesson 1.10.", page: learn/l05.html}
-      - {k: Infra, time: 50 min, t: "Infra lesson 1.2.", page: infra/i02.html}
-      - {k: Infra, time: 45 min, t: "Infra lesson 1.3. Push a repository to GitHub and open a pull request.", page: infra/i03.html}
+      - {k: Learn, time: 50 min, t: "Concepts lesson {{l03}}. Do every math question without a calculator.", page: learn/l03.html}
+      - {k: Learn, time: 40 min, t: "Concepts lesson {{l04}}.", page: learn/l04.html}
+      - {k: Learn, time: 40 min, t: "Concepts lesson {{l05}}.", page: learn/l05.html}
+      - {k: Infra, time: 50 min, t: "Infra lesson {{i02}}.", page: infra/i02.html}
+      - {k: Infra, time: 45 min, t: "Infra lesson {{i03}}. Push a repository to GitHub and open a pull request.", page: infra/i03.html}
       - {k: Practice, time: 40 min, t: "Concepts level 1 practice.", page: learn/p1.html}
   - n: 4
     t: Automate and start designing
     tasks:
-      - {k: Infra, time: 55 min, t: "Infra lesson 1.4. Add a CI workflow to your repository.", page: infra/i04.html}
+      - {k: Infra, time: 55 min, t: "Infra lesson {{i04}}. Add a CI workflow to your repository.", page: infra/i04.html}
       - {k: Practice, time: 30 min, t: "Infra level 1 practice.", page: infra/ip1.html}
       - {k: Design, time: 40 min, t: "Read the method.", page: design/d00.html}
       - {k: Design, time: 1 hr, t: "Design a link shortener out loud with a 45 minute timer.", page: design/d01.html}
@@ -41,84 +41,84 @@ weeks:
     t: Databases
     d: The heart of most designs.
     tasks:
-      - {k: Learn, time: 50 min, t: "Concepts lesson 2.1.", page: learn/l06.html}
-      - {k: Learn, time: 50 min, t: "Concepts lesson 2.2.", page: learn/l07.html}
-      - {k: Learn, time: 50 min, t: "Concepts lesson 2.3.", page: learn/l08.html}
+      - {k: Learn, time: 50 min, t: "Concepts lesson {{l06}}.", page: learn/l06.html}
+      - {k: Learn, time: 50 min, t: "Concepts lesson {{l07}}.", page: learn/l07.html}
+      - {k: Learn, time: 50 min, t: "Concepts lesson {{l08}}.", page: learn/l08.html}
       - {k: Watch, time: 30 min, t: "Watch MySQL, PostgreSQL and Redis on the wire.", page: "protocols.html#/postgres", label: PostgreSQL and friends, done: {protocols: [mysql, postgres, redis]}}
-      - {k: Infra, time: 50 min, t: "Infra lesson 2.1.", page: infra/i05.html}
+      - {k: Infra, time: 50 min, t: "Infra lesson {{i05}}.", page: infra/i05.html}
   - n: 6
     t: Growing the data layer and containers
     tasks:
-      - {k: Learn, time: 55 min, t: "Concepts lesson 2.4.", page: learn/l09.html}
-      - {k: Learn, time: 55 min, t: "Concepts lesson 2.5.", page: learn/l10.html}
-      - {k: Learn, time: 40 min, t: "Concepts lesson 2.6.", page: learn/l11.html}
+      - {k: Learn, time: 55 min, t: "Concepts lesson {{l09}}.", page: learn/l09.html}
+      - {k: Learn, time: 55 min, t: "Concepts lesson {{l10}}.", page: learn/l10.html}
+      - {k: Learn, time: 40 min, t: "Concepts lesson {{l11}}.", page: learn/l11.html}
       - {k: Practice, time: 40 min, t: "Concepts level 2 practice.", page: learn/p2.html}
-      - {k: Infra, time: 55 min, t: "Infra lesson 2.2. Build and run your own image.", page: infra/i06.html}
-      - {k: Infra, time: 40 min, t: "Infra lesson 2.3.", page: infra/i07.html}
+      - {k: Infra, time: 55 min, t: "Infra lesson {{i06}}. Build and run your own image.", page: infra/i06.html}
+      - {k: Infra, time: 40 min, t: "Infra lesson {{i07}}.", page: infra/i07.html}
   - n: 7
     t: Many machines and Kubernetes
     tasks:
-      - {k: Learn, time: 55 min, t: "Concepts lesson 3.1.", page: learn/l12.html}
-      - {k: Learn, time: 55 min, t: "Concepts lesson 3.2.", page: learn/l13.html}
-      - {k: Learn, time: 45 min, t: "Concepts lesson 3.3.", page: learn/l14.html}
-      - {k: Infra, time: 1 hr, t: "Infra lesson 2.4.", page: infra/i08.html}
-      - {k: Infra, time: 1 hr, t: "Infra lesson 2.5.", page: infra/i09.html}
+      - {k: Learn, time: 55 min, t: "Concepts lesson {{l12}}.", page: learn/l12.html}
+      - {k: Learn, time: 55 min, t: "Concepts lesson {{l13}}.", page: learn/l13.html}
+      - {k: Learn, time: 45 min, t: "Concepts lesson {{l14}}.", page: learn/l14.html}
+      - {k: Infra, time: 1 hr, t: "Infra lesson {{i08}}.", page: infra/i08.html}
+      - {k: Infra, time: 1 hr, t: "Infra lesson {{i09}}.", page: infra/i09.html}
       - {k: Practice, time: 40 min, t: "Infra level 2 practice.", page: infra/ip2.html}
   - n: 8
     t: Order, time and agreement
     tasks:
-      - {k: Learn, time: 40 min, t: "Concepts lesson 3.4.", page: learn/l15.html}
-      - {k: Learn, time: 1 hr, t: "Concepts lesson 3.5.", page: learn/l16.html}
+      - {k: Learn, time: 40 min, t: "Concepts lesson {{l15}}.", page: learn/l15.html}
+      - {k: Learn, time: 1 hr, t: "Concepts lesson {{l16}}.", page: learn/l16.html}
       - {k: Practice, time: 40 min, t: "Concepts level 3 practice.", page: learn/p3.html}
       - {k: Design, time: 1 hr, t: "Design a chat app.", page: design/d02.html}
       - {k: Design, time: 1 hr, t: "Design a news feed.", page: design/d03.html}
   - n: 9
     t: The cloud and running it for real
     tasks:
-      - {k: Infra, time: 55 min, t: "Infra lesson 3.1. Set up a budget alarm and MFA on a free AWS account.", page: infra/i10.html}
-      - {k: Infra, time: 1 hr, t: "Infra lesson 3.2.", page: infra/i11.html}
-      - {k: Infra, time: 50 min, t: "Infra lesson 3.3.", page: infra/i12.html}
+      - {k: Infra, time: 55 min, t: "Infra lesson {{i10}}. Set up a budget alarm and MFA on a free AWS account.", page: infra/i10.html}
+      - {k: Infra, time: 1 hr, t: "Infra lesson {{i11}}.", page: infra/i11.html}
+      - {k: Infra, time: 50 min, t: "Infra lesson {{i12}}.", page: infra/i12.html}
       - {k: Practice, time: 30 min, t: "Infra level 3 practice.", page: infra/ip3.html}
-      - {k: Learn, time: 55 min, t: "Concepts lesson 4.1.", page: learn/l17.html}
-      - {k: Learn, time: 45 min, t: "Concepts lesson 4.2.", page: learn/l18.html}
+      - {k: Learn, time: 55 min, t: "Concepts lesson {{l17}}.", page: learn/l17.html}
+      - {k: Learn, time: 45 min, t: "Concepts lesson {{l18}}.", page: learn/l18.html}
   - n: 10
     t: Safe, secure and well organized
     tasks:
-      - {k: Learn, time: 50 min, t: "Concepts lesson 4.3.", page: learn/l19.html}
+      - {k: Learn, time: 50 min, t: "Concepts lesson {{l19}}.", page: learn/l19.html}
       - {k: Watch, time: 40 min, t: "Watch TLS, OAuth, Kerberos and WireGuard.", page: "protocols.html#/tls", label: "TLS and the security protocols", done: {protocols: [tls, oauth, kerberos, wireguard]}}
-      - {k: Learn, time: 50 min, t: "Concepts lesson 4.4.", page: learn/l20.html}
+      - {k: Learn, time: 50 min, t: "Concepts lesson {{l20}}.", page: learn/l20.html}
       - {k: Practice, time: 40 min, t: "Concepts level 4 practice.", page: learn/p4.html}
       - {k: Design, time: 1 hr, t: "Design a notification system.", page: design/d04.html}
       - {k: Design, time: 1 hr, t: "Design search autocomplete.", page: design/d05.html}
   - n: 11
     t: Mastery and automation
     tasks:
-      - {k: Learn, time: 55 min, t: "Concepts lesson 5.1.", page: learn/l21.html}
-      - {k: Learn, time: 50 min, t: "Concepts lesson 5.2.", page: learn/l22.html}
+      - {k: Learn, time: 55 min, t: "Concepts lesson {{l21}}.", page: learn/l21.html}
+      - {k: Learn, time: 50 min, t: "Concepts lesson {{l22}}.", page: learn/l22.html}
       - {k: Practice, time: 30 min, t: "Concepts level 5 practice.", page: learn/p5.html}
-      - {k: Infra, time: 1 hr, t: "Infra lesson 4.1. Create one S3 bucket with Terraform, then destroy it.", page: infra/i13.html}
-      - {k: Infra, time: 50 min, t: "Infra lesson 4.2.", page: infra/i14.html}
+      - {k: Infra, time: 1 hr, t: "Infra lesson {{i13}}. Create one S3 bucket with Terraform, then destroy it.", page: infra/i13.html}
+      - {k: Infra, time: 50 min, t: "Infra lesson {{i14}}.", page: infra/i14.html}
       - {k: Practice, time: 30 min, t: "Infra level 4 practice.", page: infra/ip4.html}
   - n: 12
     t: Secure architecture
     d: Think like a security architect. One product, a connected infant incubator, runs through every lesson.
     tasks:
-      - {k: Learn, time: 50 min, t: "Concepts lesson 6.1.", page: learn/s01.html}
-      - {k: Learn, time: 1 hr, t: "Concepts lesson 6.2.", page: learn/s02.html}
-      - {k: Learn, time: 50 min, t: "Concepts lesson 6.3.", page: learn/s03.html}
-      - {k: Learn, time: 55 min, t: "Concepts lesson 6.4.", page: learn/s04.html}
-      - {k: Learn, time: 1 hr, t: "Concepts lesson 6.5. Draw a data flow diagram of any app you use and run STRIDE on it.", page: learn/s05.html}
-      - {k: Learn, time: 50 min, t: "Concepts lesson 6.6.", page: learn/s06.html}
+      - {k: Learn, time: 50 min, t: "Concepts lesson {{s01}}.", page: learn/s01.html}
+      - {k: Learn, time: 1 hr, t: "Concepts lesson {{s02}}.", page: learn/s02.html}
+      - {k: Learn, time: 50 min, t: "Concepts lesson {{s03}}.", page: learn/s03.html}
+      - {k: Learn, time: 55 min, t: "Concepts lesson {{s04}}.", page: learn/s04.html}
+      - {k: Learn, time: 1 hr, t: "Concepts lesson {{s05}}. Draw a data flow diagram of any app you use and run STRIDE on it.", page: learn/s05.html}
+      - {k: Learn, time: 50 min, t: "Concepts lesson {{s06}}.", page: learn/s06.html}
       - {k: Design, time: 1 hr, t: "Design a peer to peer file sharing network.", page: design/d15.html}
   - n: 13
     t: Risk, GRC and the architect's role
     d: Risk, secure development, life in the field, law and governance, and the release decision.
     tasks:
-      - {k: Learn, time: 1 hr, t: "Concepts lesson 6.7.", page: learn/s07.html}
-      - {k: Learn, time: 65 min, t: "Concepts lesson 6.8.", page: learn/s08.html}
-      - {k: Learn, time: 1 hr, t: "Concepts lesson 6.9.", page: learn/s09.html}
-      - {k: Learn, time: 65 min, t: "Concepts lesson 6.10.", page: learn/s10.html}
-      - {k: Learn, time: 55 min, t: "Concepts lesson 6.11. Write a one page release decision report for a product you know.", page: learn/s11.html}
+      - {k: Learn, time: 1 hr, t: "Concepts lesson {{s07}}.", page: learn/s07.html}
+      - {k: Learn, time: 65 min, t: "Concepts lesson {{s08}}.", page: learn/s08.html}
+      - {k: Learn, time: 1 hr, t: "Concepts lesson {{s09}}.", page: learn/s09.html}
+      - {k: Learn, time: 65 min, t: "Concepts lesson {{s10}}.", page: learn/s10.html}
+      - {k: Learn, time: 55 min, t: "Concepts lesson {{s11}}. Write a one page release decision report for a product you know.", page: learn/s11.html}
       - {k: Practice, time: 45 min, t: "Concepts level 6 practice.", page: learn/p6.html}
       - {k: Design, time: 1 hr, t: "Design a discussion forum.", page: design/d16.html}
       - {k: Design, time: 85 min, t: "Design a secure platform for connected medical devices.", page: design/d17.html}
@@ -126,39 +126,39 @@ weeks:
     t: Deeper data and coordination
     d: The parts that break first at scale. Transactions, connection pools, query plans, Kafka, retries, locks and discovery.
     tasks:
-      - {k: Learn, time: 55 min, t: "Concepts lesson 2.7.", page: learn/tx.html}
-      - {k: Learn, time: 40 min, t: "Concepts lesson 2.8.", page: learn/pool.html}
-      - {k: Learn, time: 55 min, t: "Concepts lesson 2.9. Run EXPLAIN ANALYZE on a query in any database you have.", page: learn/search.html}
-      - {k: Learn, time: 1 hr, t: "Concepts lesson 3.6.", page: learn/kafka.html}
-      - {k: Learn, time: 45 min, t: "Concepts lesson 3.7.", page: learn/idem.html}
-      - {k: Learn, time: 50 min, t: "Concepts lesson 3.8.", page: learn/locks.html}
-      - {k: Learn, time: 45 min, t: "Concepts lesson 3.9.", page: learn/discovery.html}
+      - {k: Learn, time: 55 min, t: "Concepts lesson {{tx}}.", page: learn/tx.html}
+      - {k: Learn, time: 40 min, t: "Concepts lesson {{pool}}.", page: learn/pool.html}
+      - {k: Learn, time: 55 min, t: "Concepts lesson {{search}}. Run EXPLAIN ANALYZE on a query in any database you have.", page: learn/search.html}
+      - {k: Learn, time: 1 hr, t: "Concepts lesson {{kafka}}.", page: learn/kafka.html}
+      - {k: Learn, time: 45 min, t: "Concepts lesson {{idem}}.", page: learn/idem.html}
+      - {k: Learn, time: 50 min, t: "Concepts lesson {{locks}}.", page: learn/locks.html}
+      - {k: Learn, time: 45 min, t: "Concepts lesson {{discovery}}.", page: learn/discovery.html}
       - {k: Design, time: 75 min, t: "Design a distributed job scheduler.", page: design/d18.html}
   - n: 15
     t: Payments and money
     d: How money really moves, and the designs that use it.
     tasks:
-      - {k: Learn, time: 55 min, t: "Concepts lesson 7.1.", page: learn/pay-gateway.html}
-      - {k: Learn, time: 55 min, t: "Concepts lesson 7.2.", page: learn/pay-ledger.html}
-      - {k: Learn, time: 50 min, t: "Concepts lesson 7.3.", page: learn/pay-upi.html}
-      - {k: Learn, time: 55 min, t: "Concepts lesson 7.4.", page: learn/pay-saga.html}
-      - {k: Learn, time: 45 min, t: "Concepts lesson 7.5.", page: learn/pay-recon.html}
-      - {k: Learn, time: 45 min, t: "Concepts lesson 7.6.", page: learn/pay-offline.html}
-      - {k: Learn, time: 50 min, t: "Concepts lesson 7.7.", page: learn/pay-fraud.html}
+      - {k: Learn, time: 55 min, t: "Concepts lesson {{pay-gateway}}.", page: learn/pay-gateway.html}
+      - {k: Learn, time: 55 min, t: "Concepts lesson {{pay-ledger}}.", page: learn/pay-ledger.html}
+      - {k: Learn, time: 50 min, t: "Concepts lesson {{pay-upi}}.", page: learn/pay-upi.html}
+      - {k: Learn, time: 55 min, t: "Concepts lesson {{pay-saga}}.", page: learn/pay-saga.html}
+      - {k: Learn, time: 45 min, t: "Concepts lesson {{pay-recon}}.", page: learn/pay-recon.html}
+      - {k: Learn, time: 45 min, t: "Concepts lesson {{pay-offline}}.", page: learn/pay-offline.html}
+      - {k: Learn, time: 50 min, t: "Concepts lesson {{pay-fraud}}.", page: learn/pay-fraud.html}
       - {k: Practice, time: 40 min, t: "Concepts level 7 practice.", page: learn/p7.html}
       - {k: Design, time: 1 hr, t: "Design a shopping cart and checkout.", page: design/d21.html}
   - n: 16
     t: AI, LLM and agent systems
     d: How AI fits into real systems, and how to keep models and agents safe.
     tasks:
-      - {k: Learn, time: 55 min, t: "Concepts lesson 8.1.", page: learn/ai-ml.html}
-      - {k: Learn, time: 55 min, t: "Concepts lesson 8.2.", page: learn/ai-serving.html}
-      - {k: Learn, time: 55 min, t: "Concepts lesson 8.3.", page: learn/ai-rag.html}
-      - {k: Learn, time: 1 hr, t: "Concepts lesson 8.4.", page: learn/ai-agents.html}
-      - {k: Learn, time: 50 min, t: "Concepts lesson 8.5.", page: learn/ai-evals.html}
-      - {k: Learn, time: 1 hr, t: "Concepts lesson 8.6. Try three prompt injections on any chatbot you use, then explain why each worked or failed.", page: learn/ai-threats.html}
-      - {k: Learn, time: 1 hr, t: "Concepts lesson 8.7.", page: learn/ai-agentsec.html}
-      - {k: Learn, time: 50 min, t: "Concepts lesson 8.8.", page: learn/ai-grc.html}
+      - {k: Learn, time: 55 min, t: "Concepts lesson {{ai-ml}}.", page: learn/ai-ml.html}
+      - {k: Learn, time: 55 min, t: "Concepts lesson {{ai-serving}}.", page: learn/ai-serving.html}
+      - {k: Learn, time: 55 min, t: "Concepts lesson {{ai-rag}}.", page: learn/ai-rag.html}
+      - {k: Learn, time: 1 hr, t: "Concepts lesson {{ai-agents}}.", page: learn/ai-agents.html}
+      - {k: Learn, time: 50 min, t: "Concepts lesson {{ai-evals}}.", page: learn/ai-evals.html}
+      - {k: Learn, time: 1 hr, t: "Concepts lesson {{ai-threats}}. Try three prompt injections on any chatbot you use, then explain why each worked or failed.", page: learn/ai-threats.html}
+      - {k: Learn, time: 1 hr, t: "Concepts lesson {{ai-agentsec}}.", page: learn/ai-agentsec.html}
+      - {k: Learn, time: 50 min, t: "Concepts lesson {{ai-grc}}.", page: learn/ai-grc.html}
       - {k: Practice, time: 45 min, t: "Concepts level 8 practice.", page: learn/p8.html}
       - {k: Design, time: 90 min, t: "Design a secure platform for autonomous AI agents.", page: design/d23.html}
   - n: 17

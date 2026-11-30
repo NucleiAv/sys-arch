@@ -173,7 +173,7 @@ tradeoffs:
   - ["No patient data in the cloud", "Smaller breach impact and compliance scope.", "Fewer analytics features for the maker."]
 
 security: |
-  This whole design is a security design. Use it to practice the level 6 lessons together. Requirements in lesson 6.3, boundaries in 6.4, threat modeling in 6.5, controls in 6.6, risk in 6.7, secure development in 6.8, updates and incidents in 6.9, and compliance in 6.10.
+  This whole design is a security design. Use it to practice the level 6 lessons together. Requirements in lesson {{s03}}, boundaries in {{s04}}, threat modeling in {{s05}}, controls in {{s06}}, risk in {{s07}}, secure development in {{s08}}, updates and incidents in {{s09}}, and compliance in {{s10}}.
 
 task:
   intro: |

@@ -115,7 +115,7 @@ how: |
   | Multi AZ cluster deployment | Availability and some reads | Two readable standbys, for MySQL and PostgreSQL |
   | Read replicas | Read scaling | Asynchronous, can be in another region, can be promoted |
   | Automated backups | Recovery | Point in time recovery within the retention period, up to 35 days |
-  | RDS Proxy | Connection pooling | Helps Lambda and many clients share connections, Concepts lesson 2.8 |
+  | RDS Proxy | Connection pooling | Helps Lambda and many clients share connections, Concepts lesson {{pool}} |
 
   ### Aurora in short
 
@@ -126,7 +126,7 @@ how: |
 
   ### DynamoDB in short
 
-  - Pick a good **partition key**, as in Concepts lesson 2.4, so load spreads evenly.
+  - Pick a good **partition key**, as in Concepts lesson {{l09}}, so load spreads evenly.
   - **On demand** capacity for unknown traffic, **provisioned** with auto scaling for steady traffic.
   - **Global tables** for active active multi region.
   - Items up to **400 KB**. Point in time recovery up to **35 days**.

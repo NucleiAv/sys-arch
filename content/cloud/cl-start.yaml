@@ -132,7 +132,7 @@ how: |
 
   ### Tags make the bill readable
 
-  Tag every resource with at least an owner, an environment and a cost center. Turn on cost allocation tags in billing so the bill can be split by them. Lesson 5.4 builds on this.
+  Tag every resource with at least an owner, an environment and a cost center. Turn on cost allocation tags in billing so the bill can be split by them. Lesson {{cl-cost}} builds on this.
 
   ### Avoid the classic surprise bills
 
@@ -177,7 +177,7 @@ mistakes:
   - Building production by clicking in the console.
 
 security: |
-  Treat account setup as a security task. Enable MFA everywhere, prefer short lived credentials from SSO and roles, enable CloudTrail in all regions with logs in a protected bucket, enable GuardDuty, and set alternate contacts for security and billing so AWS can reach the right people. Keep backups protected from the account they back up, lesson 5.3.
+  Treat account setup as a security task. Enable MFA everywhere, prefer short lived credentials from SSO and roles, enable CloudTrail in all regions with logs in a protected bucket, enable GuardDuty, and set alternate contacts for security and billing so AWS can reach the right people. Keep backups protected from the account they back up, lesson {{cl-dr}}.
 
 quiz:
   - q: What should you do with the root user after setup?

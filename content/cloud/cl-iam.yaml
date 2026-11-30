@@ -9,7 +9,7 @@ idea: |
 
   IAM has a few kinds of identity.
 
-  - **Users.** A person or an app with long lived credentials. In companies, people should usually sign in through IAM Identity Center instead, lesson 2.2.
+  - **Users.** A person or an app with long lived credentials. In companies, people should usually sign in through IAM Identity Center instead, lesson {{cl-org}}.
   - **Groups.** A set of users that share permissions.
   - **Roles.** An identity that someone or something **assumes** for a while. It has no password or long lived key. When assumed, AWS's Security Token Service, **STS**, hands out **temporary credentials** that expire.
 
@@ -228,7 +228,7 @@ mistakes:
   - Trust policies that let any AWS account assume a role.
 
 security: |
-  IAM is your main security boundary. Enforce MFA for people, use roles for workloads, remove unused permissions every quarter, alert on new access keys, root sign ins and policy changes, and require IMDSv2 on EC2 so stolen metadata credentials are much harder to get through server side request forgery. Lesson 6.2 shows the attack paths that bad IAM opens.
+  IAM is your main security boundary. Enforce MFA for people, use roles for workloads, remove unused permissions every quarter, alert on new access keys, root sign ins and policy changes, and require IMDSv2 on EC2 so stolen metadata credentials are much harder to get through server side request forgery. Lesson {{cl-attack}} shows the attack paths that bad IAM opens.
 
 quiz:
   - q: A policy allows s3:GetObject and another policy attached to the same role denies it. What happens?

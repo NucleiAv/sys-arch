@@ -5,7 +5,7 @@ tags: [NIST AI RMF, ISO 42001, EU AI Act, model cards, accountability]
 lede: AI systems make decisions that affect people, so companies must manage their risks the same way they manage security and privacy. Learn the main frameworks and laws, what documents and controls they expect, and how to build them into an AI system from the start.
 
 idea: |
-  AI adds risks that classic security does not fully cover. A model can be **unfair** to a group of people, **wrong** in ways that look confident, **hard to explain**, or trained on data you were not allowed to use. Governance makes sure someone owns these risks and that they are handled on purpose, as in lesson 6.10.
+  AI adds risks that classic security does not fully cover. A model can be **unfair** to a group of people, **wrong** in ways that look confident, **hard to explain**, or trained on data you were not allowed to use. Governance makes sure someone owns these risks and that they are handled on purpose, as in lesson {{s10}}.
 
   Three references come up most often.
 
@@ -134,7 +134,7 @@ how: |
   - **Data sheet**. Sources, consent and licence, known gaps.
   - **Model card**. Purpose, performance, limits, groups tested.
   - **Risk assessment** and **impact assessment** for people affected. Under GDPR, a data protection impact assessment is often needed too.
-  - **Eval and red team reports**, lessons 8.5 and 8.6.
+  - **Eval and red team reports**, lessons {{ai-evals}} and {{ai-threats}}.
   - **Human oversight plan** and **incident process**.
 
   ### Build governance into the system

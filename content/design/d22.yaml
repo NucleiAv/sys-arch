@@ -56,7 +56,7 @@ reqs:
     - New logs searchable within about a minute.
     - Control cost, logs grow faster than most data.
   out:
-    - Metrics and traces, which are separate systems, see lesson 4.2.
+    - Metrics and traces, which are separate systems, see lesson {{l18}}.
 
 estimate:
   intro: |

@@ -20,7 +20,7 @@ ask: |
   | 3 | Business operational, work slows down | HR, internal tools, reporting | 99.5 percent | Hours | About 1 day |
   | 4 | Non critical, can wait | Batch analytics, dev tools, archives | Best effort | About 1 day | Days |
 
-  The rest of this level designs one app per tier, from 8.2 to 8.5.
+  The rest of this level designs one app per tier, from {{ct1}} to {{ct4}}.
 
 walk:
   goals:
@@ -57,7 +57,7 @@ walk:
     try:
     - Who decides an app's tier?
     - The business owner, with risk and IT, from a business impact analysis.
-  next: Design 8.2 builds a tier 1 payments API on this foundation.
+  next: Design {{ct1}} builds a tier 1 payments API on this foundation.
 
 reqs:
   func:
@@ -71,7 +71,7 @@ reqs:
     - Data stays in India, in the Mumbai and Hyderabad regions.
     - Every change to the foundation is code, reviewed and logged.
   out:
-    - The applications themselves, which follow in lessons 8.2 to 8.5.
+    - The applications themselves, which follow in lessons {{ct1}} to {{ct4}}.
 
 estimate:
   intro: |

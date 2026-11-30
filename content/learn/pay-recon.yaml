@@ -126,7 +126,7 @@ how: |
 
   - Store the **provider's id** on every payment, refund and payout.
   - Store **amounts as integers** with the currency.
-  - Keep a **ledger**, lesson 7.2, so every movement can be explained.
+  - Keep a **ledger**, lesson {{pay-ledger}}, so every movement can be explained.
   - Record the **time zone** of every cut off.
 
   !key Reconciliation is the safety net for every other part of a payment system. Webhooks, retries and sagas can all fail quietly. The daily match is where those failures become visible.

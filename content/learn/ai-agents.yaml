@@ -131,12 +131,12 @@ how: |
   - **Narrow and clear.** `refund_order(order_id, amount, reason)` is safer than `run_sql(query)`.
   - **Validate inputs** with a schema, and check business rules in code, not in the prompt.
   - **Read only by default.** Separate read tools from write tools.
-  - **Idempotent writes** with keys, since agents retry, see lesson 3.7.
+  - **Idempotent writes** with keys, since agents retry, see lesson {{idem}}.
   - **Useful errors.** Return a clear message the model can act on, such as "amount above order total".
 
   ### Connecting tools with MCP
 
-  The **Model Context Protocol**, published by Anthropic in November 2024 and now supported by many AI tools, defines how an AI application, the **client**, talks to **MCP servers** that expose **tools**, **resources** such as files, and **prompts**. Messages use JSON-RPC. One MCP server for your ticket system can then be used by many agents and assistants. Treat every MCP server as code you are trusting, see lesson 8.7.
+  The **Model Context Protocol**, published by Anthropic in November 2024 and now supported by many AI tools, defines how an AI application, the **client**, talks to **MCP servers** that expose **tools**, **resources** such as files, and **prompts**. Messages use JSON-RPC. One MCP server for your ticket system can then be used by many agents and assistants. Treat every MCP server as code you are trusting, see lesson {{ai-agentsec}}.
 
   ### State, memory and limits
 
@@ -178,7 +178,7 @@ mistakes:
   - Keeping agent state only in memory, so a crash loses or repeats work.
 
 security: |
-  Agents turn model mistakes into real actions, so security moves from "what can it say" to "what can it do". Give each agent its own identity and the least privilege tools, require human approval for actions that move money, delete data or contact people, sandbox code execution, and log every tool call. OWASP calls the risk of agents with too much power **excessive agency**, LLM06 in its 2025 list. Lesson 8.7 covers this in depth.
+  Agents turn model mistakes into real actions, so security moves from "what can it say" to "what can it do". Give each agent its own identity and the least privilege tools, require human approval for actions that move money, delete data or contact people, sandbox code execution, and log every tool call. OWASP calls the risk of agents with too much power **excessive agency**, LLM06 in its 2025 list. Lesson {{ai-agentsec}} covers this in depth.
 
 quiz:
   - q: Who actually runs a tool when an agent decides to use it?

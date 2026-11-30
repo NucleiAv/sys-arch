@@ -83,11 +83,11 @@ walk:
       - **gRPC** gives fast, typed calls between your own services, using a shared contract file.
       - **WebSocket** and **server sent events** let the server push news the moment it happens.
 
-      Lessons 1.4 to 1.7 teach each one in depth.
+      Lessons {{api-rest}} to {{api-realtime}} teach each one in depth.
     try:
     - Which style fits a live football score that the server pushes and the browser only reads?
     - Server sent events. It is a simple one way push from server to browser.
-  next: Lesson 1.4 goes deep into REST and HTTP, including caching headers and CORS.
+  next: Lesson {{api-rest}} goes deep into REST and HTTP, including caching headers and CORS.
 
 scenes:
   - title: Three ways to get new chat messages
@@ -260,7 +260,7 @@ how: |
 
   In a restaurant, the request is "one burger". The context is the ticket around it, how long you will wait, whether you walked out, and notes for the kitchen.
 
-  **REST or gRPC?** Neither wins everywhere. REST with JSON suits public APIs, browsers and humans reading the data. gRPC suits fast, typed calls between your own services, and streaming. Browsers need gRPC-Web or a REST gateway. Lesson 1.6 goes deeper.
+  **REST or gRPC?** Neither wins everywhere. REST with JSON suits public APIs, browsers and humans reading the data. gRPC suits fast, typed calls between your own services, and streaming. Browsers need gRPC-Web or a REST gateway. Lesson {{api-grpc}} goes deeper.
 
   ### What to keep in mind for any API design
 
@@ -286,11 +286,11 @@ how: |
   4. On a repeat key, the server returns the **saved result** instead of doing the work again.
   5. Keys **expire** after a time to live, such as 24 hours, so the table does not grow forever. Stripe documents that its keys can be removed once they are at least 24 hours old.
 
-  Lesson 3.14 on idempotency goes deeper.
+  Lesson {{idem}} on idempotency goes deeper.
 
   ### Webhooks, the server calls you
 
-  Sometimes the other side must notify you when something happens later, such as a payment succeeding or a restaurant accepting an order. With a **webhook**, you give them a URL, and they call it with a `POST` when the event happens. It is a callback over HTTP. Lesson 1.7 shows how to receive webhooks safely.
+  Sometimes the other side must notify you when something happens later, such as a payment succeeding or a restaurant accepting an order. With a **webhook**, you give them a URL, and they call it with a `POST` when the event happens. It is a callback over HTTP. Lesson {{api-realtime}} shows how to receive webhooks safely.
 
 diagrams:
   - type: flow

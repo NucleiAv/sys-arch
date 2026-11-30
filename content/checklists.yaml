@@ -21,7 +21,7 @@ lists:
 
   api-basics:
     t: API basics checklist
-    intro: The first pass for any API. Lessons 1.4 to 1.7 give the full REST, GraphQL, gRPC and real time checklists.
+    intro: The first pass for any API. Lessons {{api-rest}} to {{api-realtime}} give the full REST, GraphQL, gRPC and real time checklists.
     items:
       - ["Who calls it", "Browsers and phones, partners, or your own services. This picks the style."]
       - ["Style", "REST for public and simple, GraphQL for many screens, gRPC between your services, WebSocket or SSE for live updates."]

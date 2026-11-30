@@ -138,11 +138,11 @@ how: |
   1. **Verify the signature** on every webhook, so nobody can fake "payment succeeded".
   2. **Reply 200 fast**, then process the event from a queue.
   3. **Expect duplicates and odd order.** Store the event id with a unique rule and skip repeats. Use the payment's latest state from the gateway when in doubt.
-  4. **Reconcile.** Do not rely only on webhooks, see lesson 7.5.
+  4. **Reconcile.** Do not rely only on webhooks, see lesson {{pay-recon}}.
 
   ### Make every call idempotent
 
-  Send an idempotency key with every create, capture and refund call, as in lesson 3.7. A retried capture must never take money twice.
+  Send an idempotency key with every create, capture and refund call, as in lesson {{idem}}. A retried capture must never take money twice.
 
   ### Keep card numbers out of your systems
 

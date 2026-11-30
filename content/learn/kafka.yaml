@@ -2,7 +2,7 @@ short: Kafka in depth
 title: Kafka in depth, partitions, offsets, lag and replay
 time: about 60 minutes
 tags: [Kafka, partitions, consumer groups, lag, replication]
-lede: Lesson 3.2 showed what an event stream is. Now look inside Kafka, the most used one. Learn how partitions, keys and offsets work, how consumer groups share work, what lag tells you, and how Kafka keeps data safe when a broker dies.
+lede: Lesson {{l13}} showed what an event stream is. Now look inside Kafka, the most used one. Learn how partitions, keys and offsets work, how consumer groups share work, what lag tells you, and how Kafka keeps data safe when a broker dies.
 
 idea: |
   Kafka stores events in **topics**. A topic is split into **partitions**. Each partition is an append only log, a list where new events go at the end and old events are never changed. Every event in a partition has a number called its **offset**: 0, 1, 2 and so on.
@@ -130,7 +130,7 @@ how: |
   | Before processing | A crash loses events. At most once. |
   | After processing | A crash repeats events. At least once. |
 
-  Most teams commit after processing and make consumers **idempotent**, see lesson 3.7.
+  Most teams commit after processing and make consumers **idempotent**, see lesson {{idem}}.
 
   ### Keeping data safe
 

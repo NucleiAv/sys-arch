@@ -45,7 +45,7 @@ walk:
     try:
     - What limits a bad deploy to a few customers?
     - Cells, deployed one at a time.
-  next: Design 8.3 shows a cheaper tier 2 design.
+  next: Design {{ct2}} shows a cheaper tier 2 design.
 
 reqs:
   func:

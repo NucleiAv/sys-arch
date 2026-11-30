@@ -5,7 +5,7 @@ tags: [RTO, RPO, pilot light, warm standby, AWS Backup, migration]
 lede: Every system will fail one day. The question is how much data you may lose and how long you may be down. Learn RPO and RTO, the four AWS disaster recovery strategies from cheap to instant, how AWS Backup protects data, and the seven ways to migrate apps to the cloud.
 
 idea: |
-  Two numbers drive every disaster recovery plan, as in Concepts lesson 5.1.
+  Two numbers drive every disaster recovery plan, as in Concepts lesson {{l21}}.
 
   - **RPO**, recovery point objective. How much **data** you can afford to lose, measured in time. RPO of 5 minutes means you may lose up to the last 5 minutes of writes.
   - **RTO**, recovery time objective. How long you can afford to be **down**.
@@ -180,7 +180,7 @@ mistakes:
   - Treating replication as backup, so deletes replicate too.
 
 security: |
-  Backups are a ransomware target. Keep them in a separate account with vault lock or Object Lock, separate keys and separate admins, monitor for deletion attempts, and include "restore from clean backups" in your incident response plan, lesson 6.2. Also check the recovery region has the same security controls, logging and guardrails as the primary.
+  Backups are a ransomware target. Keep them in a separate account with vault lock or Object Lock, separate keys and separate admins, monitor for deletion attempts, and include "restore from clean backups" in your incident response plan, lesson {{cl-attack}}. Also check the recovery region has the same security controls, logging and guardrails as the primary.
 
 quiz:
   - type: sort

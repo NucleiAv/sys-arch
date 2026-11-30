@@ -55,7 +55,7 @@ walk:
     try:
     - 500 requests a second, 40 ms each. How many are in flight on average?
     - 500 times 0.04, which is 20.
-  next: Level 2 moves from servers to data. Lesson 4.2 shows how to alert on these percentiles with SLOs.
+  next: Level 2 moves from servers to data. Lesson {{l18}} shows how to alert on these percentiles with SLOs.
 
 scenes:
   - title: One slow server spoils the page

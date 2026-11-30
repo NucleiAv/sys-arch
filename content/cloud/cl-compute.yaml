@@ -172,7 +172,7 @@ diagrams:
 life:
   - ["Spot for big batch jobs", "Many companies run CI builds, rendering and data processing on Spot, saving most of the On Demand price. Jobs save progress often, so an interruption only repeats a few minutes of work."]
   - ["The burstable surprise", "A team ran a busy API on a small T instance. It was fast for an hour, then very slow, because it used up its CPU credits. Moving to an M instance gave steady speed."]
-  - ["Scaling on the wrong metric", "An app was limited by database connections, not CPU. Scaling on CPU added servers that only opened more connections and made things worse. Scaling on request latency and fixing the connection pool solved it, see Concepts lesson 2.8."]
+  - ["Scaling on the wrong metric", "An app was limited by database connections, not CPU. Scaling on CPU added servers that only opened more connections and made things worse. Scaling on request latency and fixing the connection pool solved it, see Concepts lesson {{pool}}."]
 
 tradeoffs:
   - ["On Demand", "No commitment.", "Highest price per hour."]

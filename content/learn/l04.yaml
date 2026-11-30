@@ -41,7 +41,7 @@ walk:
       This only works if any copy can answer any request.
     try:
     - What part sends each request to one of the copies?
-    - The load balancer, lesson 1.10.
+    - The load balancer, lesson {{l05}}.
   - t: The trap of state in memory
     b: |
       Suppose server A keeps a user's cart in its memory. The next request goes to server B, which has never seen that cart. The cart looks empty.
@@ -70,7 +70,7 @@ walk:
     try:
     - Why keep a minimum number of servers even at night?
     - So the app survives a server or zone failure, and can absorb a sudden spike while new servers start.
-  next: Lesson 1.10 looks inside the load balancer that makes scaling out work.
+  next: Lesson {{l05}} looks inside the load balancer that makes scaling out work.
 
 scenes:
   - title: Why a stateful server breaks scaling out
@@ -166,7 +166,7 @@ mistakes:
   - Saving uploads or sessions on the app server's own disk or memory.
   - Using sticky sessions as a permanent design.
   - Autoscaling on a trigger so high that new servers arrive after the crash.
-  - Assuming the database scales out as easily as the app servers. It does not, see lessons 2.3 and 2.4.
+  - Assuming the database scales out as easily as the app servers. It does not, see lessons {{l08}} and {{l09}}.
 
 quiz:
   - q: You add a second server and users start getting logged out at random. What is the most likely cause?

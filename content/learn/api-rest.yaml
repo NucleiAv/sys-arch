@@ -16,7 +16,7 @@ walk:
   - Read and write a full HTTP request and response.
   - Pick the right method, path and status code for any action.
   - Use caching headers and explain CORS.
-  before: Read lesson 1.3 first. It introduces requests, methods and status codes.
+  before: Read lesson {{l02}} first. It introduces requests, methods and status codes.
   steps:
   - t: Resources and URLs
     b: |
@@ -92,7 +92,7 @@ walk:
     try:
     - Does CORS stop a script on a server from calling your API?
     - No. CORS is enforced by browsers. Servers and tools like curl ignore it, so your API still needs authentication.
-  next: Lesson 1.5 shows GraphQL, which solves the many calls problem that REST screens often have.
+  next: Lesson {{api-graphql}} shows GraphQL, which solves the many calls problem that REST screens often have.
 
 scenes:
   - title: One REST request with caching

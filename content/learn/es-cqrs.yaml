@@ -125,7 +125,7 @@ how: |
 
   ### Tools
 
-  Teams use dedicated stores such as EventStoreDB, a plain table with an append only rule and a version column, or a log such as Kafka for distribution to projections. Many use the **outbox pattern**, lesson 3.5, to publish events reliably.
+  Teams use dedicated stores such as EventStoreDB, a plain table with an append only rule and a version column, or a log such as Kafka for distribution to projections. Many use the **outbox pattern**, lesson {{l16}}, to publish events reliably.
 
   ### The hard parts
 
@@ -143,7 +143,7 @@ diagrams:
     caption: Writes go left to right once. Reads come only from the read models on the right.
 
 life:
-  - ["Ledgers have always worked this way", "Accounting ledgers record every entry and never erase one. Double entry ledgers, lesson 7.2, are a natural fit for event sourcing."]
+  - ["Ledgers have always worked this way", "Accounting ledgers record every entry and never erase one. Double entry ledgers, lesson {{pay-ledger}}, are a natural fit for event sourcing."]
   - ["Git is an event log", "Git stores commits, and the files you see are built from that history. You can check out any past state, which is the same idea."]
   - ["The projection that saved a migration", "A team needed a new search page. Because order events were kept, they built the new index by replaying two years of events instead of writing a risky data migration."]
 

@@ -74,7 +74,7 @@ walk:
     try:
     - Name the four parts of an ADR.
     - Context, the decision, the options you considered and rejected, and the consequences, good and bad.
-  next: Lesson 1.2 follows one request from a phone to a server, which is the path every arrow in your drawings stands for.
+  next: Lesson {{l01}} follows one request from a phone to a server, which is the path every arrow in your drawings stands for.
 
 scenes:
   - title: From architecture to design, for a food delivery app
@@ -144,8 +144,8 @@ how: |
   - **Client server.** Clients ask, servers answer. Almost every app uses it.
   - **Layered.** Presentation, business logic and data access sit in separate layers.
   - **Monolith.** One program that you deploy as one unit.
-  - **Microservices.** Many small services. Each service owns one business area and its data. See lesson 4.4.
-  - **Event driven.** Parts publish events and other parts react. See lesson 3.2.
+  - **Microservices.** Many small services. Each service owns one business area and its data. See lesson {{l20}}.
+  - **Event driven.** Parts publish events and other parts react. See lesson {{l13}}.
   - **Serverless.** You give the cloud small functions and it runs them on demand.
 
   ### Draw it at four zoom levels, the C4 model
@@ -276,6 +276,6 @@ security: |
 
   - Record security decisions in ADRs, like "all service calls use mutual TLS".
   - Draw trust boundaries on the architecture diagram.
-  - Run a threat model on the architecture, see lesson 6.5.
+  - Run a threat model on the architecture, see lesson {{s05}}.
 
   !key Fixing a bad trust boundary later means changing the architecture. Fixing a missing input check later means changing one function. Get the boundaries right first.

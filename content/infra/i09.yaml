@@ -5,7 +5,7 @@ tags: [Ingress, probes, HPA, Helm]
 lede: A real app on Kubernetes needs a way in from the internet, settings and secrets, health checks, resource limits, autoscaling and safe updates. Learn each one with a small YAML example.
 
 idea: |
-  Infra lesson 2.4 showed the basic objects. Real apps need more.
+  Infra lesson {{i08}} showed the basic objects. Real apps need more.
 
   - **Ingress** sends outside HTTP traffic to the right Service, by host name and path.
   - **ConfigMaps** and **Secrets** hold settings outside the image.

@@ -362,7 +362,7 @@
   title: A reverse proxy in front of your servers.
   lede: A reverse proxy takes requests for your servers. It ends TLS, picks a backend, adds headers and can cache. Users never talk to the backends directly.
   overview: |
-    A reverse proxy acts for **servers**. A forward proxy acts for **clients**. Nginx, HAProxy, Envoy and cloud load balancers are common reverse proxies. See concepts lesson 1.10 for load balancing.
+    A reverse proxy acts for **servers**. A forward proxy acts for **clients**. Nginx, HAProxy, Envoy and cloud load balancers are common reverse proxies. See concepts lesson {{l05}} for load balancing.
   nodes:
     user: [User, 198.51.100.23, laptop, 0, 1]
     rp: [Reverse proxy, 203.0.113.80, proxy, 3, 1]

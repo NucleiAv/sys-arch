@@ -2,7 +2,7 @@ short: Containers on the cloud
 title: Containers on AWS, ECS, EKS, Fargate and ECR
 time: about 50 minutes
 tags: [ECS, EKS, Fargate, ECR, App Runner]
-lede: Infra lessons 2.2 to 2.5 taught Docker and Kubernetes. Now run containers on AWS. Learn the difference between ECS and EKS, what Fargate removes, how images are stored and scanned, and how to pick between containers, serverless and plain servers.
+lede: Infra lessons {{i06}} to {{i09}} taught Docker and Kubernetes. Now run containers on AWS. Learn the difference between ECS and EKS, what Fargate removes, how images are stored and scanned, and how to pick between containers, serverless and plain servers.
 
 idea: |
   A **container** packs an app with everything it needs, so it runs the same everywhere. To run many containers in production you need an **orchestrator** that starts them, restarts failures, spreads them over servers and connects them to load balancers.

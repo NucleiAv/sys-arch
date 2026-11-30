@@ -192,7 +192,7 @@ mistakes:
   - Assuming the spec never changes.
 
 security: |
-  Every MCP server extends what a model can do, so treat it like a new privileged integration. Review third party servers before installing them, give each server only the scopes it needs, and keep a human approval step for tools that change data. Remember that tool descriptions and tool results are text the model reads, so they can carry prompt injection. Lesson 8.7 covers securing agents, and the Prompt to Patch site covers MCP attacks in depth.
+  Every MCP server extends what a model can do, so treat it like a new privileged integration. Review third party servers before installing them, give each server only the scopes it needs, and keep a human approval step for tools that change data. Remember that tool descriptions and tool results are text the model reads, so they can carry prompt injection. Lesson {{ai-agentsec}} covers securing agents, and the Prompt to Patch site covers MCP attacks in depth.
 
 quiz:
   - q: Which role keeps one connection to one MCP server?

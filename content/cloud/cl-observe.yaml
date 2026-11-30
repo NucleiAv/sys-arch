@@ -13,7 +13,7 @@ idea: |
   - **AWS X-Ray**, and CloudWatch's application monitoring features, show **traces**, the path of one request across services.
   - **Systems Manager** helps **operate** servers. Session Manager for shell access without SSH, Patch Manager, Run Command and Parameter Store.
 
-  These map to Concepts lesson 4.2. Metrics tell you something is wrong, traces tell you where, logs tell you why, and CloudTrail tells you who changed something.
+  These map to Concepts lesson {{l18}}. Metrics tell you something is wrong, traces tell you where, logs tell you why, and CloudTrail tells you who changed something.
 
   !eli5 CloudWatch is the car's dashboard with speed and warning lights. CloudTrail is the security camera recording who got in and what they touched. Config is a checklist that inspects the car every day and notes any change. X-Ray is a map of the trip that shows where you got stuck.
 
@@ -115,7 +115,7 @@ how: |
   | Where is the slow step? | X-Ray or OpenTelemetry traces |
   | Who called which API? | CloudTrail |
   | What changed in a resource's settings, and is it compliant? | AWS Config |
-  | Is anything behaving like an attack? | GuardDuty, lesson 6.1 |
+  | Is anything behaving like an attack? | GuardDuty, lesson {{cl-posture}} |
 
   ### CloudTrail essentials
 
@@ -126,7 +126,7 @@ how: |
 
   ### Alarms that matter
 
-  - Alarm on **user pain**, latency, error rate and SLO burn, Concepts lesson 4.2.
+  - Alarm on **user pain**, latency, error rate and SLO burn, Concepts lesson {{l18}}.
   - Use **composite alarms** to reduce noise.
   - Add alarms for **security events**, such as root sign in, IAM policy changes and CloudTrail being stopped.
 
@@ -177,7 +177,7 @@ mistakes:
   - Opening SSH to debug instead of using Session Manager.
 
 security: |
-  Logging is a security control. Use an organization trail to a separate log archive account, with Object Lock and integrity validation. Turn on data events for sensitive S3 buckets. Alert on root sign ins, policy changes, disabled security services and access key creation. Send logs to your SIEM, and make sure responders can read them during an incident, lesson 6.2.
+  Logging is a security control. Use an organization trail to a separate log archive account, with Object Lock and integrity validation. Turn on data events for sensitive S3 buckets. Alert on root sign ins, policy changes, disabled security services and access key creation. Send logs to your SIEM, and make sure responders can read them during an incident, lesson {{cl-attack}}.
 
 quiz:
   - type: sort

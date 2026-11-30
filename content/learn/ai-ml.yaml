@@ -113,7 +113,7 @@ how: |
 
   | Part | Job | Examples |
   | --- | --- | --- |
-  | Data pipeline | Collect, clean and label data | Batch and stream jobs, lesson 5.2 |
+  | Data pipeline | Collect, clean and label data | Batch and stream jobs, lesson {{l22}} |
   | Feature store | Same features offline and online | Feast, Tecton, built in cloud stores |
   | Training | Fit models, track experiments | Notebooks, MLflow, Kubeflow |
   | Registry | Versions, approvals, lineage | MLflow Model Registry, cloud registries |
@@ -169,7 +169,7 @@ mistakes:
   - No way to roll back to the previous model.
 
 security: |
-  Training data is an attack surface. If attackers can add or change examples, they can **poison** the model, for example by making their own fraud look normal. Control who can write to training data, track where data came from, and test new models on trusted held out sets. Models can also leak training data, so avoid training on secrets and personal data you do not need. See lesson 8.6.
+  Training data is an attack surface. If attackers can add or change examples, they can **poison** the model, for example by making their own fraud look normal. Control who can write to training data, track where data came from, and test new models on trusted held out sets. Models can also leak training data, so avoid training on secrets and personal data you do not need. See lesson {{ai-threats}}.
 
 quiz:
   - q: Training computes "payments in the last hour" from a daily batch, but the live service computes it in real time. What problem is this?
