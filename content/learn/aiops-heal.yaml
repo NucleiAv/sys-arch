@@ -1,0 +1,246 @@
+short: AIOps, predict, heal and learn
+title: AIOps, forecasting trouble, self healing and learning from every incident
+time: about 45 minutes
+tags: [forecasting, capacity, auto remediation, runbooks, feedback loop]
+lede: The best incident is the one that never happens. Learn how AIOps forecasts capacity and failures, how automatic fixes run safely with guardrails and people in the loop, and how every incident feeds back to make the system smarter.
+
+idea: |
+  After detecting and diagnosing, AIOps can look ahead and act.
+
+  - **Predictive insights** forecast trends, such as "the disk on this database will be full in 6 days" or "peak traffic next Friday will be 3 times normal".
+  - **Capacity forecasting** turns those trends into plans, such as adding nodes before a sale.
+  - **Automated remediation**, often called **self healing**, runs a known fix when a known problem appears, such as restarting a stuck worker or scaling out a pool.
+  - The **continuous feedback loop** feeds every incident's outcome back into models, runbooks and alerts.
+
+  Automation must be **safe**. It runs only well tested fixes, within limits, checks that the fix worked, and asks a person when the stakes are high or the situation is new.
+
+  !eli5 A good car warns that the tyre pressure is dropping before it goes flat. If it is just low, it tells you to pump it. If something strange happens, it tells you to stop and call a mechanic. Afterwards, the mechanic notes what went wrong so it is caught sooner next time.
+
+walk:
+  goals:
+  - Forecast capacity and failures with trends and seasonality.
+  - Design safe automated remediation with guardrails and approvals.
+  - Close the loop from incidents back to models and runbooks.
+  steps:
+  - t: Forecast from history
+    b: |
+      Disk use grows 40 GB a day and 240 GB is free. A simple trend says it is full in 6 days. Seasonal models add weekly patterns and known events such as sales. Alert on the **forecast**, "full in under 7 days", not only on "95 percent full now".
+    try:
+    - 300 GB free, growing 50 GB a day. When is it full?
+    - In about 6 days.
+  - t: Plan capacity
+    b: |
+      Forecast peak load for the next big event from last year's peak and this year's growth. Compare it with tested capacity per server, and add headroom. Scale up **before** the event, because scaling during the spike can be too slow.
+    try:
+    - Why pre scale before a sale instead of relying only on autoscaling?
+    - Autoscaling reacts after load rises and new capacity takes minutes to start.
+  - t: Runbooks become code
+    b: |
+      Many incidents repeat, a stuck worker, a full queue, an expired certificate. Write the fix as a **runbook**, then automate the safe ones. Automatic remediation triggers when the matching incident is detected and runs the automated runbook.
+    try:
+    - What should exist before you automate a fix?
+    - A tested runbook for a well understood, repeating problem.
+  - t: Guardrails
+    b: |
+      - Limit the **blast radius**, such as restart at most 2 of 20 workers at once.
+      - Rate limit actions and stop if they repeat too often.
+      - **Verify** after acting, and roll back if health does not improve.
+      - Log every action.
+    try:
+    - An auto restart keeps firing every minute. What guardrail stops harm?
+    - A rate limit or circuit breaker on the action, then escalation to a person.
+  - t: People in the loop
+    b: |
+      Low risk, reversible fixes can run alone. Riskier fixes, such as failing over a database, ask an engineer to approve with one click and see the evidence. New or unclear problems go to people. Trust grows as automations prove themselves.
+    try:
+    - Which fix needs approval, restarting a stateless worker or failing over the primary database?
+    - Failing over the primary database.
+  - t: Learn from every incident
+    b: |
+      After each incident, record the confirmed cause, the fix and whether the tool's suggestions helped. Update runbooks, alerts, baselines and models. This **feedback loop** is what makes AIOps better over time.
+    try:
+    - Name two things to update after an incident.
+    - Runbooks and alerts, also the models and baselines.
+  next: The next lesson covers MLOps, the discipline for running the models themselves.
+
+scenes:
+  - title: A queue backs up and heals itself
+    stats: [Step, Action, Queue depth, Who decided]
+    nodes:
+      q: {label: Order queue, x: 0, y: 1, kind: raised}
+      w: {label: Worker pool, x: 2, y: 1, kind: raised, tag: 8 workers}
+      ai: {label: AIOps engine, x: 4, y: 0, kind: def}
+      rb: {label: Automated runbook, x: 4, y: 2, kind: def, tag: scale workers}
+      eng: {label: On call engineer, x: 6, y: 1, kind: box}
+    links: [[q, w], [w, ai], [ai, rb], [rb, w], [ai, eng]]
+    steps:
+      - title: Forecast says trouble
+        text: The engine forecasts the queue will pass its limit in 20 minutes at the current rate.
+        on: [q, ai]
+        flow: [[q, ai, ink]]
+        mark: {q: warn}
+        stats: [Predict, forecast, "40,000", engine]
+      - title: Known problem, known fix
+        text: This pattern matches a tested runbook. It is low risk and reversible, so it may run without approval.
+        on: [ai, rb]
+        flow: [[ai, rb, def]]
+        stats: [Match, choose runbook, "52,000", engine]
+      - title: Act within limits
+        text: The runbook adds 4 workers, below its limit of 8 extra, and logs the action.
+        on: [rb, w]
+        flow: [[rb, w, def]]
+        stats: [Act, scale from 8 to 12, "55,000", engine]
+      - title: Verify
+        text: The queue starts draining. The engine checks that it keeps falling for 10 minutes.
+        on: [w, q, ai]
+        flow: [[w, q, def], [q, ai, ink]]
+        mark: {q: ok}
+        stats: [Verify, health improving, "18,000", engine]
+      - title: Tell people and learn
+        text: The engineer gets a summary, confirms the cause was a marketing email, and adds the campaign calendar to the forecast inputs.
+        on: [ai, eng]
+        flow: [[ai, eng, ink]]
+        mark: {eng: ok}
+        stats: [Learn, feedback recorded, "2,000", engineer]
+
+terms:
+  - [Predictive insight, "A forecast of a future problem, such as a disk filling up."]
+  - [Capacity forecasting, "Predicting future load to plan resources ahead of time."]
+  - [Automated remediation, "Running a tested fix automatically when a known problem is detected."]
+  - [Self healing, "A system fixing common problems without a person acting."]
+  - [Runbook, "Written steps to handle a known problem, which can be automated."]
+  - [Blast radius, "How much can be affected if an action goes wrong."]
+  - [Feedback loop, "Using incident outcomes to improve models, alerts and runbooks."]
+
+how: |
+  ### Forecasting methods
+
+  | Method | Use |
+  | --- | --- |
+  | Linear trend | Steady growth, such as disk usage |
+  | Seasonal models such as Holt-Winters or Prophet | Daily, weekly and yearly patterns |
+  | Event aware forecasts | Known sales, launches and holidays |
+
+  Always show a **range**, not one number, and alert on the time left until a limit.
+
+  ### Levels of automation
+
+  1. **Suggest**. The tool proposes the fix, a person runs it.
+  2. **Approve**. The tool runs it after one click approval.
+  3. **Auto with notification**. The tool runs it and tells people.
+  4. **Fully automatic**. Only for well proven, low risk fixes.
+
+  Move a fix up a level only after it has a good record.
+
+  ### Safe remediation checklist
+
+  - Idempotent actions that are safe to retry.
+  - Limits on scope, rate and total actions per hour.
+  - Pre checks, such as "is a deploy running?".
+  - Post checks and automatic rollback.
+  - Full audit log, and a switch to disable automation.
+
+  !key Forecast to act before failure, automate only tested fixes with limits and verification, keep people for risky or new cases, and feed every incident back.
+
+diagrams:
+  - type: cycle
+    title: The AIOps feedback loop
+    nodes: [["Detect", "def"], ["Diagnose", "raised"], ["Remediate", "def", "with guardrails"], ["Review", "box", "confirm cause"], ["Improve", "raised", "models, runbooks, alerts"]]
+    center: Every incident makes the next one shorter
+    caption: The loop only works if people record what really happened.
+
+life:
+  - ["Certificates that expire", "Expired TLS certificates have caused well known outages. Forecasting expiry dates and renewing automatically, with alerts weeks ahead, turned a classic incident into a non event for many teams."]
+  - ["The restart loop", "A team let a remediation restart a service whenever latency rose. A bad deploy made latency high on every start, so it restarted forever. A rate limit and escalation to a person fixed the design."]
+  - ["Pre scaling for a sale", "Retailers forecast peak traffic from past sales and growth, then scale up hours before the event, keeping autoscaling as a safety net rather than the main plan."]
+
+tradeoffs:
+  - ["Full automation", "Fastest recovery, no tired humans at 3 am.", "Can make things worse if the diagnosis is wrong."]
+  - ["Approval required", "Safer for risky actions.", "Slower, needs someone awake."]
+  - ["Forecast based scaling", "Ready before the spike.", "Costs money if the forecast is too high."]
+
+mistakes:
+  - Automating a fix that is not well understood.
+  - No limit on how often an action can run.
+  - Not checking that the fix actually worked.
+  - Forecasting from too little history or ignoring known events.
+  - Skipping the review, so nothing is learned.
+
+security: |
+  Remediation automation holds powerful permissions, such as scaling, restarting and changing config, so give it least privilege and log every action. Make sure its triggers cannot be faked, because an attacker who fakes an alert could trigger harmful actions. For security incidents, keep automatic containment, such as isolating a host, behind clear rules and quick human review.
+
+quiz:
+  - type: num
+    q: A disk has 600 GB free and fills 75 GB a day. In how many days is it full?
+    a: 8
+    tol: 0
+    unit: days
+    why: 600 divided by 75 is 8.
+  - type: sort
+    q: How much automation fits each fix?
+    rows:
+      - ["Restart a stuck stateless worker", "Fully automatic with notification"]
+      - ["Fail over the primary database", "Run after one click approval"]
+      - ["A new, never seen error pattern", "Suggest only, a person investigates"]
+    opts: ["Fully automatic with notification", "Run after one click approval", "Suggest only, a person investigates"]
+    why: Match automation to risk and how well the problem is known.
+  - type: fill
+    q: How much can be affected if an automated action goes wrong is its ____ radius.
+    a: ["blast"]
+    why: Limit it with scope and rate limits.
+  - q: Spot the problem. "Our self healing restarts the service whenever latency is high, with no limit."
+    opts: ["It can loop forever and hide a real problem such as a bad deploy", "Restarts are always safe", "Nothing is wrong"]
+    a: 0
+    why: Add rate limits, verification and escalation.
+
+interview:
+  - q: How would you introduce automated remediation safely in a team that has never used it?
+    keys:
+      - ["Start from tested runbooks for common, well understood problems", [runbook, common, known, tested]]
+      - ["Start with suggest or approve, then increase automation", [suggest, approv, level, gradual, trust]]
+      - ["Guardrails, limits on scope and rate", [limit, scope, rate, blast radius, guardrail]]
+      - ["Verify and roll back", [verif, check, rollback, roll back]]
+      - ["Audit log, kill switch and feedback", [log, audit, disable, kill, feedback]]
+    a: |
+      I would list the most common repeat incidents and pick a few with clear, tested runbooks, such as restarting a stuck worker or clearing a full temp disk. Each starts as a suggestion, then one click approval, and only becomes automatic after a good record. Every automation has guardrails, idempotent steps, pre checks, limits on scope, rate and total actions, a post check that health improved, and automatic rollback. All actions are logged, there is a switch to turn automation off, and each incident review records whether the automation helped, so we keep improving or retiring it.
+    fb: Growing automation gradually as trust is earned is the key idea.
+
+desk:
+  title: The sale that keeps falling over
+  lede: An online shop's site slows down every big sale, and engineers scramble each time.
+  situation: |
+    Capacity is added by hand when pages start failing. The same three problems happen every sale, a full order queue, a slow cache and an expired certificate on a partner endpoint. Nobody writes reviews.
+  rounds:
+    - title: Round 1. Choose
+      items:
+        - type: sort
+          q: Which approach fits each problem?
+          rows:
+            - ["Capacity added after pages fail", "Forecast and pre scale"]
+            - ["Same three problems every sale", "Automate tested runbooks"]
+            - ["Expired partner certificate", "Forecast expiry and renew early"]
+          opts: ["Forecast and pre scale", "Automate tested runbooks", "Forecast expiry and renew early"]
+          why: Predict, automate, prevent.
+        - q: Why write incident reviews?
+          opts: ["To feed causes and fixes back into runbooks, alerts and forecasts", "For blame", "Only for auditors"]
+          a: 0
+          why: Learning is the point.
+    - title: Round 2. Plan
+      items:
+        - type: open
+          q: Write the plan for the next sale.
+          a: "Forecast peak from last year's sale plus growth and pre scale a day early, keeping autoscaling as a safety net. Turn the queue and cache runbooks into automations with limits, verification and approval for anything risky. Track certificate expiry and renew a month ahead. Hold a review after the sale and update runbooks."
+        - q: What is a benefit of alerting on time until full instead of percent full?
+          opts: ["It warns early enough to act, based on the growth rate", "It never fires", "It is easier to read"]
+          a: 0
+          why: Forecast based alerts give lead time.
+  card: |
+    - Forecast trends and seasonality. Alert on time left.
+    - Pre scale before known peaks.
+    - Automate tested runbooks with limits, checks and rollback.
+    - Suggest, approve, then automate as trust grows.
+    - Review every incident and feed it back.
+
+refs:
+  - "Google SRE book. [Eliminating toil](https://sre.google/sre-book/eliminating-toil/)."
+  - "Rob Hyndman and George Athanasopoulos. [Forecasting, principles and practice](https://otexts.com/fpp3/)."

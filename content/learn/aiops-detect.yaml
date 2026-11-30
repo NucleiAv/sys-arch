@@ -1,0 +1,249 @@
+short: AIOps, detect and diagnose
+title: AIOps, cutting alert noise, spotting anomalies and finding root causes
+time: about 50 minutes
+tags: [event correlation, anomaly detection, baselining, root cause analysis]
+lede: An outage can fire thousands of alerts, most of them echoes of one problem. Learn how AIOps groups alerts into incidents, learns what normal looks like so it can spot the unusual, and points engineers at the most likely cause, and where each method goes wrong.
+
+idea: |
+  Three jobs sit at the heart of AIOps.
+
+  1. **Noise reduction and event correlation.** Remove duplicates, suppress known noise, and group related alerts into one **incident**, using time, topology and similar text.
+  2. **Anomaly detection with dynamic baselines.** A fixed threshold, such as "alert if latency is above 500 ms", is wrong at 3 am and at the festival peak. A **dynamic baseline** learns the normal range for each time of day and week, and flags values outside it.
+  3. **Root cause analysis**, RCA. Use the dependency map and recent changes to rank likely causes, such as "the database the payment service depends on slowed after config change 77".
+
+  These tools give **suggestions** with evidence. An engineer still decides.
+
+  !eli5 When a pipe bursts, every tap in the house stops, the washing machine beeps and the shower runs cold. A good plumber does not chase each beep. They group them into "no water upstairs", know what normal pressure looks like, and walk back along the pipes to the burst. AIOps is that plumber's thinking, done by software.
+
+walk:
+  goals:
+  - Turn an alert storm into a few incidents.
+  - Explain dynamic baselines and common anomaly detection methods.
+  - Rank root causes with topology and change data, and know the limits.
+  steps:
+  - t: One problem, many alerts
+    b: |
+      The orders database slows. Then the orders service times out, the checkout page errors, the mobile API's latency rises, and synthetic checks fail. Five teams get paged for one cause. This is an **alert storm**.
+    try:
+    - Why does one database problem page five teams?
+    - Everything that depends on it also breaks and fires its own alerts.
+  - t: Deduplicate and correlate
+    b: |
+      First drop exact **duplicates**. Then **correlate**. Alerts close in time, on services linked in the **topology**, with similar messages, become one incident. 2,000 alerts can become 3 incidents, each with a list of affected services.
+    try:
+    - Name three signals used to correlate alerts.
+    - Time, topology and similar alert text.
+  - t: Static thresholds fail
+    b: |
+      Traffic at 3 am is a tenth of the evening peak. A fixed latency or traffic threshold either misses night problems or alerts every evening. A **dynamic baseline** learns the usual range per hour and weekday and flags only values outside that band.
+    try:
+    - Why does "alert if requests drop below 1,000 a minute" fail?
+    - At night normal traffic is below 1,000, so it fires falsely, while a big drop at peak may not cross it.
+  - t: Ways to detect anomalies
+    b: |
+      - **Statistical rules**, such as more than 3 standard deviations from a rolling mean.
+      - **Seasonal models**, such as Holt-Winters or seasonal decomposition, for daily and weekly patterns.
+      - **Machine learning**, such as isolation forests, for many signals at once.
+
+      Start simple. Seasonal statistics catch most metric anomalies.
+    try:
+    - Which method suits a metric with a strong daily pattern?
+    - A seasonal model, such as Holt-Winters or seasonal decomposition.
+  - t: Find the likely cause
+    b: |
+      Walk the dependency graph from the affected services towards the ones they depend on, and find where trouble started first. Then check **recent changes** on those services. A deploy or config change just before the first anomaly is a strong lead.
+    try:
+    - The checkout service and the orders database both look bad. Checkout depends on the database, which slowed first. Which is the more likely cause?
+    - The orders database, since it is upstream and degraded first.
+  - t: Keep people in charge
+    b: |
+      Correlation can merge unrelated problems, and anomalies are not always problems, such as a planned sale. Show the evidence behind each grouping and suggestion, let engineers split or merge incidents, and feed their corrections back to improve the models.
+    try:
+    - The tool flags a traffic spike during a planned marketing campaign. What helps next time?
+    - Telling the system about planned events, and feeding the engineer's correction back.
+  next: The next lesson covers prediction, self healing and learning from incidents.
+
+scenes:
+  - title: From an alert storm to one likely cause
+    stats: [Step, Method, Open items, Pages sent]
+    nodes:
+      db: {label: Orders database, x: 0, y: 1, kind: atk, tag: slowed at 14:01}
+      ord: {label: Orders service, x: 2, y: 0, kind: raised}
+      chk: {label: Checkout, x: 2, y: 2, kind: raised}
+      aiops: {label: AIOps engine, x: 4, y: 1, kind: def, tag: topology and changes}
+      oncall: {label: On call engineer, x: 6, y: 1, kind: box}
+    links: [[db, ord], [db, chk], [ord, aiops], [chk, aiops], [db, aiops], [aiops, oncall]]
+    steps:
+      - title: The storm
+        text: Within four minutes 2,000 alerts fire from the database, orders, checkout, mobile API and synthetic checks.
+        on: [db, ord, chk]
+        mark: {db: bad, ord: warn, chk: warn}
+        stats: [Raw alerts, none, "2,000 alerts", 5 teams]
+      - title: Deduplicate and correlate
+        text: Duplicates are dropped. Alerts close in time on linked services are grouped into one incident.
+        on: [ord, chk, db, aiops]
+        flow: [[ord, aiops, ink], [chk, aiops, ink], [db, aiops, ink]]
+        stats: [Correlate, time and topology, 1 incident, not yet]
+      - title: Was it unusual?
+        text: The dynamic baseline confirms database latency is far above its normal band for 14:00 on a weekday. Checkout traffic is normal for the hour.
+        on: [aiops]
+        stats: [Detect, seasonal baseline, 1 incident, not yet]
+      - title: Rank the cause
+        text: Walking the dependency graph, the database degraded first, at 14:01. A config change to its connection limit happened at 14:00.
+        on: [aiops, db]
+        flow: [[db, aiops, def]]
+        mark: {aiops: ok}
+        stats: [Diagnose, topology and change data, 1 likely cause, not yet]
+      - title: One page with evidence
+        text: One incident goes to the database on call, with the timeline, affected services and the suspect change. They roll back the config.
+        on: [aiops, oncall]
+        flow: [[aiops, oncall, def]]
+        mark: {oncall: ok, db: ok}
+        stats: [Page, one incident, resolved, 1 team]
+
+terms:
+  - [Alert storm, "Many alerts at once, often caused by one underlying problem."]
+  - [Deduplication, "Dropping repeated copies of the same alert."]
+  - [Event correlation, "Grouping related alerts into one incident."]
+  - [Dynamic baseline, "A learned normal range that changes by time of day and week."]
+  - [Anomaly detection, "Finding values or patterns that differ from normal."]
+  - [Seasonality, "Regular patterns such as daily and weekly cycles."]
+  - [Root cause analysis, "Finding the underlying cause of an incident."]
+  - [Topology aware, "Using the dependency map to link and reason about alerts."]
+
+how: |
+  ### Correlation signals
+
+  | Signal | Example |
+  | --- | --- |
+  | Time | Alerts within a few minutes of each other |
+  | Topology | Orders depends on the orders database |
+  | Text similarity | Same error message on many hosts |
+  | Shared attributes | Same region, cluster or deploy version |
+
+  ### Anomaly detection methods
+
+  | Method | Good for | Watch out |
+  | --- | --- | --- |
+  | Static threshold | Hard limits, such as disk 95 percent full | Ignores patterns |
+  | Rolling mean and standard deviation | Quick, simple signals | Misses seasonality |
+  | Holt-Winters, seasonal decomposition | Daily and weekly patterns | Needs enough history |
+  | Isolation forest and other ML | Many signals together | Harder to explain |
+
+  ### Root cause hints, in order of usefulness
+
+  1. A **change** shortly before the first symptom.
+  2. The **most upstream** degraded component in the dependency graph.
+  3. The component that degraded **first** in time.
+  4. Shared factors, such as all bad hosts in one zone.
+
+  ### Measuring success
+
+  Track mean time to detect and to resolve, the share of alerts grouped, and how often engineers agree with the suggested cause.
+
+  !key Correlate with time, topology and text, baseline with seasonality, and rank causes by changes and the dependency graph, always with evidence a person can check.
+
+diagrams:
+  - type: flow
+    title: From noise to a decision
+    nodes: [["Raw alerts", "atk", "thousands"], ["Deduplicate", "def"], ["Correlate", "def", "time, topology, text"], ["Baseline check", "raised", "is it unusual"], ["Ranked causes", "def", "changes first"], ["Engineer decides", "box"]]
+    caption: Each step shrinks the problem until a person can act on it with evidence.
+
+life:
+  - ["Planned events confuse models", "Teams often see anomaly detectors fire on planned sales or marketing pushes. Feeding a calendar of planned events into the baseline removes many false alarms."]
+  - ["The change that explained everything", "In many post incident reviews the first question is what changed. Tools that put recent deploys and config changes next to every incident shorten diagnosis because that question is answered at once."]
+  - ["Too eager grouping", "A team's correlation window was 30 minutes. Two unrelated incidents were merged and one waited an hour for the right team. A shorter window plus topology fixed it."]
+
+tradeoffs:
+  - ["Aggressive correlation", "Few pages, less noise.", "Unrelated problems can be merged."]
+  - ["Sensitive anomaly detection", "Catches problems early.", "More false alarms and alert fatigue."]
+  - ["Explainable methods", "Engineers trust and check them.", "May miss subtle multi signal anomalies."]
+
+mistakes:
+  - Static thresholds on metrics with strong daily patterns.
+  - Correlation without topology, using time alone.
+  - Black box root cause claims with no evidence.
+  - Ignoring planned events and maintenance windows.
+  - Never measuring whether suggestions were right.
+
+security: |
+  The same methods help security teams. Baselines spot unusual logins, data transfers or API use, and correlation groups related security alerts. Attackers may move slowly to stay inside the baseline, so combine anomaly detection with rules for known bad behaviour. Protect the AIOps system's inputs, because an attacker who can inject fake events could hide an attack or trigger a wrong action.
+
+quiz:
+  - q: Why is a fixed traffic threshold often wrong?
+    opts: ["Normal traffic changes by hour and weekday", "Thresholds are too slow to compute", "Traffic never changes"]
+    a: 0
+    why: Seasonality calls for a dynamic baseline.
+  - type: sort
+    q: Which signal does each correlation use?
+    rows:
+      - ["Alerts within two minutes of each other", "Time"]
+      - ["Checkout depends on the orders database", "Topology"]
+      - ["Same error text on 40 hosts", "Text similarity"]
+    opts: ["Time", "Topology", "Text similarity"]
+    why: Good correlation combines them.
+  - type: fill
+    q: A learned normal range that changes with time of day is a dynamic ____.
+    a: ["baseline"]
+    why: It replaces fixed thresholds for seasonal metrics.
+  - q: Which is usually the strongest root cause hint?
+    opts: ["A change made just before the first symptom", "The service with the most alerts", "The newest server"]
+    a: 0
+    why: Changes cause many outages.
+  - q: Spot the problem. "The tool says the cause is the cache, with no evidence shown."
+    opts: ["Engineers cannot check or trust an unexplained claim", "Caches never fail", "Nothing is wrong"]
+    a: 0
+    why: Suggestions need evidence.
+
+interview:
+  - q: An outage fires 2,000 alerts across 40 services. How would an AIOps system help, step by step?
+    tool: sequence
+    keys:
+      - ["Deduplicate and correlate into incidents", [dedup, correlat, group, incident]]
+      - ["Use topology and time", [topology, depend, time]]
+      - ["Check against dynamic baselines", [baseline, anomal, seasonal, normal]]
+      - ["Rank causes using recent changes and the most upstream failure", [change, deploy, upstream, first, root cause]]
+      - ["One page to the right team with evidence, feedback loop", [owner, team, evidence, feedback, page]]
+    a: |
+      It first drops duplicates, then correlates alerts that are close in time, linked in the dependency topology and similar in text into one or a few incidents. It checks the affected metrics against seasonal baselines to confirm what is truly abnormal. Then it ranks likely causes. A recent deploy or config change, the most upstream degraded service, and the one that degraded first. It sends one page to the owning team with the timeline, affected services and suspect change as evidence. The engineer confirms or corrects the grouping and cause, and that feedback improves the models.
+    fb: Saying the engineer still decides, and the feedback goes back to the model, shows maturity.
+
+desk:
+  title: Paged for everything
+  lede: On call engineers get 300 pages a week and ignore most of them.
+  situation: |
+    Every alert pages someone. Thresholds are fixed. Alerts on dependent services page their own teams separately. Nobody records whether an alert was useful.
+  rounds:
+    - title: Round 1. Diagnose
+      items:
+        - type: sort
+          q: Which fix matches each problem?
+          rows:
+            - ["Fixed thresholds fire every evening", "Dynamic baselines"]
+            - ["Many teams paged for one cause", "Topology aware correlation"]
+            - ["No idea which alerts helped", "Record feedback on each incident"]
+          opts: ["Dynamic baselines", "Topology aware correlation", "Record feedback on each incident"]
+          why: Detection, grouping and learning.
+        - q: What is the risk of 300 pages a week?
+          opts: ["Alert fatigue, real problems get ignored", "Higher cloud bills", "Slower deploys"]
+          a: 0
+          why: People stop trusting noisy alerts.
+    - title: Round 2. Plan
+      items:
+        - type: open
+          q: Write three changes for the next month.
+          a: "Group alerts into incidents by time, topology and text, and page only the owner of the most upstream affected service. Replace fixed thresholds on seasonal metrics with dynamic baselines, and add planned events to the calendar. Add a one click useful or not useful rating on each incident and review it weekly."
+        - q: What is a benefit of showing evidence with each suggested cause?
+          opts: ["Engineers can verify it quickly and trust the tool", "It removes the need for engineers", "It makes alerts louder"]
+          a: 0
+          why: Trust comes from checkable evidence.
+  card: |
+    - Deduplicate, then correlate by time, topology and text.
+    - Dynamic baselines beat fixed thresholds for seasonal metrics.
+    - Start with statistics, add ML where needed.
+    - Rank causes by recent changes and upstream failures.
+    - Evidence for people, feedback for models.
+
+refs:
+  - "Google SRE workbook. [Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/)."
+  - "Rob Hyndman and George Athanasopoulos. [Forecasting, principles and practice](https://otexts.com/fpp3/)."

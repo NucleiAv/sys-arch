@@ -207,10 +207,12 @@
   function drawRoute() {
     const svg = $("#route"); if (!svg || !window.ROUTE) return;
     const R_ = window.ROUTE, a = store.all();
-    const rows = [[], [], [], [], [], [], [], []];
+    const names = ["Foundations", "Data", "Many machines", "Running it for real", "Mastery", "Security and GRC", "Payments", "AI and agents", "AI for operations"];
+    const nl = Math.max(...R_.map(r => r.l || 1));
+    const rows = Array.from({ length: nl }, () => []);
     R_.forEach(r => rows[(r.l || 1) - 1].push(r));
-    const names = ["Foundations", "Data", "Many machines", "Running it for real", "Mastery", "Security and GRC", "Payments", "AI and agents"];
-    const ys = [40, 86, 132, 178, 224, 270, 316, 362];
+    const ys = rows.map((_, i) => 40 + i * 46), yl = ys[ys.length - 1], yd = yl + 58;
+    svg.setAttribute("viewBox", `0 0 640 ${yd + 26}`);
     let h = "";
     /* snake line through the rows */
     let d = "";
@@ -220,7 +222,7 @@
       else if (i % 2) d += ` C${rgt + 30} ${ys[i - 1]} ${rgt + 30} ${y} ${rgt} ${y} H${lft}`;
       else d += ` C${lft - 30} ${ys[i - 1]} ${lft - 30} ${y} ${lft} ${y} H${rgt}`;
     });
-    d += ` C120 362 120 420 170 420 H296`;
+    d += nl % 2 ? ` C640 ${yl} 640 ${yd} 590 ${yd} H324` : ` C120 ${yl} 120 ${yd} 170 ${yd} H296`;
     h += `<path class="ln" d="${d}"/>`;
     ys.forEach((y, i) => {
       h += `<text x="0" y="${y - 2}" class="t-s t-mute">${names[i]}</text><text x="0" y="${y + 14}" class="t-mono">level ${i + 1}</text>`;
@@ -234,8 +236,8 @@
       });
     });
     const dd = Object.keys(a).filter(k => k.startsWith("design.")).length;
-    h += `<a href="design/index.html"><rect x="300" y="410" width="20" height="20" transform="rotate(45 310 420)" style="fill:${dd ? "var(--pencil)" : "var(--card)"};stroke:var(--pencil);stroke-width:1.5"/>
-      <text x="334" y="424" class="t-s t-mute">then design ${window.DESIGNS} real systems</text></a>`;
+    h += `<a href="design/index.html"><rect x="300" y="${yd - 10}" width="20" height="20" transform="rotate(45 310 ${yd})" style="fill:${dd ? "var(--pencil)" : "var(--card)"};stroke:var(--pencil);stroke-width:1.5"/>
+      <text x="${nl % 2 ? 286 : 334}" y="${yd + 4}" text-anchor="${nl % 2 ? "end" : "start"}" class="t-s t-mute">then design ${window.DESIGNS} real systems</text></a>`;
     svg.innerHTML = h;
   }
 

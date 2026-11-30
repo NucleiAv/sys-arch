@@ -359,6 +359,29 @@ lists:
       - ["Security by data class", "Protection follows the data, whatever the tier."]
       - ["Tested recovery", "Drills that prove the targets."]
 
+  aiops:
+    t: AIOps checklist
+    items:
+      - ["Clean data", "Shared service names, timestamps in UTC, owners, deploys and topology joined to each event."]
+      - ["Noise reduction", "Dedupe, then group alerts by time, topology and text into incidents."]
+      - ["Baselines", "Dynamic baselines with daily and weekly seasonality instead of fixed thresholds."]
+      - ["Root cause hints", "Rank causes by recent changes and upstream failures. Humans confirm."]
+      - ["Forecasts", "Predict capacity and saturation early enough to act."]
+      - ["Safe remediation", "Tested runbooks, least privilege, rate limits, checks before and after, and a human for risky fixes."]
+      - ["Feedback", "Engineer corrections tune the rules and models."]
+
+  mlops:
+    t: MLOps checklist
+    items:
+      - ["Versioning", "Code, data, config and environment pinned for every training run."]
+      - ["Tracking", "Every run's parameters, metrics and model file recorded."]
+      - ["Features", "One definition shared by training and serving."]
+      - ["Registry", "Versions with lineage, model card, owner, stage and approval."]
+      - ["Pipeline", "CI tests code, data and models. CT retrains on triggers. CD ships."]
+      - ["Rollout", "Shadow, then canary, with the old version ready for rollback."]
+      - ["Monitoring", "Inputs, predictions, real accuracy by segment, and drift alerts."]
+      - ["Security", "Signed artifacts, restricted promotion, validated training data."]
+
 pages:
   learn/l02: [api-basics]
   learn/api-rest: [rest-api]
@@ -443,3 +466,15 @@ pages:
   cloud/ct2: [cloud-tier, system-design]
   cloud/ct3: [cloud-tier, system-design]
   cloud/ct4: [cloud-tier, system-design]
+  learn/latency: [scaling, observability]
+  learn/es-cqrs: [database, services]
+  learn/mesh: [services, secure-design]
+  learn/ai-mcp: [ai-app]
+  learn/ai-memory: [ai-app]
+  learn/ai-patterns: [ai-app]
+  learn/ai-multi: [ai-app]
+  learn/aiops-data: [aiops, observability]
+  learn/aiops-detect: [aiops]
+  learn/aiops-heal: [aiops, reliability]
+  learn/mlops-build: [mlops]
+  learn/mlops-run: [mlops, ai-app]

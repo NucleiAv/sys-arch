@@ -1,0 +1,243 @@
+short: MLOps, ship and run models
+title: MLOps, continuous training, serving and catching drift
+time: about 50 minutes
+tags: [CI/CD/CT, model serving, drift, monitoring, shadow deploy]
+lede: Shipping a model is the start, not the end. Learn how pipelines test and retrain models automatically, the ways models are served, how to roll out a new model safely, how to catch drift before accuracy falls, and why the models inside AIOps need all of this too.
+
+idea: |
+  Software CI CD builds and tests code. ML adds a third loop, **continuous training**, CT, which retrains models when new data arrives, on a schedule, or when quality drops. Together they are often called **CI CD CT**.
+
+  Models are **served** in a few ways.
+
+  - **Online**, a request gets a prediction in milliseconds through an API, such as fraud checks at checkout.
+  - **Batch**, predictions for many items are computed on a schedule, such as nightly recommendations.
+  - **Streaming**, predictions run on events as they flow, such as anomaly scores on metrics.
+
+  After launch, the world changes. **Data drift** is when inputs change, such as new kinds of customers. **Concept drift** is when the link between inputs and the right answer changes, such as new fraud tricks. Either one slowly lowers accuracy without any error in the logs, so models must be **monitored**.
+
+  !eli5 A weather forecaster trained on last year's weather does well at first. But if the climate shifts, their forecasts drift off, even though they work just as hard. A good team checks forecasts against what really happened, and retrains the forecaster when the gap grows.
+
+walk:
+  goals:
+  - Explain CI, CD and CT for ML.
+  - Choose online, batch or streaming serving, and roll out safely.
+  - Detect data and concept drift and decide when to retrain.
+  steps:
+  - t: CI for ML tests more than code
+    b: |
+      CI runs unit tests on code, and also **data tests**, such as "no nulls in amount", schema checks, and **model tests**, such as "accuracy on the golden set at least 0.9". A pull request that breaks any of them is blocked.
+    try:
+    - Name a test unique to ML pipelines.
+    - A data schema test or a minimum accuracy test on a fixed evaluation set.
+  - t: Continuous training
+    b: |
+      CT reruns the training pipeline when triggered, by a schedule, by new labelled data, or by detected drift. The new model is evaluated against the current one. Only if it is better, and passes checks, is it stored in the model registry as a new version with lineage to its data and run.
+    try:
+    - Name two triggers for retraining.
+    - A schedule, new labelled data, or detected drift.
+  - t: Serving choices
+    b: |
+      Use **online** serving when someone waits for the answer, with a latency budget such as 50 ms. Use **batch** when answers can be computed ahead, which is cheaper. Use **streaming** for scoring events as they arrive.
+    try:
+    - Product recommendations emailed every morning. Online or batch?
+    - Batch, computed overnight.
+  - t: Roll out safely
+    b: |
+      Run the new model in **shadow**, scoring real traffic without acting, and compare it to the current model. Then send a small share of traffic in a **canary**, watching business and quality metrics, before full rollout. Keep the old model ready for rollback.
+    try:
+    - What is shadow mode?
+    - The new model scores live traffic, but its predictions are not used, so it can be compared safely.
+  - t: Watch for drift
+    b: |
+      Compare live input distributions with training data, using measures such as the **population stability index** or a statistical test. Watch prediction distributions too. When true labels arrive later, such as confirmed fraud, measure real accuracy.
+    try:
+    - The share of transactions from a new country jumped from 1 to 20 percent. What kind of drift is this?
+    - Data drift, the inputs changed.
+  - t: MLOps inside AIOps
+    b: |
+      AIOps runs on models too, anomaly detectors, correlation models and forecasts. They drift as systems change, such as after moving to a new cloud region. Version, evaluate, monitor and retrain them like any other model.
+    try:
+    - Why might an anomaly detector raise false alarms after a big architecture change?
+    - The normal patterns it learned no longer match, which is drift, so it needs retraining.
+  next: The level 9 practice page mixes AIOps and MLOps questions.
+
+scenes:
+  - title: A fraud model drifts and is replaced safely
+    stats: [Step, Model in charge, Fraud caught, Action]
+    nodes:
+      traffic: {label: Live payments, x: 0, y: 1, kind: box}
+      v12: {label: Model v12, x: 2, y: 0, kind: raised, tag: production}
+      mon: {label: Drift monitor, x: 2, y: 2, kind: def}
+      ct: {label: Training pipeline, x: 4, y: 2, kind: def, tag: CT}
+      v13: {label: Model v13, x: 4, y: 0, kind: raised, tag: shadow then canary}
+    links: [[traffic, v12], [traffic, mon], [mon, ct], [ct, v13], [traffic, v13]]
+    steps:
+      - title: Quiet decline
+        text: A new fraud trick appears. v12 catches less fraud, but no errors are logged.
+        on: [traffic, v12]
+        flow: [[traffic, v12, ink]]
+        mark: {v12: warn}
+        stats: [Drift, v12, 91 to 84 percent, none yet]
+      - title: The monitor notices
+        text: Prediction scores shift and confirmed fraud labels show lower recall. The monitor flags concept drift.
+        on: [traffic, mon]
+        flow: [[traffic, mon, ink]]
+        mark: {mon: ok}
+        stats: [Detect, v12, 84 percent, alert]
+      - title: Retrain
+        text: The CT pipeline retrains on recent labelled data, tests it, and registers v13, which scores 92 percent on recent data.
+        on: [mon, ct, v13]
+        flow: [[mon, ct, def], [ct, v13, def]]
+        stats: [Retrain, v12, 84 percent, v13 registered]
+      - title: Shadow
+        text: v13 scores real traffic in shadow for two days. Its results are compared, not used.
+        on: [traffic, v13]
+        flow: [[traffic, v13, ink]]
+        stats: [Shadow, v12, 84 percent, comparing]
+      - title: Canary, then full
+        text: v13 takes 5 percent, then all traffic as metrics hold. v12 stays registered for instant rollback.
+        on: [traffic, v13, v12]
+        flow: [[traffic, v13, def]]
+        mark: {v13: ok}
+        stats: [Promote, v13, 92 percent, rolled out]
+
+terms:
+  - [CI CD CT, "Continuous integration, delivery and training for ML."]
+  - [Continuous training, "Automatically retraining models on triggers such as new data or drift."]
+  - [Online serving, "Predictions returned to a waiting request in milliseconds."]
+  - [Batch serving, "Predictions computed ahead for many items on a schedule."]
+  - [Shadow deployment, "Running a new model on live traffic without using its predictions."]
+  - [Data drift, "A change in the distribution of model inputs."]
+  - [Concept drift, "A change in the relationship between inputs and the right answer."]
+  - [Population stability index, "A common measure of how much a distribution has shifted."]
+
+how: |
+  ### The pipeline
+
+  1. **CI**, code tests, data validation, schema checks, model tests on a golden set.
+  2. **CT**, retrain on a trigger, evaluate against the current model, register if better.
+  3. **CD**, package the model with its serving code, deploy to staging, shadow, canary, then production.
+
+  ### Serving patterns
+
+  | Pattern | Latency | Example |
+  | --- | --- | --- |
+  | Online, REST or gRPC | Milliseconds | Fraud score at checkout |
+  | Batch | Hours | Nightly recommendations |
+  | Streaming | Seconds | Anomaly scores on metrics |
+  | On device | Milliseconds offline | Keyboard suggestions |
+
+  ### What to monitor
+
+  - **System**, latency, errors, throughput of the model service.
+  - **Data**, input distributions, missing values, schema changes.
+  - **Predictions**, score distributions, share of positive predictions.
+  - **Quality**, real accuracy once labels arrive, by segment.
+  - **Business**, such as fraud losses or click rate.
+
+  !key Automate testing and retraining, serve in the way the use case needs, roll out with shadow and canary, and watch data, predictions and real accuracy for drift.
+
+diagrams:
+  - type: cycle
+    title: CI, CT and CD for a model
+    nodes: [["CI", "def", "code, data, model tests"], ["CT", "raised", "retrain on triggers"], ["CD", "def", "shadow, canary, deploy"], ["Monitor", "box", "drift and accuracy"]]
+    center: Drift triggers the next round
+    caption: Monitoring closes the loop by triggering retraining when quality drops.
+
+life:
+  - ["When the world changed overnight", "In 2020, sudden changes in buying behaviour broke many demand forecasting and recommendation models trained on earlier years. Teams with drift monitoring and fast retraining recovered much sooner."]
+  - ["Shadow before switch", "Payment companies commonly run new fraud models in shadow mode on live traffic before letting them block payments, because a bad model can block good customers at scale."]
+  - ["The anomaly detector that cried wolf", "After a migration to a new region, an AIOps anomaly model flagged normal traffic as unusual for days. Retraining it on the new baseline, treated like any model release, fixed it."]
+
+tradeoffs:
+  - ["Frequent retraining", "Keeps up with change.", "More compute cost and more releases to check."]
+  - ["Online serving", "Fresh, per request answers.", "Strict latency budget and higher cost."]
+  - ["Batch serving", "Cheap and simple.", "Answers can be hours old."]
+
+mistakes:
+  - Deploying a model with no monitoring of accuracy or drift.
+  - Retraining automatically and deploying without evaluation.
+  - Skipping shadow and canary for high impact models.
+  - Watching only system metrics like latency.
+  - Forgetting that AIOps models drift too.
+
+security: |
+  The training pipeline is part of the supply chain. Validate incoming data to catch poisoning, keep retraining triggers authenticated, sign model artifacts, and verify signatures at deploy. Monitor prediction patterns for abuse, such as attackers probing a fraud model to learn its limits, and rate limit model APIs.
+
+quiz:
+  - type: sort
+    q: Which serving pattern fits each case?
+    rows:
+      - ["Fraud check while the customer waits", "Online"]
+      - ["Recommendations emailed each morning", "Batch"]
+      - ["Scoring metrics as they arrive", "Streaming"]
+    opts: ["Online", "Batch", "Streaming"]
+    why: Match latency needs and cost.
+  - type: sort
+    q: Data drift or concept drift?
+    rows:
+      - ["Many more customers from a new country", "Data drift"]
+      - ["Fraudsters change tactics, same inputs now mean fraud", "Concept drift"]
+    opts: ["Data drift", "Concept drift"]
+    why: Inputs change, or the meaning of inputs changes.
+  - type: fill
+    q: Running a new model on live traffic without using its predictions is a ____ deployment.
+    a: ["shadow"]
+    why: It allows safe comparison.
+  - q: Spot the problem. "When drift is detected, we retrain and deploy automatically with no checks."
+    opts: ["A worse or poisoned model could reach production unchecked", "Retraining is always good", "Nothing is wrong"]
+    a: 0
+    why: Evaluate, shadow and canary before promotion.
+
+interview:
+  - q: Your fraud model's catch rate slowly dropped over three months. Design the system that would have caught and fixed this.
+    tool: sketch
+    keys:
+      - ["Monitor data, predictions and real accuracy with labels", [monitor, accuracy, label, prediction, distribution]]
+      - ["Drift detection with alerts", [drift, psi, alert, threshold]]
+      - ["Continuous training pipeline with evaluation", [retrain, continuous training, ct, pipeline, evaluat]]
+      - ["Shadow and canary rollout with rollback", [shadow, canary, rollback]]
+      - ["Registry and lineage for each version", [registry, version, lineage]]
+    a: |
+      I would monitor three layers. Input distributions with a stability index against training data, prediction distributions, and real recall and precision once fraud is confirmed, by segment. Alerts fire when drift or a recall drop passes a threshold. That triggers a continuous training pipeline that retrains on recent labelled data, validates the data, and compares the new model against the current one on recent and golden sets. A better model is registered with lineage, runs in shadow on live payments, then goes out by canary while business metrics are watched, with the old version kept for instant rollback.
+    fb: Linking monitoring to retraining and safe rollout as one loop is the core of a good answer.
+
+desk:
+  title: The recommendation model nobody watches
+  lede: Click rates on recommendations fell 30 percent over a quarter. Nobody noticed until finance asked.
+  situation: |
+    The model was trained once a year ago. It is served online at 200 ms per request. Only service uptime is monitored.
+  rounds:
+    - title: Round 1. Diagnose
+      items:
+        - type: sort
+          q: What does each fact cause?
+          rows:
+            - ["Trained once a year ago", "Drift lowers quality over time"]
+            - ["Only uptime monitored", "Quality loss goes unnoticed"]
+            - ["Online at 200 ms for daily lists", "Needless cost and latency"]
+          opts: ["Drift lowers quality over time", "Quality loss goes unnoticed", "Needless cost and latency"]
+          why: Training, monitoring and serving choice.
+        - q: Which serving pattern fits lists that change once a day?
+          opts: ["Batch, computed overnight", "Online per request", "On device"]
+          a: 0
+          why: Cheaper and fast to read.
+    - title: Round 2. Fix
+      items:
+        - type: open
+          q: Write the plan in four lines.
+          a: "Monitor click rate and prediction distributions by segment, with drift alerts. Retrain weekly through a pipeline that evaluates against the current model. Move daily recommendations to batch serving with a cache. Roll out each new model by shadow and canary with rollback."
+        - q: What is a benefit of measuring quality by segment?
+          opts: ["A drop in one group of users is not hidden by the average", "It makes training faster", "It removes drift"]
+          a: 0
+          why: Averages hide local problems.
+  card: |
+    - CI tests code, data and models. CT retrains. CD ships.
+    - Online, batch or streaming serving.
+    - Shadow, then canary, keep rollback ready.
+    - Data drift and concept drift. Monitor inputs, predictions and accuracy.
+    - AIOps models need MLOps too.
+
+refs:
+  - "Google Cloud. [MLOps, continuous delivery and automation pipelines in machine learning](https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning)."
+  - "Chip Huyen. [Data distribution shifts and monitoring](https://huyenchip.com/2022/02/07/data-distribution-shifts-and-monitoring.html)."

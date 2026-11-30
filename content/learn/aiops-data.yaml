@@ -1,0 +1,241 @@
+short: AIOps, collect and prepare
+title: AIOps, what it is and how operations data is collected and cleaned
+time: about 45 minutes
+tags: [AIOps, telemetry, ingestion, normalization, enrichment]
+lede: Big systems produce millions of metrics, logs, traces and change events every minute. People cannot read them all during an outage. AIOps uses data and machine learning to help. Learn what AIOps is, which data it needs, and how that data is gathered, cleaned and enriched before any clever model can help.
+
+idea: |
+  **AIOps**, AI for IT operations, a term Gartner coined in 2016, means using data analysis and machine learning to help run systems. It helps teams **notice** problems sooner, **group** thousands of alerts into a few incidents, **find** the likely cause, **predict** trouble and sometimes **fix** it automatically.
+
+  AIOps is only as good as its data. It needs four kinds.
+
+  - **Metrics**, numbers over time, such as latency and CPU.
+  - **Logs** and **events**, such as errors and alerts.
+  - **Traces**, the path of requests across services.
+  - **Change data** and **topology**, such as deploys, config changes and which service depends on which.
+
+  Before any model runs, the data must be **collected** from many tools, **normalized** into one shape, and **enriched** with context such as the owning team and the latest deploy.
+
+  !eli5 A doctor cannot diagnose from a pile of unlabelled papers. First the nurse collects the temperature, blood tests and history, writes them in the same chart format, and adds the patient's name and recent medicines. AIOps does that nurse work for computer systems, so the doctor, the model or the engineer, can see what is wrong.
+
+walk:
+  goals:
+  - Explain what AIOps is and what it is not.
+  - Name the data AIOps needs and why change data matters.
+  - Walk through ingestion, normalization and enrichment.
+  steps:
+  - t: Too much data for people
+    b: |
+      During a festival sale, an online shop's 300 services can fire 5,000 alerts in ten minutes. On call engineers cannot read them. They need the system to say "this is one incident, it started with the payment service, right after deploy 4821".
+    try:
+    - Why can people not handle an alert storm alone?
+    - There are far too many alerts to read and connect in time.
+  - t: What AIOps does
+    b: |
+      AIOps tools sit on top of monitoring. They **ingest** data, **reduce noise**, **detect anomalies**, **suggest root causes**, **forecast** and **automate** fixes. They do not replace monitoring or engineers. They help engineers act faster.
+    try:
+    - Does AIOps replace monitoring tools?
+    - No. It uses their data and adds analysis on top.
+  - t: Four kinds of data
+    b: |
+      Metrics show something is off, logs and events show what happened, traces show where, and **change data** shows what changed. Many outages start with a change, such as a deploy or a config edit, so change data is often the fastest clue.
+    try:
+    - Latency jumped at 14:02. Which data might explain it fastest?
+    - Change data, such as a deploy or config change at about 14:00.
+  - t: Collect from everywhere
+    b: |
+      Data arrives from many tools, cloud monitoring, application logs, tracing, the CI CD system and the ticket system. **Agents** and **collectors**, such as the OpenTelemetry Collector, gather it, and a stream such as Kafka buffers it so bursts are not lost.
+    try:
+    - Why put a buffer such as Kafka between collectors and storage?
+    - So bursts during an incident are not lost if storage slows.
+  - t: Normalize into one shape
+    b: |
+      One tool says `svc=payments`, another `service_name=payment-api`, a third uses a host name. **Normalization** maps them to one schema, one time zone and one set of names, often following OpenTelemetry semantic conventions.
+    try:
+    - Two tools name the same service differently. What step fixes that?
+    - Normalization to one schema and naming.
+  - t: Enrich with context
+    b: |
+      **Enrichment** adds facts the raw data lacks, such as the owning team, the service's dependencies from a topology map, its tier, and the latest deploy version. Now an alert says who to call and what changed.
+    try:
+    - Name two useful fields to add during enrichment.
+    - The owning team and the latest deploy, also dependencies and tier.
+  next: The next lesson turns this clean data into fewer, smarter alerts.
+
+scenes:
+  - title: Raw signals become clean, enriched events
+    stats: [Step, Stage, Events per minute, Usable]
+    nodes:
+      src: {label: Many tools, x: 0, y: 1, kind: box, tag: "metrics, logs, traces, deploys"}
+      col: {label: Collectors, x: 2, y: 1, kind: def}
+      buf: {label: Stream buffer, x: 4, y: 0, kind: raised, tag: Kafka}
+      norm: {label: Normalize and enrich, x: 4, y: 2, kind: def}
+      store: {label: AIOps data store, x: 6, y: 1, kind: raised}
+    links: [[src, col], [col, buf], [buf, norm], [norm, store]]
+    steps:
+      - title: Signals from everywhere
+        text: Services, cloud monitoring, CI CD and the ticket system all send data in their own formats.
+        on: [src]
+        stats: [Sources, raw, "2,000,000", low]
+      - title: Collect
+        text: Collectors gather metrics, logs, traces and deploy events and send them on.
+        on: [src, col]
+        flow: [[src, col, ink]]
+        stats: [Collect, gathered, "2,000,000", low]
+      - title: Buffer the burst
+        text: An alert storm doubles the volume. The stream buffer absorbs it so nothing is dropped.
+        on: [col, buf]
+        flow: [[col, buf, ink]]
+        mark: {buf: ok}
+        stats: [Buffer, queued, "4,000,000", low]
+      - title: Normalize and enrich
+        text: Names, fields and time zones are unified. Each event gets the owning team, tier, dependencies and latest deploy.
+        on: [buf, norm]
+        flow: [[buf, norm, def]]
+        stats: [Clean, normalized and enriched, "4,000,000", high]
+      - title: Ready for analysis
+        text: Clean, labelled events land in the store, ready for noise reduction and anomaly detection.
+        on: [norm, store]
+        flow: [[norm, store, def]]
+        mark: {store: ok}
+        stats: [Store, ready, "4,000,000", high]
+
+terms:
+  - [AIOps, "AI for IT operations. Data analysis and machine learning to help run systems."]
+  - [Telemetry, "Data systems send about themselves, metrics, logs and traces."]
+  - [Change data, "Records of deploys, config changes and feature flag changes."]
+  - [Topology, "A map of which services and resources depend on which."]
+  - [Ingestion, "Collecting data from many sources into one pipeline."]
+  - [Normalization, "Converting data into one schema, naming and time zone."]
+  - [Enrichment, "Adding context such as owner, tier and latest deploy to each event."]
+  - [OpenTelemetry, "An open standard and toolkit for collecting metrics, logs and traces."]
+
+how: |
+  ### The AIOps stages
+
+  | Stage | Question it answers |
+  | --- | --- |
+  | Collect and prepare | Do we have clean, labelled data? |
+  | Reduce noise | Which alerts belong to one problem? |
+  | Detect | Is this behaviour unusual? |
+  | Diagnose | What is the likely cause? |
+  | Predict | What will break soon? |
+  | Remediate | Can we fix it safely, automatically? |
+  | Learn | What do we feed back from this incident? |
+
+  ### Good data foundations
+
+  - Use **one naming scheme** for services and environments everywhere.
+  - Send **deploy and config change events** to the same pipeline, with version and author.
+  - Keep a **topology map**, from a service catalog, tracing or a CMDB.
+  - Keep **timestamps in UTC** and clocks in sync.
+  - Keep the raw data for a while, so models can be retrained and incidents replayed.
+
+  ### Buy or build
+
+  Many monitoring platforms now include AIOps features. Teams often start there, and build custom pieces only where they have special data or needs.
+
+  !key AIOps starts with data plumbing. Collect metrics, logs, traces and changes, normalize them, and enrich them with owners, topology and deploys.
+
+diagrams:
+  - type: flow
+    title: The AIOps data path
+    nodes: [["Sources", "box", "metrics, logs, traces, changes"], ["Collectors", "def"], ["Buffer", "raised", "absorbs bursts"], ["Normalize and enrich", "def", "names, owners, topology"], ["Analysis", "raised", "noise, anomaly, cause"]]
+    edges: ["", "", "", ""]
+    caption: Every later stage depends on clean, enriched data from the first four boxes.
+
+life:
+  - ["Changes cause most outages", "Google's SRE book notes that roughly 70 percent of outages are due to changes in a live system. That is why AIOps tools treat deploy and config events as first class data."]
+  - ["OpenTelemetry everywhere", "OpenTelemetry became the common way to collect telemetry across languages and vendors, which makes normalizing data much easier than custom agents per tool."]
+  - ["The service with three names", "A team's AIOps pilot failed to group alerts because the payment service had three different names across tools. Fixing naming in one sprint did more than any model change."]
+
+tradeoffs:
+  - ["Collect everything", "Nothing is missing during an incident.", "High storage and processing cost."]
+  - ["Platform built in AIOps", "Fast to start.", "Less control, locked to one vendor's data."]
+  - ["Custom pipeline", "Fits your data and tools.", "Engineering effort to build and run."]
+
+mistakes:
+  - Buying an AIOps tool before fixing data quality and naming.
+  - Leaving out deploy and config change events.
+  - No topology, so related alerts cannot be linked.
+  - Mixed time zones and unsynced clocks.
+  - Dropping data during bursts because there is no buffer.
+
+security: |
+  Operations data is sensitive. Logs can hold personal data, tokens and internal addresses. Mask secrets and personal data at collection, encrypt data in transit and at rest, and limit who can query it. The AIOps pipeline also becomes a target, because tampered data can hide an attack or trigger wrong automatic actions, so authenticate collectors and protect change data.
+
+quiz:
+  - type: sort
+    q: Which data answers each question?
+    rows:
+      - ["Is latency higher than usual?", "Metrics"]
+      - ["What error did the payment service print?", "Logs"]
+      - ["Which service in the chain is slow?", "Traces"]
+      - ["What was deployed at 14:00?", "Change data"]
+    opts: ["Metrics", "Logs", "Traces", "Change data"]
+    why: Each kind of data answers a different question.
+  - type: fill
+    q: Adding owner, tier and latest deploy to each event is called ____.
+    a: ["enrichment"]
+    why: It adds context raw data lacks.
+  - q: Two tools name one service differently. Which step fixes it?
+    opts: ["Normalization", "Anomaly detection", "Remediation"]
+    a: 0
+    why: Normalization unifies names and schemas.
+  - q: Spot the problem. "Our AIOps pipeline ingests metrics and logs, but not deploys."
+    opts: ["It misses the most common cause of outages, changes", "Deploys are not data", "Nothing is wrong"]
+    a: 0
+    why: Change data is often the fastest clue.
+
+interview:
+  - q: Your company wants AIOps. What data foundations do you put in place first?
+    keys:
+      - ["Collect metrics, logs, traces and events", [metric, log, trace, event, telemetry]]
+      - ["Include change data such as deploys and config", [change, deploy, config]]
+      - ["Normalize names and schema, UTC timestamps", [normaliz, schema, naming, utc, time]]
+      - ["Enrich with owner, tier, topology", [enrich, owner, topology, depend, tier]]
+      - ["Buffer for bursts, protect sensitive data", [buffer, kafka, burst, mask, sensitive]]
+    a: |
+      First I make sure we collect all four kinds of data, metrics, logs, traces and events, ideally through OpenTelemetry collectors, plus change data from CI CD and config tools with version and author. I fix naming so each service and environment has one name everywhere, and normalize fields and timestamps to UTC. Then I enrich each event with the owning team, tier and dependencies from a service catalog or tracing. A stream buffer such as Kafka sits in front of storage so alert storms are not dropped. Sensitive data is masked at collection. Only then would I add noise reduction and anomaly detection, because they depend on this foundation.
+    fb: Putting change data and naming first shows you know where AIOps projects really fail.
+
+desk:
+  title: The AIOps pilot that found nothing
+  lede: A company bought an AIOps tool. After three months it groups almost no alerts and finds no causes.
+  situation: |
+    Only CPU and memory metrics are sent. Each team names services in its own way. Deploys are tracked in a separate spreadsheet.
+  rounds:
+    - title: Round 1. Diagnose
+      items:
+        - type: sort
+          q: What does each gap cause?
+          rows:
+            - ["Only CPU and memory metrics", "Little signal about user impact or errors"]
+            - ["Different service names", "Related alerts cannot be linked"]
+            - ["Deploys in a spreadsheet", "The tool cannot see what changed"]
+          opts: ["Little signal about user impact or errors", "Related alerts cannot be linked", "The tool cannot see what changed"]
+          why: Coverage, naming and change data.
+        - q: What should come first?
+          opts: ["Fix data, names and change events", "Buy a second AIOps tool", "Turn off alerts"]
+          a: 0
+          why: Models need clean data.
+    - title: Round 2. Plan
+      items:
+        - type: open
+          q: Write a three step plan for the next quarter.
+          a: "Send latency, error rate, logs and traces through OpenTelemetry collectors, with a Kafka buffer. Agree one service catalog with names, owners and tiers, and enrich every event from it. Send every deploy and config change from CI CD to the pipeline with version and author."
+        - q: What is a benefit of a service catalog here?
+          opts: ["One source of names, owners and dependencies to enrich events", "It removes the need for logs", "It lowers latency"]
+          a: 0
+          why: Shared context for every event.
+  card: |
+    - AIOps helps notice, group, diagnose, predict and fix.
+    - Data first, metrics, logs, traces, change data, topology.
+    - Collect with buffers. Normalize names and time.
+    - Enrich with owner, tier, dependencies, deploy.
+    - Mask sensitive data.
+
+refs:
+  - "Gartner. [AIOps platform definition](https://www.gartner.com/en/information-technology/glossary/aiops-platform)."
+  - "Google SRE book. [Introduction](https://sre.google/sre-book/introduction/)."
+  - "OpenTelemetry. [What is OpenTelemetry](https://opentelemetry.io/docs/what-is-opentelemetry/)."

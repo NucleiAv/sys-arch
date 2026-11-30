@@ -1,0 +1,53 @@
+kind: practice
+title: Level 9 practice, AI for operations
+time: about 30 minutes
+lede: Mixed questions on AIOps data, noise reduction, anomaly detection, root cause, self healing and MLOps.
+
+rounds:
+  - title: Round 1. Pick and match
+    items:
+      - type: sort
+        q: Which AIOps stage does each job belong to?
+        rows:
+          - ["Add the owning team and latest deploy to each event", "Collect and prepare"]
+          - ["Group 2,000 alerts into one incident", "Detect and diagnose"]
+          - ["Add workers before the queue overflows", "Predict and heal"]
+        opts: ["Collect and prepare", "Detect and diagnose", "Predict and heal"]
+        why: Prepare, detect and act.
+      - type: sort
+        q: Which MLOps tool answers each question?
+        rows:
+          - ["Which data trained model v12?", "Model registry lineage"]
+          - ["Which settings gave the best AUC in 40 runs?", "Experiment tracker"]
+          - ["Are features the same in training and serving?", "Feature store"]
+        opts: ["Model registry lineage", "Experiment tracker", "Feature store"]
+        why: Each tool has its own job.
+  - title: Round 2. Spot it
+    items:
+      - q: Find the issue. "Alert when checkout requests drop below 500 a minute, all day."
+        opts: ["A fixed threshold ignores daily patterns, so it fires at night and misses peak drops", "500 is too high", "Nothing is wrong"]
+        a: 0
+        why: Use a dynamic baseline.
+      - q: Identify the GRC issue. "The auto remediation tool can delete databases, and its actions are not logged."
+        opts: ["Excessive privilege and no audit trail for powerful automated actions", "Deleting is fine", "Logs slow it down"]
+        a: 0
+        why: Least privilege and full logging.
+      - q: Find the issue. "Our anomaly detector was trained two years ago and never updated, and false alarms keep rising."
+        opts: ["The detector has drifted and needs MLOps, monitoring and retraining", "Anomaly detectors never change", "Turn it off forever"]
+        a: 0
+        why: AIOps models drift too.
+  - title: Round 3. Benefits and workarounds
+    items:
+      - q: What is a benefit of shadow deployment?
+        opts: ["Compare a new model on real traffic without affecting users", "It is free", "It skips testing"]
+        a: 0
+        why: Safe comparison before rollout.
+      - type: open
+        q: The AIOps tool keeps merging unrelated incidents. Give a quick workaround and a proper fix.
+        a: "Workaround, shorten the correlation time window and let on call engineers split incidents by hand. Proper fix, add the dependency topology from the service catalog so only linked services are grouped, and feed engineer corrections back to tune the rules."
+card: |
+  - Data first, names, changes, topology.
+  - Correlate by time, topology and text. Baselines over fixed thresholds.
+  - Rank causes by changes and upstream failures.
+  - Automate tested fixes with limits and checks.
+  - Version data, code, config. Registry, shadow, canary, drift.

@@ -1,0 +1,239 @@
+short: MLOps, build and track models
+title: MLOps, versioning data, tracking experiments and governing models
+time: about 45 minutes
+tags: [MLOps, data versioning, experiment tracking, model registry, governance]
+lede: A model is code plus data plus settings. If you cannot say exactly which of each made a model, you cannot reproduce it, compare it or roll it back. Learn how MLOps versions data and features, tracks experiments, and stores models in a registry with approvals, so every model is traceable.
+
+idea: |
+  **MLOps** applies DevOps ideas to machine learning. Software has one input that changes, the code. A model has three, the **code**, the **data** and the **configuration**, such as hyperparameters. All three must be versioned and tracked.
+
+  Google describes MLOps maturity in levels. At **level 0**, people train models by hand in notebooks and copy files to production. At **level 1**, training is an automated pipeline that can retrain on new data. At **level 2**, the pipeline itself is built and tested with CI CD.
+
+  This lesson covers the **build** side.
+
+  - **Data and feature versioning**, so you know exactly which data trained a model.
+  - **Experiment tracking**, recording every training run's code, data, parameters and metrics.
+  - **Model registry and governance**, one place for approved models with versions, owners and stage, such as staging or production.
+
+  !eli5 A baker keeps a notebook for every batch, which flour, how much sugar, oven temperature and how it tasted. When a batch is perfect, they can bake it again. When customers complain, they can find exactly what changed. The best recipes go on the shop's official recipe shelf, signed off by the head baker.
+
+walk:
+  goals:
+  - Explain why models need code, data and config versioned together.
+  - Track experiments so any run can be reproduced.
+  - Use a model registry with stages, lineage and approvals.
+  steps:
+  - t: Three things change
+    b: |
+      Retraining the same code on new data gives a different model. Changing one setting, such as the learning rate, also gives a different model. So "model v7" must point to an exact **code commit**, **data snapshot** and **config**.
+    try:
+    - The code has not changed, but the model got worse. What else could have changed?
+    - The training data or the configuration.
+  - t: Version the data
+    b: |
+      Data is too big for Git. Tools such as **DVC** or **lakeFS**, or table formats with time travel such as Delta Lake and Apache Iceberg, record data versions by snapshot or hash. A training run then records "data version 2026-11-01, hash 9f3c".
+    try:
+    - Why not store training data directly in Git?
+    - It is far too large, so tools store versions by hash or snapshot instead.
+  - t: Features, once
+    b: |
+      Features, such as "orders in the last 7 days", must be computed the same way in training and serving. A **feature store**, such as Feast, defines each feature once, keeps versions, and serves it both offline for training and online for predictions.
+    try:
+    - What problem does defining features once prevent?
+    - Training and serving skew, when features are computed differently in each.
+  - t: Track every experiment
+    b: |
+      An experiment tracker, such as MLflow or Weights and Biases, records each run's code version, data version, parameters, metrics and output model. You can compare 40 runs side by side and reproduce the best one.
+    try:
+    - Name four things to record for each training run.
+    - Code version, data version, parameters and metrics, plus the model file.
+  - t: The model registry
+    b: |
+      A **model registry** stores approved models with a name, version, owner, metrics and **lineage**, the run and data that made it. Each version has a stage or alias, such as staging or production. Deploy tools pull "fraud model, production", so rollback means pointing back to the previous version.
+    try:
+    - How does a registry make rollback easy?
+    - Deploys use the registry's production pointer, so you move it back to the previous version.
+  - t: Governance
+    b: |
+      Before a model reaches production, someone checks evals, fairness tests and a **model card** describing its purpose, data and limits. The registry records who approved it and when. Regulated areas, such as credit, require this audit trail.
+    try:
+    - What does a model card describe?
+    - The model's purpose, training data, performance, limits and intended use.
+  next: The next lesson ships, serves and watches models in production.
+
+scenes:
+  - title: From experiment to an approved model
+    stats: [Step, Recorded, Version, Status]
+    nodes:
+      data: {label: Versioned data, x: 0, y: 0, kind: raised, tag: snapshot 2026-11-01}
+      code: {label: Training code, x: 0, y: 2, kind: raised, tag: commit a1b2}
+      run: {label: Training run, x: 2, y: 1, kind: def}
+      track: {label: Experiment tracker, x: 4, y: 0, kind: def}
+      reg: {label: Model registry, x: 4, y: 2, kind: def, tag: stages and lineage}
+      rev: {label: Reviewer, x: 6, y: 2, kind: box}
+    links: [[data, run], [code, run], [run, track], [run, reg], [reg, rev]]
+    steps:
+      - title: Inputs pinned
+        text: The run reads data snapshot 2026-11-01 and code commit a1b2, with learning rate 0.05.
+        on: [data, code, run]
+        flow: [[data, run, ink], [code, run, ink]]
+        stats: [Start, inputs pinned, none yet, training]
+      - title: Everything logged
+        text: The tracker records parameters, metrics, such as AUC 0.91, and the model file.
+        on: [run, track]
+        flow: [[run, track, def]]
+        stats: [Track, metrics and artifacts, run 37, done]
+      - title: Compare runs
+        text: Run 37 beats the current production model on the holdout set and on recent data.
+        on: [track]
+        mark: {track: ok}
+        stats: [Compare, 40 runs side by side, run 37, best so far]
+      - title: Register
+        text: Run 37 is registered as fraud model version 12, linked to its run, data and code.
+        on: [run, reg]
+        flow: [[run, reg, def]]
+        stats: [Register, lineage, v12, staging]
+      - title: Approve
+        text: A reviewer checks evals, a fairness report and the model card, then promotes version 12 to production. The registry records who and when.
+        on: [reg, rev]
+        flow: [[reg, rev, ink], [rev, reg, def]]
+        mark: {reg: ok}
+        stats: [Approve, approval and audit, v12, production]
+
+terms:
+  - [MLOps, "Practices for building, shipping and running ML models reliably."]
+  - [Data versioning, "Recording exact versions of datasets used to train models."]
+  - [Feature store, "A system that defines features once and serves them for training and predictions."]
+  - [Experiment tracking, "Recording each training run's inputs, settings and results."]
+  - [Hyperparameter, "A training setting chosen before training, such as learning rate."]
+  - [Model registry, "A catalog of model versions with stages, metrics, owners and lineage."]
+  - [Lineage, "The record of which data, code and run produced a model."]
+  - [Model card, "A short document describing a model's purpose, data, performance and limits."]
+
+how: |
+  ### Google's MLOps levels
+
+  | Level | What it looks like |
+  | --- | --- |
+  | 0, manual | Notebooks, manual training, files copied to production |
+  | 1, pipeline automation | Automated training pipeline, retraining on new data |
+  | 2, CI CD for pipelines | The pipeline itself is built, tested and deployed automatically |
+
+  ### What to version
+
+  | Thing | How |
+  | --- | --- |
+  | Code | Git commits |
+  | Data | DVC, lakeFS, or table time travel in Delta Lake or Iceberg |
+  | Features | Feature store definitions and versions |
+  | Config | Stored with the run, often as a file in Git |
+  | Environment | Container image digest |
+  | Model | Registry version with lineage |
+
+  ### A good registry entry
+
+  Name, version, owner, training run link, data version, metrics on agreed test sets, model card, approval record, and stage or alias.
+
+  !key A model is code, data and config together. Version all three, track every run, and promote only registered, reviewed models with full lineage.
+
+diagrams:
+  - type: flow
+    title: Traceable from data to production
+    nodes: [["Data version", "raised"], ["Code and config", "raised"], ["Training run", "def", "tracked"], ["Registry version", "def", "lineage"], ["Production", "box", "approved"]]
+    edges: ["", "", "register", "promote"]
+    caption: Any production model can be traced back to the exact data, code and settings that made it.
+
+life:
+  - ["The model nobody could rebuild", "A team's best model was trained in a notebook a year earlier. When it needed a fix, nobody knew which data or settings were used, and they could not match its quality for weeks."]
+  - ["Rollback in one step", "With a registry, a fraud team rolled back a bad model within minutes by pointing production at the previous version, because deploys read from the registry."]
+  - ["Audits in credit", "Lenders must explain automated decisions to regulators. A registry with lineage, model cards and approvals is how teams show which model made a decision and why it was approved."]
+
+tradeoffs:
+  - ["Full tracking and registry", "Reproducible, auditable, easy rollback.", "Setup and discipline for every run."]
+  - ["Manual notebooks", "Fast for early exploration.", "Cannot reproduce or audit later."]
+  - ["Feature store", "Same features in training and serving.", "Another system to run."]
+
+mistakes:
+  - Versioning code but not data.
+  - Training in notebooks and copying model files by hand.
+  - No link between a deployed model and its training run.
+  - Promoting models without a review or model card.
+  - Computing features differently in training and serving.
+
+security: |
+  Models and training data are assets to protect. Restrict who can write to the registry and promote to production, sign model artifacts and check signatures at deploy, and keep training data access logged. Poisoned training data or a swapped model file can change behaviour silently, so lineage and signatures are security controls, not just tidiness. The Prompt to Patch site covers ML supply chain attacks.
+
+quiz:
+  - type: sort
+    q: What versions each part?
+    rows:
+      - ["Training code", "Git commit"]
+      - ["Training data", "Data snapshot or hash"]
+      - ["The trained model", "Registry version"]
+    opts: ["Git commit", "Data snapshot or hash", "Registry version"]
+    why: All three must be pinned for reproducibility.
+  - q: At which Google MLOps level is training an automated pipeline, but the pipeline itself is not built with CI CD?
+    opts: ["Level 1", "Level 0", "Level 2"]
+    a: 0
+    why: Level 2 adds CI CD for the pipeline.
+  - type: fill
+    q: The record of which data, code and run produced a model is its ____.
+    a: ["lineage"]
+    why: Lineage makes models traceable.
+  - q: Spot the problem. "We deploy the latest model file from a shared drive."
+    opts: ["No versioning, lineage or approval, and rollback is hard", "Shared drives are fast", "Nothing is wrong"]
+    a: 0
+    why: Deploy from a registry with stages.
+
+interview:
+  - q: How would you make ML model training reproducible and auditable for a fraud team?
+    keys:
+      - ["Version code, data and config together", [version, data, code, config]]
+      - ["Experiment tracking of every run", [experiment, track, mlflow, run, metric]]
+      - ["Feature store for consistent features", [feature store, skew, consistent]]
+      - ["Model registry with lineage and stages", [registry, lineage, stage, alias]]
+      - ["Approvals, model cards, signed artifacts", [approv, model card, review, sign, audit]]
+    a: |
+      Every training run pins a Git commit, a data snapshot from DVC or a time travel table, and a config file, and runs in a container with a fixed image digest. An experiment tracker such as MLflow logs parameters, metrics and the model file for every run. Features come from a feature store so training and serving match. The best run is registered as a new model version with lineage to its run and data. Promotion to production needs a review of evals, fairness checks and a model card, recorded in the registry, and artifacts are signed. Deploys read the registry, so rollback is one step and every decision can be traced to a model version.
+    fb: Pinning data, not just code, is the part many candidates miss.
+
+desk:
+  title: Which model made this decision?
+  lede: A regulator asks which model declined a customer's loan six months ago, and how it was approved.
+  situation: |
+    Models were trained in notebooks and copied to the server. Training data was overwritten each month. Nobody recorded approvals.
+  rounds:
+    - title: Round 1. Gaps
+      items:
+        - type: sort
+          q: What can the team not answer because of each gap?
+          rows:
+            - ["Models copied from notebooks", "Which exact model version was live"]
+            - ["Training data overwritten", "What data the model learned from"]
+            - ["No approval records", "Who approved it and on what evidence"]
+          opts: ["Which exact model version was live", "What data the model learned from", "Who approved it and on what evidence"]
+          why: Versioning, lineage and governance.
+        - q: What single system answers most of these going forward?
+          opts: ["A model registry with lineage and approvals", "A bigger server", "A faster notebook"]
+          a: 0
+          why: The registry ties it together.
+    - title: Round 2. Fix
+      items:
+        - type: open
+          q: Write the new process in four lines.
+          a: "Version data with snapshots that are kept, and pin code and config per run. Track every training run with an experiment tracker. Register each candidate model with lineage, a model card and fairness results. Require recorded approval to promote to production, and log which model version made each decision."
+        - q: What is a benefit of logging the model version with each prediction?
+          opts: ["Any decision can be traced to the exact model and its lineage", "It makes predictions faster", "It replaces monitoring"]
+          a: 0
+          why: Auditability.
+  card: |
+    - A model is code plus data plus config.
+    - Version data with snapshots or hashes.
+    - Feature store for consistent features.
+    - Track every run. Compare and reproduce.
+    - Registry with lineage, stages, model cards and approvals.
+
+refs:
+  - "Google Cloud. [MLOps, continuous delivery and automation pipelines in machine learning](https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning)."
+  - "MLflow. [Model Registry](https://mlflow.org/docs/latest/model-registry.html)."
+  - "Margaret Mitchell and others. [Model cards for model reporting](https://arxiv.org/abs/1810.03993), 2019."
