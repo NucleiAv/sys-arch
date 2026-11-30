@@ -37,9 +37,16 @@ journalctl -u nginx -n 50</code></pre><details class="walk-try"><summary><span c
 <pre class="code"><code># /etc/systemd/system/shop.service
 [Unit]
 Description=Shop app
-After=network.target</code></pre>
-<p>[Service] User=shop Environment=PORT=8080 ExecStart=/usr/bin/node /opt/shop/server.js Restart=always</p>
-<p>[Install] WantedBy=multi-user.target ```</p>
+After=network.target
+
+[Service]
+User=shop
+Environment=PORT=8080
+ExecStart=/usr/bin/node /opt/shop/server.js
+Restart=always
+
+[Install]
+WantedBy=multi-user.target</code></pre>
 <p><code>Restart=always</code> makes systemd start the app again if it crashes. <code>User=shop</code> runs it as a normal user, not root.</p>
 <div class="plain"><span class="k">Key point</span><p>Ports below 1024 need extra rights. So apps often listen on a high port, such as 8080, and a reverse proxy like Nginx listens on 80 and 443.</p></div><figure class="diagram"><div class="sheet"><div class="sheet-cap"><span>What to check when a site is down, in order</span><span></span></div><svg class="dg" viewBox="-4 -4 688 322" role="img" aria-label="What to check when a site is down, in order. Work from the outside in. Most problems show up in the logs."><defs>
 <marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink-2)"/></marker>

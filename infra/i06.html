@@ -35,8 +35,18 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
-RUN npm run build</code></pre>
-<p># stage 2, run FROM node:22-slim WORKDIR /app ENV NODE_ENV=production COPY package*.json ./ RUN npm ci --omit=dev COPY --from=build /app/dist ./dist USER node EXPOSE 3000 CMD [&quot;node&quot;, &quot;dist/server.js&quot;] ```</p>
+RUN npm run build
+
+# stage 2, run
+FROM node:22-slim
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY --from=build /app/dist ./dist
+USER node
+EXPOSE 3000
+CMD [&quot;node&quot;, &quot;dist/server.js&quot;]</code></pre>
 <p>Why this order? Docker reuses cached layers until one changes. Package files change rarely, code changes often. So copy the package files and install first. Then a code change does not reinstall every package.</p>
 <h3>The commands you use most</h3>
 <div class="table-wrap"><table class="table"><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>docker build -t name:tag .</code></td><td>Build an image from the Dockerfile in this folder</td></tr><tr><td><code>docker run -d -p 8080:3000 name:tag</code></td><td>Run in the background, map host port 8080 to container port 3000</td></tr><tr><td><code>docker ps</code></td><td>List running containers</td></tr><tr><td><code>docker logs -f id</code></td><td>Follow a container&#x27;s output</td></tr><tr><td><code>docker exec -it id sh</code></td><td>Open a shell inside a running container</td></tr><tr><td><code>docker stop id</code></td><td>Stop a container</td></tr><tr><td><code>docker run -v data:/var/lib/data ...</code></td><td>Keep data in a named volume</td></tr><tr><td><code>docker run -e DATABASE_URL=... ...</code></td><td>Pass an environment variable</td></tr></tbody></table></div>

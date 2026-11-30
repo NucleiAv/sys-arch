@@ -46,10 +46,26 @@ docker compose down</code></pre><details class="walk-try"><summary><span class="
       db:
         condition: service_healthy
       cache:
-        condition: service_started</code></pre>
-<p>db: image: postgres:16 environment: POSTGRES_USER: app POSTGRES_PASSWORD: secret POSTGRES_DB: shop volumes: - db-data:/var/lib/postgresql/data healthcheck: test: [&quot;CMD-SHELL&quot;, &quot;pg_isready -U app&quot;] interval: 5s retries: 5</p>
-<p>cache: image: redis:7</p>
-<p>volumes: db-data: ```</p>
+        condition: service_started
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: shop
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [&quot;CMD-SHELL&quot;, &quot;pg_isready -U app&quot;]
+      interval: 5s
+      retries: 5
+
+  cache:
+    image: redis:7
+
+volumes:
+  db-data:</code></pre>
 <h3>The commands</h3>
 <div class="table-wrap"><table class="table"><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>docker compose up -d</code></td><td>Build if needed and start everything in the background</td></tr><tr><td><code>docker compose ps</code></td><td>List the services and their state</td></tr><tr><td><code>docker compose logs -f web</code></td><td>Follow the logs of one service</td></tr><tr><td><code>docker compose down</code></td><td>Stop and remove containers and the network, keep volumes</td></tr><tr><td><code>docker compose down -v</code></td><td>Also delete the volumes, which deletes the data</td></tr></tbody></table></div>
 <h3>Where Compose fits</h3>

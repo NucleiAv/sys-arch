@@ -53,11 +53,33 @@ BOX = {"!plain": ("plain", "In plain words"), "!warn": ("plain warn", "Careful")
        "!key": ("plain", "Key point"), "!fact": ("plain fact", "Real numbers"), "!tip": ("plain", "Interview tip")}
 
 
+def md_blocks(text):
+    """Split text into blocks on blank lines, but keep a fenced code block whole even if it has blank lines."""
+    blocks, cur, fence = [], [], False
+    for line in str(text).strip().split("\n"):
+        if line.strip().startswith("```"):
+            if not fence and cur:
+                blocks.append("\n".join(cur)); cur = []
+            fence = not fence
+            cur.append(line)
+            if not fence:
+                blocks.append("\n".join(cur)); cur = []
+            continue
+        if not fence and not line.strip():
+            if cur:
+                blocks.append("\n".join(cur)); cur = []
+            continue
+        cur.append(line)
+    if cur:
+        blocks.append("\n".join(cur))
+    return blocks
+
+
 def md(text):
     if not text:
         return ""
     out = []
-    for block in re.split(r"\n\s*\n", str(text).strip()):
+    for block in md_blocks(text):
         lines = block.strip().split("\n")
         first = lines[0]
         tag = first.split(" ", 1)[0]

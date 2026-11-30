@@ -19,8 +19,11 @@
 <p><b>Terraform</b> is a popular IaC tool from HashiCorp. You write files in <b>HCL</b>, a simple config language. You say <b>what</b> you want, not the steps to get there. This is called <b>declarative</b>. Terraform compares your files with what exists and makes a <b>plan</b> of the changes. Then it <b>applies</b> the plan.</p>
 <p>In 2023 HashiCorp changed Terraform&#x27;s license to the Business Source License. A community fork called <b>OpenTofu</b>, under the Linux Foundation, keeps an open source version that works almost the same way.</p>
 <div class="plain eli5"><span class="k">Think of it like this</span><p>Instead of telling a builder &quot;put a brick here, then here&quot;, you give them a drawing of the finished wall. The builder looks at what is already built and adds only what is missing.</p></div></section><section class="block" id="walk"><h2>Learn it step by step</h2><div class="walk-goals"><p class="k mono">By the end of this page you can</p><ul><li>Explain infrastructure as code.</li><li>Write a small Terraform config and run plan and apply.</li><li>Manage state, modules and drift.</li></ul></div><ol class="walk-steps"><li class="walk-step"><span class="walk-n mono" aria-hidden="true">1</span><div class="walk-body"><h3>Clicking does not scale</h3><p>Building infrastructure by clicking in a console is slow, error prone and leaves no history. <b>Infrastructure as code</b> describes it in files kept in Git, reviewed and repeatable.</p><details class="walk-try"><summary><span class="mono">Try it</span> Name one problem with clicking in the console.</summary><div class="walk-ans"><p>It is not repeatable or reviewed, and there is no history of changes.</p></div></details></div></li><li class="walk-step"><span class="walk-n mono" aria-hidden="true">2</span><div class="walk-body"><h3>Declarative</h3><p>Terraform is <b>declarative</b>. You describe what should exist, and Terraform works out the steps.</p>
-<pre class="code"><code>provider &quot;aws&quot; { region = &quot;ap-south-1&quot; }</code></pre>
-<p>resource &quot;aws_s3_bucket&quot; &quot;logs&quot; { bucket = &quot;acme-logs-prod&quot; } ```</p><details class="walk-try"><summary><span class="mono">Try it</span> Do you tell Terraform the steps or the end result?</summary><div class="walk-ans"><p>The end result.</p></div></details></div></li><li class="walk-step"><span class="walk-n mono" aria-hidden="true">3</span><div class="walk-body"><h3>Plan, then apply</h3><pre class="code"><code>terraform init
+<pre class="code"><code>provider &quot;aws&quot; { region = &quot;ap-south-1&quot; }
+
+resource &quot;aws_s3_bucket&quot; &quot;logs&quot; {
+  bucket = &quot;acme-logs-prod&quot;
+}</code></pre><details class="walk-try"><summary><span class="mono">Try it</span> Do you tell Terraform the steps or the end result?</summary><div class="walk-ans"><p>The end result.</p></div></details></div></li><li class="walk-step"><span class="walk-n mono" aria-hidden="true">3</span><div class="walk-body"><h3>Plan, then apply</h3><pre class="code"><code>terraform init
 terraform plan
 terraform apply</code></pre>
 <p><code>plan</code> shows what will change. Review it carefully, especially anything it will destroy, then <code>apply</code>.</p><details class="walk-try"><summary><span class="mono">Try it</span> Which command shows changes without making them?</summary><div class="walk-ans"><p><code>terraform plan</code>.</p></div></details></div></li><li class="walk-step"><span class="walk-n mono" aria-hidden="true">4</span><div class="walk-body"><h3>State</h3><p>Terraform keeps a <b>state</b> file mapping your code to real resources. Store it in a <b>remote backend</b>, such as S3, with locking, so two people cannot apply at once. State can contain secrets, so encrypt it.</p><details class="walk-try"><summary><span class="mono">Try it</span> Why use a remote backend with locking?</summary><div class="walk-ans"><p>So the team shares one state and two applies cannot run at the same time.</p></div></details></div></li><li class="walk-step"><span class="walk-n mono" aria-hidden="true">5</span><div class="walk-body"><h3>Modules and drift</h3><p>A <b>module</b> is a reusable group of resources, such as a standard VPC. <b>Drift</b> is when someone changes things by hand. <code>terraform plan</code> shows drift, and you bring it back to code.</p><details class="walk-try"><summary><span class="mono">Try it</span> Someone changed a security group by hand. How do you notice?</summary><div class="walk-ans"><p><code>terraform plan</code> shows the difference as drift.</p></div></details></div></li></ol><p class="walk-next"><b>Where this leads.</b> The final lesson ships changes safely.</p></section><section class="block" id="watch"><h2>Watch it, step by step</h2><p class="small muted">Press Next or Play. Each step lights up one part and moves the requests. Arrow keys move steps after you click the diagram.</p><div class="scene"><script type="application/json">{"title": "The Terraform workflow", "stats": ["Command", "Result"], "nodes": {"code": {"label": ".tf files in Git", "x": 0, "y": 1, "kind": "box"}, "tf": {"label": "Terraform", "x": 2, "y": 1, "kind": "def"}, "state": {"label": "State file", "x": 4, "y": 3, "kind": "raised", "tag": "S3 with locking"}, "aws": {"label": "AWS API", "x": 4, "y": 1, "kind": "raised"}, "res": {"label": "Real resources", "x": 6, "y": 1, "kind": "ok"}}, "links": [["code", "tf"], ["tf", "state"], ["tf", "aws"], ["aws", "res"]], "steps": [{"title": "Init", "text": "<code>terraform init<\/code> downloads the AWS provider and connects to the remote state backend.", "true": ["code", "tf"], "flow": [["code", "tf", "ink"]], "stats": ["init", "ready"]}, {"title": "Plan", "text": "<code>terraform plan<\/code> reads the state, asks AWS what really exists, and compares with your files. It prints 2 to add, 1 to change, 0 to destroy.", "true": ["tf", "state", "aws"], "flow": [["tf", "state", "ink"], ["tf", "aws", "ink"]], "stats": ["plan", "a list of changes"]}, {"title": "Review", "text": "The plan goes into the pull request. A teammate reads it before anything changes.", "true": ["code"], "stats": ["review", "approved"], "flow": []}, {"title": "Apply", "text": "<code>terraform apply<\/code> makes exactly the planned changes through the AWS API, then saves the new state. The state file is locked so two people cannot apply at once.", "true": ["tf", "aws", "res", "state"], "flow": [["tf", "aws", "def"], ["aws", "res", "def"], ["tf", "state", "def"]], "mark": {"res": "ok"}, "stats": ["apply", "resources match the files"]}]}</script><noscript>The Terraform workflow</noscript></div></section><section class="block" id="words"><h2>Words you need</h2><dl class="terms"><dt>Infrastructure as code</dt><dd>Describing infrastructure in versioned files that a tool turns into real resources.</dd><dt>Declarative</dt><dd>You describe the end state. The tool works out the steps.</dd><dt>Provider</dt><dd>A Terraform plugin that talks to one API, such as AWS, Google Cloud or GitHub.</dd><dt>Resource</dt><dd>One thing Terraform manages, such as an S3 bucket or a VPC.</dd><dt>Variable and output</dt><dd>Inputs to your config, and values it prints or passes on.</dd><dt>State</dt><dd>Terraform&#x27;s record of what it created and its real IDs. It maps your files to real resources.</dd><dt>Remote backend</dt><dd>Storing state in a shared place, such as S3, with locking.</dd><dt>Module</dt><dd>A reusable folder of Terraform code, such as a standard VPC.</dd><dt>Drift</dt><dd>When the real infrastructure no longer matches the code, often because someone clicked in the console.</dd></dl></section><section class="block" id="how"><h2>How it works</h2><h3>A small example</h3>
@@ -34,12 +37,30 @@ terraform apply</code></pre>
     region       = &quot;ap-south-1&quot;
     use_lockfile = true
   }
+}
+
+provider &quot;aws&quot; {
+  region = var.region
+}
+
+variable &quot;region&quot; {
+  default = &quot;ap-south-1&quot;
+}
+
+resource &quot;aws_s3_bucket&quot; &quot;images&quot; {
+  bucket = &quot;acme-shop-images-prod&quot;
+}
+
+resource &quot;aws_s3_bucket_versioning&quot; &quot;images&quot; {
+  bucket = aws_s3_bucket.images.id
+  versioning_configuration {
+    status = &quot;Enabled&quot;
+  }
+}
+
+output &quot;bucket_name&quot; {
+  value = aws_s3_bucket.images.bucket
 }</code></pre>
-<p>provider &quot;aws&quot; { region = var.region }</p>
-<p>variable &quot;region&quot; { default = &quot;ap-south-1&quot; }</p>
-<p>resource &quot;aws_s3_bucket&quot; &quot;images&quot; { bucket = &quot;acme-shop-images-prod&quot; }</p>
-<p>resource &quot;aws_s3_bucket_versioning&quot; &quot;images&quot; { bucket = aws_s3_bucket.images.id versioning_configuration { status = &quot;Enabled&quot; } }</p>
-<p>output &quot;bucket_name&quot; { value = aws_s3_bucket.images.bucket } ```</p>
 <p><code>aws_s3_bucket.images.id</code> refers to another resource. Terraform sees this link and creates the bucket before the versioning setting.</p>
 <h3>The commands</h3>
 <div class="table-wrap"><table class="table"><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>terraform init</code></td><td>Download providers, set up the backend</td></tr><tr><td><code>terraform fmt</code></td><td>Format the files</td></tr><tr><td><code>terraform validate</code></td><td>Check the syntax</td></tr><tr><td><code>terraform plan</code></td><td>Show what would change</td></tr><tr><td><code>terraform apply</code></td><td>Make the changes</td></tr><tr><td><code>terraform destroy</code></td><td>Delete everything this config manages</td></tr></tbody></table></div>

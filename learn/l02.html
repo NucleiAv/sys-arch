@@ -41,9 +41,14 @@
 <p>Think of two toys that want to talk. One asks &quot;give me user 123&#x27;s profile&quot;. The other finds it and hands it back. <b>gRPC</b> is a way for one program to <b>call a function on another computer</b> as if it were a normal function in its own code. RPC means <b>remote procedure call</b>. Remote is somewhere else, procedure is a function, call is asking it to run. It was made at Google and is now open source.</p>
 <p>REST is like posting a letter. You write what you want, send it, and wait for a reply. gRPC is like a phone line where both sides already agreed on a <b>menu</b> of things they can ask for.</p>
 <p><b>The menu is a .proto file.</b> Both sides share it.</p>
-<pre class="code"><code>syntax = &quot;proto3&quot;;</code></pre>
-<p>service UserService { rpc GetUser (UserRequest) returns (UserResponse); }</p>
-<p>message UserRequest  { int32 user_id = 1; } message UserResponse { string name = 1; int32 age = 2; } ```</p>
+<pre class="code"><code>syntax = &quot;proto3&quot;;
+
+service UserService {
+  rpc GetUser (UserRequest) returns (UserResponse);
+}
+
+message UserRequest  { int32 user_id = 1; }
+message UserResponse { string name = 1; int32 age = 2; }</code></pre>
 <ul><li><code>GetUser</code> is the function the client may call.</li><li><code>UserRequest</code> is what it must send. <code>UserResponse</code> is what comes back.</li><li>The numbers <code>1</code> and <code>2</code> are <b>field numbers</b>. They go on the wire instead of the field names. Never reuse or change them.</li></ul>
 <p><b>Protocol Buffers</b>, or <b>Protobuf</b>, is the format of the message. <b>gRPC</b> is the system that carries it, over HTTP/2. Tools read the <code>.proto</code> file and <b>generate code</b> in many languages, so a Go server and a Python client can talk without hand written glue.</p>
 <p><b>The stub is the receptionist.</b> The generated client object, the <b>stub</b>, hides the network. You call <code>stub.GetUser(UserRequest(user_id=123))</code> and get an object back. The stub encodes the request, sends it, waits, and decodes the reply.</p>

@@ -25,12 +25,14 @@
 Host: api.shop.example
 Authorization: Bearer eyJhbGci...
 Content-Type: application/json
-Idempotency-Key: 5f1c...</code></pre>
-<p>{&quot;items&quot;: [{&quot;sku&quot;: &quot;SH-42&quot;, &quot;qty&quot;: 1}]} ```</p>
+Idempotency-Key: 5f1c...
+
+{&quot;items&quot;: [{&quot;sku&quot;: &quot;SH-42&quot;, &quot;qty&quot;: 1}]}</code></pre>
 <pre class="code"><code>HTTP/1.1 201 Created
 Location: /v1/orders/9812
-Content-Type: application/json</code></pre>
-<p>{&quot;id&quot;: &quot;9812&quot;, &quot;status&quot;: &quot;pending&quot;} ```</p>
+Content-Type: application/json
+
+{&quot;id&quot;: &quot;9812&quot;, &quot;status&quot;: &quot;pending&quot;}</code></pre>
 <p>Read it top down. Method and path, headers, a blank line, the body. The reply has the status, headers and body.</p><details class="walk-try"><summary><span class="mono">Try it</span> Which header in the reply tells the client where the new order lives?</summary><div class="walk-ans"><p><code>Location: /v1/orders/9812</code>.</p></div></details></div></li><li class="walk-step"><span class="walk-n mono" aria-hidden="true">4</span><div class="walk-body"><h3>Stateless means every request stands alone</h3><p>REST servers do not remember earlier requests. Each request carries everything needed, such as the token. This is <b>stateless</b>.</p>
 <p>It means any server behind the load balancer can answer any request, which makes scaling out easy. State such as the cart lives in the database or the client, not in one server&#x27;s memory.</p><details class="walk-try"><summary><span class="mono">Try it</span> Why does stateless make adding servers easy?</summary><div class="walk-ans"><p>No server holds a user&#x27;s state, so the load balancer can send each request to any server.</p></div></details></div></li><li class="walk-step"><span class="walk-n mono" aria-hidden="true">5</span><div class="walk-body"><h3>Caching with headers</h3><p>Many responses do not change often. <code>Cache-Control: max-age=60</code> tells browsers and CDNs to reuse a response for 60 seconds.</p>
 <p>An <b>ETag</b> is a fingerprint of a response. The client sends it back in <code>If-None-Match</code>. If nothing changed, the server replies <code>304 Not Modified</code> with no body, saving bandwidth.</p><details class="walk-try"><summary><span class="mono">Try it</span> What does <code>304 Not Modified</code> save?</summary><div class="walk-ans"><p>The body. The client reuses its cached copy because the ETag still matches.</p></div></details></div></li><li class="walk-step"><span class="walk-n mono" aria-hidden="true">6</span><div class="walk-body"><h3>CORS in plain words</h3><p>A page on <code>shop.example</code> cannot read responses from <code>api.other.example</code> unless that API allows it. This browser rule protects users. <b>CORS</b>, cross origin resource sharing, is how the API says who may read.</p>
@@ -44,10 +46,15 @@ Content-Type: application/json</code></pre>
 Host: api.shop.example
 Content-Type: application/json
 Authorization: Bearer eyJhbGci...
-Idempotency-Key: 6f1c2e</code></pre>
-<p>{&quot;items&quot;: [{&quot;sku&quot;: &quot;TSHIRT-M&quot;, &quot;qty&quot;: 2}]}</p>
-<p>HTTP/1.1 201 Created Location: /v1/orders/9812 Content-Type: application/json</p>
-<p>{&quot;id&quot;: 9812, &quot;status&quot;: &quot;pending&quot;, &quot;total&quot;: 1998} ```</p>
+Idempotency-Key: 6f1c2e
+
+{&quot;items&quot;: [{&quot;sku&quot;: &quot;TSHIRT-M&quot;, &quot;qty&quot;: 2}]}
+
+HTTP/1.1 201 Created
+Location: /v1/orders/9812
+Content-Type: application/json
+
+{&quot;id&quot;: 9812, &quot;status&quot;: &quot;pending&quot;, &quot;total&quot;: 1998}</code></pre>
 <h3>Caching headers</h3>
 <ul><li><code>Cache-Control: max-age=60</code> lets clients and caches keep it for 60 seconds.</li><li><code>Cache-Control: no-store</code> forbids any copy. Use it for private data.</li><li><code>ETag</code> and <code>If-None-Match</code> let a client ask &quot;did it change?&quot;. The server answers <code>304</code> with no body if not.</li></ul>
 <h3>CORS in plain words</h3>

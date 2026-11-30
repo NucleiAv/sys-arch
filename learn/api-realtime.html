@@ -28,9 +28,13 @@ data: {&quot;home&quot;: 2, &quot;away&quot;: 1}</code></pre>
 <div class="table-wrap"><table class="table"><thead><tr><th>Way</th><th>Direction</th><th>Connection</th><th>Good for</th></tr></thead><tbody><tr><td>Short polling</td><td>Client asks</td><td>New request each time</td><td>Rare updates, very simple apps</td></tr><tr><td>Long polling</td><td>Client asks, server waits</td><td>One request at a time, held open</td><td>Fallback when nothing else works</td></tr><tr><td>SSE</td><td>Server to client</td><td>One long HTTP response</td><td>Live feeds, notifications, AI text streaming</td></tr><tr><td>WebSocket</td><td>Both ways</td><td>One long TCP connection</td><td>Chat, games, collaboration</td></tr><tr><td>Webhook</td><td>Server to server</td><td>One HTTP request per event</td><td>Payment events, Git pushes, integrations</td></tr></tbody></table></div>
 <h3>SSE on the wire</h3>
 <pre class="code"><code>HTTP/1.1 200 OK
-Content-Type: text/event-stream</code></pre>
-<p>id: 41 data: {&quot;score&quot;: &quot;2-1&quot;}</p>
-<p>id: 42 data: {&quot;score&quot;: &quot;3-1&quot;} ```</p>
+Content-Type: text/event-stream
+
+id: 41
+data: {&quot;score&quot;: &quot;2-1&quot;}
+
+id: 42
+data: {&quot;score&quot;: &quot;3-1&quot;}</code></pre>
 <p>Each event ends with an empty line. If the connection drops, the browser reconnects and sends <code>Last-Event-ID: 42</code>, so the server can send what was missed.</p>
 <h3>WebSocket at scale</h3>
 <ul><li>Each open connection uses memory on the server. One server can hold many thousands.</li><li>Load balancers must support the upgrade and long idle times.</li><li>Users on different servers need a shared <b>pub sub</b> layer to reach each other.</li><li>Plan for reconnects. Clients should wait a random time before they reconnect, so a server restart does not cause a storm.</li></ul>

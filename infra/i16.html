@@ -22,8 +22,10 @@
 <pre class="code"><code>[web]
 web-1.internal
 web-2.internal
-web-3.internal</code></pre>
-<p>[db] db-1.internal ```</p>
+web-3.internal
+
+[db]
+db-1.internal</code></pre>
 <h3>A playbook</h3>
 <pre class="code"><code>- name: Web servers
   hosts: web
@@ -33,9 +35,20 @@ web-3.internal</code></pre>
       ansible.builtin.apt:
         name: nginx
         state: present
-        update_cache: true</code></pre>
-<p>- name: Write nginx config ansible.builtin.template: src: nginx.conf.j2 dest: /etc/nginx/nginx.conf mode: &quot;0644&quot; notify: Restart nginx</p>
-<p>handlers: - name: Restart nginx ansible.builtin.service: name: nginx state: restarted ```</p>
+        update_cache: true
+
+    - name: Write nginx config
+      ansible.builtin.template:
+        src: nginx.conf.j2
+        dest: /etc/nginx/nginx.conf
+        mode: &quot;0644&quot;
+      notify: Restart nginx
+
+  handlers:
+    - name: Restart nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted</code></pre>
 <h3>Run it safely</h3>
 <pre class="code"><code>ansible-playbook -i inventory.ini site.yml --check --diff
 ansible-playbook -i inventory.ini site.yml --limit web-3
