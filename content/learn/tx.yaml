@@ -231,6 +231,12 @@ quiz:
 interview:
   - q: How do you stop a user from spending the same balance twice when two requests arrive at the same moment?
     tool: sequence
+    steps:
+      - ["Two requests arrive at once", ["request", "withdraw", "spend", "debit", "arrive", "both"], "Start with what happens at the same moment."]
+      - ["Each runs one conditional update, or locks the row", ["update", "where", "for update", "lock", "condition", "version", "balance >="], "How can the check and the change happen as one step?"]
+      - ["The first changes one row and succeeds", ["1 row", "one row", "succeed", "success", "ok", "rows = 1", "wins"], "What does the database report to the first request?"]
+      - ["The second changes zero rows and is refused", ["0 rows", "zero rows", "insufficient", "refuse", "reject", "fail", "not enough", "loses"], "What does the second request see, and what does the user get?"]
+      - ["Every movement is recorded in a ledger", ["ledger", "journal", "record"], "How could you check later that balances are right?", "any"]
     keys:
       - ["Explain the race, both read then both write", [race, both read, concurrent, lost update, same time]]
       - ["Conditional atomic update in the database", [balance - , conditional, where balance, atomic update, single update]]

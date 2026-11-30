@@ -223,6 +223,13 @@ quiz:
 interview:
   - q: Walk through what happens between an MCP client and server, from connecting to the first tool call.
     tool: sequence
+    steps:
+      - ["Client sends initialize with its version and capabilities", ["initialize", "init", "capabilit", "version"], "What is the very first message on a new connection?"]
+      - ["Server replies with its version, capabilities and info", ["capabilit", "server info", "result", "version", "reply"], "What does the server say about itself?"]
+      - ["Client sends notifications/initialized", ["initialized", "notification", "ready"], "How does the client say it is ready?"]
+      - ["Client lists the tools", ["tools/list", "list tools", "list"], "How does the client learn which tools exist?"]
+      - ["Client calls a tool with arguments", ["tools/call", "call tool", "call", "invoke"], "How does a tool actually run?"]
+      - ["Server returns the result to the model", ["result", "response", "return", "output"], "Where does the tool's answer go?"]
     keys:
       - ["initialize with version and capabilities", [initialize, version, capabilit]]
       - ["Server replies, then initialized notification", [initialized, notification, reply, respond]]

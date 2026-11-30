@@ -21,7 +21,7 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-V = "20261130c"
+V = "20261130g"
 E = lambda s: html.escape(str(s), quote=True)
 
 

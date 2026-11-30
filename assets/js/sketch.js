@@ -223,20 +223,28 @@
   /* Export only the part with boxes, with the colours from the screen. */
   function png(svg, id, d) {
     const xs = d.n.map(n => n.x), ys = d.n.map(n => n.y), xe = d.n.map(n => n.x + width(n)), ye = d.n.map(n => n.y + HH);
-    const x0 = Math.max(0, Math.min(...xs) - 40), y0 = Math.max(0, Math.min(...ys) - 40), w = Math.max(...xe) + 40 - x0, h = Math.max(...ye) + 40 - y0;
+    const x0 = Math.max(0, Math.min(...xs) - 40), y0 = Math.max(0, Math.min(...ys) - 40);
+    exportPng(svg, "sketch-" + id, { x: x0, y: y0, w: Math.max(...xe) + 40 - x0, h: Math.max(...ye) + 40 - y0 });
+  }
+  /* Shared by every pad. Copies the on screen colours into the SVG, draws it on a canvas at 2x and downloads it. */
+  function exportPng(svg, name, box) {
+    const vb = (svg.getAttribute("viewBox") || "0 0 300 150").split(/\s+/).map(Number);
+    const b = box || { x: vb[0], y: vb[1], w: vb[2], h: vb[3] };
     const c = svg.cloneNode(true);
     const src = svg.querySelectorAll("*"), dst = c.querySelectorAll("*");
-    src.forEach((s, i) => { const cs = getComputedStyle(s); ["fill", "stroke", "stroke-width", "stroke-dasharray", "font-family", "font-size", "font-weight", "opacity", "paint-order"].forEach(p => dst[i].style.setProperty(p, cs.getPropertyValue(p))); });
-    c.setAttribute("xmlns", NS); c.setAttribute("viewBox", `${x0} ${y0} ${w} ${h}`); c.setAttribute("width", w * 2); c.setAttribute("height", h * 2);
+    src.forEach((s, i) => { const cs = getComputedStyle(s); ["fill", "stroke", "stroke-width", "stroke-dasharray", "font-family", "font-size", "font-weight", "opacity", "paint-order", "visibility"].forEach(p => dst[i].style.setProperty(p, cs.getPropertyValue(p))); });
+    c.setAttribute("xmlns", NS); c.setAttribute("viewBox", `${b.x} ${b.y} ${b.w} ${b.h}`); c.setAttribute("width", b.w * 2); c.setAttribute("height", b.h * 2);
+    c.removeAttribute("style");
     const bg = getComputedStyle(document.body).backgroundColor;
     const img = new Image();
     img.onload = () => {
-      const cv = document.createElement("canvas"); cv.width = w * 2; cv.height = h * 2;
+      const cv = document.createElement("canvas"); cv.width = b.w * 2; cv.height = b.h * 2;
       const x = cv.getContext("2d"); x.fillStyle = bg; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(img, 0, 0);
-      const a = document.createElement("a"); a.download = "sketch-" + id.replace(/[^a-z0-9]+/gi, "-") + ".png"; a.href = cv.toDataURL("image/png"); a.click();
+      const a = document.createElement("a"); a.download = String(name).replace(/[^a-z0-9]+/gi, "-") + ".png"; a.href = cv.toDataURL("image/png"); a.click();
     };
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(c));
   }
+  window.PadExport = { png: exportPng };
 
   /* Questions about a system's shape get a sketch tab. API endpoint questions do not,
      because their answer is a list of calls, not boxes and arrows. */

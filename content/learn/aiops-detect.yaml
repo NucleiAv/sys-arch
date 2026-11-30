@@ -198,6 +198,14 @@ quiz:
 interview:
   - q: An outage fires 2,000 alerts across 40 services. How would an AIOps system help, step by step?
     tool: sequence
+    steps:
+      - ["Alerts flood in from many services", ["alert", "alerts", "fire", "flood"], "Start with what the monitoring tools send."]
+      - ["Remove duplicates", ["dedup", "duplicate", "same alert"], "Many alerts say the same thing. What is the first cleanup?"]
+      - ["Correlate alerts into a few incidents", ["correlat", "group", "cluster", "incident", "merge"], "How do 2,000 alerts become a handful of incidents?"]
+      - ["Check metrics against baselines", ["baseline", "anomal", "seasonal", "normal"], "How do you know what is truly abnormal right now?"]
+      - ["Rank likely causes, such as a recent change", ["cause", "deploy", "change", "root", "rank", "upstream", "suspect"], "Which signals point to what started it?"]
+      - ["Page one owning team with evidence", ["page", "notify", "on call", "ticket", "owner", "team"], "Who hears about it, and what do they get?"]
+      - ["The engineer's feedback improves the models", ["feedback", "confirm", "correct", "label", "learn"], "How does the system get better next time?"]
     keys:
       - ["Deduplicate and correlate into incidents", [dedup, correlat, group, incident]]
       - ["Use topology and time", [topology, depend, time]]

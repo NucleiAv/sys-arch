@@ -71,7 +71,7 @@ python tools/check_answers.py
 - Text uses a small markup. `**bold**`, `` `code` ``, `[text](url)`, lists with `- ` or `1. `, tables with `| a | b |`, headings with `### `, code blocks with three backticks, and boxes that start with `!plain`, `!warn`, `!eli5`, `!key`, `!fact` or `!tip`.
 - Diagrams are described in YAML (`flow`, `cycle`, `layers`, `split`) and drawn as SVG at build time.
 - Lesson scenes are blocks on an isometric grid (`nodes` with `x` and `y`) and `steps` that light blocks (`on`), move packets (`flow`), add badges (`mark`), hide blocks (`show`) and update stat cards (`stats`).
-- Questions are `mcq`, `fill` (use `____` for the blank), `num` (with `tol` and `unit`), `sort`, `open` and interview questions with `keys`, a model answer `a` and extra feedback `fb`. Any question can show code or config in `info`.
+- Questions are `mcq`, `fill` (use `____` for the blank), `num` (with `tol` and `unit`), `sort`, `open` and interview questions with `keys`, a model answer `a` and extra feedback `fb`. An interview question can set `tool` to `sketch`, `tables`, `endpoints` or `sequence`. A `sequence` question also lists `steps`, each `[label, [keywords], hint]` with an optional `any` when its place in the order does not matter. The pad's Check my steps button and the Feedback tab compare the learner's rows with these steps in order, with no AI model. Any question can show code or config in `info`.
 - A level practice page has `kind: practice` and `rounds`, like a practice desk.
 - `security` adds a Security lens section to a lesson, or a Security and abuse section to a design.
 

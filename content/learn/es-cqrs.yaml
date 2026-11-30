@@ -202,6 +202,12 @@ interview:
     fb: Naming the costs as clearly as the benefits is what interviewers look for.
   - q: Two requests try to add to the same cart at the same moment in an event sourced system. How do you avoid a lost update?
     tool: sequence
+    steps:
+      - ["Both load the events and note version 7", ["load", "read", "version", "events", "replay", "7"], "What does each request read first, and which number does it remember?"]
+      - ["Both append with expected version 7", ["append", "expected", "if version", "write"], "What does each request send with its new event?"]
+      - ["The first append wins, cart is now version 8", ["wins", "accept", "succeed", "version 8", "8", "ok"], "What does the store do with the first append?"]
+      - ["The second fails the version check", ["conflict", "fail", "reject", "mismatch", "concurrency", "wrong version"], "What does the store do with the second append?"]
+      - ["The second reloads, checks the rules again and appends", ["reload", "retry", "again", "re-read", "reread", "load again"], "How does the second request still get its change in safely?"]
     keys:
       - ["Load events and note the version", [version, load, current]]
       - ["Append with an expected version check", [expected version, optimistic, check, conflict]]

@@ -185,6 +185,12 @@ task:
 interview:
   - q: Two fans click the same seat at the same millisecond. Walk through what happens.
     tool: sequence
+    steps:
+      - ["Both fans send a hold request", ["hold", "request", "click", "reserve", "book"], "Start with what each fan's app sends."]
+      - ["Each runs a conditional update on the seat", ["update", "where", "conditional", "available", "compare", "lock"], "How does one statement check and change the seat at once?"]
+      - ["The first changes one row and wins", ["1 row", "one row", "wins", "first", "success", "held"], "What does the database report to the first fan's request?"]
+      - ["The second changes zero rows and loses", ["0 rows", "zero rows", "taken", "fails", "loses", "conflict", "no rows"], "What does the second request see?"]
+      - ["The second fan is told and offered other seats", ["suggest", "sorry", "nearby", "other seat", "already taken", "message", "error"], "What does the second fan see on screen?"]
     keys:
       - ["Both requests try to update the same seat row", [both, same row, same seat, update]]
       - ["Conditional update or lock lets only one succeed", [conditional, where, lock, only one, one row]]

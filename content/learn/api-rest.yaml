@@ -276,6 +276,11 @@ interview:
     fb: Naming statelessness and caching shows you know REST is more than "JSON over HTTP".
   - q: Explain what happens when a browser page calls an API on another domain.
     tool: sequence
+    steps:
+      - ["Browser sends an OPTIONS preflight with its Origin", ["options", "preflight", "origin"], "For a PUT or custom headers, the browser asks permission before the real call. Which method does it use?"]
+      - ["API answers with Access-Control-Allow-Origin", ["allow-origin", "access-control-allow", "allowed", "allow"], "How does the API tell the browser this page may call it?"]
+      - ["Browser sends the real request", ["put", "post", "get", "delete", "patch", "real request", "actual request"], "Once allowed, what does the browser send next?"]
+      - ["Page reads the response, or sees a CORS error", ["response", "cors error", "read", "blocked", "data", "200"], "What does the page get back, and what happens if the API did not allow it?"]
     keys:
       - ["Same origin policy blocks reading cross origin responses by default", [same origin, origin, block]]
       - ["Browser sends an OPTIONS preflight for non simple requests", [preflight, options]]

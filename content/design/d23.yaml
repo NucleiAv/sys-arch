@@ -225,6 +225,13 @@ interview:
     fb: Mapping the answer to the three legs makes it easy to follow.
   - q: An agent run crashes after the payment API succeeded but before the runtime saved the result. What happens on resume?
     tool: sequence
+    steps:
+      - ["The payment call succeeds", ["payment", "charge", "pay", "200", "succeed"], "Start with the call that worked."]
+      - ["The run crashes before saving the result", ["crash", "dies", "fails", "killed", "before sav", "lost"], "What goes wrong just after?"]
+      - ["Another worker resumes from the last saved step", ["resume", "another worker", "restart", "picks up", "last saved", "checkpoint"], "Who carries on, and from where?"]
+      - ["The payment call repeats with the same idempotency key", ["idempotency", "same key", "repeat", "retry", "again"], "What does the resumed run send, and what makes it the same request?"]
+      - ["The API returns the original result, no second charge", ["original", "same result", "no second", "not charged", "cached", "already"], "What does the payment API do with the repeat?"]
+      - ["The runtime saves the result and continues", ["save", "saves", "store", "persist", "continue"], "What happens after the repeat returns?"]
     keys:
       - ["Runtime resumes from the last saved step", [resume, saved, step, log]]
       - ["Tool call repeated with the same idempotency key", [idempot, same key, run id]]

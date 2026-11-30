@@ -204,6 +204,12 @@ interview:
     fb: Honestly naming the tiny window that remains shows a deep understanding of at least once delivery.
   - q: The SMS provider goes down. What happens to one time login codes?
     tool: sequence
+    steps:
+      - ["Sends to the provider fail", ["error", "fail", "timeout", "down", "5xx", "500", "503"], "What do the workers see first?"]
+      - ["A circuit breaker opens", ["circuit", "breaker", "stop calling", "stop sending"], "How do you stop hammering a provider that is down?"]
+      - ["Codes go to a second provider", ["backup", "second", "fallback", "failover", "secondary", "other provider", "provider b"], "Where do critical codes go instead?"]
+      - ["Login offers another way, such as email or an app", ["email", "authenticator", "another way", "app", "voice"], "What can the user do if no SMS arrives?", "any"]
+      - ["Expired codes are dropped, not retried", ["expire", "expired", "drop", "ttl", "stale", "discard"], "What should happen to codes that are minutes old when the provider is back?", "any"]
     keys:
       - ["Detect failures with retries and a circuit breaker", [retry, circuit, detect, error rate]]
       - ["Fail over to a second SMS provider", [second provider, fallback, failover, another provider, backup]]

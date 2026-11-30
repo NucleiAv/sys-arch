@@ -205,6 +205,13 @@ interview:
     fb: The unique constraint, not a check then insert, is the detail that shows you thought about races.
   - q: Kafka delivers a message twice to your consumer. How do you avoid double processing?
     tool: sequence
+    steps:
+      - ["The consumer receives the message", ["deliver", "consume", "poll", "receive", "message", "read"], "Start where the consumer gets the message."]
+      - ["Do the work and record the message id in one transaction", ["dedup", "message id", "processed", "insert", "record", "upsert", "transaction", "save"], "How will you know later that this message was already done?"]
+      - ["Commit the offset", ["offset", "commit"], "How does the consumer tell Kafka it is done?"]
+      - ["The same message arrives again", ["duplicate", "again", "twice", "redeliver", "redelivery", "retry", "same message"], "What causes the second delivery, and what does it carry?"]
+      - ["The id already exists, so skip the work", ["unique", "conflict", "skip", "exists", "ignore", "already", "seen"], "What stops the work from running twice?"]
+      - ["Commit the offset anyway", ["offset", "commit"], "Should the consumer still move on? What happens if it does not?"]
     keys:
       - ["At least once delivery is normal", [at least once, redeliver, duplicate, normal]]
       - ["Dedup with processed ids in a unique table", [dedup, processed, message id, unique, seen]]
@@ -215,6 +222,12 @@ interview:
     fb: Putting the dedup insert in the same transaction is the key point.
   - q: A client times out while creating an order and retries. How do you stop a duplicate order?
     tool: sequence
+    steps:
+      - ["Client makes a unique key and sends it with the request", ["key", "uuid", "idempotency"], "What does the client attach so the server can spot a repeat?"]
+      - ["Server creates the order and saves the key in one transaction", ["save", "create", "insert", "transaction", "store", "order"], "Where is the key kept, and why in the same transaction?"]
+      - ["The response is lost and the client times out", ["timeout", "times out", "lost", "no response", "drop", "timed out"], "What does the client see, even though the order was made?"]
+      - ["Client retries with the same key", ["retry", "again", "same key", "resend", "retries"], "What does the client send now?"]
+      - ["Server finds the key and returns the saved result", ["saved result", "same result", "found", "exists", "already", "cached", "original", "201", "200"], "What does the server do instead of making a second order?"]
     keys:
       - ["Client sends a unique idempotency key", [idempotency, key, unique, uuid, "request id"]]
       - ["Server stores keys it has processed with the result", [store, save, remember, table, cache]]

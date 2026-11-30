@@ -211,6 +211,13 @@ quiz:
 interview:
   - q: What happens when you type a URL into a browser and press Enter?
     tool: sequence
+    steps:
+      - ["Find the IP address with DNS", ["dns", "resolv", "ip address", "lookup", "name server"], "Before anything else the browser needs the server's address. Who does it ask, and what comes back?"]
+      - ["Open a TCP connection, SYN, SYN ACK, ACK", ["tcp", "syn", "three way", "3 way"], "Before any data flows, the two machines set up a connection. How many messages does that take?"]
+      - ["TLS handshake and certificate check", ["tls", "ssl", "certificate", "client hello", "server hello", "key exchange"], "For HTTPS, something must happen after the connection opens and before the page is asked for. What proves the server is who it says?"]
+      - ["Send the HTTP request", ["request", "get /", "get request", "http get", "post"], "What does the browser actually ask the server for?"]
+      - ["Get the response with a status code and HTML", ["response", "200", "status", "html", "reply"], "What comes back, and what part of it says whether it worked?"]
+      - ["Render the page and fetch more files", ["render", "css", "image", "script", "javascript", "parse", "paint", "draw"], "The HTML names more files. What does the browser do with the HTML and those files?"]
     keys:
       - ["DNS turns the name into an IP address, with caching along the way", [dns, "ip address", resolve]]
       - ["TCP connection with a handshake", [tcp, handshake]]

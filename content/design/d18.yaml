@@ -194,6 +194,12 @@ interview:
     fb: Splitting long work into small idempotent jobs is the cleanest answer.
   - q: What happens if two scheduler instances both think they own the same shard?
     tool: sequence
+    steps:
+      - ["Both schedulers put the same job on the queue", ["queue", "enqueue", "ready", "push", "publish", "duplicate"], "What do the two schedulers both do?"]
+      - ["A worker claims the job with a conditional update and lease", ["claim", "lease", "conditional", "update", "where"], "How does a worker take a job so nobody else can?"]
+      - ["The other claim changes zero rows and is skipped", ["0 rows", "zero rows", "skip", "fails", "loses", "already claimed"], "What happens to the second copy?"]
+      - ["The job runs once and is idempotent", ["run", "runs", "execute", "idempotent", "once"], "Why is a rare double run still safe?"]
+      - ["Leader election with fencing tokens ends the overlap", ["fencing", "token", "leader", "election", "epoch"], "How do the two schedulers stop both owning the shard?", "any"]
     keys:
       - ["Jobs may be enqueued twice", [twice, duplicate, double]]
       - ["Worker claim with lease still lets only one run at a time", [claim, lease, conditional, one worker]]

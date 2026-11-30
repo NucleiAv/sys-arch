@@ -194,6 +194,15 @@ quiz:
 interview:
   - q: Walk through how a service in Kubernetes gets database credentials from Vault, from start to expiry.
     tool: sequence
+    steps:
+      - ["Pod logs in with its service account token", ["service account", "jwt", "kubernetes auth", "login", "sa token"], "What identity does the pod already have?"]
+      - ["Vault checks the token with the Kubernetes API", ["tokenreview", "verify", "kubernetes api", "validate", "check"], "How does Vault know the token is real?"]
+      - ["Vault returns a short lived token with a policy", ["vault token", "policy", "role", "client token"], "What does the pod get back, and what limits it?"]
+      - ["Pod asks for database credentials", ["creds", "credentials", "database/creds", "read"], "Which path does the pod read?"]
+      - ["Vault creates a database user with a lease", ["create user", "create role", "user", "lease", "grant"], "Where does the username come from, and how long does it last?"]
+      - ["Lease is renewed while the pod runs", ["renew"], "What keeps the credential alive?"]
+      - ["Lease expires and the user is dropped", ["expire", "revoke", "drop", "delete"], "What happens when the pod goes away?"]
+      - ["Every request is written to the audit log", ["audit", "log"], "How would you prove later who read what?", "any"]
     keys:
       - ["Kubernetes auth with the service account token", [kubernetes auth, service account, token, login]]
       - ["Vault verifies identity and applies a policy", [verify, policy, role]]

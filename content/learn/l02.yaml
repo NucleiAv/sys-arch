@@ -407,6 +407,14 @@ interview:
     fb: Explaining both the speed problem and the repeat problem, then giving the new URL, is a complete answer.
   - q: Walk through what your API does with one incoming request before it touches any data.
     tool: sequence
+    steps:
+      - ["Authenticate the caller, or 401", ["authent", "token", "401", "identity", "jwt", "who is calling"], "Before anything else, who is calling? What status says nobody valid is?"]
+      - ["Authorize this exact object, or 403 or 404", ["authoriz", "403", "owner", "permission", "belongs", "allowed"], "A valid user may still ask for someone else's order. What check stops that?"]
+      - ["Validate the input, or 400", ["validat", "schema", "400", "413", "input", "size"], "What if the body is malformed or huge?"]
+      - ["Check the rate limit, or 429", ["rate", "429", "limit", "throttle", "quota"], "What stops one caller sending a million requests?"]
+      - ["Run the business logic", ["logic", "process", "handler", "database", "query", "service", "work"], "Only now does it do the real work. Where does that happen?"]
+      - ["Reply with only the needed fields", ["response", "reply", "return", "200", "fields", "201"], "What goes back, and what must never be in it?"]
+      - ["Log each step with a request id", ["log", "request id", "trace", "audit"], "How would you find this request later?", "any"]
     keys:
       - ["Authenticate, 401 if no valid identity", [authenticat, identity, token, 401]]
       - ["Authorize the exact object, 403 or 404", [authoriz, object, permission, 403]]

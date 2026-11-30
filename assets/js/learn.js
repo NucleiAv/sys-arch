@@ -147,13 +147,13 @@
           $$(".qt-tabs [data-t]", q).forEach(b => b.setAttribute("aria-selected", String(b.dataset.t === t)));
           const redo = () => { if (q.classList.contains("fb-open")) check(); };
           if (t === "sk" && q.dataset.sk === "api" && window.EndpointPad) window.EndpointPad.mount($(".sk-slot", q), qid, redo);
-          else if (t === "sk" && q.dataset.sk === "seq" && window.SequencePad) window.SequencePad.mount($(".sk-slot", q), qid, redo);
+          else if (t === "sk" && q.dataset.sk === "seq" && window.SequencePad) window.SequencePad.mount($(".sk-slot", q), qid, redo, it.steps);
           else if (t === "sk" && window.SketchPad) window.SketchPad.mount($(".sk-slot", q), qid, redo, q.dataset.sk);
         };
         const check = () => {
           if (!iv) return;
           const pads = { api: window.EndpointPad, seq: window.SequencePad };
-          const sketch = !q.dataset.sk ? null : pads[q.dataset.sk] ? pads[q.dataset.sk].read(qid) : (window.SketchPad ? window.SketchPad.read(qid, null, q.dataset.sk) : null);
+          const sketch = !q.dataset.sk ? null : pads[q.dataset.sk] ? pads[q.dataset.sk].read(qid, it.steps) : (window.SketchPad ? window.SketchPad.read(qid, null, q.dataset.sk) : null);
           fbk.innerHTML = feedback(ta.value + " " + (sketch ? sketch.text : ""), it.keys || [], sketch);
           if (qid.startsWith("bank-") && ta.value.trim().split(/\s+/).length >= 4) store.set("ivfb." + qid, 1);
           q.classList.add("fb-open");
@@ -197,8 +197,10 @@
     let sk = "";
     if (sketch && sketch.checks.length) {
       const bad = sketch.checks.filter(c => !c[0]);
-      sk = `<p class="fb-sub"><b>${sketch.label || "Your sketch"}.</b> ${bad.length ? `${sketch.checks.length - bad.length} of ${sketch.checks.length} checks pass. Questions to think about.` : "Every check passes. Its words count toward the key points above."}</p>
-        ${bad.length ? `<ul class="fb-list fb-grid">${bad.map(c => `<li class="miss"><span>${c[1]}</span> <button type="button" class="hint-btn" aria-expanded="false">Hint</button><span class="hint" hidden>${c[2]}</span></li>`).join("")}</ul>` : ""}`;
+      const list = bad.length ? `<ul class="fb-list fb-grid">${bad.map(c => `<li class="miss"><span>${c[1]}</span> <button type="button" class="hint-btn" aria-expanded="false">Hint</button><span class="hint" hidden>${c[2]}</span></li>`).join("")}</ul>` : "";
+      sk = sketch.html
+        ? `<div class="fb-sub fb-seq">${sketch.html}${list}</div>`
+        : `<p class="fb-sub"><b>${sketch.label || "Your sketch"}.</b> ${bad.length ? `${sketch.checks.length - bad.length} of ${sketch.checks.length} checks pass. Questions to think about.` : "Every check passes. Its words count toward the key points above."}</p>${list}`;
     }
     return `<p class="fb-line"><b>${n} of ${keys.length} key points.</b> ${line}</p><ul class="fb-list fb-grid">${keys.map(item).join("")}</ul>${sk}
       <p class="fb-note">A key word check, so it can miss a point you made in other words. It updates as you edit${sketch ? " or draw" : ""}.</p>`;

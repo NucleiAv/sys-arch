@@ -195,6 +195,11 @@ interview:
     fb: Calling out eviction, not only TTL, shows you know how caches behave.
   - q: Two tabs update the same cart at the same time. What can go wrong and how do you prevent it?
     tool: sequence
+    steps:
+      - ["Both tabs read the cart and its version", ["read", "get", "load", "fetch", "version"], "What does each tab read, and what number comes with it?"]
+      - ["Tab A writes with the expected version and succeeds", ["write", "put", "update", "save", "if version", "if-match", "succeed", "200"], "What does tab A send with its change?"]
+      - ["Tab B's write fails the version check", ["conflict", "409", "412", "fail", "mismatch", "version changed", "rejected", "stale"], "What happens to tab B's write?"]
+      - ["Tab B reloads and retries", ["retry", "reload", "again", "refetch", "re-read", "reread"], "How does tab B still get its change in?"]
     keys:
       - ["Lost update when both write the whole cart", [lost update, overwrite, both write]]
       - ["Optimistic version check or per item writes", [version, optimistic, compare, per item, conditional]]

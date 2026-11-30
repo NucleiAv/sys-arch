@@ -196,6 +196,13 @@ interview:
     fb: Mentioning the pause problem and fencing shows you know where locks break.
   - q: What is a fencing token and why do you need one?
     tool: sequence
+    steps:
+      - ["Client A gets the lock with token 33", ["lock", "acquire", "lease", "grant", "33"], "Start with the first client getting the lock. What number comes with it?"]
+      - ["A pauses and its lease expires", ["pause", "gc", "garbage", "expire", "stall", "sleep", "freeze"], "What can stop A for a while without it knowing?"]
+      - ["Client B gets the lock with a higher token", ["34", "higher", "new token", "acquire", "lock", "grant"], "What does the lock service do once A's lease is gone?"]
+      - ["B writes with its token", ["write", "34", "update", "save"], "What does B send with its write?"]
+      - ["A wakes and writes with its old token", ["wake", "wakes", "resume", "old", "stale", "33", "late"], "What does A do when it wakes up?"]
+      - ["Storage rejects the smaller token", ["reject", "refuse", "deny", "smaller", "lower", "fails", "rejected"], "How does storage stop A's late write?"]
     keys:
       - ["Leases can expire while a holder is paused", [pause, gc, garbage, expire, stall]]
       - ["A number that grows with every lock grant", [number, increas, monoton, grows]]

@@ -220,6 +220,14 @@ quiz:
 interview:
   - q: Walk me through the lifecycle of an online card payment.
     tool: sequence
+    steps:
+      - ["Hosted fields turn the card into a token", ["token", "hosted", "tokeni"], "Who touches the card number, and what does the merchant get instead?"]
+      - ["Merchant asks the gateway to authorize", ["authoriz", "auth request", "authorize"], "What is the first money step?"]
+      - ["Issuer checks, maybe 3-D Secure, and places a hold", ["issuer", "3-d", "3ds", "hold", "approve", "decline", "bank"], "Who says yes or no, and what happens to the customer's money?"]
+      - ["Merchant captures, often on shipping", ["capture"], "When does the hold turn into a real charge?"]
+      - ["Money settles in a batch", ["settle", "settlement", "batch", "payout"], "When does the merchant actually get paid?"]
+      - ["Refund, void or dispute can follow", ["refund", "dispute", "chargeback", "void"], "What can still happen after the sale?", "any"]
+      - ["Signed webhooks report events", ["webhook", "event"], "How does the merchant hear about late changes?", "any"]
     keys:
       - ["Tokenize card through gateway, merchant avoids raw card data", [token, hosted, pci, gateway]]
       - ["Authorization by issuer places a hold", [authoriz, hold, issuer]]
