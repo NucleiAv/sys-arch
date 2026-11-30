@@ -1,0 +1,58 @@
+kind: practice
+title: Infra level 5 practice, DevSecOps and platforms
+time: about 30 minutes
+lede: Mixed questions on branching, Ansible, Vault, supply chain security, the observability stack and platform engineering.
+
+rounds:
+  - title: Round 1. Pick the tool
+    items:
+      - type: sort
+        q: Which tool fits each job?
+        rows:
+          - ["Install and configure nginx on 50 existing VMs", "Ansible"]
+          - ["Give each pod a one hour database login", "Vault"]
+          - ["Keep the cluster equal to a Git repo", "Argo CD"]
+          - ["Sign an image keyless", "cosign"]
+        opts: ["Ansible", "Vault", "Argo CD", "cosign"]
+        why: Configure, secrets, reconcile and sign.
+      - type: sort
+        q: Which branching strategy fits each team?
+        rows:
+          - ["Web service deploying ten times a day", "Trunk based"]
+          - ["SDK with versions 2 and 3 supported", "GitFlow or release branches"]
+        opts: ["Trunk based", "GitFlow or release branches"]
+        why: Continuous delivery versus several versions.
+  - title: Round 2. Spot it
+    items:
+      - q: Find the issue. "Our playbook uses shell to copy files and always restarts the service."
+        opts: ["Not idempotent, and every run restarts every server", "Shell is faster", "Nothing is wrong"]
+        a: 0
+        why: Use template with a handler.
+      - q: Identify the security gap. "We sign every image, but nothing checks signatures."
+        opts: ["Signing without verification at admission gives no protection", "Signing is enough", "Nothing"]
+        a: 0
+        why: Verify signer and provenance before running.
+      - q: Find the GRC issue. "The Vault root token is kept in a shared wiki for emergencies."
+        opts: ["A permanent all powerful credential is exposed and unaudited, revoke it and use a break glass process", "Wikis are encrypted", "Root tokens expire"]
+        a: 0
+        why: Revoke root tokens after setup.
+      - q: Find the issue. "We page on-call whenever CPU is over 80 percent."
+        opts: ["Paging on causes, not user impact, makes noise, use SLO burn rate alerts", "80 is too low", "Nothing"]
+        a: 0
+        why: Page on symptoms.
+  - title: Round 3. Benefits and workarounds
+    items:
+      - q: What is a benefit of dynamic secrets?
+        opts: ["A leaked credential expires soon and is unique to one client", "They never expire", "They need no auth"]
+        a: 0
+        why: Short life and traceability.
+      - type: open
+        q: An urgent fix must reach prod, but the GitOps config repo needs two approvals and the second reviewer is asleep. Give a workaround and a proper fix.
+        a: "Workaround, use the documented break glass rule that allows one approval from the on call lead, logged and reviewed the next day. Proper fix, keep at least two reviewers on call in every time zone and make the break glass path part of the ruleset."
+card: |
+  - Short branches, rulesets, CODEOWNERS, signed commits, push protection.
+  - Ansible, idempotent modules, check and diff, serial, Vault for secrets.
+  - Vault, auth methods, policies, dynamic secrets, leases, audit.
+  - SBOM, sign, provenance, verify at admission.
+  - Prometheus, PromQL, burn rate alerts, chaos.
+  - Golden paths, catalog, GitOps, DORA.

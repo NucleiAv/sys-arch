@@ -1,0 +1,258 @@
+short: Supply chain, SBOM, signing and SLSA
+title: Software supply chain security, SBOMs, signing with Sigstore and SLSA provenance
+time: about 55 minutes
+tags: [supply chain, SBOM, Sigstore, cosign, SLSA, provenance]
+lede: Attackers have learned that it is easier to poison what you build with than to break what you run. Learn how SBOMs list what is inside your software, how signing with Sigstore proves who built it, how SLSA provenance proves how it was built, and how a cluster can refuse anything unverified.
+
+idea: |
+  Your software includes much more than your code. It includes open source libraries, base images, build tools and CI actions. This chain of inputs and steps is the **software supply chain**. Attacks on it hit many victims at once.
+
+  - In **SolarWinds**, 2020, attackers changed the build system so signed updates carried a backdoor to thousands of customers.
+  - In **xz utils**, 2024, a maintainer account built trust for years, then hid a backdoor in release files, CVE-2024-3094. It was caught just before reaching major stable Linux releases.
+
+  Three tools answer three questions.
+
+  - An **SBOM**, software bill of materials, answers "**what** is inside?". Standard formats are SPDX and CycloneDX.
+  - A **signature** answers "**who** produced this, and has it changed?". **Sigstore** with **cosign** makes signing easy.
+  - **Provenance** answers "**how** and where was it built?". **SLSA**, Supply chain Levels for Software Artifacts, defines levels for how trustworthy that build record is.
+
+  !eli5 A food factory prints an ingredients list on each packet, that is the SBOM. A tamper proof seal shows it came from the factory and was not opened, that is the signature. A certificate from an inspector says which kitchen made it and how, that is the provenance. A careful shop refuses packets without all three.
+
+walk:
+  goals:
+  - Explain supply chain attacks and why they are effective.
+  - Produce an SBOM, sign an image, and attach provenance.
+  - Describe SLSA build levels and verify at deploy time.
+  steps:
+  - t: The chain
+    b: |
+      Source code, dependencies, base images, the CI runner, the build script and the registry all shape what runs in production. Compromise any of them, and every downstream user receives the attacker's code.
+    try:
+    - Name three links in a software supply chain.
+    - Dependencies, the build system and the artifact registry, for example.
+  - t: SBOM, what is inside
+    b: |
+      A tool such as **Syft** or **Trivy** scans an image and writes an SBOM in SPDX or CycloneDX. When a new CVE appears, you search your SBOMs to answer "are we affected?" in minutes.
+    try:
+    - A new critical CVE hits a logging library. How do SBOMs help?
+    - You search all SBOMs to find which images contain that library and version.
+  - t: Sign it
+    b: |
+      **cosign** signs container images and other artifacts. With **keyless signing**, the CI job proves its identity with OIDC to **Fulcio**, which issues a short lived certificate. The signature is recorded in **Rekor**, a public transparency log. No long lived signing key to steal.
+    try:
+    - In keyless signing, what replaces a long lived private key?
+    - A short lived certificate issued for the CI job's OIDC identity.
+  - t: Provenance and SLSA
+    b: |
+      **Provenance** is a signed record of how an artifact was built, which source commit, which builder, which steps. SLSA build levels grade how trustworthy it is.
+
+      - **Level 1**, provenance exists.
+      - **Level 2**, a hosted build platform generates and signs it.
+      - **Level 3**, the build platform is hardened so builds cannot tamper with each other or the provenance.
+    try:
+    - What does SLSA build level 2 add over level 1?
+    - Provenance is generated and signed by a hosted build platform.
+  - t: Verify before running
+    b: |
+      Signing only helps if someone checks. An **admission controller**, such as Kyverno or the Sigstore policy controller, verifies the signature and provenance of every image before Kubernetes runs it. Unsigned images are rejected.
+    try:
+    - Where should signature checks happen?
+    - At deploy time, in an admission controller, before anything runs.
+  - t: Pin and reduce
+    b: |
+      Pin dependencies with lock files and images by **digest**, such as `@sha256:...`, not by moving tags. Use minimal base images, fewer packages means fewer flaws. Review new dependencies, and watch for typosquatted names.
+    try:
+    - Why pin images by digest instead of a tag like latest?
+    - A tag can change to point at new content. A digest cannot.
+  next: The next lesson builds the observability stack with Prometheus, Grafana and OpenTelemetry.
+
+scenes:
+  - title: Build, sign, attest and verify an image
+    stats: [Step, Artifact, Evidence, Decision]
+    nodes:
+      src: {label: Source commit, x: 0, y: 1, kind: box, tag: a1b2c3}
+      ci: {label: Hosted CI, x: 2, y: 1, kind: def, tag: build job}
+      fulcio: {label: Fulcio and Rekor, x: 2, y: 3, kind: raised, tag: cert and log}
+      reg: {label: Registry, x: 4, y: 1, kind: raised}
+      adm: {label: Admission controller, x: 6, y: 1, kind: def}
+      k8s: {label: Cluster, x: 6, y: 3, kind: box}
+    links: [[src, ci], [ci, fulcio], [ci, reg], [reg, adm], [adm, k8s]]
+    steps:
+      - title: Build
+        text: CI checks out commit a1b2c3, builds the image from a base pinned by digest, and generates an SBOM with Syft.
+        on: [src, ci]
+        flow: [[src, ci, ink]]
+        stats: [Build, image sha256 9f.., SBOM, none yet]
+      - title: Sign keyless
+        text: The job proves its OIDC identity to Fulcio and gets a short lived certificate. cosign signs the image digest, and Rekor records it.
+        on: [ci, fulcio]
+        flow: [[ci, fulcio, def], [fulcio, ci, def]]
+        stats: [Sign, image sha256 9f.., SBOM and signature, none yet]
+      - title: Attest provenance
+        text: The CI platform creates signed SLSA provenance naming the commit, builder and workflow, and pushes it with the image.
+        on: [ci, reg]
+        flow: [[ci, reg, def]]
+        stats: [Attest, image sha256 9f.., all three pieces, none yet]
+      - title: Verify at deploy
+        text: The admission controller checks the signature identity, the Rekor entry and that provenance names our repo and builder.
+        on: [reg, adm]
+        flow: [[reg, adm, ink]]
+        mark: {adm: ok}
+        stats: [Verify, image sha256 9f.., all valid, allow]
+      - title: Tampered image
+        text: An attacker pushes an image under the same tag without a valid signature. The admission controller rejects it.
+        on: [reg, adm, k8s]
+        flow: [[reg, adm, atk]]
+        mark: {adm: bad}
+        stats: [Reject, unknown digest, no signature, deny]
+
+terms:
+  - [Software supply chain, "Everything that goes into building and delivering software, code, dependencies, tools and pipelines."]
+  - [SBOM, "Software bill of materials. A list of components and versions in an artifact, in SPDX or CycloneDX."]
+  - [Sigstore, "An open source project for signing and verifying software, including cosign, Fulcio and Rekor."]
+  - [Keyless signing, "Signing with a short lived certificate tied to an OIDC identity instead of a stored key."]
+  - [Transparency log, "A public append only log of signatures, such as Rekor, that anyone can audit."]
+  - [Provenance, "A signed record of how, where and from what source an artifact was built."]
+  - [SLSA, "Supply chain Levels for Software Artifacts. Levels of build integrity."]
+  - [Admission controller, "A Kubernetes check that can reject workloads before they run."]
+  - [Digest, "A content hash that uniquely identifies an image, such as sha256 followed by hex."]
+
+how: |
+  ### Commands
+
+  ```bash
+  # SBOM
+  syft ghcr.io/acme/orders@sha256:9f... -o cyclonedx-json > sbom.json
+
+  # Keyless sign, inside CI with OIDC
+  cosign sign ghcr.io/acme/orders@sha256:9f...
+
+  # Verify the signer identity
+  cosign verify ghcr.io/acme/orders@sha256:9f... \
+    --certificate-identity-regexp "https://github.com/acme/orders/.*" \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com
+  ```
+
+  ### SLSA build track
+
+  | Level | Requirement | Protects against |
+  | --- | --- | --- |
+  | 1 | Provenance exists | Mistakes, unknown builds |
+  | 2 | Hosted build platform signs provenance | Tampering after the build |
+  | 3 | Hardened, isolated build platform | Tampering during the build |
+
+  ### What each control answers
+
+  | Control | Question |
+  | --- | --- |
+  | SBOM | What is inside? |
+  | Signature | Who produced it, is it unchanged? |
+  | Provenance | How and from which source was it built? |
+  | Admission policy | Should this run here? |
+
+  !key List what is inside, sign what you build, record how you built it, and refuse to run anything that cannot prove all three.
+
+diagrams:
+  - type: flow
+    title: Trust from source to cluster
+    nodes: [["Pinned inputs", "box", "lock files, digests"], ["Hosted build", "def", "SBOM"], ["Sign and attest", "def", "cosign, SLSA"], ["Registry", "raised"], ["Verify at admission", "def", "allow or deny"]]
+    edges: ["", "", "push", "pull"]
+    caption: Each step adds evidence, and the cluster checks the evidence before running anything.
+
+life:
+  - ["SolarWinds", "In 2020, attackers inserted a backdoor into SolarWinds Orion during the build, so official signed updates carried it to about 18,000 customers. Signing alone was not enough, because the build itself was compromised."]
+  - ["xz utils", "In 2024 a backdoor in xz utils release files, CVE-2024-3094, was found by an engineer who noticed SSH logins were slightly slow. It showed how much trust rests on a few maintainers."]
+  - ["Log4Shell response", "When Log4Shell hit in December 2021, teams with SBOMs found affected services in hours. Others searched by hand for weeks."]
+
+tradeoffs:
+  - ["Keyless signing", "No key to steal or rotate.", "Depends on the OIDC issuer and the Sigstore services."]
+  - ["Key based signing", "Works offline and in closed networks.", "Keys must be stored in KMS or HSM and protected."]
+  - ["Strict admission policies", "Nothing unverified runs.", "Needs a break glass path and careful rollout."]
+
+mistakes:
+  - Generating SBOMs but never searching them.
+  - Signing images but never verifying at deploy.
+  - Pulling images by tag, especially latest.
+  - Giving CI jobs broad secrets that a malicious dependency can steal.
+  - Trusting a signature without checking the signer identity.
+
+security: |
+  Treat the build system as production. Use hosted, isolated runners, give jobs least privilege and short lived credentials with OIDC, pin actions and dependencies, and protect release branches. Keep SBOMs searchable, sign and attest every artifact, and enforce verification at admission. The Prompt to Patch site covers ML model supply chain attacks.
+
+quiz:
+  - type: sort
+    q: Which control answers each question?
+    rows:
+      - ["What libraries are inside this image?", "SBOM"]
+      - ["Who produced this image, and is it unchanged?", "Signature"]
+      - ["Which commit and builder made it?", "Provenance"]
+    opts: ["SBOM", "Signature", "Provenance"]
+    why: What, who and how.
+  - type: fill
+    q: The public transparency log used by Sigstore is called ____.
+    a: ["Rekor"]
+    why: Fulcio issues certificates, Rekor records signatures.
+  - q: What does SLSA build level 3 add?
+    opts: ["A hardened build platform so builds cannot tamper with each other or the provenance", "An SBOM", "Nothing"]
+    a: 0
+    why: Level 2 is hosted and signed, level 3 is hardened.
+  - q: Spot the risk. "image nginx latest"
+    opts: ["The tag can change to different content, so pin a digest", "nginx is unsafe", "Nothing"]
+    a: 0
+    why: Digests are immutable.
+
+interview:
+  - q: Design a pipeline so that only images built from your repository by your CI can run in production Kubernetes.
+    tool: sketch
+    keys:
+      - ["Pinned dependencies and base images by digest", [pin, digest, lock]]
+      - ["SBOM generated for each image", [sbom, syft, cyclonedx, spdx]]
+      - ["Keyless signing with cosign and a transparency log", [sign, cosign, keyless, fulcio, rekor]]
+      - ["SLSA provenance from a hosted builder", [provenance, slsa, attest]]
+      - ["Admission controller verifies signer and provenance", [admission, verify, kyverno, policy, reject]]
+    a: |
+      Builds run on hosted CI from protected branches, with dependencies locked and base images pinned by digest. Each build generates an SBOM with Syft and stores it with the image. The job signs the image digest keyless with cosign using its OIDC identity, recorded in Rekor, and the platform attaches signed SLSA provenance naming the commit and workflow. In the cluster, an admission controller such as Kyverno verifies that the signature identity matches our repository workflow and that provenance names our builder, and rejects anything else. Deployments reference digests, not tags.
+    fb: Checking the signer identity, not just that some signature exists, is the detail that matters.
+
+desk:
+  title: Can we trust what we run?
+  lede: After a news story about a poisoned package, the CTO asks whether any of your 300 images could be running code you did not build.
+  situation: |
+    Images are pulled by tag from a shared registry. Nobody signs images. Some teams build on their laptops and push directly.
+  rounds:
+    - title: Round 1. Gaps
+      items:
+        - type: sort
+          q: Which gap does each fact create?
+          rows:
+            - ["Pulled by tag", "Content can change under the same name"]
+            - ["No signatures", "Cannot prove who produced an image"]
+            - ["Laptop builds pushed directly", "No trustworthy record of how it was built"]
+          opts: ["Content can change under the same name", "Cannot prove who produced an image", "No trustworthy record of how it was built"]
+          why: Digest, signature and provenance.
+        - q: What answers "do we contain the poisoned package?" fastest?
+          opts: ["Searchable SBOMs for every image", "Reading every Dockerfile", "Asking each team"]
+          a: 0
+          why: SBOMs make this a query.
+    - title: Round 2. Fix
+      items:
+        - type: open
+          q: Write the plan in four lines.
+          a: "Build only on hosted CI from protected branches, with dependencies and base images pinned by digest. Generate an SBOM for each image and store it searchably. Sign keyless with cosign and attach SLSA provenance. Enforce verification in an admission controller and block laptop pushes to the registry."
+        - q: What is a good first step with low risk?
+          opts: ["Run the admission policy in audit mode to see what would fail", "Block everything unsigned today", "Delete all images"]
+          a: 0
+          why: Audit first, then enforce.
+  card: |
+    - SBOM, what is inside. Signature, who. Provenance, how.
+    - cosign keyless, Fulcio certificate, Rekor log.
+    - SLSA build levels 1 to 3.
+    - Verify signer and provenance at admission.
+    - Pin by digest. Least privilege CI.
+
+refs:
+  - "SLSA. [Security levels, version 1.0](https://slsa.dev/spec/v1.0/levels)."
+  - "Sigstore. [Overview](https://docs.sigstore.dev/about/overview/)."
+  - "CISA. [Software bill of materials](https://www.cisa.gov/sbom)."
+  - "NIST. [CVE-2024-3094 detail](https://nvd.nist.gov/vuln/detail/CVE-2024-3094)."
+  - "CISA. [Advanced persistent threat compromise of government agencies, critical infrastructure and private sector organizations](https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a), 2020."

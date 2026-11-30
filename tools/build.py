@@ -578,7 +578,7 @@ TRACKS = {
                   ov_lede="Seventy two lessons in nine levels. Each lesson explains one idea in plain words, shows it step by step and ends with practice. Each level ends with a practice page that mixes all its lessons."),
     "infra": dict(label="Infra", crumb="Infra", kind="pen", eyebrow="Lesson",
                   ov_title="Infrastructure, from your first commit to the cloud",
-                  ov_lede="Git, GitHub, GitHub Actions, Linux, Docker, Kubernetes, AWS, Terraform and safe deploys. Each lesson ends with practice that includes real commands and config files. Each level ends with a practice page."),
+                  ov_lede="Git, GitHub, GitHub Actions, Linux, Docker, Kubernetes, AWS, Terraform, safe deploys, Ansible, Vault, supply chain security, Prometheus and platform engineering. Each lesson ends with practice that includes real commands and config files. Each level ends with a practice page."),
     "cloud": dict(label="Cloud", crumb="Cloud", kind="cl", eyebrow="Lesson", home="../cloud-track.html",
                   ov_title="AWS and cloud, from zero to architect",
                   ov_lede="Eight levels. Cloud basics, identity, networking, compute, storage, databases, serverless, containers, operations, cost, security from both sides, multi-cloud and the SAA-C03 exam, then real designs for every tier of application."),
@@ -1008,7 +1008,7 @@ def build_home(tracks, design, nb, niv, protos):
     nq += sum(len(p["quiz"]) for p in protos)
     nl = sum(1 for L in learn if L.get("kind") != "practice")
     ni = sum(1 for L in tracks["infra"][0] if L.get("kind") != "practice")
-    stats = [(nl, "concept lessons in nine levels, each with an animated diagram"), (ni, "infra lessons, from Git to Kubernetes, AWS and Terraform"),
+    stats = [(nl, "concept lessons in nine levels, each with an animated diagram"), (ni, "infra lessons, from Git to Kubernetes, Terraform, Vault and GitOps"),
              (len(protos), "network protocols, animated packet by packet"), (len(design) - 1, "full design tasks, from a link shortener to payments and a secure AI agent platform"),
              (nq, "quiz, fill-up, code and scenario questions with reasons"), (niv, "interview questions with model answers and feedback")]
     cards = "".join(f'<a class="card" href="{c["href"]}"><span class="num">{inline(c["num"])}</span><h3>{E(c["t"])}</h3><p>{inline(c["d"])}</p><span class="go">{E(c["go"])}</span></a>' for c in H["cards"])

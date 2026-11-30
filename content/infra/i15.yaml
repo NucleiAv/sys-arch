@@ -1,0 +1,237 @@
+short: Branching strategies and repo security
+title: Branching strategies, trunk based development, GitFlow and a secure repository
+time: about 45 minutes
+tags: [trunk based, GitFlow, GitHub flow, rulesets, signed commits]
+lede: How a team uses branches decides how fast and how safely it ships. Learn trunk based development, GitHub flow and GitFlow, when each fits, and how to lock down a repository with rulesets, code owners, signed commits and secret scanning.
+
+idea: |
+  A **branching strategy** is a team's agreement about which branches exist, how long they live, and how code reaches production.
+
+  - **Trunk based development**. Everyone merges small changes into one main branch, the trunk, at least once a day. Unfinished features hide behind **feature flags**. This is what high performing teams in the DORA research tend to do.
+  - **GitHub flow**. Make a short branch from main, open a pull request, review, merge, deploy. It is close to trunk based development, with branches that live a day or two.
+  - **GitFlow**. Long lived `main` and `develop` branches, plus feature, release and hotfix branches. Its author, Vincent Driessen, later wrote that it suits software with several released versions, not web apps that deploy continuously.
+
+  The repository is also a security boundary. Anyone who can push to main can change production. So protect it.
+
+  !eli5 Many cooks share one big pot of soup. In trunk based cooking, each cook adds a spoonful often and tastes it right away, so a mistake is small and caught fast. In GitFlow cooking, each cook makes a whole side pot for weeks, then pours it in, and the flavours clash.
+
+walk:
+  goals:
+  - Compare trunk based development, GitHub flow and GitFlow.
+  - Choose a strategy for a team and product.
+  - Protect a repository with rulesets, reviews, signing and secret scanning.
+  steps:
+  - t: Long branches hurt
+    b: |
+      A branch that lives for three weeks drifts far from main. Merging it causes big conflicts and surprises. Short branches, merged daily, keep changes small and easy to review.
+    try:
+    - Why do long lived branches cause pain?
+    - They drift from main, so merges are large, conflicted and risky.
+  - t: Trunk based development
+    b: |
+      Developers merge small changes to main at least daily, behind passing CI. Incomplete work ships switched off with a **feature flag**. Main is always releasable.
+    try:
+    - How do you merge a half finished feature safely?
+    - Behind a feature flag that keeps it switched off.
+  - t: When GitFlow fits
+    b: |
+      GitFlow keeps `develop` for integration and `release` branches to stabilise versions. It fits products where customers run several versions, such as installed software or a mobile SDK. For a web service that deploys many times a day, it adds delay.
+    try:
+    - A team ships a desktop app and supports versions 3 and 4. Which strategy fits?
+    - GitFlow or release branches, because several versions are supported.
+  - t: Lock down main
+    b: |
+      Use **rulesets** or branch protection on main. Require a pull request, at least one approval, passing status checks, and up to date branches. Block force pushes and deletion. A **CODEOWNERS** file makes the right team review sensitive folders, such as `/infra`.
+    try:
+    - Which file makes the platform team review every change under `/infra`?
+    - CODEOWNERS.
+  - t: Signed commits
+    b: |
+      Git trusts whatever name you set in your config. **Signed commits**, with GPG, SSH or Sigstore gitsign keys, prove who made a commit. A ruleset can require signed commits on main.
+    try:
+    - Why is a commit author name not proof of identity?
+    - Anyone can set any name and email in Git config.
+  - t: Stop secrets at the door
+    b: |
+      **Secret scanning** finds keys in code. **Push protection** blocks a push that contains a known secret format before it lands. Add a pre commit hook, such as gitleaks, so secrets never leave the laptop.
+    try:
+    - What does push protection do?
+    - It blocks a push that contains a detected secret before it reaches the repository.
+  next: The next lesson configures many servers the same way with Ansible.
+
+scenes:
+  - title: One small change through trunk based development
+    stats: [Step, Branch age, Checks, Main]
+    nodes:
+      dev: {label: Developer, x: 0, y: 1, kind: box}
+      br: {label: Short branch, x: 2, y: 1, kind: raised, tag: feat/discount-flag}
+      ci: {label: CI checks, x: 4, y: 0, kind: def, tag: "tests, scan, lint"}
+      rev: {label: Code owner, x: 4, y: 2, kind: box}
+      main: {label: main, x: 6, y: 1, kind: def, tag: always releasable}
+    links: [[dev, br], [br, ci], [br, rev], [ci, main], [rev, main]]
+    steps:
+      - title: Branch from main
+        text: The developer branches from the latest main and adds a discount banner, switched off by a feature flag.
+        on: [dev, br]
+        flow: [[dev, br, ink]]
+        stats: [Branch, a few hours, none yet, unchanged]
+      - title: Push and checks
+        text: The signed commit is pushed. Push protection finds no secrets. CI runs tests, lint and a dependency scan.
+        on: [br, ci]
+        flow: [[br, ci, ink]]
+        stats: [Checks, a few hours, running, unchanged]
+      - title: Review
+        text: The change touches `/web/checkout`, so CODEOWNERS asks the checkout team to review. One approval.
+        on: [br, rev]
+        flow: [[br, rev, ink]]
+        mark: {rev: ok}
+        stats: [Review, same day, passed, unchanged]
+      - title: Merge
+        text: The ruleset is satisfied, so the branch merges and is deleted. Main still works, because the banner is off.
+        on: [ci, rev, main]
+        flow: [[ci, main, def], [rev, main, def]]
+        mark: {main: ok}
+        stats: [Merge, under one day, passed, releasable]
+
+terms:
+  - [Trunk based development, "Everyone merges small changes into one main branch at least daily."]
+  - [GitHub flow, "Short branch, pull request, review, merge and deploy."]
+  - [GitFlow, "A model with long lived main and develop branches plus feature, release and hotfix branches."]
+  - [Feature flag, "A switch that turns code on or off at runtime without a deploy."]
+  - [Ruleset, "GitHub rules that protect branches and tags, such as required reviews and checks."]
+  - [CODEOWNERS, "A file that names who must review changes to certain paths."]
+  - [Signed commit, "A commit with a cryptographic signature proving who made it."]
+  - [Push protection, "Blocking a push that contains a detected secret."]
+
+how: |
+  ### Compare the strategies
+
+  | Strategy | Branch life | Best for | Cost |
+  | --- | --- | --- | --- |
+  | Trunk based | Hours to a day | Web services, continuous delivery | Needs good CI and feature flags |
+  | GitHub flow | A day or two | Most teams on GitHub | Slightly longer branches |
+  | GitFlow | Weeks | Several supported versions | Slow, big merges |
+  | Release branches | Per version | Patching old versions | Back porting fixes |
+
+  ### A sample CODEOWNERS file
+
+  ```
+  # Path            Owners
+  /infra/           @acme/platform
+  /web/checkout/    @acme/checkout
+  *.tf              @acme/platform
+  ```
+
+  ### Repository security baseline
+
+  1. Ruleset on main, pull request required, one or two approvals, required status checks, no force push, no deletion.
+  2. CODEOWNERS for sensitive paths.
+  3. Signed commits required on main.
+  4. Secret scanning with push protection, plus a pre commit hook.
+  5. Dependency alerts and automatic update pull requests.
+  6. Least privilege for people and for CI tokens. Pin third party Actions to a full commit SHA.
+
+  !warn In March 2025 the popular `tj-actions/changed-files` GitHub Action was compromised, and its version tags were moved to malicious code that printed CI secrets into logs. Workflows pinned to a full commit SHA were not affected.
+
+diagrams:
+  - type: flow
+    title: The path to main
+    nodes: [["Short branch", "raised"], ["Signed push", "box", "push protection"], ["CI checks", "def"], ["Code owner review", "def"], ["main", "def", "releasable"]]
+    edges: ["", "", "", "merge"]
+    caption: Every change reaches main through the same checks.
+
+life:
+  - ["Merge week", "A team on GitFlow spent most of each release week fixing merge conflicts from long feature branches. Moving to trunk based development with feature flags cut releases from monthly to daily."]
+  - ["A key in a public repo", "Attackers scan public repositories for cloud keys within minutes of a push. Push protection and pre commit scanning stop most of these leaks before they happen."]
+  - ["The moved tag", "In the 2025 tj-actions compromise, every workflow that used a version tag ran the attacker's code. Pinning to a commit SHA protected the rest."]
+
+tradeoffs:
+  - ["Trunk based", "Small merges, fast feedback, always releasable.", "Needs strong tests and feature flags."]
+  - ["GitFlow", "Clear release stabilisation for versioned products.", "Long branches, slow, painful merges."]
+  - ["Strict rules on main", "Stops mistakes and insiders.", "Slower for urgent fixes unless there is a break glass path."]
+
+mistakes:
+  - Feature branches that live for weeks.
+  - Using GitFlow for a web app that deploys daily.
+  - Admins allowed to bypass every rule.
+  - Referencing third party Actions by a moving tag.
+  - Relying only on scanning after a secret is already pushed.
+
+security: |
+  The repository is part of the supply chain. Require reviews and checks on main, signed commits, and push protection. Give CI tokens the least permissions, pin Actions to commit SHAs, and log every change to rulesets. Keep a documented break glass path for emergencies that is audited.
+
+quiz:
+  - type: sort
+    q: Which strategy fits each team?
+    rows:
+      - ["Web shop deploying many times a day", "Trunk based"]
+      - ["Desktop app supporting versions 3 and 4", "GitFlow or release branches"]
+    opts: ["Trunk based", "GitFlow or release branches"]
+    why: Continuous delivery versus several supported versions.
+  - type: fill
+    q: The file that names who must review changes to a path is ____.
+    a: ["CODEOWNERS"]
+    why: It routes reviews to the right team.
+  - q: How does trunk based development ship unfinished work safely?
+    opts: ["Behind a feature flag that is off", "On a long branch", "It never does"]
+    a: 0
+    why: Deploy is separated from release.
+  - q: Spot the risk. "uses some/action@v2"
+    opts: ["The tag can be moved to malicious code, so pin a full commit SHA", "Nothing", "v2 is too old"]
+    a: 0
+    why: Tags are mutable. Commit SHAs are not.
+
+interview:
+  - q: Set up the branching strategy and repository security for a team of 20 shipping a web service daily.
+    keys:
+      - ["Trunk based or GitHub flow with short branches", [trunk, short, github flow, daily]]
+      - ["Feature flags for unfinished work", [feature flag, flag, toggle]]
+      - ["Rulesets with reviews and required checks", [ruleset, protection, review, approval, status check, required]]
+      - ["CODEOWNERS for sensitive paths", [codeowners, owner]]
+      - ["Signed commits, push protection, pinned Actions", [sign, push protection, secret, pin, sha]]
+    a: |
+      Use trunk based development, or GitHub flow with branches that live a day or less, and hide unfinished work behind feature flags so main is always releasable. Protect main with a ruleset that requires a pull request, an approval, passing status checks and no force pushes. Add CODEOWNERS so the platform team reviews infra and the payments team reviews payments code. Require signed commits on main, turn on secret scanning with push protection and a pre commit hook, pin third party Actions to commit SHAs, and give CI tokens least privilege.
+    fb: Naming feature flags as the thing that makes trunk based development safe shows real experience.
+
+desk:
+  title: A slow and leaky repository
+  lede: A team's releases take a week of merging, and last month a cloud key leaked through Git.
+  situation: |
+    They use GitFlow for a web app. Feature branches live three weeks. Admins push straight to main. Secret scanning runs nightly.
+  rounds:
+    - title: Round 1. Diagnose
+      items:
+        - type: sort
+          q: What does each habit cause?
+          rows:
+            - ["Three week branches", "Large painful merges"]
+            - ["Admins push to main", "Unreviewed changes in production"]
+            - ["Nightly secret scanning", "Secrets are found after they leak"]
+          opts: ["Large painful merges", "Unreviewed changes in production", "Secrets are found after they leak"]
+          why: Each habit has its own fix.
+        - q: Which control stops a secret before it reaches the repository?
+          opts: ["Push protection or a pre commit hook", "A nightly scan", "A code review a week later"]
+          a: 0
+          why: Prevent, then detect.
+    - title: Round 2. Fix
+      items:
+        - type: open
+          q: Write the new setup in four lines.
+          a: "Move to trunk based development with branches under a day and feature flags. Ruleset on main with pull requests, approvals, required checks and no bypass except an audited break glass. CODEOWNERS and signed commits on main. Secret scanning with push protection and a gitleaks pre commit hook, and rotate the leaked key."
+        - q: What must happen to the leaked key right away?
+          opts: ["Revoke and rotate it, then check its use in logs", "Delete the commit only", "Nothing if the repo is private"]
+          a: 0
+          why: Removing it from Git does not make it safe.
+  card: |
+    - Short branches, merged daily. Feature flags.
+    - GitFlow only for several supported versions.
+    - Ruleset on main, reviews, checks, no force push.
+    - CODEOWNERS, signed commits, push protection.
+    - Pin Actions to commit SHAs.
+
+refs:
+  - "Paul Hammant. [Trunk based development](https://trunkbaseddevelopment.com/)."
+  - "Vincent Driessen. [A successful Git branching model](https://nvie.com/posts/a-successful-git-branching-model/), with the 2020 note."
+  - "GitHub Docs. [About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)."
+  - "GitHub Docs. [About push protection](https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection)."
+  - "CISA. [Supply chain compromise of third party tj-actions/changed-files](https://www.cisa.gov/news-events/alerts/2025/03/18/supply-chain-compromise-third-party-tj-actionschanged-files-cve-2025-30066-and-reviewdogaction)."

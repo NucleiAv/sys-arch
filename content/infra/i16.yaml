@@ -1,0 +1,266 @@
+short: Ansible and configuration management
+title: Ansible and configuration management, the same setup on every server
+time: about 50 minutes
+tags: [Ansible, playbooks, inventory, idempotent, roles]
+lede: Terraform creates servers. Something must then install packages, write config files and start services on them, the same way every time. Learn configuration management with Ansible, inventories, playbooks, modules, roles and safe dry runs.
+
+idea: |
+  **Configuration management** keeps the software and settings on many machines in a known, repeatable state. You describe the desired state in files, and a tool makes each machine match.
+
+  **Ansible**, from Red Hat, is a popular choice because it is **agentless**. It connects over **SSH**, or WinRM for Windows, runs small programs called **modules** on the target, and leaves nothing installed. Older tools such as Puppet and Chef run an **agent** on each server that pulls its config from a central server.
+
+  You write **playbooks** in YAML. A playbook lists **tasks** to run on groups of hosts from an **inventory**. Good modules are **idempotent**, running them twice gives the same result as running them once, so you can apply a playbook again and again safely.
+
+  !eli5 You run a chain of cafes. Instead of phoning each manager with instructions, you write one checklist, "coffee machine on, menu version 5, Wi-Fi password set". A helper visits every cafe, checks each line, and fixes only what is wrong. Visiting twice changes nothing the second time.
+
+walk:
+  goals:
+  - Explain configuration management and where Ansible fits next to Terraform.
+  - Read an inventory, a playbook and a role.
+  - Run safe dry runs and keep secrets out of plain text.
+  steps:
+  - t: Terraform builds, Ansible configures
+    b: |
+      Terraform is best at creating cloud resources, such as VPCs and servers. Ansible is best at what happens inside a server, packages, files, users and services. Many teams use both. With containers and managed services, there is less to configure inside servers, but fleets of VMs, network devices and on premises machines still need it.
+    try:
+    - Which tool would you use to install nginx on 40 existing servers?
+    - Ansible, configuration management inside the servers.
+  - t: The inventory
+    b: |
+      The **inventory** lists hosts and groups them, such as `web` and `db`. It can be a static file or **dynamic**, built from the cloud API, so new servers are found automatically.
+    try:
+    - Why use a dynamic inventory in the cloud?
+    - Servers come and go, so the list is built from the cloud API each run.
+  - t: A playbook
+    b: |
+      A **play** maps a group of hosts to a list of **tasks**. Each task calls a module, such as `apt` to install a package, `template` to write a config file, and `service` to start a service.
+    try:
+    - What does a play connect?
+    - A group of hosts to a list of tasks.
+  - t: Idempotent
+    b: |
+      The `apt` module with `state: present` installs nginx only if it is missing. The second run reports **ok** instead of **changed**. Avoid raw `shell` commands when a module exists, because they may run every time.
+    try:
+    - A playbook run reports 0 changed. What does that tell you?
+    - Every server already matched the desired state.
+  - t: Handlers and dry runs
+    b: |
+      A **handler** runs only when notified by a task that changed something, such as restarting nginx after its config changed. Run `ansible-playbook site.yml --check --diff` first to see what would change, without changing it.
+    try:
+    - Which flags show what would change without changing it?
+    - --check, with --diff to show file differences.
+  - t: Roles and secrets
+    b: |
+      A **role** packages tasks, templates, handlers and defaults for one job, such as `nginx` or `hardening`, so you can reuse it. Keep passwords in **Ansible Vault** encrypted files, or fetch them from a secrets manager at run time.
+    try:
+    - Where should a database password used by a playbook live?
+    - In an Ansible Vault encrypted file or an external secrets manager, not plain text.
+  next: The next lesson stores and hands out secrets with HashiCorp Vault.
+
+scenes:
+  - title: One playbook run across three web servers
+    stats: [Step, ok, changed, failed]
+    nodes:
+      ctl: {label: Control node, x: 0, y: 2, kind: box, tag: ansible-playbook}
+      inv: {label: Inventory, x: 0, y: 4, kind: raised, tag: group web}
+      w1: {label: web-1, x: 4, y: 0, kind: box}
+      w2: {label: web-2, x: 4, y: 2, kind: box}
+      w3: {label: web-3, x: 4, y: 4, kind: box, tag: new server}
+    links: [[inv, ctl], [ctl, w1], [ctl, w2], [ctl, w3]]
+    steps:
+      - title: Read the inventory
+        text: The control node reads group `web`, three hosts, including web-3 added yesterday.
+        on: [ctl, inv]
+        flow: [[inv, ctl, ink]]
+        stats: [Inventory, 0, 0, 0]
+      - title: Install nginx
+        text: Over SSH, the apt task runs on all three. web-1 and web-2 already have it. web-3 does not.
+        on: [ctl, w1, w2, w3]
+        flow: [[ctl, w1, ink], [ctl, w2, ink], [ctl, w3, def]]
+        stats: [apt, 2, 1, 0]
+      - title: Write the config
+        text: The template task writes nginx.conf. Only web-3 differs, so only web-3 changes.
+        on: [ctl, w3]
+        flow: [[ctl, w3, def]]
+        stats: [template, 2, 1, 0]
+      - title: Handler
+        text: Because the config changed on web-3, the restart handler runs there only.
+        on: [w3]
+        mark: {w3: ok}
+        stats: [handler, 2, 1, 0]
+      - title: Run again
+        text: A second run changes nothing anywhere. That is idempotence.
+        on: [w1, w2, w3]
+        mark: {w1: ok, w2: ok, w3: ok}
+        stats: [rerun, 3, 0, 0]
+
+terms:
+  - [Configuration management, "Keeping software and settings on many machines in a known state."]
+  - [Agentless, "Nothing is installed on targets. Ansible connects over SSH."]
+  - [Inventory, "The list of hosts and groups Ansible manages."]
+  - [Playbook, "A YAML file of plays that map hosts to tasks."]
+  - [Module, "A small program Ansible runs for one job, such as apt or template."]
+  - [Idempotent, "Running it again gives the same result and changes nothing new."]
+  - [Handler, "A task that runs only when notified by a change."]
+  - [Role, "A reusable package of tasks, templates, handlers and defaults."]
+  - [Ansible Vault, "Ansible's feature for encrypting secret files."]
+
+how: |
+  ### An inventory
+
+  ```ini
+  [web]
+  web-1.internal
+  web-2.internal
+  web-3.internal
+
+  [db]
+  db-1.internal
+  ```
+
+  ### A playbook
+
+  ```yaml
+  - name: Web servers
+    hosts: web
+    become: true
+    tasks:
+      - name: Install nginx
+        ansible.builtin.apt:
+          name: nginx
+          state: present
+          update_cache: true
+
+      - name: Write nginx config
+        ansible.builtin.template:
+          src: nginx.conf.j2
+          dest: /etc/nginx/nginx.conf
+          mode: "0644"
+        notify: Restart nginx
+
+    handlers:
+      - name: Restart nginx
+        ansible.builtin.service:
+          name: nginx
+          state: restarted
+  ```
+
+  ### Run it safely
+
+  ```bash
+  ansible-playbook -i inventory.ini site.yml --check --diff
+  ansible-playbook -i inventory.ini site.yml --limit web-3
+  ansible-playbook -i inventory.ini site.yml
+  ```
+
+  ### Compare the tools
+
+  | Tool | Model | Language |
+  | --- | --- | --- |
+  | Ansible | Agentless push over SSH | YAML |
+  | Puppet | Agent pulls from a server | Puppet DSL |
+  | Chef | Agent pulls from a server | Ruby |
+  | Salt | Agent or agentless | YAML |
+
+  !key Describe the desired state, use idempotent modules, dry run with check and diff, and keep secrets encrypted.
+
+diagrams:
+  - type: flow
+    title: Build, then configure
+    nodes: [["Terraform", "def", "creates VMs"], ["Dynamic inventory", "raised", "finds them"], ["Ansible playbook", "def", "configures them"], ["Ready servers", "box"]]
+    edges: ["", "", ""]
+    caption: Terraform creates infrastructure. Ansible configures what runs inside it.
+
+life:
+  - ["Patching 300 servers", "A team patched OpenSSL on 300 VMs in one evening with a playbook run in batches using `serial`, instead of logging in to each server."]
+  - ["Snowflake servers", "Servers configured by hand slowly drift apart until nobody knows why one behaves differently. Re running the same playbook on a schedule keeps them the same."]
+  - ["Network devices", "Ansible has modules for many routers and switches, so network teams use it to roll out the same config to hundreds of devices."]
+
+tradeoffs:
+  - ["Agentless Ansible", "Nothing to install, simple start.", "Push runs need SSH access and can be slow at large scale."]
+  - ["Agent based tools", "Machines pull config on their own, scales well.", "An agent to install and patch everywhere."]
+  - ["Immutable images instead", "No drift, servers are replaced not changed.", "Rebuild an image for every change."]
+
+mistakes:
+  - Using `shell` or `command` when an idempotent module exists.
+  - Running a new playbook on all servers without --check or a small --limit first.
+  - Plain text passwords in playbooks or inventory.
+  - Changing servers by hand after Ansible configured them.
+  - One giant playbook instead of roles.
+
+security: |
+  The control node holds SSH keys that can reach every server, so protect it like a privileged admin machine, with MFA and logging. Use a dedicated automation user with sudo limited to what the playbooks need. Encrypt secrets with Ansible Vault or pull them from a secrets manager. Use roles to apply hardening baselines, such as CIS settings, the same way everywhere, and review playbook changes in pull requests.
+
+quiz:
+  - q: Why is Ansible called agentless?
+    opts: ["It connects over SSH and installs nothing permanent on targets", "It has no modules", "It only runs locally"]
+    a: 0
+    why: Puppet and Chef use agents.
+  - type: fill
+    q: Running a task twice gives the same result and changes nothing new. The task is ____.
+    a: ["idempotent"]
+    why: Use modules, not raw shell.
+  - type: sort
+    q: Which tool fits each job?
+    rows:
+      - ["Create a VPC and three VMs", "Terraform"]
+      - ["Install nginx and write its config on those VMs", "Ansible"]
+    opts: ["Terraform", "Ansible"]
+    why: Provision, then configure.
+  - q: Which flags preview changes without making them?
+    opts: ["--check --diff", "--force", "--limit all"]
+    a: 0
+    why: Dry run first.
+
+interview:
+  - q: How would you keep 200 Linux VMs configured the same way and patched safely?
+    keys:
+      - ["Ansible playbooks and roles in Git", [ansible, playbook, role, git]]
+      - ["Dynamic inventory from the cloud", [inventory, dynamic]]
+      - ["Idempotent modules and regular reruns to stop drift", [idempotent, module, drift, rerun, schedule]]
+      - ["Dry run and batches before full rollout", [check, diff, serial, batch, limit, canary]]
+      - ["Secrets encrypted and least privilege automation user", [vault, secret, encrypt, sudo, least privilege]]
+    a: |
+      I would keep Ansible roles and playbooks in Git, reviewed by pull request, with a dynamic inventory built from the cloud API so new VMs are included. Tasks use idempotent modules, not raw shell, and the playbook runs on a schedule so drift is corrected. For patches I run with --check and --diff, then on a small --limit group, then in batches with serial so a bad change stops early. Secrets live in Ansible Vault or a secrets manager, and the automation user has only the sudo rights the roles need, from a protected control node.
+    fb: Batches with serial and a dry run show you think about blast radius.
+
+desk:
+  title: The playbook that restarted everything
+  lede: A config change restarted nginx on all 80 web servers at once, and the site went down for two minutes.
+  situation: |
+    The playbook uses `shell` to copy the config and always restarts nginx. It ran on all hosts at once, with no dry run.
+  rounds:
+    - title: Round 1. Diagnose
+      items:
+        - type: sort
+          q: What caused each part of the outage?
+          rows:
+            - ["shell copy every run", "Reported changed even with no real change"]
+            - ["Restart always runs", "Every server restarted"]
+            - ["All hosts at once", "No healthy servers left during restarts"]
+          opts: ["Reported changed even with no real change", "Every server restarted", "No healthy servers left during restarts"]
+          why: Three separate fixes.
+        - q: Which Ansible feature restarts a service only when its config really changed?
+          opts: ["A handler notified by the template task", "A shell loop", "become"]
+          a: 0
+          why: Handlers run on change only.
+    - title: Round 2. Fix
+      items:
+        - type: open
+          q: Rewrite the rollout plan in three lines.
+          a: "Use the template module with a handler that restarts nginx only on change. Run with --check --diff first, then on one host with --limit. Roll out with serial in batches of 10 percent so most servers stay healthy."
+        - q: Which keyword runs a play in batches?
+          opts: ["serial", "become", "gather_facts"]
+          a: 0
+          why: serial limits how many hosts change at once.
+  card: |
+    - Terraform builds, Ansible configures.
+    - Inventory, playbook, tasks, modules, handlers, roles.
+    - Idempotent modules, not shell.
+    - --check --diff, --limit, serial.
+    - Secrets in Ansible Vault or a secrets manager.
+
+refs:
+  - "Ansible Documentation. [Getting started with Ansible](https://docs.ansible.com/ansible/latest/getting_started/index.html)."
+  - "Ansible Documentation. [Validating tasks, check mode and diff mode](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_checkmode.html)."
+  - "Ansible Documentation. [Protecting sensitive data with Ansible Vault](https://docs.ansible.com/ansible/latest/vault_guide/index.html)."

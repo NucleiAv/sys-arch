@@ -1,0 +1,261 @@
+short: Observability stack and chaos
+title: The observability stack, Prometheus, Grafana, OpenTelemetry, SLO alerts and chaos engineering
+time: about 55 minutes
+tags: [Prometheus, PromQL, Grafana, OpenTelemetry, burn rate, chaos]
+lede: Knowing the ideas of metrics, logs and traces is one thing. Running the tools is another. Learn how Prometheus scrapes and stores metrics, how to query them with PromQL, how Grafana and OpenTelemetry fit, how to alert on SLO burn rate, and how chaos experiments prove your system really survives failure.
+
+idea: |
+  A common open source **observability stack** looks like this.
+
+  - **OpenTelemetry**, OTel, is the standard way to produce metrics, logs and traces from code. The **OTel Collector** receives them, usually over the OTLP protocol, and sends them on.
+  - **Prometheus** stores **metrics** as time series. It **pulls** them by scraping an HTTP `/metrics` endpoint on each target every few seconds. You query them with **PromQL**.
+  - **Alertmanager** groups, removes duplicates, routes and silences alerts from Prometheus.
+  - **Grafana** draws dashboards from Prometheus and other sources. **Loki** stores logs and **Tempo** stores traces in the same style.
+
+  Good alerts page people for **user pain**, measured against a **service level objective**, SLO. Alerting on how fast the error budget is burning, the **burn rate**, catches real problems quickly without noise.
+
+  **Chaos engineering** tests the whole setup. You break something on purpose, in a controlled way, and check the system and the alerts behave as expected.
+
+  !eli5 Prometheus is a nurse who visits every patient every 15 seconds and writes down temperature and pulse. Grafana is the chart on the wall. Alertmanager is the bell that rings only when a patient is truly in trouble. Chaos engineering is a fire drill, you pull the alarm on a calm day to make sure everyone knows what to do.
+
+walk:
+  goals:
+  - Describe how Prometheus collects and stores metrics, and the four metric types.
+  - Write basic PromQL for rate, errors and latency percentiles.
+  - Alert on SLO burn rate and run a safe chaos experiment.
+  steps:
+  - t: Pull, scrape, store
+    b: |
+      Each service exposes `/metrics`. Prometheus finds targets through **service discovery**, such as Kubernetes, and scrapes them on an interval. Each series is a metric name plus **labels**, such as `http_requests_total{service="orders", status="500"}`.
+    try:
+    - Does Prometheus push or pull metrics by default?
+    - It pulls, by scraping each target's /metrics endpoint.
+  - t: Four metric types
+    b: |
+      A **counter** only goes up, such as requests served. A **gauge** goes up and down, such as queue length. A **histogram** counts observations into buckets, such as request durations, so you can compute percentiles. A **summary** computes quantiles in the client.
+    try:
+    - Which type fits current memory use?
+    - A gauge.
+  - t: PromQL basics
+    b: |
+      `rate(http_requests_total[5m])` gives requests per second, averaged over 5 minutes. Divide 5xx rate by total rate for the error ratio. `histogram_quantile(0.99, ...)` gives the p99 latency from histogram buckets.
+    try:
+    - Why use rate() on a counter instead of its raw value?
+    - The raw value only grows. rate() gives the per second speed.
+  - t: Watch cardinality
+    b: |
+      Every unique label combination is a new series. A label like `user_id` with millions of values can overload Prometheus. Keep labels to small, bounded sets, and put per request detail in logs and traces.
+    try:
+    - Why is user_id a bad metric label?
+    - It creates millions of series, high cardinality, which overloads storage and queries.
+  - t: Burn rate alerts
+    b: |
+      With a 99.9 percent monthly SLO, the error budget is 0.1 percent. A **burn rate** of 1 uses the budget exactly in 30 days. The Google SRE workbook suggests paging at a burn rate of 14.4 over one hour, which spends 2 percent of the month's budget in an hour, confirmed by a short 5 minute window so the alert also clears quickly.
+    try:
+    - What does a burn rate of 1 mean?
+    - The error budget would be used up exactly at the end of the SLO window.
+  - t: Chaos engineering
+    b: |
+      Define the **steady state**, such as checkout success above 99.9 percent. Form a hypothesis, "if one zone fails, checkout stays healthy". Inject the failure with a small **blast radius**, using tools such as AWS Fault Injection Service, Chaos Mesh or LitmusChaos, with a stop condition. Compare, learn and fix.
+    try:
+    - What must every chaos experiment have before it starts?
+    - A steady state, a hypothesis, a limited blast radius and a way to stop.
+  next: The last lesson builds an internal developer platform with GitOps.
+
+scenes:
+  - title: A bad deploy, from metric to page
+    stats: [Step, Error ratio, Burn rate, Alert]
+    nodes:
+      app: {label: orders pods, x: 0, y: 1, kind: box, tag: /metrics}
+      prom: {label: Prometheus, x: 2, y: 1, kind: def, tag: scrape every 15s}
+      graf: {label: Grafana, x: 4, y: 3, kind: raised}
+      am: {label: Alertmanager, x: 4, y: 1, kind: def}
+      oncall: {label: On call, x: 6, y: 1, kind: box}
+    links: [[app, prom], [prom, graf], [prom, am], [am, oncall]]
+    steps:
+      - title: Normal
+        text: Prometheus scrapes orders every 15 seconds. 0.05 percent of requests fail, well inside a 99.9 percent SLO.
+        on: [app, prom]
+        flow: [[app, prom, ink]]
+        stats: [Normal, 0.05 percent, 0.5, none]
+      - title: Bad deploy
+        text: A new version fails 2 percent of requests. Counters for 5xx responses rise fast.
+        on: [app, prom]
+        flow: [[app, prom, atk]]
+        mark: {app: bad}
+        stats: [Deploy, 2 percent, 20, pending]
+      - title: Rule fires
+        text: Both the one hour and the five minute burn rates are above 14.4, so the page rule fires.
+        on: [prom, am]
+        flow: [[prom, am, atk]]
+        stats: [Evaluate, 2 percent, 20 over 1h and 5m, firing]
+      - title: One page
+        text: Alertmanager groups alerts from 30 pods into one page with a runbook link and sends it to on call.
+        on: [am, oncall]
+        flow: [[am, oncall, def]]
+        stats: [Route, 2 percent, 20, one page]
+      - title: Roll back
+        text: On call opens the Grafana SLO dashboard, sees the deploy marker, and rolls back. The burn rate falls, and the 5 minute window clears the alert within minutes.
+        on: [graf, oncall, app]
+        flow: [[graf, oncall, ink]]
+        mark: {app: ok}
+        stats: [Recover, 0.05 percent, 0.5, resolved]
+
+terms:
+  - [OpenTelemetry, "An open standard and toolkit for producing metrics, logs and traces."]
+  - [Prometheus, "A time series database that scrapes metrics from targets."]
+  - [Scrape, "Prometheus pulling metrics from a target's /metrics endpoint."]
+  - [Counter and gauge, "A value that only goes up, and a value that goes up and down."]
+  - [Histogram, "Counts observations into buckets, used for percentiles."]
+  - [PromQL, "Prometheus's query language."]
+  - [Cardinality, "The number of unique series. High cardinality overloads the system."]
+  - [Burn rate, "How fast the error budget is being used, relative to the SLO window."]
+  - [Chaos engineering, "Injecting controlled failures to test how a system behaves."]
+
+how: |
+  ### Useful PromQL
+
+  ```promql
+  # Requests per second by service
+  sum by (service) (rate(http_requests_total[5m]))
+
+  # Error ratio
+  sum(rate(http_requests_total{status=~"5.."}[5m]))
+    / sum(rate(http_requests_total[5m]))
+
+  # p99 latency from a histogram
+  histogram_quantile(0.99,
+    sum by (le) (rate(http_request_duration_seconds_bucket[5m])))
+  ```
+
+  ### Burn rate alerts for a 99.9 percent SLO over 30 days
+
+  | Severity | Budget spent | Long window | Short window | Burn rate |
+  | --- | --- | --- | --- | --- |
+  | Page | 2 percent | 1 hour | 5 minutes | 14.4 |
+  | Page | 5 percent | 6 hours | 30 minutes | 6 |
+  | Ticket | 10 percent | 3 days | 6 hours | 1 |
+
+  ### The stack
+
+  | Signal | Produce | Store | View |
+  | --- | --- | --- | --- |
+  | Metrics | OTel or Prometheus client | Prometheus, or Thanos or Mimir for long term | Grafana |
+  | Logs | OTel or a log agent | Loki or Elasticsearch | Grafana |
+  | Traces | OTel SDK | Tempo or Jaeger | Grafana |
+
+  ### Principles of chaos engineering
+
+  1. Define steady state with business metrics.
+  2. Hypothesise it holds during a failure.
+  3. Inject real world events, such as instance loss, latency or a zone outage.
+  4. Keep blast radius small and have a stop condition.
+  5. Automate experiments to run regularly.
+
+  !key Scrape metrics with low cardinality, query rates not raw counters, page on SLO burn rate, and prove resilience with controlled chaos.
+
+diagrams:
+  - type: flow
+    title: From code to page
+    nodes: [["App with OTel", "box"], ["Collector", "raised", "OTLP"], ["Prometheus, Loki, Tempo", "def"], ["Alertmanager", "def", "group and route"], ["On call and Grafana", "box"]]
+    edges: ["", "", "rules", "page"]
+    caption: One pipeline for metrics, logs and traces, with alerts based on user facing SLOs.
+
+life:
+  - ["Chaos Monkey", "Netflix built Chaos Monkey around 2011 to randomly end production instances during work hours, so engineers had to build services that survive losing servers."]
+  - ["The label that crashed monitoring", "A team added the request URL, including IDs, as a metric label. Series grew into the millions and Prometheus ran out of memory during an incident, exactly when it was needed."]
+  - ["Fewer pages, faster catches", "Teams that move from CPU and single error alerts to multiwindow burn rate alerts usually report fewer pages and faster detection of real user impact."]
+
+tradeoffs:
+  - ["Pull model", "Prometheus knows when a target is down, simple to run.", "Short lived jobs need a Pushgateway or push via OTel."]
+  - ["Self hosted stack", "Full control, no per GB fees.", "You run storage, scaling and upgrades."]
+  - ["Managed observability", "Less work, more features.", "Cost grows with data, and some lock in."]
+
+mistakes:
+  - Unbounded labels such as user IDs or full URLs.
+  - Alerting on CPU instead of user facing SLOs.
+  - Pages without runbooks.
+  - Chaos experiments without a stop condition or in a fragile system first.
+  - Graphing raw counters instead of rate().
+
+security: |
+  Metrics, logs and traces can leak secrets and personal data, so scrub them at the collector. Protect Prometheus and Grafana with authentication and least privilege, because dashboards reveal system layout. Keep audit logs separate and tamper resistant. Run chaos experiments with approval, limits and logging, and never against systems you do not own.
+
+quiz:
+  - type: sort
+    q: Which metric type fits?
+    rows:
+      - ["Total requests served", "Counter"]
+      - ["Messages waiting in a queue", "Gauge"]
+      - ["Request durations for p99", "Histogram"]
+    opts: ["Counter", "Gauge", "Histogram"]
+    why: Up only, up and down, or buckets.
+  - type: fill
+    q: The PromQL function that turns a counter into a per second speed is ____.
+    a: ["rate", "rate()"]
+    why: Raw counters only grow.
+  - q: For a 99.9 percent 30 day SLO, which burn rate over one hour spends 2 percent of the budget?
+    opts: ["14.4", "1", "100"]
+    a: 0
+    why: 0.02 times 720 hours equals 14.4 hours of budget in 1 hour.
+  - q: Spot the problem. "We label request metrics with user_id."
+    opts: ["Unbounded cardinality that can overload Prometheus", "Nothing", "Labels are free"]
+    a: 0
+    why: Put per user detail in logs or traces.
+
+interview:
+  - q: Design monitoring and alerting for a checkout service with a 99.9 percent SLO.
+    tool: sketch
+    keys:
+      - ["OpenTelemetry instrumentation and a collector", [opentelemetry, otel, collector, instrument]]
+      - ["Prometheus metrics with bounded labels", [prometheus, scrape, label, cardinality]]
+      - ["SLI from success ratio and latency histograms", [sli, error ratio, histogram, latency, p99]]
+      - ["Multiwindow burn rate alerts via Alertmanager", [burn rate, multiwindow, alertmanager, window]]
+      - ["Dashboards, runbooks and chaos tests", [grafana, dashboard, runbook, chaos]]
+    a: |
+      Instrument checkout with OpenTelemetry and send data through a collector. Prometheus scrapes request counters and duration histograms with bounded labels such as route and status, while traces go to Tempo and logs to Loki. The SLI is the ratio of successful checkouts under 500 ms. Alerts use multiwindow burn rates, page at 14.4 over one hour with a five minute confirm and at 6 over six hours, and ticket at 1 over three days, routed through Alertmanager with grouping and runbook links. A Grafana dashboard shows the SLO, budget left and deploy markers. Regular chaos experiments, such as losing a zone, prove both the service and the alerts work.
+    fb: Explaining why two windows are used shows you understand burn rate alerting.
+
+desk:
+  title: Paged for nothing, silent when it mattered
+  lede: On call gets 60 pages a week, mostly CPU warnings. Last week a checkout outage lasted 40 minutes before anyone noticed.
+  situation: |
+    Alerts fire when CPU is above 80 percent. Metrics include a label with the full request URL. There are no runbooks.
+  rounds:
+    - title: Round 1. Diagnose
+      items:
+        - type: sort
+          q: What does each problem cause?
+          rows:
+            - ["CPU based alerts", "Noisy pages that do not match user pain"]
+            - ["Full URL label", "Cardinality blow up and slow queries"]
+            - ["No SLO alert on checkout", "Outage missed for 40 minutes"]
+          opts: ["Noisy pages that do not match user pain", "Cardinality blow up and slow queries", "Outage missed for 40 minutes"]
+          why: Alert on symptoms, keep labels bounded.
+        - q: What should replace CPU paging?
+          opts: ["Multiwindow SLO burn rate alerts", "Lower the CPU threshold", "More dashboards"]
+          a: 0
+          why: Page for user facing impact.
+    - title: Round 2. Fix
+      items:
+        - type: open
+          q: Write the fix in four lines.
+          a: "Define checkout SLIs for success and latency with a 99.9 percent SLO. Replace CPU pages with multiwindow burn rate alerts through Alertmanager, with runbooks. Replace the URL label with a bounded route template label. Run a chaos experiment to confirm the new alerts fire."
+        - q: How do you know the new alerts work?
+          opts: ["Test them with a controlled chaos experiment", "Wait for the next outage", "Trust the config"]
+          a: 0
+          why: Prove it on purpose.
+  card: |
+    - OTel produces, Prometheus scrapes, Grafana shows.
+    - Counter, gauge, histogram, summary.
+    - rate(), error ratio, histogram_quantile.
+    - Bounded labels, low cardinality.
+    - Burn rate pages, 14.4 over 1h with 5m confirm.
+    - Chaos with steady state, small blast radius, stop condition.
+
+refs:
+  - "Prometheus. [Overview](https://prometheus.io/docs/introduction/overview/)."
+  - "Prometheus. [Metric types](https://prometheus.io/docs/concepts/metric_types/)."
+  - "Google. [The Site Reliability Workbook, alerting on SLOs](https://sre.google/workbook/alerting-on-slos/)."
+  - "OpenTelemetry. [What is OpenTelemetry?](https://opentelemetry.io/docs/what-is-opentelemetry/)."
+  - "[Principles of chaos engineering](https://principlesofchaos.org/)."

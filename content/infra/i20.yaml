@@ -1,0 +1,265 @@
+short: Platform engineering and GitOps
+title: Platform engineering, internal developer platforms, GitOps with Argo CD and Flux, and AI in DevOps
+time: about 55 minutes
+tags: [platform engineering, IDP, golden paths, Backstage, Argo CD, Flux, DORA]
+lede: As teams grow, every team rebuilding its own pipelines, clusters and dashboards wastes time and creates risk. Learn how platform teams build an internal developer platform with golden paths, how GitOps tools such as Argo CD and Flux keep clusters equal to Git, how DORA metrics show progress, and how to use AI in DevOps safely.
+
+idea: |
+  **Platform engineering** builds an **internal developer platform**, IDP, a set of self service tools and paved roads that let product teams ship without becoming experts in Kubernetes, Terraform, Vault and Prometheus.
+
+  - A **golden path** is the supported, easy way to do a common job, such as "create a new service", with CI, security scans, observability and deploys already wired in.
+  - A **developer portal**, such as **Backstage**, first built at Spotify and now a CNCF project, shows a **software catalog** of every service, its owner, docs and health, plus templates to start new ones.
+  - The platform is treated as a **product**. Developers are its customers.
+
+  **GitOps** is how many platforms deploy. The OpenGitOps principles say the desired state is **declarative**, **versioned and immutable** in Git, **pulled automatically** by an agent, and **continuously reconciled**. **Argo CD** and **Flux** are the two main tools, both graduated CNCF projects.
+
+  **DORA metrics**, from Google's DevOps Research and Assessment program, measure delivery, deployment frequency, lead time for changes, change failure rate and time to restore service.
+
+  !eli5 A city does not ask every family to build its own road, water pipes and power lines. The city builds them once, well, and families just plug in. Platform engineering builds the roads for software teams. GitOps is the city plan on file, and workers keep fixing the streets until they match the plan.
+
+walk:
+  goals:
+  - Explain platform engineering, golden paths and developer portals.
+  - Describe GitOps reconciliation with Argo CD or Flux.
+  - Measure delivery with DORA metrics and use AI in DevOps safely.
+  steps:
+  - t: Cognitive load
+    b: |
+      If every product team must master clusters, IaC, secrets, scanning and monitoring, they ship slowly and make different mistakes. A platform team owns these once and offers them as self service.
+    try:
+    - What problem does a platform team solve?
+    - Too much cognitive load and duplicated effort on every product team.
+  - t: Golden paths
+    b: |
+      A golden path template creates a new service with a repo, CI, SBOM and signing, Vault access, dashboards, SLO alerts and GitOps deploys, in minutes. Teams can leave the path, but then they own the extra work.
+    try:
+    - Is a golden path mandatory?
+    - No. It is the easy, supported way, and teams may leave it if they take on the extra work.
+  - t: The portal and catalog
+    b: |
+      Backstage shows every service, API and team in a **catalog**, with owners, docs, on call and links. New services start from **software templates**. Plugins pull in CI status, costs and alerts.
+    try:
+    - What does a software catalog answer during an incident?
+    - Who owns a service, where its docs and runbooks are, and what depends on it.
+  - t: GitOps reconciliation
+    b: |
+      Argo CD or Flux runs inside the cluster. It watches a Git repo of manifests, compares it with the live cluster, and **syncs** any difference. Manual changes in the cluster are reverted, which is **drift correction**. Rollback is a Git revert.
+    try:
+    - Someone edits a deployment with kubectl. What does GitOps do?
+    - The agent sees drift from Git and reverts it, if self heal is on.
+  - t: Promotion between environments
+    b: |
+      Each environment, such as dev, staging and prod, has its own folder or branch of config. CI builds and signs an image, then opens a pull request that bumps the image digest for dev. Promotion to prod is another reviewed pull request.
+    try:
+    - How is a release promoted to prod in GitOps?
+    - By a reviewed pull request that updates the prod config with the new image digest.
+  - t: Measure and use AI safely
+    b: |
+      Track DORA metrics to see whether the platform helps. AI assistants can draft IaC, pipelines, runbooks and incident summaries. Treat their output like a new teammate's pull request, review it, run plans and scans, never paste secrets into prompts, and keep humans approving production changes. The 2024 DORA report linked more AI use with slightly lower delivery stability, a reason to keep strong tests and review.
+    try:
+    - Name two of the four DORA metrics.
+    - Deployment frequency, lead time for changes, change failure rate and time to restore service.
+  next: The level 5 practice page mixes questions from this level.
+
+scenes:
+  - title: A golden path service, from template to production
+    stats: [Step, Where, Who acts, State]
+    nodes:
+      dev: {label: Developer, x: 0, y: 1, kind: box}
+      portal: {label: Backstage portal, x: 2, y: 0, kind: def, tag: software template}
+      repo: {label: App repo and CI, x: 2, y: 2, kind: raised, tag: "build, SBOM, sign"}
+      cfg: {label: Config repo, x: 4, y: 1, kind: raised, tag: "dev, staging, prod"}
+      argo: {label: Argo CD, x: 6, y: 1, kind: def, tag: in cluster}
+      k8s: {label: Cluster, x: 6, y: 3, kind: box}
+    links: [[dev, portal], [portal, repo], [repo, cfg], [cfg, argo], [argo, k8s]]
+    steps:
+      - title: Pick a template
+        text: The developer picks "Go HTTP service" in Backstage and enters a name and owner team.
+        on: [dev, portal]
+        flow: [[dev, portal, ink]]
+        stats: [Create, portal, developer, catalog entry]
+      - title: Scaffold
+        text: The template creates a repo with CI, Dockerfile, OTel setup, SLO alerts, Vault policy and GitOps manifests.
+        on: [portal, repo, cfg]
+        flow: [[portal, repo, def], [portal, cfg, def]]
+        stats: [Scaffold, repos, platform template, ready in minutes]
+      - title: Build and bump
+        text: A merge to main builds, scans, signs the image and opens a pull request that sets the new digest in dev config.
+        on: [repo, cfg]
+        flow: [[repo, cfg, def]]
+        stats: [Build, CI, pipeline, dev pull request]
+      - title: Reconcile
+        text: Argo CD sees the merged config, compares it with the cluster and syncs the new version to dev.
+        on: [cfg, argo, k8s]
+        flow: [[cfg, argo, ink], [argo, k8s, def]]
+        mark: {k8s: ok}
+        stats: [Sync, cluster, Argo CD, dev updated]
+      - title: Drift fixed
+        text: Someone scales the deployment by hand with kubectl. Argo CD detects drift and restores the Git state.
+        on: [argo, k8s]
+        flow: [[argo, k8s, def]]
+        mark: {argo: ok}
+        stats: [Self heal, cluster, Argo CD, matches Git]
+
+terms:
+  - [Platform engineering, "Building self service tools and paved roads for product teams."]
+  - [Internal developer platform, "The set of tools, templates and services a platform team offers."]
+  - [Golden path, "The supported, easy way to do a common job, with good defaults built in."]
+  - [Backstage, "An open source developer portal with a software catalog and templates."]
+  - [GitOps, "Desired state in Git, pulled and continuously reconciled by an agent."]
+  - [Reconciliation, "Comparing desired and live state and fixing differences."]
+  - [Argo CD and Flux, "The two main GitOps tools for Kubernetes, both CNCF graduated."]
+  - [DORA metrics, "Deployment frequency, lead time for changes, change failure rate and time to restore service."]
+
+how: |
+  ### An Argo CD Application
+
+  ```yaml
+  apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    name: orders-prod
+    namespace: argocd
+  spec:
+    project: payments
+    source:
+      repoURL: https://github.com/acme/deploy-config
+      path: orders/prod
+      targetRevision: main
+    destination:
+      server: https://kubernetes.default.svc
+      namespace: orders
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+  ```
+
+  `selfHeal` reverts manual changes. `prune` deletes resources removed from Git.
+
+  ### OpenGitOps principles
+
+  1. Declarative.
+  2. Versioned and immutable.
+  3. Pulled automatically.
+  4. Continuously reconciled.
+
+  ### DORA metrics
+
+  | Metric | Measures |
+  | --- | --- |
+  | Deployment frequency | How often you ship |
+  | Lead time for changes | Commit to production time |
+  | Change failure rate | Share of deploys that cause a failure |
+  | Time to restore service | How fast you recover |
+
+  ### What a platform usually offers
+
+  Service templates, CI and CD, container platform, secrets, observability, security scanning, cost views, a catalog with owners, and docs.
+
+  !key Pave the common roads, keep desired state in Git with an agent that reconciles it, measure with DORA, and review AI output like any other change.
+
+diagrams:
+  - type: cycle
+    title: GitOps reconciliation loop
+    nodes: [["Git", "raised", "desired state"], ["Agent pulls", "def", "Argo CD or Flux"], ["Compare", "def", "diff with live"], ["Sync", "box", "apply or revert"]]
+    center: Live always moves toward Git
+    caption: The agent keeps comparing and syncing, so drift is found and fixed automatically.
+
+life:
+  - ["Backstage at Spotify", "Spotify built Backstage to tame thousands of services and later open sourced it. It joined the CNCF in 2020 and is used by many large engineering teams."]
+  - ["Clusters rebuilt from Git", "Teams using GitOps have rebuilt whole clusters after a failure by pointing a new cluster's Argo CD at the same config repo."]
+  - ["AI drafted, human reviewed", "Teams use AI assistants to draft Terraform and pipeline YAML, but run the same plans, scans and reviews before merging, because generated code can be confidently wrong."]
+
+tradeoffs:
+  - ["Platform team", "Consistency, speed and security for many teams.", "A team to fund, and a risk of building what nobody wants."]
+  - ["GitOps pull model", "No cluster credentials in CI, drift fixed, Git audit trail.", "Another system to run, and secrets need special handling."]
+  - ["Push deploys from CI", "Simple to start.", "CI needs cluster admin credentials, and drift is not corrected."]
+
+mistakes:
+  - Building a platform without talking to its users.
+  - Forcing every team onto one path with no exits.
+  - Plain secrets in the GitOps config repo.
+  - Allowing manual kubectl changes in prod alongside GitOps.
+  - Measuring platform success by features shipped instead of DORA and developer feedback.
+
+security: |
+  GitOps removes cluster admin credentials from CI, because the agent inside the cluster pulls changes. Protect the config repo with rulesets, reviews and signed commits, since merging to it changes production. Keep secrets out of Git, use Vault, External Secrets or sealed and encrypted secrets. Restrict Argo CD projects so each team deploys only to its namespaces. Bake supply chain checks and least privilege into golden paths so the easy way is the secure way.
+
+quiz:
+  - type: sort
+    q: Which DORA metric is this?
+    rows:
+      - ["How often you deploy to production", "Deployment frequency"]
+      - ["Time from commit to running in production", "Lead time for changes"]
+      - ["Share of deploys that cause an incident", "Change failure rate"]
+    opts: ["Deployment frequency", "Lead time for changes", "Change failure rate"]
+    why: Speed and stability.
+  - type: fill
+    q: In Argo CD, the sync option that reverts manual changes in the cluster is ____.
+    a: ["selfHeal", "self heal"]
+    why: prune removes deleted resources.
+  - q: Why is GitOps often safer than push deploys from CI?
+    opts: ["CI does not need cluster admin credentials, because the agent pulls", "It is faster", "It skips review"]
+    a: 0
+    why: The pull model reduces credential exposure.
+  - q: Spot the problem. "Our golden path is mandatory, and nobody may change any setting."
+    opts: ["Paths should be the easy default, with a way to leave it and own the extra work", "Nothing", "There should be more settings"]
+    a: 0
+    why: Paved roads, not walls.
+
+interview:
+  - q: Design an internal developer platform that lets 30 product teams create and ship new services safely.
+    tool: sketch
+    keys:
+      - ["Developer portal with catalog and templates", [portal, backstage, catalog, template]]
+      - ["Golden path with CI, scanning, signing and observability", [golden path, ci, scan, sign, observability, slo]]
+      - ["GitOps deploys with Argo CD or Flux and promotion by pull request", [gitops, argo, flux, reconcil, pull request, promot]]
+      - ["Secrets and least privilege per team", [vault, secret, least privilege, namespace, project]]
+      - ["Measure with DORA metrics and developer feedback", [dora, deployment frequency, lead time, feedback]]
+    a: |
+      A Backstage portal holds the catalog of services, owners and docs, and software templates for each golden path. A template creates a repo with CI that tests, scans, builds an SBOM and signs images, plus OTel instrumentation, SLO alerts, a Vault policy and GitOps manifests. Argo CD in each cluster reconciles from a config repo, with dev, staging and prod promoted by reviewed pull requests that bump image digests, and Argo CD projects limit each team to its namespaces. Secrets come from Vault, never Git. Success is measured with DORA metrics and regular developer surveys.
+    fb: Treating the platform as a product with feedback, not just tooling, is what interviewers look for.
+
+desk:
+  title: Thirty teams, thirty pipelines
+  lede: Every team built its own CI, deploy scripts and dashboards. Security found that half skip image scanning, and two teams deploy with a shared cluster admin token.
+  situation: |
+    New services take three weeks to set up. Nobody knows who owns some services. Deploys are pushed from CI with admin credentials.
+  rounds:
+    - title: Round 1. Diagnose
+      items:
+        - type: sort
+          q: What fixes each problem?
+          rows:
+            - ["Three weeks to set up a service", "Golden path template"]
+            - ["Unknown owners", "Software catalog"]
+            - ["Shared admin token in CI", "GitOps pull with scoped projects"]
+          opts: ["Golden path template", "Software catalog", "GitOps pull with scoped projects"]
+          why: Each pain has a platform answer.
+        - q: How should the platform team decide what to build first?
+          opts: ["Ask product teams about their biggest pains and measure DORA", "Build everything at once", "Copy another company"]
+          a: 0
+          why: Platform as a product.
+    - title: Round 2. Fix
+      items:
+        - type: open
+          q: Write a first quarter plan in four lines.
+          a: "Interview teams and baseline DORA metrics. Launch a Backstage catalog with owners for every service. Ship one golden path template with CI, scanning, signing, observability and Argo CD deploys. Move teams to GitOps and revoke the shared admin token."
+        - q: What is a benefit of revoking the CI admin token after moving to GitOps?
+          opts: ["A compromised CI job can no longer change the cluster directly", "Builds are faster", "No benefit"]
+          a: 0
+          why: Smaller blast radius.
+  card: |
+    - Platform as a product. Golden paths, not walls.
+    - Backstage catalog and templates.
+    - GitOps, declarative, versioned, pulled, reconciled.
+    - Argo CD or Flux. selfHeal, prune, PR promotion.
+    - DORA metrics. Review AI output like any change.
+
+refs:
+  - "CNCF Platforms Working Group. [Platforms white paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/)."
+  - "OpenGitOps. [Principles](https://opengitops.dev/)."
+  - "Argo CD. [Automated sync policy](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)."
+  - "Backstage. [What is Backstage?](https://backstage.io/docs/overview/what-is-backstage)."
+  - "Google Cloud. [2024 Accelerate State of DevOps report](https://dora.dev/research/2024/dora-report/)."

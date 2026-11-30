@@ -15,3 +15,7 @@ levels:
     t: Automation and delivery
     d: Describe all your infrastructure as code with Terraform, and ship changes safely with rolling, blue green and canary deploys.
     items: [i13, i14, ip4]
+  - n: 5
+    t: DevSecOps and platforms
+    d: Pick a branching strategy and lock down the repository, configure servers with Ansible, manage secrets with Vault, secure the supply chain with SBOMs, signing and SLSA, run the observability stack, and build a platform with GitOps.
+    items: [i15, i16, i17, i18, i19, i20, ip5]
