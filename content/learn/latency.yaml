@@ -230,6 +230,11 @@ desk:
       items:
         - type: open
           q: Write three changes for this week.
+          keys:
+            - ["Alert on p99 latency per region", ["p99", "percentile", "per region"]]
+            - ["Replicas or cache to lower database CPU", ["replica", "cache", "cpu"]]
+            - ["Timeouts on calls", ["timeout"]]
+            - ["Show the page without optional parts if they are late", ["optional", "without", "recommendation", "degrad", "skip"]]
           a: "Change the alert to p99 checkout latency per region. Add database read replicas or a cache to bring peak CPU under about 70 percent. Add timeouts to the 12 calls and show checkout without optional parts, such as recommendations, if they are late."
         - q: What is a benefit of a histogram over an average?
           opts: ["It keeps the shape of the data, so any percentile can be read", "It is always smaller", "It removes slow requests"]

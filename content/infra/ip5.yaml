@@ -48,6 +48,11 @@ rounds:
         why: Short life and traceability.
       - type: open
         q: An urgent fix must reach prod, but the GitOps config repo needs two approvals and the second reviewer is asleep. Give a workaround and a proper fix.
+        keys:
+          - ["Documented break glass with one approval", ["break glass", "emergency", "one approval"]]
+          - ["Logged and reviewed afterwards", ["log", "review", "next day", "audit"]]
+          - ["More reviewers on call across time zones", ["on call", "reviewer", "time zone"]]
+          - ["Put break glass in the ruleset", ["ruleset", "rule"]]
         a: "Workaround, use the documented break glass rule that allows one approval from the on call lead, logged and reviewed the next day. Proper fix, keep at least two reviewers on call in every time zone and make the break glass path part of the ruleset."
 card: |
   - Short branches, rulesets, CODEOWNERS, signed commits, push protection.

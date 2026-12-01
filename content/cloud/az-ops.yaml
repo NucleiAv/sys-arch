@@ -230,6 +230,11 @@ desk:
       items:
         - type: open
           q: Write the plan in four lines.
+          keys:
+            - ["Send diagnostics and the Activity Log to one Log Analytics workspace", ["log analytics", "diagnostic", "activity log", "central"]]
+            - ["Turn on Defender plans", ["defender"]]
+            - ["Sentinel with connectors, rules and playbooks", ["sentinel", "siem", "playbook", "analytics rule"]]
+            - ["Immutable backups with soft delete, and test restores", ["immutable", "soft delete", "restore", "backup"]]
           a: "Use Azure Policy to send diagnostics and the Activity Log to a central Log Analytics workspace. Turn on Defender plans for the workloads in use. Deploy Sentinel with Entra and Azure connectors, analytics rules and playbooks. Move backups to an immutable vault with soft delete and test restores."
         - q: What is a benefit of a Sentinel playbook?
           opts: ["Containment starts in seconds, even at night", "It replaces logging", "It is free"]

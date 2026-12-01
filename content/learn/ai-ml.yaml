@@ -243,6 +243,11 @@ desk:
       items:
         - type: open
           q: ETAs are wrong right now. What do you do in the next hour?
+          keys:
+            - ["Switch to a fallback model or simple estimate", ["fallback", "previous model", "simple", "distance"]]
+            - ["Fix or convert the unit change", ["unit", "convert", "fix"]]
+            - ["Add range checks and alerts", ["range check", "alert", "validat"]]
+            - ["Retest before switching back", ["retest", "test", "switching back"]]
           a: "Switch to a fallback, such as the previous model version or a simple distance based estimate, so customers see sane times. Find and fix the unit change, or convert it at the input. Add range checks and alerts. Then retest the current model on fixed data before switching back."
         - q: What is the benefit of a feature store here?
           opts: ["One feature definition for training and serving removes skew", "It makes the model larger", "It replaces monitoring"]

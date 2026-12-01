@@ -242,6 +242,12 @@ desk:
       items:
         - type: open
           q: Write the rollout plan for the new model.
+          keys:
+            - ["Version the current setup as a baseline", ["baseline", "version"]]
+            - ["An eval set from real questions and red team cases", ["eval", "red team", "real question"]]
+            - ["Compare both models on quality measures", ["compar", "faithful", "format", "refusal"]]
+            - ["Ship to a small share with tracing", ["5 percent", "small", "canary", "trac"]]
+            - ["Increase step by step with instant rollback", ["increase", "step by step", "rollback", "roll back"]]
           a: "Version the current prompt and model as the baseline. Build an eval set from real questions plus red team cases. Run both models and compare faithfulness, format and refusals. Fix prompt issues for the new model. Ship to 5 percent of traffic with tracing, compare feedback, guardrail blocks, cost and latency for a few days, then increase step by step, keeping the old model ready for instant rollback."
         - q: What is a benefit of a canary over switching everyone at once?
           opts: ["A problem affects only a small share of users and can be rolled back fast", "It is cheaper per token", "It removes the need for evals"]

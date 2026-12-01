@@ -257,6 +257,11 @@ desk:
       items:
         - type: open
           q: Describe the new setup.
+          keys:
+            - ["Separate dev and prod secrets in Secrets Manager with rotation", ["secrets manager", "rotat", "separate", "dev", "prod"]]
+            - ["Read secrets at runtime with the role, none in images", ["runtime", "role", "image", "no secret"]]
+            - ["Scan the pipeline for secrets", ["scan", "pipeline", "gitleaks"]]
+            - ["SSE-KMS with a customer managed key and a tight key policy", ["kms", "customer managed", "key policy", "sse", "decrypt"]]
           a: "Store separate secrets for dev and prod in Secrets Manager with rotation for the database password. The task or pod reads them at runtime with its role. Images contain no secrets, and the build pipeline scans for secrets before pushing. Sensitive S3 data uses SSE-KMS with a customer managed key whose policy allows only the app roles to decrypt, and key use is monitored."
         - q: What is the benefit of separate keys and secrets per environment?
           opts: ["A breach in dev cannot be used to read or change prod", "It is cheaper", "It is faster"]

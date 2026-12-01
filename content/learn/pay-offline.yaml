@@ -221,6 +221,11 @@ desk:
           why: Unsigned, unsynced records turn a small risk into a big one.
         - type: open
           q: After the match, 40 offline payments failed. What happens next?
+          keys:
+            - ["List the failed payments with accounts and amounts", ["list", "failed", "amount"]]
+            - ["Charge again later or contact the customer", ["charged again", "retry", "contact"]]
+            - ["Write off within the loss budget", ["write off", "written off", "loss budget"]]
+            - ["Check stalls with unusual failures for fraud", ["fraud", "unusual", "stall", "device"]]
           a: "The server lists the failed payments with the customer accounts and amounts. Customers with a linked account are charged again when funds are available or contacted. Remaining amounts are written off within the accepted loss budget. The stall totals and failed counts are reviewed, and any stall or device with an unusual share of failures is checked for fraud."
   card: |
     - Decide locally, settle later. Store and forward.

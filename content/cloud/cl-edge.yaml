@@ -247,6 +247,12 @@ desk:
       items:
         - type: open
           q: Write the edge plan for the sale.
+          keys:
+            - ["CloudFront in front of the ALB and S3", ["cloudfront", "cdn"]]
+            - ["Long TTLs for versioned static files, APIs not cached", ["ttl", "version", "uncached", "no cache", "cache"]]
+            - ["Private bucket with origin access control", ["origin access", "oac", "private"]]
+            - ["WAF with managed rules, bot control and rate limits", ["waf", "rate limit", "bot"]]
+            - ["Lower DNS TTLs early and add health checks", ["dns", "route 53", "health check", "60 second"]]
           a: "Put CloudFront in front of both the ALB and S3. Cache images and scripts with versioned names and long TTLs, and pass API paths through uncached. Make the bucket private with origin access control. Attach WAF with managed rules, bot control and rate limits on login and checkout. Lower DNS TTLs to 60 seconds a few days before the sale, and add Route 53 health checks."
         - q: There is no time to set up CloudFront for the whole site. What is a quick workaround for images?
           opts: ["Put CloudFront in front of the image bucket only and make the bucket private", "Make the bucket bigger", "Turn off images"]

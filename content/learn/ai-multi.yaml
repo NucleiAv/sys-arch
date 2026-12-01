@@ -227,6 +227,11 @@ desk:
       items:
         - type: open
           q: Write the new design in three lines.
+          keys:
+            - ["A triage agent hands off to one specialist", ["triage", "specialist", "hand", "route"]]
+            - ["Pass short summaries in a shared record", ["summar", "shared", "case record"]]
+            - ["A final policy check", ["final check", "validat", "policy"]]
+            - ["Token budget and trace per run", ["budget", "trace"]]
           a: "A triage agent hands each conversation to one specialist agent with its own tools. Agents pass short summaries in a shared case record, not full transcripts. A final check validates answers against policy, and each run has a token budget and a trace."
         - q: What is a benefit of one trace id across all agents?
           opts: ["You can see which agent did what in one run when debugging or auditing", "It lowers token cost", "It removes the need for logs"]

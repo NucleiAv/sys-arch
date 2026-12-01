@@ -264,6 +264,10 @@ desk:
           why: A local safety limit is the last layer of defense in depth.
         - type: open
           q: Name one mitigation for the shared service password, and one workaround the hospital can use until the fix ships.
+          keys:
+            - ["Unique password per unit, or personal accounts with MFA", ["unique", "personal account", "second factor", "mfa"]]
+            - ["Block the service port to only the engineering room", ["block", "port", "network rule", "firewall"]]
+            - ["Change the password by hand meanwhile", ["change the password", "by hand", "change"]]
           a: "Mitigation. Give each unit a unique password set at the factory, or better, service login with personal accounts and a second factor. Workaround until then. Block the service port with network rules so only the biomedical engineering room can reach it, and change the password on each unit by hand."
   card: |
     - CIA. Read, change, use.

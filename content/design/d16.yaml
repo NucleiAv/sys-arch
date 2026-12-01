@@ -254,6 +254,12 @@ desk:
           why: Block lists like removing "script" are easy to bypass. Allow lists and a safe renderer are not.
         - type: open
           q: The team cannot build a spam filter before launch. What is a workaround for week one?
+          keys:
+            - ["Hold posts from new or low karma accounts for review", ["new account", "younger", "karma", "review", "hold", "queue"]]
+            - ["Rate limit new accounts", ["rate limit", "limit"]]
+            - ["CAPTCHA at sign up", ["captcha"]]
+            - ["Volunteer moderators", ["moderator", "volunteer"]]
+            - ["Build the filter later from reports", ["later", "after launch", "training data", "report"]]
           a: "Hold link posts from accounts younger than 24 hours or with low karma for moderator review, rate limit posts per new account, add a CAPTCHA at sign up, and recruit a few trusted volunteer moderators. Build the filter after launch using the reports and removals as training data."
   card: |
     - Reads dominate. CDN and cache first.

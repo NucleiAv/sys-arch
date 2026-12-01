@@ -255,6 +255,12 @@ desk:
       items:
         - type: open
           q: Design the new web tier and pricing.
+          keys:
+            - ["Stateless servers, uploads to S3 and sessions in a shared cache", ["s3", "session", "cache", "stateless"]]
+            - ["Auto Scaling group across AZs with min and max", ["auto scaling", "autoscal", "az", "zone"]]
+            - ["Load balancer with health checks", ["load balancer", "alb", "health check"]]
+            - ["Scheduled scale out before the morning peak", ["schedul", "9:45", "before the peak"]]
+            - ["Savings Plan for the base, On Demand peaks, Spot for jobs", ["savings plan", "reserv", "on demand", "spot"]]
           tool: sketch
           a: "Uploads go to S3 and sessions to a shared cache. An Auto Scaling group across three AZs with a minimum of 3 and maximum of 15, target tracking on requests per target, plus scheduled scale out at 9:45 am. An Application Load Balancer with health checks. A Savings Plan covers the 3 instance base, peaks run On Demand, and background jobs move to Spot."
         - q: What is the benefit of scheduled scaling at 9:45 am?

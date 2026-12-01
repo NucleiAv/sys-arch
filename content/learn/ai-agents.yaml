@@ -262,6 +262,11 @@ desk:
           why: Reversible, well tested actions are safe to automate.
         - type: open
           q: Write the stop conditions for one run of this agent.
+          keys:
+            - ["Stop on success, when the health check passes", ["health check", "pass", "success"]]
+            - ["Limits on steps, time and cost", ["step", "minute", "dollar", "cost", "limit"]]
+            - ["Stop when the same call repeats", ["repeat", "same tool call", "loop"]]
+            - ["Hand to a human when it fails or goes outside the allowed list", ["human", "page", "allowed list", "outside"]]
           a: "Stop when the service health check passes after a rollback. Stop after 20 steps, 30 minutes or 2 dollars of model usage. Stop if the same tool call repeats three times. Stop and page a human if rollback fails, if any action outside the allowed list is requested, or if the error is in the database layer."
   card: |
     - Think, act, observe, repeat.

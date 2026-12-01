@@ -217,6 +217,11 @@ desk:
       items:
         - type: open
           q: Write the new setup in four lines.
+          keys:
+            - ["Trunk based development with short branches and flags", ["trunk", "short", "feature flag", "flag"]]
+            - ["Ruleset on main with reviews and checks, audited break glass", ["ruleset", "approv", "check", "break glass", "bypass"]]
+            - ["CODEOWNERS and signed commits", ["codeowners", "signed", "sign"]]
+            - ["Secret scanning with push protection, and rotate the leaked key", ["secret scanning", "push protection", "gitleaks", "rotat"]]
           a: "Move to trunk based development with branches under a day and feature flags. Ruleset on main with pull requests, approvals, required checks and no bypass except an audited break glass. CODEOWNERS and signed commits on main. Secret scanning with push protection and a gitleaks pre commit hook, and rotate the leaked key."
         - q: What must happen to the leaked key right away?
           opts: ["Revoke and rotate it, then check its use in logs", "Delete the commit only", "Nothing if the repo is private"]

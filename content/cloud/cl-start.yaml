@@ -249,6 +249,13 @@ desk:
       items:
         - type: open
           q: Write a short setup guide for the next hackathon account.
+          keys:
+            - ["Account in the organization with guardrails", ["organization", "guardrail", "scp"]]
+            - ["Root MFA, SSO with MFA for people", ["root", "mfa", "sso"]]
+            - ["Budget alerts", ["budget", "alert"]]
+            - ["Templates and tags", ["template", "tag", "infrastructure as code"]]
+            - ["Stop at night, delete everything after", ["night", "stop", "delete", "clean"]]
+            - ["Secret scanning blocks keys", ["secret scanning", "secret", "scan"]]
           a: "Create the account in the company organization with guardrails. Root has MFA and no keys. Each person signs in with SSO and MFA. A budget of 100 dollars alerts the team and the organizer. Resources are created with templates and tagged with team and event. A scheduled job stops servers at night, and everything is deleted on Monday. Secret scanning blocks keys in repositories."
         - q: What is a benefit of short lived credentials from SSO over access keys?
           opts: ["A leaked credential expires soon and is not stored for months on laptops or in code", "They are faster", "They cost less"]

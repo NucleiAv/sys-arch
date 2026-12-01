@@ -238,6 +238,11 @@ desk:
       items:
         - type: open
           q: Name four controls for the CV ranking tool.
+          keys:
+            - ["An owner and a high risk rating", ["owner", "high risk", "inventory"]]
+            - ["Bias and accuracy testing per group", ["bias", "accuracy", "per group", "fairness"]]
+            - ["Human review of rejections", ["human review", "recruiter", "review"]]
+            - ["Decision logs, model card and impact assessment", ["log", "model card", "impact assessment", "dpia"]]
           a: "An accountable owner and a high risk rating in the inventory. Bias and accuracy testing per group before use and every month after. A recruiter reviews every rejection, with candidates able to ask for human review. Logging of every decision with model version, plus a model card and a data protection impact assessment."
         - q: Engineers paste customer data into the code assistant. What kind of issue is this?
           opts: ["A data protection and policy issue, needing rules on what data may go to which AI tools", "A performance issue", "No issue"]

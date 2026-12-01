@@ -243,6 +243,11 @@ desk:
       items:
         - type: open
           q: The team has three engineers. What would you start with on day one?
+          keys:
+            - ["One PostgreSQL database for the core data", ["postgres", "one database", "sql"]]
+            - ["A JSON column for flexible extras", ["json"]]
+            - ["Redis for positions and sessions", ["redis", "cache", "session"]]
+            - ["Add search only when needed, fewer systems to run", ["full text", "only when", "fewer system", "less to run", "later"]]
           a: "One PostgreSQL database for orders, payments, users and menus, using a JSON column for menu extras, and Redis for rider positions and sessions. Add a search engine only when Postgres full text search is not enough. Fewer systems means less to run."
   card: |
     - Pick by access pattern.

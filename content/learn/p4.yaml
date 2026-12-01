@@ -60,6 +60,11 @@ rounds:
     items:
       - type: open
         q: A team of 6 engineers wants to start a new product with 25 microservices. What do you advise?
+        keys:
+          - ["Start with a modular monolith", ["monolith", "modular"]]
+          - ["Clear internal boundaries", ["boundar", "module"]]
+          - ["Split later for a real reason", ["later", "real reason", "split"]]
+          - ["Many services bring network, tracing and data costs", ["network", "tracing", "pipeline", "consisten", "overhead"]]
         a: "Start with a well structured modular monolith with clear internal boundaries and one deploy pipeline. Split out a service later when there is a real reason, such as a team that needs to deploy on its own, a part with very different scaling, or different security needs. 25 services would bring network failures, tracing, many pipelines and data consistency problems that the team does not need yet."
 
   - title: Round 5. Spot it, fix it
@@ -95,6 +100,11 @@ rounds:
         why: Services still check permissions. The gateway handles the shared edge work.
       - type: open
         q: A critical vulnerability is found in a library used by 30 services. The fix takes a week to roll out everywhere. What do you do today?
+        keys:
+          - ["Find affected services from SBOMs or scans", ["sbom", "dependency scan", "find"]]
+          - ["Patch internet facing services first", ["internet facing", "exposure", "rank", "first"]]
+          - ["A WAF rule or config change to block the exploit", ["waf", "block", "config"]]
+          - ["Monitor for attempts and record the residual risk", ["monitor", "residual risk", "owner", "risk"]]
         a: "Find all services using it from SBOMs or dependency scans, rank them by exposure, and patch internet facing ones first. Today, add a WAF rule or config change that blocks the exploit path if one exists, raise monitoring for exploit attempts, and record the residual risk with an owner until all 30 are patched."
 
 card: |

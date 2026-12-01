@@ -252,6 +252,10 @@ desk:
       items:
         - type: open
           q: Write two sentences for the product head about R1, in business language.
+          keys:
+            - ["What anyone could do, in plain words", ["anyone", "change", "safety settings", "password"]]
+            - ["Cost of the fix", ["three days", "days", "cost"]]
+            - ["Business impact, harm, recall or regulator", ["harm", "recall", "regulator"]]
           a: "Anyone with five minutes alone with an incubator can change its safety settings using a password printed in our public manual. Fixing it needs three days of work, and shipping without the fix risks patient harm, a recall and regulator action."
         - q: The product head wants to accept R1 to hit the date. What do you do?
           opts: ["Record your recommendation, explain the safety impact, and escalate if the owner still accepts", "Quietly fix it without telling anyone", "Refuse to release and resign"]

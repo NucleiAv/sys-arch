@@ -239,6 +239,10 @@ desk:
       items:
         - type: open
           q: Drivers in areas with no signal upload scans hours later. How does that affect the live map and the monthly pay?
+          keys:
+            - ["Live map uses event time with a watermark, so late scans miss it", ["watermark", "event time", "late", "miss"]]
+            - ["The map may show a delivery late for a while", ["briefly", "show", "map"]]
+            - ["Monthly batch reads all events, so pay is exact", ["batch", "exact", "all events", "lake"]]
           a: "The live map uses event time with a watermark of a few minutes, so very late scans miss their live window, and the map may briefly show a delivery as late. The monthly batch reads all events from the lake by event time, so pay is exact. That is why money uses the batch path."
   card: |
     - Batch for exact and can wait, stream for now.

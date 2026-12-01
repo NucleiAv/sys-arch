@@ -255,6 +255,12 @@ desk:
       items:
         - type: open
           q: Name four things the foundation must give every tier 1 account on day one.
+          keys:
+            - ["OU with SCPs for regions and protected logs", ["ou", "scp", "region"]]
+            - ["SSO with MFA", ["sso", "identity center", "mfa"]]
+            - ["Central CloudTrail, Config and GuardDuty", ["cloudtrail", "config", "guardduty", "central"]]
+            - ["Network attached to the Transit Gateway with inspection", ["transit gateway", "vpc", "inspection", "network"]]
+            - ["Customer managed KMS keys", ["kms", "customer managed", "key"]]
           a: "An account in a tier 1 OU with SCPs for allowed regions and protected logging. SSO access through Identity Center with MFA. Organization CloudTrail, Config and GuardDuty reporting to central accounts. A VPC attached to the Transit Gateway with inspection, in both Mumbai and Hyderabad. Customer managed KMS keys."
         - q: What is a benefit of an account per app per environment?
           opts: ["Small blast radius and clear cost and access boundaries", "Fewer accounts to manage", "No need for SSO"]

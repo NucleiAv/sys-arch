@@ -230,6 +230,10 @@ desk:
       items:
         - type: open
           q: The followers list of a celebrity with 50 million followers is one huge, very hot key. What can you do?
+          keys:
+            - ["Split the list across many keys and shards", ["split", "part", "many keys", "shard", "bucket"]]
+            - ["Cache the first pages heavily", ["cache", "first page"]]
+            - ["Treat celebrities as a special case", ["special case", "celebrit"]]
           a: "Split the list across many keys, like followers of user 7 part 0 to 99, spread over shards. Cache the first pages heavily. Treat celebrities as a special case, which you will see again in the news feed design."
         - type: fill
           q: To avoid moving almost all data when adding shards, use consistent hashing or many small ____ shards mapped onto fewer machines.

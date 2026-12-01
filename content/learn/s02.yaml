@@ -254,6 +254,11 @@ desk:
           why: Shared accounts break non-repudiation and audit. A fast badge tap login is a better fix.
         - type: open
           q: The hospital's identity system is down. Nurses cannot log in to the station. What is a safe workaround, and what control limits its risk?
+          keys:
+            - ["A sealed break glass account", ["break glass", "sealed", "emergency"]]
+            - ["Use triggers an alert and is logged", ["alert", "log"]]
+            - ["Password changed after each use", ["password", "changed", "after each use"]]
+            - ["Local screen still shows readings", ["local", "readings", "alarm"]]
           a: "A break glass account. A sealed, strong emergency login kept by the charge nurse. Using it triggers an alert, every action is logged, and the password is changed after each use. The device's local screen still shows readings and alarms without network login, so care is not blocked."
   card: |
     - Encrypt to hide. Sign to prove. MAC when both sides share a key.

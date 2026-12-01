@@ -238,6 +238,11 @@ desk:
       items:
         - type: open
           q: Write a three month plan.
+          keys:
+            - ["Bring data back in country and deny other regions with an SCP", ["region", "scp", "delete", "back"]]
+            - ["Organization CloudTrail to a log archive account", ["cloudtrail", "log archive", "trail"]]
+            - ["Control Tower with OUs, workloads out of the management account", ["control tower", "ou", "management account", "landing zone"]]
+            - ["Conformance packs and Audit Manager for evidence", ["conformance", "audit manager", "evidence", "config"]]
           a: "Month 1, move the out of country patient data back and delete it there, add an SCP that denies other regions for patient workloads, and turn on an organization CloudTrail trail to a new Log Archive account. Month 2, set up Control Tower, create OUs, enrol the accounts and move the workloads out of the management account. Month 3, apply conformance packs for the framework, turn on Audit Manager to collect evidence, and close remaining findings."
         - q: What is a benefit of collecting evidence automatically all year?
           opts: ["Audits reuse continuous evidence instead of last minute screenshots", "It removes the audit", "It lowers AWS prices"]

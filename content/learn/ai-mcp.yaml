@@ -274,6 +274,11 @@ desk:
       items:
         - type: open
           q: The build server can deploy. How do you expose it safely?
+          keys:
+            - ["Separate read tools from the deploy tool", ["read tool", "separate", "build status"]]
+            - ["The user must confirm deploys", ["confirm", "approv"]]
+            - ["Remote server with OAuth and scoped tokens", ["oauth", "scope", "token", "remote"]]
+            - ["Log calls and rate limit deploys", ["log", "rate limit"]]
           a: "Expose read tools such as build status freely, and a separate deploy tool that hosts must confirm with the user. Run the server remotely with OAuth, scope tokens to the projects the user can deploy, log every call, and rate limit deploys."
         - q: Which transport for a server that reads the user's local files?
           opts: ["stdio", "Streamable HTTP", "FTP"]

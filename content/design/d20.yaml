@@ -229,6 +229,10 @@ desk:
           why: A trip that starts now will reach the city centre at 6 pm, so predict 6 pm speeds there.
         - type: open
           q: The traffic stream is down for 30 minutes. What should routing do?
+          keys:
+            - ["Use historical speeds for that time", ["historical", "history", "usual", "time of day"]]
+            - ["Tell users the time is estimated without live traffic", ["estimat", "mark", "label", "warn"]]
+            - ["Resume live data and recheck routes when it returns", ["resume", "return", "recheck", "recalculat"]]
           a: "Fall back to historical speeds for that time of day and day of week, which are far better than speed limits. Mark the arrival time as estimated without live traffic in the app. When the stream returns, resume live costs and recheck active navigation routes."
   card: |
     - Roads are a weighted graph. It fits in memory.

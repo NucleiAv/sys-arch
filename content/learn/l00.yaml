@@ -258,6 +258,11 @@ desk:
       items:
         - type: open
           q: Write a short ADR for "reminders go through a queue".
+          keys:
+            - ["Context, the provider is sometimes slow", ["context", "slow", "provider"]]
+            - ["Decision, a queue and a worker", ["decision", "queue", "worker"]]
+            - ["What was rejected", ["rejected", "alternative", "instead"]]
+            - ["Consequences, both good and bad", ["consequence", "late", "monitor", "fast"]]
           a: "Context. Reminder emails use an outside provider that is sometimes slow. Decision. The API puts a reminder message on a queue and a worker sends it. Rejected. Calling the provider inside the reservation request. Consequences. Reservations stay fast. Reminders can arrive a few minutes late. We must run and monitor a queue."
   card: |
     - Architecture is parts, links and hard to change rules.

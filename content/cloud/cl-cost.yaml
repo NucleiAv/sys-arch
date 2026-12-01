@@ -233,6 +233,11 @@ desk:
       items:
         - type: open
           q: Name three quick wins for this month.
+          keys:
+            - ["Stop dev and test outside working hours", ["schedul", "stop", "night", "working hours", "off hours"]]
+            - ["Lifecycle rules for logs to Glacier and delete after retention", ["lifecycle", "glacier", "archive", "retention"]]
+            - ["Delete unattached volumes and old snapshots", ["unattached", "snapshot", "ebs", "unused", "idle"]]
+            - ["Budgets and anomaly detection", ["budget", "anomaly", "alert"]]
           a: "Schedule dev and test to stop outside working hours, saving around two thirds of their compute. Add lifecycle rules to move logs to Glacier after 30 days and delete them after the retention period. Delete unattached EBS volumes and old snapshots found by Trusted Advisor. Turn on Cost Anomaly Detection and budgets per account."
         - q: What is a benefit of showing each team its own cost?
           opts: ["Teams can see the result of their choices and fix waste themselves", "It lowers prices automatically", "It removes the need for finance"]

@@ -220,6 +220,12 @@ desk:
       items:
         - type: open
           q: Write a safe rollout plan.
+          keys:
+            - ["mTLS in permissive mode first", ["permissive", "mutual tls", "mtls"]]
+            - ["Add sidecars namespace by namespace, watch metrics", ["sidecar", "namespace", "metric", "gradual"]]
+            - ["Remove duplicate retries from app code", ["retr"]]
+            - ["Then strict mTLS", ["strict"]]
+            - ["Deny by default policies, service by service", ["deny by default", "authorization polic", "deny"]]
           a: "Install the mesh with mutual TLS in permissive mode, add sidecars namespace by namespace and check metrics. Remove retries from app code where the mesh now retries. When all services have sidecars, switch mutual TLS to strict, then add deny by default authorization policies service by service, watching for blocked calls."
         - q: Why start in permissive mode?
           opts: ["Services without sidecars yet can still be reached during the move", "It is more secure", "It is faster forever"]

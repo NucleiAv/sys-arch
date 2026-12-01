@@ -460,6 +460,11 @@ desk:
           why: A live map needs pushes every few seconds. SSE is enough since the owner does not send back. A WebSocket also works.
         - type: open
           q: How would you rename `/bookWalk` without breaking the old app in the store?
+          keys:
+            - ["Add the new call under a new version", ["v2", "new version", "version", "new call", "new path"]]
+            - ["Keep the old path working", ["keep", "old path", "still work", "both", "old app"]]
+            - ["Track use of the old path", ["track", "monitor", "measure", "how many"]]
+            - ["Remove it only when almost nobody uses it", ["remove", "deprecat", "sunset", "nobody", "months"]]
           a: "Add `POST /v2/walks` as the new call and keep `/bookWalk` working, pointing it at the same code. Track how many calls still hit the old path, and remove it only when almost nobody uses it, months later."
     - title: Round 3. Read the URLs
       items:
@@ -478,6 +483,12 @@ desk:
           why: Fast changing, long lists repeat or skip items with offsets.
         - type: open
           q: Write the endpoints for walkers, walks and reviews on a walk, with versioning and paging.
+          keys:
+            - ["A version in the path, such as /v1", ["/v1", "v1"]]
+            - ["Cursor paging with limit and after", ["limit", "after", "cursor"]]
+            - ["Nouns for walkers, walks and nested reviews", ["walkers", "walks", "reviews"]]
+            - ["An idempotency key on creating a walk", ["idempotency"]]
+            - ["Bearer token and owner checks", ["bearer", "token", "owner", "auth"]]
           tool: endpoints
           a: "`GET /v1/walkers?limit=20&after=...`, `GET /v1/walkers/{id}`, `POST /v1/walks` with an `Idempotency-Key` header, `GET /v1/walks/{id}`, `POST /v1/walks/{id}/cancel`, `GET /v1/walks/{id}/reviews?limit=20&after=...` and `POST /v1/walks/{id}/reviews`. All need a bearer token, and only the owner or the walker may read a walk."
   card: |

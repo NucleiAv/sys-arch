@@ -227,6 +227,11 @@ desk:
       items:
         - type: open
           q: During a TV appeal the email provider is slow. How do you stop slow emails from making the form slow?
+          keys:
+            - ["The form saves and answers at once", ["save", "answer", "at once", "return", "immediat"]]
+            - ["Publish to a topic and queue", ["sns", "sqs", "queue", "publish"]]
+            - ["A separate sender with retries and a dead letter queue", ["separate", "retr", "dead letter", "dlq"]]
+            - ["The sender skips donations already thanked", ["skip", "already", "idempot", "duplicate"]]
           a: "The form Lambda only saves the donation and publishes to SNS, then answers at once. SNS delivers to an SQS email queue, and a separate Lambda sends emails at its own pace with retries and a dead letter queue. The email sender must skip donations it already thanked, because messages can repeat."
   card: |
     - Functions on events, pay per use.

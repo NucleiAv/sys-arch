@@ -265,6 +265,11 @@ desk:
           why: Identity protects everything else in the cloud.
         - type: open
           q: The school worries about a surprise bill. What do you suggest?
+          keys:
+            - ["A budget with alerts", ["budget", "alert"]]
+            - ["Services that scale to zero when idle", ["scale to zero", "serverless", "managed", "pay per use"]]
+            - ["Tag resources with an owner", ["tag", "owner"]]
+            - ["Review the bill and stop test servers at night", ["review", "stop", "night", "schedul"]]
           a: "Set a monthly budget with email alerts at 50, 80 and 100 percent. Use managed services that scale to zero or near zero outside results day. Tag every resource with an owner. Review the bill each month, and schedule test servers to stop at night."
   card: |
     - Rent, do not buy. Pay for what you use.

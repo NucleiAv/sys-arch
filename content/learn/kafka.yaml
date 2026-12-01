@@ -255,6 +255,11 @@ desk:
       items:
         - type: open
           q: The sale is happening now. What can you do in the next hour, and what later?
+          keys:
+            - ["Now, speed up the slow consumer, such as batching", ["batch", "speed up", "slow", "consumer"]]
+            - ["Move bad messages to a dead letter topic", ["dead letter", "stuck", "bad message"]]
+            - ["Later, more partitions keyed by order id", ["partition", "key"]]
+            - ["Durable settings, replication 3, acks all, min in sync 2", ["replication", "acks", "insync", "in sync"]]
           a: "Now. Speed up the slow part of the email consumer, for example send emails in batches, and make sure no consumer is stuck on a bad message, sending it to a dead letter topic. Later. Create a new topic with more partitions keyed by order id, replication factor 3 with acks=all and min.insync.replicas=2, and move producers to it."
         - q: After fixing a bug, you want to process the last 6 hours again. What makes this safe?
           opts: ["Idempotent consumers, then reset the group's offsets back 6 hours", "Delete the topic", "Turn off replication"]

@@ -320,6 +320,11 @@ desk:
       items:
         - type: open
           q: A user writes a query that asks for recipes, their comments, each commenter's recipes, their comments and so on 10 levels deep. What do you add?
+          keys:
+            - ["A maximum query depth", ["depth"]]
+            - ["A cost limit", ["cost", "complexity"]]
+            - ["Page size limits on lists", ["page size", "list", "limit"]]
+            - ["A timeout", ["timeout"]]
           a: "A maximum query depth, for example 5, and a cost limit based on requested list sizes. Every list field must have a maximum page size, and the server needs a timeout."
   card: |
     - One endpoint, one query, exact fields.

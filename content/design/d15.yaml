@@ -261,6 +261,10 @@ desk:
           why: Each fix targets one problem.
         - type: open
           q: Players on strict office networks cannot connect to any peers. What is a workaround?
+          keys:
+            - ["Fall back to the CDN or relays", ["cdn", "relay", "fall back", "fallback", "turn"]]
+            - ["Detect it and switch automatically", ["detect", "automatic", "switch"]]
+            - ["Peer to peer only saves bandwidth, it is not the only path", ["bandwidth", "not the only"]]
           a: "Fall back to the CDN for those players, or to relay servers. Let the client detect when no inbound or outbound peer connections work within a minute and switch automatically. Peer to peer is a bandwidth saver, not the only path."
   card: |
     - Name data by its hash. Check every piece.

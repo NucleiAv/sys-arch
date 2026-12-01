@@ -59,6 +59,8 @@ def items_of(L):
     t = L.get("task")
     if isinstance(t, dict):
         out += [("task", q) for q in t.get("items") or []]
+    rounds = (L.get("desk") or {}).get("rounds", []) + (L.get("rounds") or [] if L.get("kind") == "practice" else [])
+    out += [("desk", q) for r in rounds for q in r.get("items") or [] if q.get("type") == "open"]
     return out
 
 
@@ -85,6 +87,8 @@ def main():
             for k in q.get("keys") or []:
                 if not hit(a, expand(k[1])):
                     bad_answer.append((f, q["q"][:70], k[0]))
+                if kind == "desk":
+                    continue
                 words = [nkey(w) for w in k[1] if nkey(w)]
                 if len([w for w in words if hit(teach, [w])]) < min(2, len(words)):
                     not_taught.append((f, q["q"][:70], k[0]))

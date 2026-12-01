@@ -54,20 +54,23 @@
       /* iv and open. Tabs keep the card the same size. Write, Sketch for system design
          questions, and Feedback, which also holds the model answer behind a show and hide button. */
       const iv = it.type === "iv", sk = SK(it, qid);
+      /* Open questions get their own Feedback tab beside the model answer when there is something to check. */
+      const chk = !iv && ((it.keys && it.keys.length) || sk);
       const saved = (notes.get(qid) || "").replace(/</g, "&lt;");
       const fbName = iv ? "Feedback" : "Model answer";
       return `<div class="q open${iv ? " iv" : ""}" data-q="${qid}" data-work="ans"${sk ? ` data-sk="${sk}"` : ""}>${num}<p class="qq">${it.q}</p>${info}
         <div class="qt-tabs" role="tablist" aria-label="Answer, sketch and feedback">
-          <button type="button" role="tab" data-t="ans" aria-selected="true">Write</button>${sk ? '<button type="button" role="tab" data-t="sk" aria-selected="false">' + ({ api: "Endpoints", data: "Tables", seq: "Sequence" }[sk] || "Sketch") + '</button>' : ""}<button type="button" role="tab" data-t="fb" aria-selected="false">${fbName}</button>
+          <button type="button" role="tab" data-t="ans" aria-selected="true">Write</button>${sk ? '<button type="button" role="tab" data-t="sk" aria-selected="false">' + ({ api: "Endpoints", data: "Tables", seq: "Sequence" }[sk] || "Sketch") + '</button>' : ""}${chk ? '<button type="button" role="tab" data-t="chk" aria-selected="false">Feedback</button>' : ""}<button type="button" role="tab" data-t="fb" aria-selected="false">${fbName}</button>
         </div>
         <div class="qt-pane" data-p="ans"><textarea rows="${iv ? 6 : 5}" placeholder="${iv ? "Answer as if you were in the interview." : "Write your answer here."} It saves in this browser." aria-label="Your answer">${saved}</textarea></div>
         ${sk ? '<div class="qt-pane sk-slot" data-p="sk"></div>' : ""}
+        ${chk ? `<div class="qt-pane qt-fb" data-p="chk" aria-live="polite"><div class="fbk"><p class="fb-empty">Write an answer${sk ? " or use the " + ({ api: "Endpoints", data: "Tables", seq: "Sequence" }[sk] || "Sketch") + " tab" : ""}, then press <b>Check my answer</b>.</p></div></div>` : ""}
         <div class="qt-pane qt-fb" data-p="fb" aria-live="polite">
           ${iv ? '<div class="fbk"><p class="fb-empty">Write an answer or sketch, then press <b>Check my answer</b>.</p></div>' : ""}
           <div class="model-gate"><button type="button" class="btn btn-quiet btn-sm show-model" aria-expanded="false">Show the model answer</button><span class="small muted">${iv ? "Try the hints first. Answers stick better when you find them yourself." : "Write your own answer first, then compare."}</span></div>
           <div class="model">${iv ? '<span class="k mono">A strong answer</span>' : ""}${it.a || ""}${it.fb ? `<div class="fb-more"><span class="k mono">What makes it great</span>${it.fb}</div>` : ""}</div>
         </div>
-        <div class="row qt-row">${iv ? '<button type="button" class="btn btn-primary btn-sm reveal">Check my answer</button>' : ""}<span class="saved mono"></span></div></div>`;
+        <div class="row qt-row">${iv || chk ? '<button type="button" class="btn btn-primary btn-sm reveal">Check my answer</button>' : ""}<span class="saved mono"></span></div></div>`;
     }).join("");
 
     $$(".q", box).forEach((q, i) => {
@@ -151,17 +154,18 @@
           else if (t === "sk" && window.SketchPad) window.SketchPad.mount($(".sk-slot", q), qid, redo, q.dataset.sk);
         };
         const check = () => {
-          if (!iv) return;
+          if (!fbk) return;
           const pads = { api: window.EndpointPad, seq: window.SequencePad };
           const sketch = !q.dataset.sk ? null : pads[q.dataset.sk] ? pads[q.dataset.sk].read(qid, it.steps) : (window.SketchPad ? window.SketchPad.read(qid, null, q.dataset.sk) : null);
           fbk.innerHTML = feedback(ta.value + " " + (sketch ? sketch.text : ""), it.keys || [], sketch);
           if (qid.startsWith("bank-") && ta.value.trim().split(/\s+/).length >= 4) store.set("ivfb." + qid, 1);
           q.classList.add("fb-open");
         };
+        const fbTab = iv ? "fb" : "chk";
         let t;
-        ta.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { notes.set(qid, ta.value.trim()); sv.textContent = "saved"; if (iv && q.classList.contains("fb-open")) check(); }, 400); });
-        $$(".qt-tabs [data-t]", q).forEach(b => b.addEventListener("click", () => { if (b.dataset.t === "fb") check(); view(b.dataset.t); }));
-        if (iv) $(".reveal", q).addEventListener("click", () => { check(); view("fb"); });
+        ta.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { notes.set(qid, ta.value.trim()); sv.textContent = "saved"; if (fbk && q.classList.contains("fb-open")) check(); }, 400); });
+        $$(".qt-tabs [data-t]", q).forEach(b => b.addEventListener("click", () => { if (b.dataset.t === fbTab) check(); view(b.dataset.t); }));
+        if (fbk) $(".reveal", q).addEventListener("click", () => { check(); view(fbTab); });
         gate.addEventListener("click", () => {
           const open = !q.classList.contains("shown");
           q.classList.toggle("shown", open);
@@ -182,7 +186,7 @@
   function feedback(text, keys, sketch) {
     const t = " " + String(text).toLowerCase().replace(/[^a-z0-9%.]+/g, " ") + " ";
     const words = t.trim().split(/\s+/).filter(Boolean).length;
-    if (!keys.length) return "";
+    if (!keys.length && !sketch) return `<p class="fb-line">Draw or write something first, then check again.</p>`;
     const nk = w => String(w).toLowerCase().replace(/[^a-z0-9%.]+/g, " ").trim();
     const hit = keys.map(k => k[1].map(nk).filter(Boolean).some(w => t.includes(" " + w) || t.includes(w + " ") || (w.length > 4 && t.includes(w))));
     const n = hit.filter(Boolean).length, f = n / keys.length;
@@ -207,7 +211,8 @@
         : `<p class="fb-sub"><b>${sketch.label || "Your sketch"}.</b> ${bad.length ? `${sketch.checks.length - bad.length} of ${sketch.checks.length} checks pass. A tick means the check passes. Open a hint for each cross.` : "Every check passes. Its words count toward the key points above."}</p>${all}
           <p class="fb-note">These checks look at the shape of your ${sketch.label === "Your endpoints" ? "endpoints" : "drawing"}, not whether it answers this question. The model answer shows a full design.</p>`;
     }
-    return `<p class="fb-line"><b>${n} of ${keys.length} key points.</b> ${line}</p><ul class="fb-list fb-grid">${keys.map(item).join("")}</ul>${sk}
+    const head = keys.length ? `<p class="fb-line"><b>${n} of ${keys.length} key points.</b> ${line}</p><ul class="fb-list fb-grid">${keys.map(item).join("")}</ul>` : "";
+    return `${head}${sk}
       <p class="fb-note">A key word check, so it can miss a point you made in other words. It updates as you edit${sketch ? " or draw" : ""}.</p>`;
   }
   /* Score every question that has a right answer. Your last try on each one counts.
@@ -227,7 +232,14 @@
     let s = $(".qscore", box);
     if (!s) { s = document.createElement("p"); s.className = "qscore"; box.appendChild(s); }
     s.classList.toggle("all", right === qs.length);
-    s.innerHTML = `<b>${right} of ${qs.length}</b> right. ${right === qs.length ? "Well done. Mark the page done at the bottom." : "Read the explanations above, then go back to the part you missed."}`;
+    s.innerHTML = `<b>${right} of ${qs.length}</b> right. ${right === qs.length ? "Well done. Mark the page done at the bottom." : "Read the explanations above, then go back to the part you missed."}${openNote(box)}`;
+  }
+  /* Written questions have no single right answer, so the score leaves them out and says where to check them. */
+  function openNote(box) {
+    const open = $$(".q.open", box).filter(q => $(".fbk", q)).map(q => $(".qn", q).textContent.trim());
+    if (!open.length) return "";
+    const many = open.length > 1;
+    return ` <span class="muted">${open.join(" and ")} ${many ? "are written questions, so they are" : "is a written question, so it is"} not in this score. Check ${many ? "them" : "it"} in the Feedback tab.</span>`;
   }
 
   /* ---------- sidebar and done marks ---------- */

@@ -221,6 +221,11 @@ desk:
       items:
         - type: open
           q: Write a modernisation plan in three lines.
+          keys:
+            - ["Web apps on App Service across zones with slots", ["app service", "slot", "zone"]]
+            - ["Scheduled scripts to Functions or Container Apps jobs", ["function", "timer", "container apps", "job"]]
+            - ["Legacy VMs in scale sets spread over zones", ["scale set", "vmss", "zone spread"]]
+            - ["Savings plan or reservations for steady load", ["savings plan", "reserv", "commit"]]
           a: "Move web apps to App Service across zones with deployment slots. Move scheduled scripts to Functions timer triggers or Container Apps jobs. Keep the few legacy VMs in zone spread scale sets and cover steady load with a savings plan or reservations."
         - q: What is a benefit of moving web apps to App Service?
           opts: ["Azure patches the OS and platform", "It is always free", "No configuration needed"]

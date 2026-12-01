@@ -234,6 +234,11 @@ desk:
       items:
         - type: open
           q: The bank asks how you know the plan works. What do you answer?
+          keys:
+            - ["Regular failover game days with real traffic", ["game day", "failover", "drill", "real traffic"]]
+            - ["Measure real RTO and RPO", ["rto", "rpo", "measur"]]
+            - ["Restore backups regularly and check data", ["restore", "backup"]]
+            - ["Write up results and fixes", ["written", "write", "shared", "report", "fixes"]]
           a: "We run a failover game day every quarter, moving real traffic to the second region and measuring actual RTO and RPO. We restore backups to a test environment every month and check the data. Results and fixes are written up and shared."
   card: |
     - RPO is data, RTO is time.

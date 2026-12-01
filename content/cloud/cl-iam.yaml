@@ -303,6 +303,12 @@ desk:
       items:
         - type: open
           q: Write the target IAM setup.
+          keys:
+            - ["Identity Center with MFA, read only by default", ["identity center", "sso", "mfa", "read only", "permission set"]]
+            - ["Instance roles for apps, no keys in config", ["instance role", "role", "no key", "least privilege"]]
+            - ["CI deploys through OIDC, limited to repo and branch", ["oidc", "github", "federat", "branch"]]
+            - ["Delete the shared user and old keys", ["shared user", "delete", "old key", "remove"]]
+            - ["Review with Access Analyzer and last accessed data", ["access analyzer", "last accessed", "review"]]
           a: "Each engineer signs in with IAM Identity Center and MFA, with a read only permission set by default and an admin set only for a few people. EC2 apps use an instance role with least privilege, and their config files hold no keys. GitHub Actions assumes a deploy role through OIDC, limited to the repository and branch. The shared user and all old keys are deleted. Access Analyzer and last accessed data are reviewed every quarter."
         - q: The audit is in three days and SSO setup takes longer. What is a safe workaround?
           opts: ["Create one IAM user per engineer with MFA and least privilege, delete the shared user, and plan SSO next", "Keep the shared user", "Turn off CloudTrail"]

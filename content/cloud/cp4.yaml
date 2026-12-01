@@ -60,6 +60,10 @@ rounds:
         why: Evidence must be protected and kept for the right time.
       - type: open
         q: A report query runs for 25 minutes in a Lambda and fails at 15 minutes. Give a quick workaround and a proper fix.
+        keys:
+          - ["Workaround, split into smaller parallel chunks", ["split", "chunk", "smaller", "parallel"]]
+          - ["Fix, run it on Fargate, Batch or Step Functions", ["fargate", "ecs", "batch", "step functions", "container"]]
+          - ["Move the heavy query off the main database", ["read replica", "warehouse", "replica"]]
         a: "Workaround, split the report into smaller date ranges and run them in parallel Lambdas, then merge. Proper fix, run the report as an ECS task on Fargate or an AWS Batch job, or orchestrate the chunks with Step Functions, and move the heavy query to a read replica or the data warehouse."
 card: |
   - EC2 pricing mix. Auto Scaling across AZs.

@@ -106,9 +106,21 @@ rounds:
     items:
       - type: open
         q: A researcher shows that a hidden instruction in a support ticket makes your overnight agent email customer data to an outside address. What do you do today, and what do you change in the design?
+        keys:
+          - ["Pause the agent with the kill switch and revoke tokens", ["kill switch", "pause", "revoke"]]
+          - ["Check traces for real leaks and follow the incident process", ["trace", "incident", "notif", "leak"]]
+          - ["Email only to the ticket's customer or with approval", ["only to", "approval", "outbound", "egress"]]
+          - ["Scope data access to one customer per run", ["scope", "one customer", "per run"]]
+          - ["Add it as a red team eval case", ["red team", "eval"]]
         a: "Today. Use the kill switch to pause the agent, revoke its tokens, review traces for any real leaks and follow the incident process, including notifying people if data left. Design. Allow outbound email only to the ticket's own customer or through human approval, scope the agent's data access to one customer per run, add an egress allow list, alert on denied actions, and add this attack as a red team case in the eval suite."
       - type: open
         q: "Design task. A bank wants an agent that reads incoming invoices from suppliers and schedules payments. Name five controls."
+        keys:
+          - ["Treat invoices as untrusted, extract into a strict schema", ["untrusted", "schema", "quarantin", "extract"]]
+          - ["The payment agent sees only validated fields", ["validated", "never reads raw", "fields"]]
+          - ["Pay only known suppliers, bank detail changes need a human", ["vendor master", "known supplier", "bank detail", "human"]]
+          - ["Amount limits and approval above a threshold", ["limit", "threshold", "approval"]]
+          - ["Scoped identity, audit logs and a kill switch", ["identity", "scoped", "audit", "kill switch", "short lived"]]
         tool: sketch
         a: "1. Treat invoices as untrusted content and extract fields into a strict schema with a quarantined model that has no tools. 2. The payment agent never reads raw invoice text and only gets validated fields. 3. Payments only to suppliers already in the vendor master with verified bank details, and any change to bank details needs a separate human check. 4. Amount limits and human approval above a threshold, with idempotency keys. 5. Own identity with scoped, short lived tokens, full audit logs, reconciliation against invoices, and a kill switch."
 card: |

@@ -254,6 +254,12 @@ desk:
       items:
         - type: open
           q: Write the saga steps and their compensations for buying a ticket.
+          keys:
+            - ["Hold the seat, undo by releasing it", ["hold", "release"]]
+            - ["Charge with an idempotency key, undo by refund", ["charge", "refund", "idempotency"]]
+            - ["Issue the ticket, undo by cancelling", ["issue", "cancel"]]
+            - ["Undo in reverse order on failure", ["reverse", "then release", "if step 3 fails"]]
+            - ["Idempotent steps and saved saga state", ["idempot", "saved", "state"]]
           a: "Step 1, hold seat, compensation release seat. Step 2, charge card with an idempotency key, compensation refund. Step 3, issue ticket and send email, compensation cancel ticket. If step 3 fails, refund the card, then release the seat. Every step and compensation is idempotent and the saga state is saved after each step."
         - q: The refund service is down when a compensation must run. What should the saga do?
           opts: ["Keep retrying with backoff and alert a human if it keeps failing", "Skip the refund", "Charge the card again"]

@@ -265,6 +265,12 @@ desk:
       items:
         - type: open
           q: Write the steps to move these agents onto the platform.
+          keys:
+            - ["Register each agent with an owner and risk", ["register", "owner", "inventory", "risk"]]
+            - ["Scoped per run tokens through a gateway, no admin key", ["scoped", "token", "gateway", "admin key", "least privilege"]]
+            - ["Separate web research from customer data, approval for outside email", ["split", "separat", "approval", "outside"]]
+            - ["Step, time and cost limits with tracing and a kill switch", ["limit", "trac", "kill switch", "alert"]]
+            - ["Shadow mode and evals before acting alone again", ["shadow", "eval", "red team"]]
           a: "Register each agent with an owner, purpose and risk rating. Replace the admin key with per run scoped tokens through the tool gateway. Split the web research agent from the agent that reads customer data, and route email through policy with approval for outside recipients. Set step, time and cost limits. Turn on full tracing and alerts, and test the kill switch. Run each agent in shadow mode with evals and red team cases before turning on automatic actions again."
         - q: What is the benefit of shadow mode for these agents?
           opts: ["They propose actions on real work without changing anything, so the team can measure accuracy and spot unsafe behaviour", "They run faster", "They need no logs"]

@@ -240,6 +240,10 @@ desk:
           why: Strip EXIF location data during processing.
         - type: open
           q: The resize workers are backed up for an hour after a big event. What is a workaround so posts still appear?
+          keys:
+            - ["Show a placeholder or small thumbnail first", ["placeholder", "thumbnail", "low quality", "small"]]
+            - ["A fast priority queue for the thumbnail", ["priority", "fast queue"]]
+            - ["Scale workers out", ["scale", "more worker", "add worker"]]
           a: "Show the post with a lower quality placeholder, such as a small thumbnail made first in a fast priority queue, then swap in full sizes when ready. Scale workers out, and give the thumbnail step priority over larger sizes."
   card: |
     - Presigned URLs. Bytes go phone to storage.

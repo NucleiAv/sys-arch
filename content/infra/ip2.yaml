@@ -65,6 +65,10 @@ rounds:
         why: A failed readiness probe only removes the pod from traffic.
       - type: open
         q: A team stores the database password in a ConfigMap. What do you tell them?
+        keys:
+          - ["Use a Secret or an external secrets manager", ["secret", "vault", "secrets manager", "external"]]
+          - ["Limit who can read it with RBAC", ["rbac", "who can read", "access"]]
+          - ["Encrypt etcd, Secrets are only base64", ["encrypt", "etcd", "base64"]]
         a: "Passwords belong in a Secret, or better in an external secrets manager synced into Secrets. Limit who can read Secrets with RBAC, and turn on encryption at rest for etcd, because Secrets are only base64 encoded by default."
 
   - title: Round 4. Spot it, fix it
@@ -95,6 +99,11 @@ rounds:
         why: Know which settings shrink the blast radius.
       - type: open
         q: SSH password login is on and the server log shows thousands of failed root logins a day. Give a mitigation and a quick workaround.
+        keys:
+          - ["Keys only, no password login", ["key", "passwordauthentication", "password"]]
+          - ["No root login", ["permitrootlogin", "root"]]
+          - ["SSH only from a VPN or bastion", ["vpn", "bastion", "only from"]]
+          - ["Quick fix, fail2ban and a firewall rule", ["fail2ban", "firewall", "known ip"]]
         a: "Mitigation. Use SSH keys only, set PasswordAuthentication no and PermitRootLogin no, and allow SSH only from a VPN or bastion. Quick workaround today. Add fail2ban and a firewall rule limiting port 22 to known IPs."
 
 card: |

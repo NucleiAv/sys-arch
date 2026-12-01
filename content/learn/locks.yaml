@@ -235,6 +235,10 @@ desk:
       items:
         - type: open
           q: Object storage cannot check fencing tokens. How else can you stop the old worker overwriting?
+          keys:
+            - ["Write each run to a new file named by token or run id", ["new file", "run id", "unique", "token"]]
+            - ["Switch a pointer with a conditional update", ["pointer", "conditional", "compare and set", "only succeeds"]]
+            - ["Readers follow the pointer, old files are ignored", ["reader", "follow", "ignored", "lower"]]
           a: "Write each run to a new file named with the run's token or a unique run id, then switch a small pointer record to the newest file with a conditional update that only succeeds if the stored token is lower. Readers follow the pointer. An old worker's file is ignored because its token is lower."
         - q: Which property should the report job also have?
           opts: ["Idempotent, so running it twice gives the same output", "Random output", "Different output each minute"]

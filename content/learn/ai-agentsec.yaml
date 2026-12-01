@@ -256,6 +256,12 @@ desk:
       items:
         - type: open
           q: List the controls for the drafting agent.
+          keys:
+            - ["Its own identity with read only, scoped CRM access", ["own service identity", "identity", "read only", "scop", "assigned"]]
+            - ["No web access", ["no web", "web access"]]
+            - ["Writes drafts, never sends", ["draft", "never send", "not send"]]
+            - ["Check output for other customers' data", ["output", "other customer", "check"]]
+            - ["Budgets, tracing and alerts", ["budget", "trac", "alert"]]
           a: "Its own service identity with read only CRM access to the prospects assigned to the requesting salesperson. No web access. It writes drafts into the CRM, never sends. Output is checked for other customers' data before saving. Budgets per run, full tracing, and alerts on denied actions."
         - q: Sales says approving every email is too slow. What is a safe middle ground?
           opts: ["Auto send only template emails with fields from the CRM, and require approval for free text", "Auto send everything", "Turn off logging to speed it up"]

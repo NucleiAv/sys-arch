@@ -24,7 +24,7 @@ from synonyms import expand  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-V = "20261130k"
+V = "20261130l"
 E = lambda s: html.escape(str(s), quote=True)
 
 
@@ -362,9 +362,9 @@ def prep_q(it):
     t = it.get("type")
     if t in ("open", "iv") and isinstance(it.get("a"), str):
         it["a"] = md(it["a"])
-    if t == "iv":
-        if it.get("fb"):
-            it["fb"] = md(it["fb"])
+    if t == "iv" and it.get("fb"):
+        it["fb"] = md(it["fb"])
+    if t in ("iv", "open") and it.get("keys"):
         it["keys"] = [[inline(k[0]), expand(k[1])] + ([k[2]] if len(k) > 2 and k[2] else []) for k in it.get("keys", [])]
     if t in ("mcq", None) and "opts" in it:
         it["opts"] = [inline(o) for o in it["opts"]]

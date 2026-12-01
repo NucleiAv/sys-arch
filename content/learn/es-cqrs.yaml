@@ -240,6 +240,10 @@ desk:
       items:
         - type: open
           q: Name two risks of this change and how you handle them.
+          keys:
+            - ["Personal data in permanent events, keep it out or crypto shred", ["personal data", "encrypt", "shred", "gdpr"]]
+            - ["Read models lag, show the command result and set expectations", ["lag", "behind", "read model", "eventual"]]
+            - ["Event format changes, version events", ["version", "upcast", "format", "schema"]]
           a: "Personal data in permanent events, handled by keeping it out of events or encrypting it per person so it can be shredded. Read models lagging behind, handled by showing results from the command reply and telling staff dashboards update within seconds. Event format changes, handled by versioned events and upcasting."
         - q: What is a benefit of keeping events for the new dashboard?
           opts: ["It can be built by replaying past events, including old history", "It needs no code", "It makes writes faster"]

@@ -240,6 +240,11 @@ desk:
       items:
         - type: open
           q: Write the fix in four lines.
+          keys:
+            - ["SLIs and an SLO for checkout", ["sli", "slo", "99.9"]]
+            - ["Burn rate alerts with runbooks instead of CPU pages", ["burn rate", "runbook", "alertmanager"]]
+            - ["Bounded route labels instead of URLs", ["label", "route", "cardinality", "template"]]
+            - ["Chaos test to prove alerts fire", ["chaos", "experiment", "test"]]
           a: "Define checkout SLIs for success and latency with a 99.9 percent SLO. Replace CPU pages with multiwindow burn rate alerts through Alertmanager, with runbooks. Replace the URL label with a bounded route template label. Run a chaos experiment to confirm the new alerts fire."
         - q: How do you know the new alerts work?
           opts: ["Test them with a controlled chaos experiment", "Wait for the next outage", "Trust the config"]

@@ -228,6 +228,10 @@ desk:
       items:
         - type: open
           q: Write the new memory design in three lines.
+          keys:
+            - ["Memory scoped per user", ["per user", "scope", "cross user"]]
+            - ["Keep only stable facts, update or expire them, users can delete", ["stable fact", "extract", "expire", "delete", "update"]]
+            - ["Inject only a few, ranked by relevance and recency", ["handful", "few", "rank", "relevance", "recency"]]
           a: "Scope memory per user in the store and remove cross user retrieval. Extract only stable facts and key events after each chat, update or expire them, and let users delete them. Inject at most a handful of memories ranked by relevance, recency and importance."
         - q: What is a benefit of storing a memory's source?
           opts: ["You can trust user stated facts over text from documents and trace mistakes", "It makes storage free", "It removes the need for retrieval"]

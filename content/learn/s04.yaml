@@ -238,6 +238,11 @@ desk:
           why: Data flows one way, out of the device zone.
         - type: open
           q: Name one trade-off of the read only cloud design and how you would handle it.
+          keys:
+            - ["Readings are a little behind and need the cloud up", ["behind", "delay", "depend", "seconds"]]
+            - ["Show the time of the last reading", ["time of the last", "last reading", "timestamp"]]
+            - ["Warn when data is old", ["message", "old", "stale", "warn"]]
+            - ["Parents are not the alarm channel", ["not a safety", "nurses", "alarm"]]
           a: "Readings in the app are a few seconds behind and depend on the cloud being up. Show the time of the last reading in the app and a clear message when data is old. Parents are not a safety alarm channel, nurses are, so a delay is acceptable."
   card: |
     - Plan security on the first drawing.

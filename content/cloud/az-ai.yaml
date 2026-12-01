@@ -220,6 +220,10 @@ desk:
       items:
         - type: open
           q: Write the fix in three lines.
+          keys:
+            - ["Filter results by the user's groups, with group IDs on each chunk", ["group", "entra", "filter", "permission", "acl", "security trim"]]
+            - ["Replace the API key with a managed identity", ["managed identit", "no key", "remove the key", "keyless"]]
+            - ["Private endpoints and no public access", ["private endpoint", "public access", "private link", "privatelink"]]
           a: "Re index with allowed group IDs on every chunk and filter by the user's Entra groups at query time. Replace the API key with a managed identity. Put AI Search, Foundry and Storage behind private endpoints with public access disabled."
         - q: What should you add before relaunch?
           opts: ["An evaluation set that includes permission tests", "More documents", "A new logo"]

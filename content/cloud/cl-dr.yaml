@@ -248,6 +248,12 @@ desk:
       items:
         - type: open
           q: Write a first year plan.
+          keys:
+            - ["Agree RPO and RTO per system", ["rpo", "rto"]]
+            - ["Backups copied to a separate account and region, locked", ["backup", "separate", "account", "region", "vault lock", "immutable"]]
+            - ["Regular restore tests", ["restore test", "restore", "test"]]
+            - ["Pilot light for the most critical system", ["pilot light", "warm standby", "replicat", "second region"]]
+            - ["Failover drills", ["drill", "failover", "game day"]]
           a: "Month 1, agree RPO and RTO per system. Month 2, AWS Backup plans for all data with copies to a separate backup account in another region, with Vault Lock. Month 3, first restore test, then monthly automated restore checks. For the most critical system, add a pilot light in the second region with database replication and infrastructure as code. Run a failover drill twice a year."
         - q: What is a benefit of Vault Lock in compliance mode?
           opts: ["Nobody, including attackers with admin rights, can delete backups before their retention ends", "Backups become free", "Restores are instant"]

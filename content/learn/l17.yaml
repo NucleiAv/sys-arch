@@ -235,6 +235,10 @@ desk:
           why: Degrade with honest labels. The final booking checks the real price.
         - type: open
           q: Which parts of the search page are on the critical path?
+          keys:
+            - ["Search results and starting a booking", ["flight", "search result", "booking"]]
+            - ["Extras like hotels, reviews and deals are optional", ["hotel", "review", "deal", "optional", "helpful"]]
+            - ["Optional parts are hidden or cached when they fail", ["hidden", "cache", "fail", "degrad"]]
           a: "Flight search results and the ability to start a booking. Hotel prices, reviews and personalized deals are helpful but can be hidden or served from cache when their services fail."
   card: |
     - Timeouts everywhere, with deadlines.

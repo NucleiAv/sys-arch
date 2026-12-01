@@ -255,6 +255,9 @@ desk:
           why: A managed queue decouples and absorbs spikes.
         - type: open
           q: Explain in two sentences why "least operational overhead" usually points to serverless.
+          keys:
+            - ["The provider does patching, scaling and capacity", ["patch", "scal", "capacity", "manage"]]
+            - ["Fewest servers to run means least overhead", ["fewest", "fewer server", "no server", "servers to run", "least"]]
           a: "Serverless and managed services remove work such as patching, scaling and capacity planning, because AWS does it. When several answers meet the need, the one with the fewest servers to run has the least operational overhead."
   card: |
     - 65 questions, 130 minutes, 720 of 1,000 to pass.

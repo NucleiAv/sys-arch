@@ -60,6 +60,12 @@ rounds:
         why: Name the pillar each choice serves.
       - type: open
         q: A team must launch next week but has no time to build multi AZ. What is a reasonable workaround and what must they do after launch?
+        keys:
+          - ["Automated backups and a tested restore", ["backup", "restore"]]
+          - ["A template or image to rebuild in another AZ fast", ["ami", "template", "rebuild", "image"]]
+          - ["Monitoring with alerts", ["monitor", "alert", "alarm"]]
+          - ["Record the risk with an owner", ["risk", "owner"]]
+          - ["After launch, two instances behind a load balancer and multi AZ database", ["load balancer", "multi az", "two instance", "after launch"]]
         a: "Launch with automated backups and a tested restore, an AMI or template that can rebuild the server in another AZ quickly, and monitoring with alerts. Write the risk down with an owner. Right after launch, move to two instances behind a load balancer and turn on multi AZ for the database."
 card: |
   - IaaS, PaaS, SaaS.

@@ -265,6 +265,11 @@ desk:
       items:
         - type: open
           q: List three more mitigations.
+          keys:
+            - ["Send saved data only when the user asks for a fill", ["only when", "starts a fill", "not in every prompt"]]
+            - ["Render plain text, no images or unknown links", ["plain text", "sanitiz", "image", "link"]]
+            - ["Mark page text as untrusted and scan it", ["untrusted", "classifier", "injection"]]
+            - ["Limit actions to the current site and log them", ["current tab", "site", "limit", "log"]]
           a: "Send saved form data only when the user starts a fill on that page, not in every prompt. Render answers as plain text or sanitized markdown with no images or links to unknown domains. Mark page text as untrusted data in the prompt, and run injection classifiers on it. Limit fill and submit to the current tab's site, and log every action."
         - q: A researcher reports a working injection that leaks form data. What is the right first step?
           opts: ["Disable the auto fill feature remotely while you fix it, then thank and credit the researcher", "Ignore it", "Ask the researcher to delete their report"]

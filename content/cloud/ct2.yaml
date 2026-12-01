@@ -240,6 +240,12 @@ desk:
       items:
         - type: open
           q: Write the two week plan.
+          keys:
+            - ["Database replicas in other AZs", ["aurora", "replica", "az"]]
+            - ["Cache pages at the CDN and in ElastiCache", ["cloudfront", "cache", "elasticache", "cdn"]]
+            - ["Move slow calls behind a queue", ["sqs", "queue", "async"]]
+            - ["Deploy to the second region and run a failover drill", ["hyderabad", "second region", "failover", "drill"]]
+            - ["Load test and add alarms", ["load test", "alarm", "alert"]]
           a: "Week 1, add Aurora replicas in two other AZs, cache product pages at CloudFront with short TTLs and add ElastiCache, and move warehouse and email calls behind SQS. Week 2, deploy the current release to Hyderabad, run a failover drill, load test at three times expected peak, and add alarms on checkout errors and queue age."
         - q: What is a benefit of load testing before the sale?
           opts: ["You find the weakest part while there is still time to fix it", "It lowers the AWS bill", "It replaces monitoring"]

@@ -262,6 +262,12 @@ desk:
           why: Never move a safety function onto a path you do not control without a local fallback.
         - type: open
           q: Write one threat entry with threat, STRIDE letter, response and owner.
+          keys:
+            - ["A specific threat", ["attacker", "replay", "threat"]]
+            - ["A STRIDE letter", ["spoofing", "tampering", "repudiation", "information disclosure", "denial", "elevation", "stride"]]
+            - ["A response such as mitigate", ["mitigat", "accept", "transfer", "avoid"]]
+            - ["An owner", ["owner", "lead"]]
+            - ["A test", ["test"]]
           a: "T3. An attacker on the hospital network replays an old acknowledgement to silence a new alarm. Letter, Spoofing and Tampering. Response, mitigate. Each alarm has a random id and expires in 60 seconds, acknowledgements are signed by the pager service and must match the id. Owner, the device software lead. Test, ST-31 replays an old acknowledgement and checks the alarm stays on."
   card: |
     - Four questions. Working on, go wrong, do about, good job.

@@ -236,6 +236,11 @@ desk:
       items:
         - type: open
           q: Write the new design in three lines.
+          keys:
+            - ["A router sends simple questions to a retrieval answer", ["router", "rout", "retrieval", "simple"]]
+            - ["A few focused tools", ["focused", "small set", "fewer tools", "tool"]]
+            - ["Limits and loop detection", ["limit", "loop"]]
+            - ["One evaluator check instead of many reflections", ["evaluator", "one check", "criteria", "reflection"]]
           a: "Add a router that sends simple questions to a retrieval answer and only open research to the agent. Give the agent a small set of focused tools, limits on steps, time and cost, and loop detection. Replace three reflections with one evaluator check against clear criteria."
         - q: What is a benefit of planning before acting for long tasks?
           opts: ["The plan can be shown, checked and followed, and replanned on failure", "It removes the need for tools", "It makes answers shorter"]

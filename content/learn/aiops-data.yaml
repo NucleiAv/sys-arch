@@ -223,6 +223,11 @@ desk:
       items:
         - type: open
           q: Write a three step plan for the next quarter.
+          keys:
+            - ["Telemetry through OpenTelemetry with a buffer", ["opentelemetry", "collector", "kafka", "buffer"]]
+            - ["One service catalog with owners and tiers", ["catalog", "owner", "tier"]]
+            - ["Enrich every event from the catalog", ["enrich"]]
+            - ["Send every deploy and config change", ["deploy", "config change", "change event"]]
           a: "Send latency, error rate, logs and traces through OpenTelemetry collectors, with a Kafka buffer. Agree one service catalog with names, owners and tiers, and enrich every event from it. Send every deploy and config change from CI CD to the pipeline with version and author."
         - q: What is a benefit of a service catalog here?
           opts: ["One source of names, owners and dependencies to enrich events", "It removes the need for logs", "It lowers latency"]

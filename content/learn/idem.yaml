@@ -263,6 +263,12 @@ desk:
       items:
         - type: open
           q: Describe the full fix, client and server.
+          keys:
+            - ["Client makes one key per payment and reuses it on retries", ["uuid", "one key", "idempotency-key", "every retry", "client"]]
+            - ["Server stores the key with a unique constraint before charging", ["unique", "insert", "store", "before calling"]]
+            - ["Check the body hash and pass the key to the provider", ["hash", "provider"]]
+            - ["Repeats get the saved result, or 409 while in progress", ["saved result", "same result", "409", "in progress"]]
+            - ["Keys expire", ["expire", "24 hour", "ttl"]]
           a: "Client. Create one UUID when the user taps Pay, store it with the cart, and send it as Idempotency-Key on every retry. Server. Insert the key with a unique constraint and a hash of the body before calling the card provider, also pass the key to the provider if it supports one. On a repeat, return the saved result, or 409 if still in progress. Expire keys after 24 hours."
         - q: The card provider also supports idempotency keys. Should you pass yours through?
           opts: ["Yes, so a retry from your server to the provider is also safe", "No, one layer is enough", "Only for refunds"]

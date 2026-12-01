@@ -240,6 +240,11 @@ desk:
       items:
         - type: open
           q: Write three changes for the next month.
+          keys:
+            - ["Group alerts into incidents by time, topology and text", ["group", "correlat", "topology", "incident"]]
+            - ["Page only the upstream owner", ["upstream", "owner", "page only"]]
+            - ["Dynamic baselines for seasonal metrics", ["dynamic", "baseline", "season", "threshold"]]
+            - ["Rate incidents and review weekly", ["rating", "useful", "review", "feedback"]]
           a: "Group alerts into incidents by time, topology and text, and page only the owner of the most upstream affected service. Replace fixed thresholds on seasonal metrics with dynamic baselines, and add planned events to the calendar. Add a one click useful or not useful rating on each incident and review it weekly."
         - q: What is a benefit of showing evidence with each suggested cause?
           opts: ["Engineers can verify it quickly and trust the tool", "It removes the need for engineers", "It makes alerts louder"]

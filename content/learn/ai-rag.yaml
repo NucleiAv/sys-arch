@@ -254,6 +254,12 @@ desk:
       items:
         - type: open
           q: The access tag pipeline takes three weeks to build. What do you do now?
+          keys:
+            - ["Index only documents open to everyone", ["public", "whole company", "limit the index", "only"]]
+            - ["Remove sensitive sources such as HR and finance", ["hr", "finance", "legal", "sensitive", "remove"]]
+            - ["Purge deleted documents", ["purge", "deleted"]]
+            - ["Log and review answers", ["log", "review"]]
+            - ["Add sensitive sources back only after permission aware retrieval", ["permission aware", "after", "re-add", "later"]]
           a: "Limit the index right away to documents that are public to the whole company, and remove HR, finance and legal sources. Purge deleted documents from the index. Log questions and answers for review, and add a clear notice. Re-add sensitive sources only after permission aware retrieval is live and tested."
         - q: What is the benefit of citations in answers?
           opts: ["Users can check the source and spot wrong or outdated answers", "Answers become shorter", "The model gets faster"]

@@ -249,6 +249,12 @@ desk:
       items:
         - type: open
           q: Write the migration steps.
+          keys:
+            - ["Images in ECR with scanning", ["ecr", "registry", "scan"]]
+            - ["ECS services on Fargate across two AZs behind an ALB", ["ecs", "fargate", "task definition", "alb", "load balancer"]]
+            - ["One task role per service and secrets in Secrets Manager", ["task role", "role", "secrets manager", "parameter store"]]
+            - ["Circuit breaker for safe deploys", ["circuit breaker", "rollback"]]
+            - ["Move one low risk service first", ["low risk", "pilot", "one service first", "one at a time"]]
           a: "Push all images to ECR with scanning on. Write a task definition and an ECS service for each app, on Fargate, across two AZs behind an ALB. Give each service its own task role and move secrets to Secrets Manager. Turn on the deployment circuit breaker. Move one low risk service first, then the rest, and shut down the old hosts."
         - q: What is a benefit of the deployment circuit breaker?
           opts: ["A failing release is rolled back automatically", "Images get smaller", "It removes the need for tests"]

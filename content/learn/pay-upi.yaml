@@ -246,6 +246,11 @@ desk:
       items:
         - type: open
           q: The payment provider's status API is down for an hour. What should attendants do?
+          keys:
+            - ["Note the transaction id and check the success screen", ["transaction id", "success screen", "check"]]
+            - ["Record it as unconfirmed", ["unconfirmed"]]
+            - ["Confirm or reverse against the report later", ["confirm", "reverse", "report", "later"]]
+            - ["Refund duplicates", ["refund", "duplicate"]]
           a: "Keep the sale open, note the transaction id, and ask the customer to show the success screen in their UPI app with the same amount, time and the pump's UPI ID. Record it as unconfirmed. Confirm or reverse every unconfirmed sale against the provider's report when the API is back, and refund any duplicates."
         - q: What is the main benefit of one transaction id per sale, reused in every status check?
           opts: ["You can always tell if the sale is already paid, so you never ask for a second payment", "It makes QR codes prettier", "It is required for cash"]

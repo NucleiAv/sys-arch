@@ -272,6 +272,10 @@ desk:
       items:
         - type: open
           q: Gateway webhooks will be delayed for two hours tomorrow because of planned work. What is a safe workaround?
+          keys:
+            - ["Poll the gateway API for recent payments", ["poll", "job", "list", "api"]]
+            - ["Update orders whose state changed", ["update", "state"]]
+            - ["Keep the webhook handler deduplicated by event id", ["dedup", "event id", "duplicate", "harmless"]]
           a: "Run a job every few minutes that lists recent payments from the gateway API and updates any order whose state changed. Keep the webhook handler as it is, deduplicated by event id, so the late burst of webhooks later is harmless."
         - q: Which change shrinks the PCI scope the most?
           opts: ["Use the gateway's hosted fields so card numbers never reach your server", "Encrypt the logs", "Use a longer password"]

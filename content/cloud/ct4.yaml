@@ -239,6 +239,11 @@ desk:
       items:
         - type: open
           q: Write the fixes.
+          keys:
+            - ["Remove the file and check who downloaded it", ["remove", "access log", "breach", "download"]]
+            - ["Mask phone numbers and scan with Macie", ["mask", "hash", "macie", "pii"]]
+            - ["Run the batch at night on Spot", ["spot", "night", "schedul"]]
+            - ["Partitioned columnar data and scan limits", ["parquet", "iceberg", "partition", "scan limit", "workgroup"]]
           a: "Remove the file, check access logs for who downloaded it, and follow the breach process if needed. Mask or hash phone numbers in the shared zone and run Macie on it. Schedule the batch only at night on Spot with many instance types. Convert curated data to partitioned Parquet or Iceberg and set Athena workgroup scan limits."
         - q: What is a benefit of Lake Formation here?
           opts: ["Analysts get only the tables, columns and rows their role allows, managed in one place", "It makes queries free", "It replaces encryption"]

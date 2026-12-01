@@ -238,6 +238,11 @@ desk:
       items:
         - type: open
           q: Describe a multi AZ setup for the portal.
+          keys:
+            - ["Load balancer across AZs", ["load balancer", "alb"]]
+            - ["At least two servers in different AZs", ["auto scaling", "two server", "different az", "at least two"]]
+            - ["Database with a multi AZ standby", ["multi az", "standby", "database"]]
+            - ["Backups to a second region for disaster recovery", ["backup", "second", "region", "disaster"]]
           tool: sketch
           a: "In eu-central-1, an Application Load Balancer across three AZs, an Auto Scaling group with at least two servers in different AZs, a managed database with multi AZ standby, and private subnets in each AZ. Backups copied to a second EU region for disaster recovery."
         - q: The founders worry about cost. What is a fair middle ground for launch?

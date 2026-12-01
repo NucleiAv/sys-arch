@@ -243,6 +243,10 @@ desk:
           why: Roles alone are not enough. The relationship decides which records each person can touch.
         - type: open
           q: Name two things you would log for audits.
+          keys:
+            - ["Changes to marks with who, when, old and new value", ["change", "who", "when", "old value", "new value"]]
+            - ["Logins and failed logins with IP", ["login", "ip"]]
+            - ["Append only, separate from app logs", ["append only", "separate", "tamper"]]
           a: "Every change to marks with who, when, old value and new value, and every login and failed login with the IP. Audit logs should be append only and kept separate from app logs."
   card: |
     - Authenticate once, authorize everywhere.

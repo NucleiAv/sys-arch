@@ -49,6 +49,10 @@ rounds:
         why: Nothing to leak or rotate.
       - type: open
         q: An app in a new VNet cannot reach an external API because subnets are now private by default. Give a quick workaround and a proper fix.
+        keys:
+          - ["Workaround, a NAT Gateway on the subnet", ["nat"]]
+          - ["Fix, route through the hub firewall with an FQDN allow list", ["firewall", "hub", "fqdn", "allow list"]]
+          - ["Log the outbound traffic", ["log"]]
         a: "Workaround, attach a NAT Gateway to the app subnet so it has explicit outbound access. Proper fix, route outbound traffic through Azure Firewall in the hub with an FQDN allow list for that API, and log it."
 card: |
   - Tenant, management groups, subscriptions, resource groups. RBAC, managed identities, PIM.

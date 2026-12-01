@@ -233,6 +233,11 @@ desk:
           why: Every timing choice is a trade-off.
         - type: open
           q: Write the shutdown steps a pod should follow during a deploy.
+          keys:
+            - ["Fail readiness so no new requests arrive", ["readiness", "stop sending", "new request"]]
+            - ["Wait a little longer than the discovery delay", ["wait", "delay", "second"]]
+            - ["Finish requests in progress", ["finish", "in progress", "drain"]]
+            - ["Close connections and exit", ["close", "connection", "exit"]]
           a: "Receive the stop signal. Start failing readiness so the registry and load balancers stop sending new requests. Wait a few seconds longer than the discovery delay. Finish the requests already in progress. Close database connections and exit."
   card: |
     - Register, heartbeat, look up.

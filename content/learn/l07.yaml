@@ -223,6 +223,10 @@ desk:
           why: Indexes cost writes. Keep only the ones real queries use.
         - type: open
           q: Users type `WHERE LOWER(email) = ?`, but the index is on `email`. What is the issue and the fix?
+          keys:
+            - ["A function on the column stops the index being used", ["function", "cannot use", "stops", "not use", "full scan"]]
+            - ["Store emails lowercase", ["store", "lowercase", "already lower", "normaliz"]]
+            - ["Or an expression index on LOWER(email)", ["expression index", "index on lower", "functional index"]]
           a: "The function on the column stops the database from using the plain index. Either store emails already lowercased and query without LOWER, or create an index on LOWER(email), which Postgres supports as an expression index."
   card: |
     - EXPLAIN first.

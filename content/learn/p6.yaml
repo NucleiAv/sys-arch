@@ -130,9 +130,19 @@ rounds:
         why: Isolation plus monitoring covers the gap, and is documented with a reason.
       - type: open
         q: The identity provider is down and nurses cannot log in to the station. Write a safe workaround.
+        keys:
+          - ["A sealed break glass account", ["break glass", "sealed", "emergency"]]
+          - ["Use alerts security and is logged", ["alert", "log"]]
+          - ["Change the password afterwards", ["password", "changed", "rotat"]]
+          - ["Screens keep working locally", ["local", "readings", "alarm"]]
         a: "Use a sealed break glass account held by the charge nurse. Its use alerts security, every action is logged and the password is changed afterwards. Device screens keep showing readings and alarms locally, so care continues without network login."
       - type: open
         q: A supplier ends support for the device's operating system next year. Give one short term workaround and one long term fix.
+        keys:
+          - ["Record the risk", ["risk"]]
+          - ["Tighten isolation and watch advisories", ["isolat", "advisor", "network"]]
+          - ["Ask for extended support", ["extended support", "negotiat"]]
+          - ["Plan a move to a supported OS and tell customers", ["migrat", "supported", "customer", "next"]]
         a: "Short term, record the risk, tighten network isolation and watch advisories for that OS, and negotiate extended support if offered. Long term, plan a migration to a supported OS in the next hardware or firmware version, and tell customers the support impact."
   - title: Round 6. Put it all together
     items:
@@ -147,10 +157,19 @@ rounds:
         why: Each phase has its own security work.
       - type: open
         q: "Design task. A fitness band sends heart rate to a phone app and a cloud service, and gets firmware updates. List the top three threats, one control for each, and one law that may apply."
+        keys:
+          - ["Fake firmware, stopped by signed updates and secure boot", ["firmware", "sign", "secure boot", "rollback"]]
+          - ["Bluetooth attacks, stopped by authenticated pairing and encryption", ["bluetooth", "pairing", "encrypt"]]
+          - ["Account takeover, stopped by MFA and login limits", ["account", "mfa", "passkey", "rate limit"]]
+          - ["GDPR, since heart rate is health data", ["gdpr", "health data", "special category"]]
         tool: sketch
         a: "Threat 1, fake firmware. Control, signed updates with anti rollback and secure boot. Threat 2, someone nearby reads or changes Bluetooth data. Control, authenticated pairing and encrypted link. Threat 3, cloud account takeover exposes health history. Control, MFA or passkeys and rate limits on login. Law, GDPR in Europe because heart rate is health data, a special category of personal data. HIPAA usually does not apply to a consumer device unless it works for a covered health provider."
       - type: open
         q: Write the first two sentences of a release decision report for a product that has one high risk still open.
+        keys:
+          - ["A clear recommendation first", ["recommend", "not fit", "not ready"]]
+          - ["The risk in plain words and its impact", ["unsigned", "attacker", "firmware", "risk"]]
+          - ["How long the fix takes", ["week", "days", "how long"]]
         a: "Recommendation, not fit for release yet. The update channel accepts unsigned firmware, which would let an attacker on the hospital network change heater behaviour, and the fix with signing and verification needs about three weeks."
 card: |
   - Hash is not a signature. Login is not authorization.

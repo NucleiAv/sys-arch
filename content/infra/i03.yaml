@@ -222,6 +222,11 @@ desk:
       items:
         - type: open
           q: Which protection settings would you turn on for main?
+          keys:
+            - ["Require a pull request with an approval", ["pull request", "approv", "review"]]
+            - ["Require passing status checks", ["status check", "check", "ci"]]
+            - ["Block force pushes and deletion", ["force push", "deletion", "delete"]]
+            - ["Resolved conversations or CODEOWNERS", ["conversation", "codeowners", "owner"]]
           a: "Require a pull request before merging, at least one approval, passing status checks, and block force pushes and deletion. Optionally require that conversations are resolved and add a CODEOWNERS file for sensitive folders."
   card: |
     - Clone, branch, push, pull request, merge.

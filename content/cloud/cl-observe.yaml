@@ -243,6 +243,12 @@ desk:
       items:
         - type: open
           q: Write the observability setup.
+          keys:
+            - ["Structured logs with retention", ["structured", "log", "retention", "cloudwatch"]]
+            - ["Tracing with X-Ray or OpenTelemetry", ["trac", "x-ray", "xray", "opentelemetry"]]
+            - ["SLO based alarms on latency and errors", ["slo", "alarm", "alert", "dashboard", "error"]]
+            - ["Organization CloudTrail to a locked log archive", ["cloudtrail", "object lock", "log archive"]]
+            - ["Session Manager instead of SSH", ["session manager", "ssh"]]
           a: "Ship structured app logs to CloudWatch Logs with retention set. Add tracing with X-Ray or OpenTelemetry. Create dashboards and SLO based alarms on latency and errors. Create an organization CloudTrail trail to a log archive account with Object Lock. Turn on AWS Config with key rules. Replace SSH with Session Manager and log all sessions."
         - q: What is a benefit of Session Manager over the shared SSH key?
           opts: ["Each session is tied to a person through IAM and fully logged, with no open port", "It is faster", "It removes the need for IAM"]

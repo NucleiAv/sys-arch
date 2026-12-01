@@ -226,6 +226,11 @@ desk:
           why: Start where the payoff is biggest and the boundary is clearest.
         - type: open
           q: What must they have in place before running many services?
+          keys:
+            - ["A pipeline per service", ["pipeline", "ci", "deploy"]]
+            - ["Central logging, tracing, metrics and alerts", ["logging", "tracing", "metric", "alert"]]
+            - ["Service discovery", ["discovery"]]
+            - ["Each service owns its data", ["own data", "owns its own data", "own database"]]
           a: "A CI and deploy pipeline per service, centralized logging, distributed tracing, metrics and alerting, service discovery, and a clear rule that each service owns its own data."
   card: |
     - Start with a modular monolith.

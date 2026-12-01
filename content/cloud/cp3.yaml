@@ -57,6 +57,10 @@ rounds:
         why: Encryption in transit is often a compliance rule.
       - type: open
         q: A partner must call one internal API from their AWS account, and both sides use 10.0.0.0/16. How do you connect them?
+        keys:
+          - ["PrivateLink endpoint service behind an NLB", ["privatelink", "endpoint service", "network load balancer", "nlb"]]
+          - ["Allow only the partner's account", ["allow", "partner", "account", "permission"]]
+          - ["Overlapping ranges do not matter, and only one service is exposed", ["overlap", "one service", "not your network", "not the network"]]
         a: "Expose the API behind a Network Load Balancer as a PrivateLink endpoint service, allow only the partner's account, and let them create an interface endpoint in their VPC. Overlapping ranges do not matter with PrivateLink, and the partner gets access to one service, not your network."
 card: |
   - Public, private, isolated subnets in each AZ.

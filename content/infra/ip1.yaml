@@ -57,6 +57,10 @@ rounds:
         why: Runners start empty.
       - type: open
         q: Your deploy job uses a long lived AWS access key stored as a secret. What should you change and why?
+        keys:
+          - ["Use OIDC federation", ["oidc", "openid", "federat"]]
+          - ["A role that trusts this repo and branch", ["role", "trust", "repo", "branch"]]
+          - ["Short lived credentials, so no key to leak or rotate", ["short lived", "temporar", "no long lived", "leak", "rotate"]]
         a: "Use OIDC. Give the workflow permission id-token write, create an IAM role that trusts GitHub's OIDC provider for this repository and branch, and use aws-actions/configure-aws-credentials to get short lived credentials. There is then no long lived key to leak or rotate."
 
   - title: Round 4. Spot it, fix it

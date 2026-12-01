@@ -244,6 +244,11 @@ desk:
           why: Detect at the network when the device cannot report itself.
         - type: open
           q: Write a short note that records a compensating control for the missing device antivirus.
+          keys:
+            - ["Name the gap and why", ["gap", "cannot run", "certification"]]
+            - ["Controls such as signed firmware, isolation and sealed ports", ["secure boot", "signed", "isolat", "usb", "firewall"]]
+            - ["Residual risk accepted by an owner", ["residual", "accepted", "owner"]]
+            - ["A review date", ["review", "12 month"]]
           a: "Control gap. Incubators cannot run antivirus because of vendor certification. Compensating controls. Secure boot and signed firmware from the vendor, devices on an isolated segment that only the gateway can reach, USB ports sealed and checked monthly, and firewall alerts on new traffic. Residual risk is low and accepted by the head of biomedical engineering. Review in 12 months."
   card: |
     - Prevent, detect, correct. Deter and compensate.

@@ -240,6 +240,11 @@ desk:
       items:
         - type: open
           q: Write the fix in three lines.
+          keys:
+            - ["Lifecycle rules move logs to cooler tiers by age", ["lifecycle", "cool", "cold", "archive", "tier"]]
+            - ["Images in a zone redundant account, ZRS or GZRS", ["zrs", "gzrs", "zone redundant", "redundan"]]
+            - ["Turn off shared keys, use managed identity and RBAC", ["shared key", "managed identit", "rbac", "entra"]]
+            - ["Private endpoints", ["private endpoint", "private link", "privatelink", "public access"]]
           a: "Add lifecycle rules that move logs to Cool, Cold and Archive by age, respecting minimum periods. Move product images to a ZRS or GZRS account. Disable shared key access and use managed identities with RBAC, with private endpoints."
         - q: Why respect minimum storage periods when moving tiers?
           opts: ["Moving or deleting early adds early deletion charges", "They are optional", "They make reads faster"]

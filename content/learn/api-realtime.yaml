@@ -265,6 +265,10 @@ desk:
           why: Without a signature check, anyone can mark orders as paid by sending a fake request.
         - type: open
           q: What else would you change in that handler?
+          keys:
+            - ["Skip duplicate event ids", ["duplicate", "event id", "dedup", "skip"]]
+            - ["Queue the event and answer 200 at once", ["queue", "200", "at once", "fast"]]
+            - ["Only mark paid if still waiting", ["still waiting", "state", "only if"]]
           a: "Skip duplicate event ids, put the event on a queue and answer 200 at once, and let a worker mark the order paid only if it is still waiting for payment."
   card: |
     - Server only talks, use SSE.

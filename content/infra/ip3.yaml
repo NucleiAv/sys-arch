@@ -63,6 +63,10 @@ rounds:
         why: Set the visibility timeout above the processing time, often six times the function timeout for Lambda.
       - type: open
         q: You need to store 5 million product images and serve them worldwide. What do you use and how do you keep the bucket private?
+        keys:
+          - ["S3 with Block Public Access", ["s3", "block public access", "private"]]
+          - ["CloudFront in front", ["cloudfront", "cdn"]]
+          - ["Origin access control so only the CDN reads the bucket", ["origin access", "oac", "only cloudfront"]]
         tool: sketch
         a: "Store the images in S3 with Block Public Access on. Put CloudFront in front, with origin access control so only CloudFront can read the bucket. Users get images from CloudFront edges near them."
 
@@ -90,6 +94,10 @@ rounds:
         why: Cloud settings are also compliance evidence.
       - type: open
         q: The security group for the database allows port 5432 from 0.0.0.0/0. Fix it, and say how you would stop this from happening again.
+        keys:
+          - ["Allow 5432 only from the app security group", ["app", "security group", "only from"]]
+          - ["Database in a private subnet", ["private subnet", "private"]]
+          - ["Policy as code check in CI", ["policy as code", "checkov", "config rule", "ci", "scan"]]
         a: "Change the rule to allow 5432 only from the app tier's security group, and keep the database in a private subnet. To prevent repeats, add a policy as code check in CI, like Checkov or an AWS Config rule, that fails any security group open to the world on database ports."
 
 card: |

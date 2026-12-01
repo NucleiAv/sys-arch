@@ -238,6 +238,11 @@ desk:
       items:
         - type: open
           q: Write the plan in four lines.
+          keys:
+            - ["Build only on hosted CI, pinned by digest", ["hosted ci", "ci", "pin", "digest", "protected branch"]]
+            - ["An SBOM for each image", ["sbom"]]
+            - ["Sign with cosign and add provenance", ["sign", "cosign", "provenance", "slsa"]]
+            - ["Verify at admission and block laptop pushes", ["admission", "verif", "block", "laptop"]]
           a: "Build only on hosted CI from protected branches, with dependencies and base images pinned by digest. Generate an SBOM for each image and store it searchably. Sign keyless with cosign and attach SLSA provenance. Enforce verification in an admission controller and block laptop pushes to the registry."
         - q: What is a good first step with low risk?
           opts: ["Run the admission policy in audit mode to see what would fail", "Block everything unsigned today", "Delete all images"]

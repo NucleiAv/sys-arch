@@ -246,6 +246,11 @@ desk:
       items:
         - type: open
           q: Moving to many accounts takes months. What can you do this week?
+          keys:
+            - ["Tag resources by team and environment", ["tag"]]
+            - ["IAM policies with tag conditions", ["condition", "iam", "own resource"]]
+            - ["Deletion protection and MFA for destructive actions", ["deletion protection", "mfa", "destructive"]]
+            - ["Start Organizations with log archive and security accounts", ["organization", "log archive", "security account", "account"]]
           a: "Tag every resource with team and environment. Use IAM policies with tag conditions so each team can only change its own resources. Turn on deletion protection for databases and require MFA for destructive actions. Start Organizations and create the log archive and security accounts first, then move the most critical prod workloads."
         - q: What is a benefit of a separate log archive account?
           opts: ["Admins in workload accounts cannot delete or change the audit logs", "Logs become free", "Logs load faster"]

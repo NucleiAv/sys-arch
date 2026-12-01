@@ -234,6 +234,12 @@ desk:
       items:
         - type: open
           q: Which metrics decide whether to go from 2 percent to 10 percent?
+          keys:
+            - ["Payment success compared with the old provider", ["success", "compar"]]
+            - ["Latency", ["latency", "slow"]]
+            - ["Errors and declines by reason", ["error", "decline"]]
+            - ["Refunds or support tickets", ["refund", "support", "ticket"]]
+            - ["Wait long enough, including a busy period", ["long enough", "hours", "busy", "wait"]]
           a: "Payment success rate for provider B compared with provider A at the same time, payment latency, error and decline rates by reason, and refunds or support tickets. Hold for long enough to see real traffic, such as a few hours that include a busy period."
   card: |
     - Deploy is not release.

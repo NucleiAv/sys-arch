@@ -60,6 +60,11 @@ rounds:
     items:
       - type: open
         q: An online shop has order, stock and payment services with separate databases. The card is charged, then stock reservation fails. Describe what should happen.
+        keys:
+          - ["Use a saga with an undo for each step", ["saga", "undo", "compensat"]]
+          - ["Refund and cancel the order, tell the customer", ["refund", "cancel", "customer"]]
+          - ["Reserve stock before charging", ["reserve stock before", "before charging", "reserve first"]]
+          - ["Every step is idempotent", ["idempot"]]
         a: "Use a saga. Each step has an undo. When stock reservation fails after the charge, the saga runs the compensating action, a refund, and cancels the order, then tells the customer. Better still, reserve stock before charging, so refunds are rare. Every step must be idempotent because retries will happen."
 
   - title: Round 5. Spot it, fix it
@@ -92,6 +97,11 @@ rounds:
         why: Check ownership on every request. Random ids also make guessing harder, but are not a replacement for authorization.
       - type: open
         q: Your Raft cluster of 3 nodes loses 2 nodes. Writes stop. Why, and what is the workaround?
+        keys:
+          - ["Writes need a majority, 2 of 3", ["majority", "quorum", "2 of 3"]]
+          - ["Stopping writes keeps it consistent", ["consisten", "split brain", "safe"]]
+          - ["Bring a node back or restore a snapshot", ["bring a node back", "restore", "snapshot", "node back"]]
+          - ["Use 5 nodes across zones to survive 2 failures", ["5 node", "five", "zones"]]
         a: "Raft needs a majority, 2 of 3, to commit writes. With one node left there is no majority, so it stops writes to stay consistent. Workaround. Bring a node back, or restore from a snapshot to a new cluster. Plan 5 nodes across zones if you must survive 2 failures."
 
   - title: Round 6. Kafka, idempotency, locks and discovery

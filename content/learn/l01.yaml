@@ -272,6 +272,11 @@ desk:
           why: You can cut the number of trips, or make each trip shorter by moving closer. Good teams do both.
         - type: open
           q: Your manager asks for one change this week. Which one and why?
+          keys:
+            - ["Reuse connections and join calls", ["reuse", "connection", "join", "batch", "keep alive"]]
+            - ["A small code change, no new servers", ["code change", "no new server", "cheap", "quick"]]
+            - ["It removes most round trips", ["trip", "round trip"]]
+            - ["A new region is bigger but brings data copying problems", ["region", "later", "copy", "replicat"]]
           a: "Reuse connections and join the calls. It is a code change, it needs no new servers, and it removes most of the trips. A new region is the bigger win later, but it brings data copying problems you meet in lesson {{l21}}."
   card: |
     - Latency is mostly trips times distance.

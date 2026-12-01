@@ -345,6 +345,10 @@ desk:
           why: max-age is in seconds. 5 minutes is 300 seconds.
         - type: open
           q: The web shop on `www.pageturn.example` gets CORS errors calling `api.pageturn.example`. What do you change?
+          keys:
+            - ["Answer the preflight OPTIONS request", ["preflight", "options"]]
+            - ["Return Access-Control-Allow-Origin for the shop", ["access-control-allow-origin", "allow-origin", "allow origin", "header"]]
+            - ["Allow only that origin, not all", ["only that origin", "not all", "only", "not *"]]
           a: "Make the API answer preflight OPTIONS requests and return Access-Control-Allow-Origin with https://www.pageturn.example, plus the allowed methods and headers. Allow only that origin, not all origins."
   card: |
     - Resources are nouns, methods are verbs.

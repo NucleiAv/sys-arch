@@ -254,6 +254,12 @@ desk:
       items:
         - type: open
           q: How do you stop the same findings coming back next month?
+          keys:
+            - ["Guardrails so bad settings cannot be deployed", ["guardrail", "prevent", "cannot be deployed", "block"]]
+            - ["Account wide Block Public Access kept on by an SCP", ["block public access", "scp"]]
+            - ["Config rules with automatic remediation", ["config", "remediat", "automatic"]]
+            - ["IaC scanning in the pipeline", ["iac", "pipeline", "checkov", "scan"]]
+            - ["Patched base images rebuilt automatically", ["image", "patch", "rebuil", "tag polic"]]
           a: "Add guardrails so bad settings cannot be deployed. Account level Block Public Access with an SCP to keep it on, Config rules with automatic remediation for clear cases, IaC scanning in the pipeline, required tags enforced by tag policies, and hardened base images that are rebuilt and patched automatically."
         - q: What is a workaround if a team needs a bucket to be public for a website?
           opts: ["Keep the bucket private and serve it through CloudFront with origin access control", "Turn off Block Public Access for the whole account", "Ignore the finding"]

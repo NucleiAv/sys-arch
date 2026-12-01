@@ -423,6 +423,10 @@ desk:
           why: The keyword stream before the response type makes it server streaming.
         - type: open
           q: The customer app runs in a browser. How does it get the live updates?
+          keys:
+            - ["Browsers cannot call gRPC directly", ["cannot", "directly", "browser"]]
+            - ["gRPC-Web through a proxy such as Envoy", ["grpc-web", "grpc web", "proxy", "envoy"]]
+            - ["Or a gateway that turns it into SSE or WebSocket", ["gateway", "server-sent", "sse", "websocket"]]
           a: "The browser cannot call gRPC directly. Use gRPC-Web through a proxy such as Envoy, or have a gateway turn the gRPC stream into server-sent events or a WebSocket for the browser."
   card: |
     - One .proto contract, generated code.

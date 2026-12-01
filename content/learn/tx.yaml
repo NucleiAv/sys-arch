@@ -279,6 +279,10 @@ desk:
       items:
         - type: open
           q: Write the SQL for a safe debit, and say how the app knows it worked.
+          keys:
+            - ["One UPDATE with a balance check in the WHERE", ["update", "where", "balance >="]]
+            - ["Check the number of rows changed", ["rows", "row count", "affected"]]
+            - ["Zero rows means not enough money", ["zero", "not enough", "refuse"]]
           a: "UPDATE accounts SET balance = balance - 100 WHERE id = 7 AND balance >= 100. The database returns the number of rows changed. One row means the debit worked. Zero rows means not enough money, so the transfer is refused."
         - q: The team wants to keep the transaction open while calling the fraud service, which takes 800 ms. What is the risk?
           opts: ["Locks are held for 800 ms, so other transfers wait and deadlocks rise", "Nothing, 800 ms is fast", "The fraud service will crash"]

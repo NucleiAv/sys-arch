@@ -245,6 +245,11 @@ desk:
       items:
         - type: open
           q: Write a first quarter plan in four lines.
+          keys:
+            - ["Interview teams and baseline DORA metrics", ["interview", "dora", "baseline", "metric"]]
+            - ["A catalog with owners", ["backstage", "catalog", "owner"]]
+            - ["One golden path template", ["golden path", "template", "paved"]]
+            - ["GitOps and revoke the shared token", ["gitops", "argo", "revoke", "shared"]]
           a: "Interview teams and baseline DORA metrics. Launch a Backstage catalog with owners for every service. Ship one golden path template with CI, scanning, signing, observability and Argo CD deploys. Move teams to GitOps and revoke the shared admin token."
         - q: What is a benefit of revoking the CI admin token after moving to GitOps?
           opts: ["A compromised CI job can no longer change the cluster directly", "Builds are faster", "No benefit"]

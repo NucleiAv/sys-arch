@@ -241,6 +241,12 @@ desk:
           why: Physical access is part of the threat model in a hospital.
         - type: open
           q: The competitor cannot redesign before a hospital contract starts next month. Suggest compensating controls for the shared certificate.
+          keys:
+            - ["Allow list of device serials at the gateway", ["allow list", "serial", "mac"]]
+            - ["Alert on duplicate connections", ["alert", "same serial", "two connection", "duplicate"]]
+            - ["Rotate the certificate", ["rotat"]]
+            - ["Isolate devices on their own segment", ["isolat", "segment", "vlan"]]
+            - ["Plan unique certificates and record the risk", ["unique", "residual risk", "risk", "next firmware"]]
           a: "Bind each connection to an allow list of device serial numbers and MAC addresses at the gateway, alert on two connections with the same serial, rotate the shared certificate now and keep it on devices only, and isolate devices on a segment so only the gateway can reach them. Plan unique certificates in the next firmware release and record the residual risk with an owner."
   card: |
     - Small scale, big trust problems. Lead with boundaries.

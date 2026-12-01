@@ -237,6 +237,12 @@ desk:
       items:
         - type: open
           q: Write the target design for the auditors.
+          keys:
+            - ["Gateway and interface endpoints with tight policies", ["endpoint", "gateway endpoint", "interface endpoint", "privatelink"]]
+            - ["Egress through NAT and a firewall allow list", ["nat", "firewall", "allow list", "egress"]]
+            - ["Transit Gateway with separate route tables for prod and non prod", ["transit gateway", "route table", "prod"]]
+            - ["Two Direct Connect links plus VPN backup", ["direct connect", "vpn", "redundan", "two"]]
+            - ["Flow logs everywhere", ["flow log", "log"]]
           tool: sketch
           a: "S3 and DynamoDB through gateway endpoints with policies limited to the bank's resources, and other AWS services through interface endpoints. Egress through NAT limited by a network firewall allow list. Twelve VPCs move to a shared Transit Gateway with separate route tables for prod and non prod. Two Direct Connect connections in different locations, with IPsec VPN over them and a Site to Site VPN as final backup. Flow logs on everywhere."
         - q: What is a benefit of a Transit Gateway over peering here?

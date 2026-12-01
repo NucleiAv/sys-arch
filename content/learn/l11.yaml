@@ -235,6 +235,10 @@ desk:
       items:
         - type: open
           q: An hour after launch you find a bug and ship a fixed file. How do you make sure players get the new one?
+          keys:
+            - ["Publish under a new versioned name", ["version", "new name", "hash"]]
+            - ["Update the manifest that points to it", ["manifest"]]
+            - ["Give the manifest a short cache time", ["short cache", "short ttl", "very short", "minute"]]
           a: "Publish it under a new versioned name, like patch-1.4.1.bin, and update the small manifest file that tells clients which patch to download. Give the manifest a very short cache time so clients see the change within a minute."
   card: |
     - Files in object storage, pointers in the database.

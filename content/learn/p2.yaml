@@ -70,6 +70,10 @@ rounds:
         why: A presigned URL allows one upload for a short time.
       - type: open
         q: Your product images use the name logo.png and the CDN caches it for 7 days. Marketing changes the logo today. What is the best long term fix?
+        keys:
+          - ["Put a version or hash in the file name", ["version", "hash", "fingerprint", "new name"]]
+          - ["Point the page to the new name", ["point", "page", "reference"]]
+          - ["No purge needed", ["purge", "invalidat", "never serves"]]
         a: "Put a version or content hash in each file name, such as logo.3f9a.png, and change the page to point to the new name. The CDN then never serves the old file for the new name, and you do not need to purge."
 
   - title: Round 5. Spot it, fix it
@@ -106,6 +110,11 @@ rounds:
         why: Public buckets are a top cause of leaks. Signed URLs give access only to the right people.
       - type: open
         q: You shard users by country. One country has 60 percent of users and its shard is overloaded. What went wrong, and what is a workaround until you re shard?
+        keys:
+          - ["The shard key is skewed", ["skew", "uneven", "not even", "hot"]]
+          - ["Replicas and caching for that shard", ["replica", "cach"]]
+          - ["Move the heaviest tenants to a new shard", ["move", "heaviest", "new shard"]]
+          - ["Re shard by a hash of the user id", ["hash", "user id"]]
         a: "The shard key is skewed, so load is not even. Workaround. Add read replicas and caching for that shard, move its heaviest tenants to a new shard, and plan to re shard by a hash of the user id."
 
   - title: Round 6. Transactions, pools and search

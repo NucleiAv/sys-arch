@@ -241,6 +241,11 @@ desk:
       items:
         - type: open
           q: Write fixes that keep the cost low.
+          keys:
+            - ["Remove the public URL, use VPN or Verified Access", ["verified access", "vpn", "public url", "private"]]
+            - ["Multi AZ database and backups copied to another region", ["multi az", "backup", "copy"]]
+            - ["Short lived presigned links after an ownership check", ["presigned", "pre signed", "5 minute", "ownership", "short"]]
+            - ["Personal SSO logins with MFA and access logs", ["sso", "mfa", "log", "own login"]]
           a: "Put the app behind Verified Access or the corporate VPN and remove the public URL. Turn on RDS Multi AZ and AWS Backup with a daily copy to Hyderabad. Use presigned links that last 5 minutes and are created only after the server checks ownership. Give each HR admin their own SSO login with MFA and log every access."
         - q: What is a benefit of keeping this app at tier 3?
           opts: ["Lower cost, since a day of downtime is acceptable to the business", "It needs no security", "It never fails"]

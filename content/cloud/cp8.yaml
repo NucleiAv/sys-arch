@@ -43,6 +43,11 @@ rounds:
         why: Smaller blast radius.
       - type: open
         q: A tier 4 batch keeps failing because Spot capacity for one instance type runs out. What do you change?
+        keys:
+          - ["Many instance types and AZs", ["many instance types", "instance types", "diversif", "several az"]]
+          - ["Capacity optimized allocation", ["capacity optimi", "allocation strategy"]]
+          - ["Small tasks so retries are cheap", ["small", "retr", "checkpoint"]]
+          - ["Some On Demand as a fallback", ["on demand", "fallback"]]
         a: "Allow many instance types and sizes across several AZs, use a capacity optimized allocation strategy, keep tasks small so retries are cheap, and add a small On Demand fallback for the final steps if the deadline is close."
 card: |
   - Tier by business impact. Numbers are company defined.

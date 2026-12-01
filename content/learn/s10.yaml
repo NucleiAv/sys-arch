@@ -255,6 +255,11 @@ desk:
           why: Name a number of days that lets the hospital meet its own legal duties.
         - type: open
           q: The security policy says all logs are kept for 1 year. Engineers keep device logs for 30 days to save storage. What do you do?
+          keys:
+            - ["It is a gap between policy and practice", ["gap", "compliance", "policy and practice"]]
+            - ["Check if law or contract requires it", ["law", "contract", "required"]]
+            - ["If so, extend and use cheap storage", ["extend", "cheap storage", "archive"]]
+            - ["If not, change the policy with approval", ["policy change", "approv", "record"]]
           a: "This is a compliance gap between policy and practice. Check whether 1 year is required by law or contract. If it is, extend retention and move old logs to cheap storage. If it is not, propose a policy change with a risk based reason, get it approved, and record the change. Either way, policy and practice must match."
   card: |
     - Governance directs. Risk prioritizes. Compliance proves.

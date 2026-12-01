@@ -248,6 +248,11 @@ desk:
           why: Get through the sale safely, then fix the design.
         - type: open
           q: What would you monitor so this never surprises you again?
+          keys:
+            - ["Active and idle connections against the limit", ["connection", "max_connections", "active", "idle"]]
+            - ["Pool wait time and timeouts", ["wait time", "pool", "timeout"]]
+            - ["Slow query logs", ["slow query"]]
+            - ["Alerts before the limit, such as 80 percent", ["alert", "80 percent", "threshold"]]
           a: "Active and idle connections on the database against max_connections, pool wait time and timeouts per service, and slow query logs. Alert when connections pass 80 percent of the limit, and when pool wait time goes above a few milliseconds."
   card: |
     - Borrow, query, return. Never open a connection per request.

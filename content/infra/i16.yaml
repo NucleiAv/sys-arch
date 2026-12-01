@@ -248,6 +248,10 @@ desk:
       items:
         - type: open
           q: Rewrite the rollout plan in three lines.
+          keys:
+            - ["Template module with a restart handler", ["template", "handler", "restart"]]
+            - ["Check and diff first, then one host", ["check", "diff", "limit", "one host"]]
+            - ["Roll out in small batches with serial", ["serial", "batch", "10 percent"]]
           a: "Use the template module with a handler that restarts nginx only on change. Run with --check --diff first, then on one host with --limit. Roll out with serial in batches of 10 percent so most servers stay healthy."
         - q: Which keyword runs a play in batches?
           opts: ["serial", "become", "gather_facts"]

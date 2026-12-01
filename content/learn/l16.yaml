@@ -239,6 +239,11 @@ desk:
       items:
         - type: open
           q: The order service saves the order and then publishes "order created". Sometimes the event is lost. Fix it.
+          keys:
+            - ["Outbox pattern", ["outbox"]]
+            - ["Order and event in one local transaction", ["one local transaction", "same transaction", "transaction"]]
+            - ["A relay publishes unsent rows", ["relay", "unsent", "poll", "cdc"]]
+            - ["Consumers must be idempotent", ["idempot", "twice", "duplicate"]]
           a: "Use the outbox pattern. Save the order and an outbox row with the event in one local transaction. A relay process reads unsent outbox rows and publishes them, marking them sent. Consumers must be idempotent because the relay may publish twice."
         - type: fill
           q: Each saga step must be safe to repeat, which means ____.

@@ -50,6 +50,11 @@ rounds:
         why: Separation of duties.
       - type: open
         q: A vendor needs read access to one bucket in your account. How do you give it safely?
+        keys:
+          - ["A role that trusts only the vendor account", ["role", "trust", "vendor", "assume"]]
+          - ["Require an external ID", ["external id"]]
+          - ["Read only on one bucket or prefix", ["read", "one bucket", "prefix", "nothing else"]]
+          - ["Monitor use and remove it at contract end", ["monitor", "cloudtrail", "access analyzer", "remove", "review"]]
         a: "Create a role in your account that trusts only the vendor's AWS account and requires an external ID. Give the role read access to that one bucket, or one prefix, and nothing else. Monitor its use in CloudTrail and IAM Access Analyzer, and review or remove it when the contract ends."
 card: |
   - Detect with GuardDuty, see all in Security Hub, check settings with Config.

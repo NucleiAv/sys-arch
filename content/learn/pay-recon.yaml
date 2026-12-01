@@ -229,6 +229,11 @@ desk:
       items:
         - type: open
           q: What do you do about payments the provider shows as paid but we show as pending?
+          keys:
+            - ["Confirm each one with the provider's API", ["fetch", "provider", "api", "confirm"]]
+            - ["Update our state and ship", ["update", "ship"]]
+            - ["Deduplicate the late webhooks", ["dedup", "duplicate", "late webhook"]]
+            - ["Alert when webhooks stop", ["alert", "drops", "zero"]]
           a: "Fetch each payment from the provider's API to confirm it succeeded, update our payment and order state, and ship the orders. Then make sure the webhook handler is deduplicated so the late webhooks, when they arrive, change nothing. Add an alert when webhook volume drops to zero for more than a few minutes."
         - q: What is the benefit of tracking the age of each open break?
           opts: ["Old breaks are escalated before they become losses or audit findings", "It makes matching faster", "It hides breaks"]

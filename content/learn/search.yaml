@@ -246,6 +246,11 @@ desk:
           why: The search engine solves speed and matching together.
         - type: open
           q: The search index is down for an hour. What is a workaround so users can still find products?
+          keys:
+            - ["Fall back to a simple database search", ["database", "full text", "postgres", "prefix", "fall back"]]
+            - ["Lower the result limit", ["limit", "lower"]]
+            - ["Tell users results may be incomplete", ["notice", "less complete", "tell", "message"]]
+            - ["Rebuild the index from the database", ["rebuild", "reindex", "re index"]]
           a: "Fall back to a simpler database search, such as PostgreSQL full text search or prefix matches on an indexed title column, with a lower result limit. Show a small notice that results may be less complete. Rebuild the search index from the database when it is back."
   card: |
     - EXPLAIN ANALYZE first. Read inside out.

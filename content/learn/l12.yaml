@@ -230,6 +230,10 @@ desk:
           why: CP refuses rather than risk two people getting the same seat.
         - type: open
           q: Why not make everything strong to be safe?
+          keys:
+            - ["Every write waits for a cross region round trip", ["round trip", "wait", "150 ms", "latency", "slow"]]
+            - ["Features fail during partitions", ["partition", "fail", "unavailab", "fragile"]]
+            - ["No real benefit for this data", ["no real benefit", "not needed", "benefit"]]
           a: "Strong consistency across regions means every write waits for a round trip between continents, often over 150 ms, and features fail during partitions. Reviews and recent views would become slow and fragile for no real benefit."
   card: |
     - Partitions happen, so pick C or A for each feature.

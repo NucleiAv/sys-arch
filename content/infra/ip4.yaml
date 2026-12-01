@@ -46,6 +46,13 @@ rounds:
     items:
       - type: open
         q: Describe the path of one code change from a laptop to production for a containerized web app on AWS, using what you learned in all four levels.
+        keys:
+          - ["Branch, pull request, CI tests and review", ["branch", "pull request", "ci", "test", "review"]]
+          - ["Build an image tagged by commit and push to a registry", ["image", "docker", "ecr", "registry", "commit hash"]]
+          - ["OIDC for short lived cloud access", ["oidc", "short lived"]]
+          - ["Infrastructure as code with reviewed plans", ["terraform", "infrastructure as code", "plan"]]
+          - ["GitOps canary rollout with checks and rollback", ["gitops", "argo", "canary", "rollback", "roll back"]]
+          - ["Feature flag before turning it on", ["feature flag", "flag"]]
         tool: sketch
         a: "The developer commits on a branch and pushes to GitHub. A pull request runs GitHub Actions CI with lint and tests, and branch protection requires a review. On merge, a workflow builds a Docker image tagged with the commit hash and pushes it to Amazon ECR, using OIDC to get a short lived AWS role. Infrastructure, such as the VPC, EKS cluster and RDS database, is defined in Terraform and changed through reviewed plans. A GitOps tool such as Argo CD sees the new image tag in the config repository and rolls it out to Kubernetes as a canary, with readiness probes and metrics checks. If metrics go bad, it rolls back. The feature itself stays behind a flag until the team turns it on."
 
@@ -77,6 +84,11 @@ rounds:
         why: Delivery practices are also security controls.
       - type: open
         q: A bad config change took the site down and rollback took 40 minutes. Give one fix for next time and one workaround if it happens again tomorrow.
+        keys:
+          - ["Ship config through the pipeline with canary and checks", ["pipeline", "canary", "health check", "same as code"]]
+          - ["One click rollback", ["rollback", "roll back"]]
+          - ["Keep the last good config and a runbook", ["last known good", "known good", "runbook"]]
+          - ["Feature flag to turn it off", ["feature flag", "flag", "turn off"]]
         a: "Fix. Ship config through the same pipeline as code, with canary rollout, automated health checks and one click rollback. Workaround tomorrow. Keep the last known good config tagged and a short runbook to re apply it, and use a feature flag to turn off the new behaviour."
 
 card: |

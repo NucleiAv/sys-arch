@@ -251,6 +251,12 @@ desk:
       items:
         - type: open
           q: What baseline controls must the Azure copy have from day one?
+          keys:
+            - ["Entra ID with MFA and least privilege roles", ["entra", "mfa", "least privilege", "role"]]
+            - ["Azure Policy for public storage, encryption and regions", ["policy", "public", "encrypt", "region"]]
+            - ["Defender for Cloud on", ["defender"]]
+            - ["Logs to the shared SIEM", ["log", "siem", "sentinel"]]
+            - ["Key Vault and private endpoints", ["key vault", "private endpoint"]]
           a: "Sign in through Entra ID with MFA and least privilege roles, no shared accounts. Azure Policy to block public storage, require encryption and limit regions. Defender for Cloud turned on. Activity Log and resource logs sent to the shared SIEM. Keys in Key Vault with access policies or RBAC. Private endpoints for the database and storage."
         - q: What is a benefit of Terraform for this project?
           opts: ["One tool and workflow to define resources in both clouds, with reviews and history", "It makes Azure identical to AWS", "It removes the need for security"]

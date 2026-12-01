@@ -235,6 +235,10 @@ desk:
           why: Without an acknowledgement, the queue hands the message to another worker.
         - type: open
           q: How do you stop the uploader getting two "your video is ready" emails?
+          keys:
+            - ["Make the email step idempotent", ["idempot"]]
+            - ["Check and set a sent flag in one atomic step", ["flag", "email_sent", "atomic", "processed", "message id"]]
+            - ["Skip if already set", ["skip", "already"]]
           a: "Make the email step idempotent. Before sending, check and set a flag like email_sent for this video id in one atomic step, or store the message id as processed. If it is already set, skip."
   card: |
     - Answer fast, do slow work async.

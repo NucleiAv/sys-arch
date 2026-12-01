@@ -267,6 +267,12 @@ desk:
       items:
         - type: open
           q: List the fixes you would ask for.
+          keys:
+            - ["Authenticate and check the role", ["authenticat", "session", "role"]]
+            - ["Take the user id from the session, not a header", ["user id", "header", "verified session"]]
+            - ["Validate the level range, 400 otherwise", ["validat", "0 to 100", "integer", "400"]]
+            - ["No shell, use subprocess with a list", ["subprocess", "no shell", "os.system", "shell"]]
+            - ["Tests for the bad cases", ["test"]]
           a: "Require an authenticated session and check the nurse role. Take the user id from the verified session, not from a header. Validate level is an integer from 0 to 100 and reject others with 400. Replace os.system with subprocess.run with an argument list and no shell, or a sound library. Add tests for a missing token, a wrong role, level 101 and level as text."
         - q: Which test belongs in the security suite?
           opts: ["Send level 150 and expect a 400 error and no change", "Send level 50 and expect volume 50", "Check that the response is JSON"]

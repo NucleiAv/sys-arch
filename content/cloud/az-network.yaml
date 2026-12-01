@@ -220,6 +220,10 @@ desk:
       items:
         - type: open
           q: Write the fix in three lines.
+          keys:
+            - ["Turn off public access on the database, keep the private endpoint", ["public network access", "public access", "private endpoint", "allow all"]]
+            - ["Send spoke traffic through the hub firewall, no direct peering", ["firewall", "hub", "peering", "route"]]
+            - ["A policy that denies public PaaS from now on", ["policy", "deny"]]
           a: "Disable public network access on Azure SQL and remove the allow all rule, keeping the private endpoint with private DNS. Remove direct spoke peering and route spoke traffic through Azure Firewall in the hub. Add an Azure Policy that denies PaaS resources with public network access."
         - q: How do you stop this from happening again?
           opts: ["An Azure Policy that denies public network access", "A yearly reminder", "Rename the server"]

@@ -229,6 +229,11 @@ desk:
       items:
         - type: open
           q: Write the plan for the next sale.
+          keys:
+            - ["Forecast peak and pre scale early", ["forecast", "pre scale", "peak", "a day early"]]
+            - ["Automate runbooks with limits and approval", ["automat", "runbook", "approval", "limit"]]
+            - ["Track and renew certificates early", ["certificate", "expir", "renew"]]
+            - ["Review afterwards and update runbooks", ["review", "update"]]
           a: "Forecast peak from last year's sale plus growth and pre scale a day early, keeping autoscaling as a safety net. Turn the queue and cache runbooks into automations with limits, verification and approval for anything risky. Track certificate expiry and renew a month ahead. Hold a review after the sale and update runbooks."
         - q: What is a benefit of alerting on time until full instead of percent full?
           opts: ["It warns early enough to act, based on the growth rate", "It never fires", "It is easier to read"]

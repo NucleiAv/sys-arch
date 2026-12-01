@@ -261,6 +261,11 @@ desk:
       items:
         - type: open
           q: What changes stop this happening again?
+          keys:
+            - ["Replace long term keys with OIDC and a narrow role", ["oidc", "federat", "short lived", "long term", "no key"]]
+            - ["Scan repositories for secrets", ["secret scanning", "scan", "gitleaks", "secret"]]
+            - ["SCPs deny unused regions and protect CloudTrail and GuardDuty", ["scp", "region", "cloudtrail", "guardduty"]]
+            - ["Alerts on new users and keys, plus budgets and anomaly detection", ["alert", "createuser", "createaccesskey", "budget", "anomaly"]]
           a: "Replace the long term ci-deploy key with OIDC federation from the CI system to a narrow role. Run secret scanning on all repositories. Deny unused regions with an SCP. Limit expensive instance types. Protect CloudTrail and GuardDuty with SCPs, and add alerts for CreateUser and CreateAccessKey. Keep budgets and anomaly detection on."
         - q: What is a benefit of an SCP that denies unused regions?
           opts: ["Stolen credentials cannot launch resources in regions you do not watch", "It makes the bill smaller every month", "It turns on MFA"]

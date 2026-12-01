@@ -257,6 +257,12 @@ desk:
       items:
         - type: open
           q: Write the changes to make the claim true.
+          keys:
+            - ["Fraud scoring in both regions with a safe fallback", ["fraud", "both region", "fallback"]]
+            - ["Region local or multi Region KMS keys", ["kms", "multi region key", "region local"]]
+            - ["Second region sized for full peak", ["pre provision", "full peak", "capacity", "peak"]]
+            - ["Controlled region switch with clear criteria", ["routing control", "switch", "criteria", "manual"]]
+            - ["Regular regional failover drills that record RTO and RPO", ["drill", "failover", "quarter", "rto", "rpo"]]
           a: "Deploy fraud scoring in both regions with a safe fallback if it times out, and use region local KMS keys or multi Region keys. Pre provision Hyderabad for full peak. Replace automatic region failover with a routing control switch and clear criteria, keeping automatic AZ failover. Run a planned regional failover every quarter and record RTO and RPO."
         - q: What is a benefit of cells for this API?
           opts: ["A bad deploy or bad request affects only one cell's customers", "It removes the need for two regions", "It makes requests free"]

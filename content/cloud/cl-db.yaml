@@ -260,6 +260,12 @@ desk:
       items:
         - type: open
           q: Write the improvement plan.
+          keys:
+            - ["Multi AZ for failover", ["multi az", "standby", "failover"]]
+            - ["Read replica for reports", ["read replica", "replica"]]
+            - ["Cache catalogue reads with ElastiCache", ["elasticache", "cache", "redis"]]
+            - ["RDS Proxy for connection pooling", ["proxy", "pool", "connection"]]
+            - ["Test restores and copy snapshots to another region", ["restore", "snapshot", "point in time", "region", "backup"]]
           a: "Turn on multi AZ. Add a read replica for reports and dashboards. Put ElastiCache in front of course catalogue reads. Add RDS Proxy for connection pooling. Test a point in time restore every quarter and copy snapshots to a second region. Consider Aurora later if read scale keeps growing."
         - q: Multi AZ will be enabled next weekend. What is a workaround for tonight's peak?
           opts: ["Move the 7 pm reports to run at 2 am", "Restart the database at 7 pm", "Add more app servers"]

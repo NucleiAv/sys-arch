@@ -262,6 +262,10 @@ desk:
       items:
         - type: open
           q: Write the three sentence summary at the top of the report.
+          keys:
+            - ["A clear recommendation", ["recommend", "fit for release"]]
+            - ["High risks fixed and the SBOM complete", ["high", "fixed", "sbom", "tested"]]
+            - ["Conditions with dates and owners", ["condition", "owner", "within", "days", "before"]]
           a: "Recommendation, fit for release with two conditions. All high security risks are fixed and tested, including the service port issue from the pen test, and the SBOM is complete. Conditions, publish a five year security support period before first shipment, and extend device log retention to one year in update 1.1 within 90 days, owned by the device software lead."
         - q: Which measure best shows the life cycle keeps working after release?
           opts: ["Share of devices running a supported, patched version", "Number of slides in the report", "Lines of code"]

@@ -226,6 +226,11 @@ desk:
       items:
         - type: open
           q: Write the plan in four lines.
+          keys:
+            - ["Monitor outcomes and predictions with drift alerts", ["monitor", "drift", "click rate", "distribution"]]
+            - ["Retrain through a pipeline that compares with the current model", ["retrain", "pipeline", "evaluat", "compar"]]
+            - ["Batch serving with a cache for daily lists", ["batch", "cache"]]
+            - ["Shadow and canary rollout with rollback", ["shadow", "canary", "rollback"]]
           a: "Monitor click rate and prediction distributions by segment, with drift alerts. Retrain weekly through a pipeline that evaluates against the current model. Move daily recommendations to batch serving with a cache. Roll out each new model by shadow and canary with rollback."
         - q: What is a benefit of measuring quality by segment?
           opts: ["A drop in one group of users is not hidden by the average", "It makes training faster", "It removes drift"]

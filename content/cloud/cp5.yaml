@@ -59,6 +59,11 @@ rounds:
         why: Less operations work, at a higher unit price.
       - type: open
         q: The database must move to a new engine with almost no downtime. What tools and steps do you use?
+        keys:
+          - ["DMS with full load and change data capture", ["dms", "database migration service", "change data capture", "cdc", "full load"]]
+          - ["Test the app on the new database", ["test"]]
+          - ["Short cutover, stop writes and wait for catch up", ["switch", "cutover", "stop writes", "catch up"]]
+          - ["Keep the old database for rollback", ["rollback", "roll back", "keep the old"]]
         a: "Use AWS Database Migration Service with an initial full load plus ongoing change data capture to keep the new database in sync. Test the app against the new database, then switch over in a short window by stopping writes, waiting for replication to catch up, and pointing the app to the new endpoint. Keep the old database for rollback for a while."
 card: |
   - ECS or EKS, Fargate or EC2.

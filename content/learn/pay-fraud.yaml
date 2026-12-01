@@ -237,6 +237,11 @@ desk:
           why: Instant, resellable goods are what fraudsters want.
         - type: open
           q: Honest customers complain about being blocked after the new rules. What do you do?
+          keys:
+            - ["Measure false positives per rule", ["false positive", "measure", "per rule"]]
+            - ["Step up with 3-D Secure instead of declining", ["step up", "3-d secure", "3ds", "challenge"]]
+            - ["Allow list good long standing customers", ["allow list", "good history", "long standing", "trusted"]]
+            - ["Keep the rules that catch attackers", ["keep", "velocity", "attacker"]]
           a: "Measure the false positive rate per rule. Move rules that block many honest customers from block to step up, such as 3-D Secure, instead of a hard decline. Add an allow list for long standing customers with good history. Keep the strict velocity rule, which hits attackers far more than real people."
   card: |
     - Signals, score, then two lines. Approve, review or step up, block.

@@ -44,6 +44,11 @@ rounds:
         why: Safe comparison before rollout.
       - type: open
         q: The AIOps tool keeps merging unrelated incidents. Give a quick workaround and a proper fix.
+        keys:
+          - ["Shorten the time window", ["shorten", "time window", "window"]]
+          - ["Let engineers split incidents by hand", ["split", "by hand", "manual"]]
+          - ["Use dependency topology to group only linked services", ["topology", "dependenc", "linked", "service catalog"]]
+          - ["Feed corrections back", ["feed", "correction", "tune", "feedback"]]
         a: "Workaround, shorten the correlation time window and let on call engineers split incidents by hand. Proper fix, add the dependency topology from the service catalog so only linked services are grouped, and feed engineer corrections back to tune the rules."
 card: |
   - Data first, names, changes, topology.

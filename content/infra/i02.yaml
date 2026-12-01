@@ -249,6 +249,10 @@ desk:
       items:
         - type: open
           q: How can the team have fewer conflicts in the future?
+          keys:
+            - ["Short branches and small merges", ["short", "small", "often"]]
+            - ["Update from main often", ["update", "main", "rebase", "pull", "every day"]]
+            - ["Talk when touching the same area", ["talk", "communicat", "same area", "coordinat"]]
           a: "Keep branches short, merge small changes often, update your branch from main every day, and talk when two people plan to change the same area."
   card: |
     - One short branch per change.

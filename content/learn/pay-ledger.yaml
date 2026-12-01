@@ -274,6 +274,11 @@ desk:
           why: Nothing disappears, so every balance can be explained.
         - type: open
           q: Support still needs to fix real mistakes. Describe a safe process.
+          keys:
+            - ["A request with a reason and ticket", ["request", "reason", "ticket"]]
+            - ["A second person approves", ["second person", "approv", "four eyes", "maker checker"]]
+            - ["Post a balanced reversal or adjustment, never edit", ["reversal", "adjustment", "balanced", "never edit", "nobody edits"]]
+            - ["Daily review of adjustments", ["daily", "report", "review"]]
           a: "Support raises an adjustment request with the reason and the ticket id. A second person approves it. The system posts a balanced reversal or adjustment transaction, against a system account such as corrections, with the approver's id. Nobody edits entries. Daily reports list all adjustments for review."
   card: |
     - Store movements, not just balances.

@@ -287,6 +287,11 @@ desk:
       items:
         - type: open
           q: Write the lifecycle rules.
+          keys:
+            - ["Raw video to Glacier, then Deep Archive", ["glacier", "deep archive", "raw"]]
+            - ["Popular videos stay in Standard or Intelligent-Tiering", ["standard", "intelligent"]]
+            - ["Old versions move and then expire", ["noncurrent", "version", "expire"]]
+            - ["Delete incomplete multipart uploads", ["multipart", "incomplete"]]
           a: "Raw video, move to Glacier Flexible Retrieval after 90 days and Deep Archive after one year. Finished videos read often stay in Standard or use Intelligent-Tiering. Noncurrent versions move to a cheaper class after 30 days and expire after 180 days. Incomplete multipart uploads are deleted after 7 days."
         - q: Before moving data to Deep Archive, what should you check?
           opts: ["Minimum storage duration and how fast the business needs retrievals", "Bucket name length", "The colour of the console"]

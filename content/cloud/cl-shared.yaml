@@ -261,6 +261,11 @@ desk:
       items:
         - type: open
           q: Write three improvements with owners and dates.
+          keys:
+            - ["Lock root with MFA and named logins", ["root", "mfa", "sso", "named"]]
+            - ["Two servers in two AZs and a multi AZ database", ["two az", "multi az", "load balancer", "two server"]]
+            - ["Budgets and automatic patching", ["budget", "patch"]]
+            - ["Each item has an owner and a date", ["owner", "this week", "this month", "date", "deadline"]]
           a: "1. Lock the root account with MFA and create named admin users or SSO, owner the tech lead, this week. 2. Move to two servers in two AZs behind a load balancer and turn on RDS multi AZ, owner the backend lead, this month. 3. Set budgets with alerts and enable automatic patching with Systems Manager, owner the ops lead, this month. Test a database restore within two weeks."
         - q: Who patches the database engine on RDS?
           opts: ["AWS, in the chosen maintenance window", "The team by SSH", "Nobody"]

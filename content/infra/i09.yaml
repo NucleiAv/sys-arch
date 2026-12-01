@@ -271,6 +271,12 @@ desk:
           why: minReplicas and maxReplicas bound the autoscaler.
         - type: open
           q: Before the sale, what else would you check?
+          keys:
+            - ["Requests set from real measurements", ["request", "measure", "cpu", "memory"]]
+            - ["Cluster can add nodes", ["node", "cluster autoscal", "autoscal"]]
+            - ["Test rollout and rollback", ["rollout", "rollback", "roll back"]]
+            - ["Load test with sale traffic", ["load test"]]
+            - ["Database can take the load", ["database", "db"]]
           a: "Set CPU and memory requests from real measurements, make sure the cluster can add nodes, test the rollout and rollback, load test with sale traffic, and make sure the database can take the extra load."
   card: |
     - Ingress in, Service, ready pods.

@@ -224,6 +224,11 @@ desk:
       items:
         - type: open
           q: Write a four step plan.
+          keys:
+            - ["MFA through Conditional Access, admin roles in PIM", ["mfa", "conditional access", "pim", "just in time", "multi factor"]]
+            - ["Group based, narrower roles instead of personal Owner", ["group", "contributor", "least privilege", "narrow", "owner"]]
+            - ["Managed identities and Key Vault for secrets", ["managed identit", "key vault"]]
+            - ["Azure Policy at the management group, audit then deny", ["policy", "management group", "audit", "deny"]]
           a: "Turn on MFA through Conditional Access for all users and move admin roles to PIM. Replace individual Owner assignments with group based Contributor or narrower roles on resource groups. Move apps to managed identities and remaining secrets to Key Vault. Assign Azure Policy baselines at the management group in Audit, then Deny."
         - q: Why start Azure Policy in Audit mode?
           opts: ["To see what would break before blocking it", "Audit is stronger", "Deny is not supported"]

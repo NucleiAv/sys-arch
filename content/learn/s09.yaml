@@ -258,6 +258,10 @@ desk:
       items:
         - type: open
           q: Write the workaround for hospitals while the fix is built.
+          keys:
+            - ["Block port 443 except from the gateway", ["block", "443", "except", "gateway", "access list"]]
+            - ["Local care and alarms keep working", ["local", "alarm", "not affected"]]
+            - ["Say when the fix arrives", ["30 days", "release", "contact"]]
           a: "Until firmware 3.2 is installed, block TCP port 443 on the incubators from all hosts except the nurse station gateway, using your firewall or switch access lists. Local care and alarms are not affected. We will release 3.2 within 30 days and contact you again."
         - q: Some devices run 2.8, which cannot install 3.2 directly. What is the right plan?
           opts: ["Ship a 2.9 fix or an upgrade path, and keep the network workaround until then", "Leave 2.8 devices as they are", "Tell hospitals to throw them away"]

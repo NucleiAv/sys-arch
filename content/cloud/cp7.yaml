@@ -45,6 +45,9 @@ rounds:
         why: Same building blocks, different names.
       - type: open
         q: Give one good reason and one bad reason to use a second cloud.
+        keys:
+          - ["Good, a clearly better service or a real requirement", ["better", "bigquery", "regulat", "customer requirement", "specific"]]
+          - ["Bad, everything twice just to avoid lock in", ["lock in", "lock-in", "double", "everything"]]
         a: "Good, a specific service that is much better for a clear need, such as BigQuery for analytics, or a regulatory or customer requirement. Bad, running everything on two clouds only to avoid lock in, which doubles cost, skills and testing."
 card: |
   - The constraint decides between working answers.

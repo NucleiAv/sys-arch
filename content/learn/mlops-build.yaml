@@ -221,6 +221,11 @@ desk:
       items:
         - type: open
           q: Write the new process in four lines.
+          keys:
+            - ["Version data and pin code and config", ["version", "snapshot", "pin"]]
+            - ["Track every training run", ["track", "experiment"]]
+            - ["Register models with lineage, a model card and fairness results", ["regist", "lineage", "model card", "fairness"]]
+            - ["Recorded approval to promote, and log the model behind each decision", ["approv", "promot", "log"]]
           a: "Version data with snapshots that are kept, and pin code and config per run. Track every training run with an experiment tracker. Register each candidate model with lineage, a model card and fairness results. Require recorded approval to promote to production, and log which model version made each decision."
         - q: What is a benefit of logging the model version with each prediction?
           opts: ["Any decision can be traced to the exact model and its lineage", "It makes predictions faster", "It replaces monitoring"]

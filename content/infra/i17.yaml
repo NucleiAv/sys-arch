@@ -237,6 +237,11 @@ desk:
       items:
         - type: open
           q: Design the new setup in four lines.
+          keys:
+            - ["Vault with auto unseal and audit logs", ["vault", "unseal", "audit"]]
+            - ["Each service logs in with Kubernetes auth and its own policy", ["kubernetes auth", "own policy", "policy", "service"]]
+            - ["Dynamic database users with short leases", ["database secrets", "dynamic", "lease", "per service", "one hour"]]
+            - ["Remove and rotate the shared password", ["remove", "rotat", "shared", "break glass"]]
           a: "Run Vault with auto unseal and audit logging. Each service logs in with Kubernetes auth and gets its own policy. The database secrets engine issues per service users with least privilege grants and one hour leases. Remove the shared admin password from the repository and rotate it, keeping it only for break glass."
         - q: How does this help when a service is compromised?
           opts: ["Only that service's short lived, limited credential is exposed", "All services are exposed", "Nothing changes"]

@@ -231,6 +231,11 @@ desk:
       items:
         - type: open
           q: Rewrite R4 as one or two testable requirements.
+          keys:
+            - ["Verify the signature before install", ["signature", "verif", "before install"]]
+            - ["Reject and log bad images", ["reject", "log"]]
+            - ["Refuse older versions", ["lower", "older", "rollback", "version"]]
+            - ["Use shall, so it can be tested", ["shall", "testable"]]
           a: "SR-12. The incubator shall verify the Ed25519 signature of every firmware image against the maker's public key before install, and shall reject and log images that fail. SR-13. The incubator shall refuse to install an image with a version number lower than the one installed."
         - q: An auditor asks why the device has a version counter. What lets you answer in one minute?
           opts: ["The traceability matrix", "The marketing plan", "The git log"]

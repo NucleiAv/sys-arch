@@ -279,6 +279,9 @@ desk:
           why: needs takes the job id.
         - type: open
           q: Deploy must also run only on main, not on pull requests. What line do you add?
+          keys:
+            - ["An if condition on the ref being main", ["if", "github.ref", "refs/heads/main", "condition"]]
+            - ["Or a separate workflow on push to main", ["push", "separate workflow", "on push"]]
           a: "Add if github.ref == 'refs/heads/main' to the deploy job, or put deploy in a separate workflow that runs only on push to main."
   card: |
     - CI on every pull request, fast.

@@ -236,6 +236,10 @@ desk:
           why: Without jitter, retries arrive in synchronized waves.
         - type: open
           q: The reminder service cannot be made idempotent this week. What is a workaround?
+          keys:
+            - ["Insert a sent record with a unique key before sending", ["insert", "unique", "constraint", "sent", "table", "record"]]
+            - ["Skip if it was already sent", ["skip", "already sent", "fails"]]
+            - ["Move the check into the service later", ["later", "move", "itself"]]
           a: "Before sending, the worker inserts a row into a sent_reminders table keyed by customer id and reminder date with a unique constraint. If the insert fails, the reminder was already sent and the worker skips it. Later, move this check into the reminder service itself."
   card: |
     - Store, index on status and run_at, poll due jobs.

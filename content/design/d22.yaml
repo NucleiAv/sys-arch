@@ -234,6 +234,11 @@ desk:
           why: Deleting billions of single records is slow. Dropping an index is instant.
         - type: open
           q: The Kafka buffer is not ready yet and an incident is starting. What can you do right now?
+          keys:
+            - ["Spool to local disk instead of dropping", ["disk", "spool", "buffer", "local"]]
+            - ["Lower log levels on noisy services", ["debug", "warn", "log level", "noisy"]]
+            - ["Sample repeated errors", ["sampl", "repeat", "dedupe"]]
+            - ["Scale ingest nodes", ["scale", "ingest", "node"]]
           a: "Raise agent disk buffers so they spool to local disk instead of dropping, switch noisy services from DEBUG to WARN for the incident, and sample repeated identical errors. Scale up the index's ingest nodes if possible. Afterwards, prioritize the Kafka buffer."
   card: |
     - Structured JSON with request ids.
