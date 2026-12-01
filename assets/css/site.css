@@ -1208,7 +1208,7 @@ i.lg.k-req { background: var(--k-req); } i.lg.k-res { background: var(--k-res); 
 .sq-parts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .sq-plist { display: contents; }
 .sq-p { display: inline-flex; align-items: center; border: 1px solid var(--line-2); border-radius: 8px; background: var(--paper); }
-.sq-p input { width: 120px; height: 28px; padding: 0 8px; border: 0; background: transparent; color: var(--ink); font: 500 13.5px var(--sans); }
+.sq-p input { width: auto; min-width: 72px; max-width: 280px; height: 28px; padding: 0 8px; border: 0; background: transparent; color: var(--ink); font: 500 13.5px var(--sans); }
 .sq-p input:focus { outline: none; }
 .sq-p:focus-within { border-color: var(--def); }
 .sq-p button, .sq-ctl button { width: 26px; height: 26px; border: 0; background: none; color: var(--ink-3); cursor: pointer; font-size: 14px; border-radius: 6px; }
@@ -1219,7 +1219,7 @@ i.lg.k-req { background: var(--k-req); } i.lg.k-res { background: var(--k-res); 
 .sq-clear { color: var(--atk); }
 .sq-clear[hidden] { display: none; }
 .sq-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.sq-steps li { display: grid; grid-template-columns: 24px 130px 16px 130px minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.sq-steps li { display: grid; grid-template-columns: 24px minmax(110px, 190px) 16px minmax(110px, 190px) minmax(160px, 1fr) auto; gap: 6px; align-items: center; }
 .sq-n { font-size: 12px; color: var(--ink-3); text-align: right; }
 .sq-arrow { color: var(--ink-3); text-align: center; }
 .sq-steps select, .sq-steps input { height: 30px; padding: 0 8px; border-radius: 7px; border: 1px solid var(--line-2); background: var(--paper); color: var(--ink); font: 400 13.5px var(--sans); min-width: 0; }
@@ -1240,7 +1240,7 @@ i.lg.k-req { background: var(--k-req); } i.lg.k-res { background: var(--k-res); 
   .sq-steps li select[data-f="t"] { grid-column: 4; }
   .sq-steps li input { grid-column: 2 / -1; grid-row: 2; padding-right: 86px; }
   .sq-steps li .sq-ctl { position: absolute; right: 3px; bottom: 2px; }
-  .sq-p input { width: 96px; }
+  .sq-p input { max-width: 200px; }
 }
 .qscore { border: 1px solid transparent; }
 .qscore.all { background: color-mix(in srgb, var(--ok) 16%, transparent); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }

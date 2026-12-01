@@ -8,7 +8,7 @@
   "use strict";
   const KEY = "sysarch.sequence.v1";
   const NS = "http://www.w3.org/2000/svg";
-  const COL = 180, TOP = 46, CH = 7.3, LH = 15;
+  const COL = 180, CH = 7.3, LH = 15;
   const all = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const load = id => all()[id] || { p: [], s: [] };
   const save = (id, d) => { const a = all(); if (d.s.some(x => x.m) || d.p.some(Boolean)) a[id] = d; else delete a[id]; try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} };
@@ -34,14 +34,26 @@
     if (k.length <= 3) return new RegExp("(^|[^a-z0-9])" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z0-9]|$)").test(text);
     return text.includes(k);
   }
+  /* A step may say "any", any time, or "before N", anywhere before step N, since some checks
+     have more than one right place. Rate limits, for example, often run first at the gateway. */
+  const flexOf = st => { const f = String(st[3] || ""); if (f === "any") return { any: true }; const m = /^before (\d+)$/.exec(f); return m ? { before: +m[1] - 1 } : null; };
   function match(d, steps) {
-    const rows = d.s.map(x => norm(`${d.p[x.f] || ""} to ${d.p[x.t] || ""} ${x.m}`));
-    const score = rows.map(t => steps.map(st => (st[1] || []).filter(w => has(t, w)).length));
-    const hits = score.map(sc => sc.map((n, k) => n ? k : -1).filter(k => k >= 0));
+    /* A row is read by where the arrow goes and its message, since the receiver does the work.
+       The sender counts only when that finds nothing, such as Auth service -> API: valid. */
+    const kws = (t) => steps.map(st => (st[1] || []).filter(w => has(t, w)).length);
+    const rows = d.s.map(x => norm(`${d.p[x.t] || ""} ${x.m}`));
+    const score = d.s.map((x, r) => { const sc = kws(rows[r]); return sc.some(Boolean) ? sc : kws(norm(d.p[x.f] || "")); });
+    const flex = steps.map(flexOf);
+    /* When a flexible step clearly fits a row best, do not also offer that row to the ordered steps. */
+    const hits = score.map(sc => {
+      const h = sc.map((n, k) => n ? k : -1).filter(k => k >= 0);
+      const topFlex = Math.max(0, ...h.filter(k => flex[k]).map(k => sc[k])), topFix = Math.max(0, ...h.filter(k => !flex[k]).map(k => sc[k]));
+      return topFlex > topFix ? h.filter(k => flex[k]) : h;
+    });
     /* Give each row at most one ordered step so the labels never go backwards.
        Pick the labelling that covers the most different steps, then labels the most rows.
        Later rows with the same label are part of that step, such as a reply. */
-    const anyStep = k => steps[k][3] === "any";
+    const anyStep = k => !!flex[k];
     let best = new Map([[-1, { n: 0, c: 0, s: 0, a: [] }]]);
     const better = (x, y) => !y || x.n > y.n || (x.n === y.n && (x.c > y.c || (x.c === y.c && x.s > y.s)));
     hits.forEach((h, r) => {
@@ -57,7 +69,7 @@
     const rowStep = rows.map(() => null), first = {};
     top.a.forEach(([r, k]) => { rowStep[r] = k; if (first[k] == null) first[k] = r; });
     hits.forEach((h, r) => { if (rowStep[r] === null) { const k = h.find(anyStep); if (k != null) { rowStep[r] = k; if (first[k] == null) first[k] = r; } } });
-    const res = steps.map((st, k) => first[k] != null ? { state: "ok", row: first[k] }
+    const res = steps.map((st, k) => first[k] != null ? { state: flex[k] && flex[k].before != null && first[flex[k].before] != null && first[k] > first[flex[k].before] ? "order" : "ok", row: first[k] }
       : (() => { const r = hits.findIndex(h => h.includes(k)); return r >= 0 ? { state: "order", row: r } : { state: "missing", row: -1 }; })());
     /* A row that also holds a later step may be two messages folded into one. */
     const mixed = rows.map((_, r) => rowStep[r] === null || anyStep(rowStep[r]) ? [] : [...new Set(hits[r])].filter(k => k > rowStep[r] && !anyStep(k)));
@@ -67,9 +79,11 @@
   /* The report, shown in the pad and in the Feedback tab. Missing steps show only a hint, never the answer. */
   function report(m, steps) {
     const li = steps.map((st, k) => {
-      const r = m.res[k], tag = st[3] === "any" ? ' <span class="sq-any">any time</span>' : "";
+      const fx = flexOf(st), r = m.res[k];
+      const tag = fx ? ` <span class="sq-any">${fx.any ? "any time" : `any time before step ${fx.before + 1}`}</span>` : "";
+      const after = fx && fx.before != null ? ` It must come before step ${fx.before + 1}.` : k ? ` It comes after step ${k}.` : " It comes first.";
       if (r.state === "ok") return `<li class="hit"><span><b>Step ${k + 1}.</b> ${esc(st[0])}${tag}, your row ${r.row + 1}.</span></li>`;
-      if (r.state === "order") return `<li class="warn"><span><b>Step ${k + 1}.</b> ${esc(st[0])}. You have it in row ${r.row + 1}, but it is out of order.</span> <button type="button" class="hint-btn" aria-expanded="false">Hint</button><span class="hint" hidden>${esc(st[2] || "")}${k ? ` It comes after step ${k}.` : " It comes first."}</span></li>`;
+      if (r.state === "order") return `<li class="warn"><span><b>Step ${k + 1}.</b> ${esc(st[0])}. You have it in row ${r.row + 1}, but it is out of order.</span> <button type="button" class="hint-btn" aria-expanded="false">Hint</button><span class="hint" hidden>${esc(st[2] || "")}${after}</span></li>`;
       return `<li class="miss"><span><b>Step ${k + 1}</b> is missing.</span> <button type="button" class="hint-btn" aria-expanded="false">Hint</button><span class="hint" hidden>${esc(st[2] || "")}</span></li>`;
     }).join("");
     const mixed = m.mixed.map((ks, i) => [i, ks]).filter(x => x[1].length);
@@ -110,12 +124,12 @@
       empty.hidden = n > 0 || d.s.length > 0;
       clear.hidden = !(n || d.s.length);
       undoB.disabled = !past.length; redoB.disabled = !future.length;
-      plist.innerHTML = d.p.map((p, i) => `<span class="sq-p"><input value="${esc(p)}" data-p="${i}" placeholder="Name" aria-label="Name of participant ${i + 1}" spellcheck="false"><button type="button" class="sq-delp" data-p="${i}" aria-label="Remove ${esc(p) || "participant"}">&#215;</button></span>`).join("");
+      plist.innerHTML = d.p.map((p, i) => `<span class="sq-p"><input value="${esc(p)}" size="${Math.max(8, Math.min(40, (p || "").length + 1))}" data-p="${i}" placeholder="Name" aria-label="Name of participant ${i + 1}" spellcheck="false"><button type="button" class="sq-delp" data-p="${i}" aria-label="Remove ${esc(p) || "participant"}">&#215;</button></span>`).join("");
       const opts = s => d.p.map((p, i) => `<option value="${i}"${i === s ? " selected" : ""}>${esc(p) || "Unnamed " + (i + 1)}</option>`).join("");
       const m = checking && steps ? match(d, steps) : null;
       list.innerHTML = d.s.map((s, i) => `<li data-s="${i}" class="${sel.has(i) ? "on" : ""}"><button type="button" class="sq-n mono" data-a="sel" aria-pressed="${sel.has(i)}" aria-label="Select step ${i + 1}">${i + 1}</button>
-        <select data-f="f" aria-label="Step ${i + 1} from">${opts(s.f)}</select><span class="sq-arrow" aria-hidden="true">&#8594;</span>
-        <select data-f="t" aria-label="Step ${i + 1} to">${opts(s.t)}</select>
+        <select data-f="f" title="${esc(d.p[s.f] || "")}" aria-label="Step ${i + 1} from">${opts(s.f)}</select><span class="sq-arrow" aria-hidden="true">&#8594;</span>
+        <select data-f="t" title="${esc(d.p[s.t] || "")}" aria-label="Step ${i + 1} to">${opts(s.t)}</select>
         <input data-f="m" value="${esc(s.m)}" placeholder="message, such as POST /orders or saves the order" aria-label="Step ${i + 1} message">
         <span class="sq-ctl"><button type="button" data-a="up" aria-label="Move step ${i + 1} up"${i ? "" : " disabled"}>&#8593;</button><button type="button" data-a="down" aria-label="Move step ${i + 1} down"${i < d.s.length - 1 ? "" : " disabled"}>&#8595;</button><button type="button" data-a="del" aria-label="Remove step ${i + 1}">&#215;</button></span>${m ? chip(m, i) : ""}</li>`).join("");
       rep.hidden = !m;
@@ -143,6 +157,7 @@
         const lines = wrap(`${i + 1}. ${s.m || ""}`, Math.max(12, Math.floor(span / CH)));
         return { lines, h: 22 + lines.length * LH };
       });
+      const TOP = 32 + Math.min(3, Math.max(1, ...d.p.map(p => wrap(p || "Unnamed", 21).length))) * 15;
       const W = Math.max(n * COL, 340), H = TOP + lay.reduce((a, l) => a + l.h, 0) + 30;
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
       const defs = el("defs", {}, svg);
@@ -150,8 +165,10 @@
       el("path", { d: "M0 0L10 5L0 10z", class: "sk-head" }, mk);
       d.p.forEach((p, i) => {
         el("line", { x1: x(i), y1: TOP, x2: x(i), y2: H - 8, class: "sq-life" }, svg);
-        el("rect", { x: x(i) - 75, y: 4, width: 150, height: 32, rx: 8, class: "box-r" }, svg);
-        const t = el("text", { x: x(i), y: 25, "text-anchor": "middle", class: "t-s" }, svg); t.textContent = (p || "Unnamed").slice(0, 22);
+        const nl = wrap(p || "Unnamed", 21).slice(0, 3), bh = 14 + nl.length * 15;
+        el("rect", { x: x(i) - 80, y: 4, width: 160, height: bh, rx: 8, class: "box-r" }, svg);
+        const t = el("text", { x: x(i), y: 4 + bh / 2 - (nl.length - 1) * 7.5 + 4.5, "text-anchor": "middle", class: "t-s" }, svg);
+        nl.forEach((ln, j) => { const ts = el("tspan", { x: x(i), dy: j ? 15 : 0 }, t); ts.textContent = ln; });
       });
       let y0 = TOP;
       d.s.forEach((s, i) => {
@@ -278,7 +295,7 @@
     const idle = d.p.map((p, i) => i).filter(i => !used.has(i));
     const base = [
       [!idle.length, "Everyone takes part", idle.length ? `${idle.map(i => names[i]).join(", ")} never sends or receives anything. Remove them, or show their part.` : ""],
-      [s.every(x => (x.m || "").trim()), "Every step named", "Name each message, such as POST /orders, saves the order, or 201 Created."]
+      [s.every(x => (x.m || "").trim()), "Every arrow has a message", (() => { const e = d.s.map((x, i) => x.f != null && x.t != null && !(x.m || "").trim() ? i + 1 : 0).filter(Boolean); return !e.length ? "" : `${e.length > 1 ? "Rows " + e.slice(0, -1).join(", ") + " and " + e[e.length - 1] + " have" : "Row " + e[0] + " has"} no message. Write what each arrow carries, such as GET /orders/7 with a token, 429 Too Many Requests, or saves the order.`; })()]
     ];
     if (Array.isArray(steps) && steps.length) {
       const m = match(d, steps);

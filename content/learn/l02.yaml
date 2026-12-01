@@ -411,14 +411,14 @@ interview:
     a: |
       It is offset paging, because `page=40` is a number that counts pages to skip. On a busy feed it has two problems. The database must skip all earlier rows, so deep pages get slow. And when new posts arrive at the top, older ones shift down, so the user sees some posts twice and misses others. I would change it to cursor paging, `GET /v1/feed?limit=20&after=post_981`, where `after` is the id or an opaque token for the last post seen. The query becomes "the 20 posts older than this one", which uses an index and stays stable. The reply returns `next_cursor` and `has_more`.
     fb: Explaining both the speed problem and the repeat problem, then giving the new URL, is a complete answer.
-  - q: Walk through what your API does with one incoming request before it touches any data.
+  - q: Walk through what your API does with one incoming request, from the moment it arrives until it replies.
     tool: sequence
     steps:
-      - ["Authenticate the caller, or 401", ["authent", "token", "401", "identity", "jwt", "who is calling"], "Before anything else, who is calling? What status says nobody valid is?"]
+      - ["Authenticate the caller, or 401", ["authent", "token", "401", "identity", "jwt", "who is calling"], "Who is calling? What status says nobody valid is?"]
       - ["Authorize this exact object, or 403 or 404", ["authoriz", "403", "owner", "permission", "belongs", "allowed"], "A valid user may still ask for someone else's order. What check stops that?"]
-      - ["Validate the input, or 400", ["validat", "schema", "400", "413", "input", "size"], "What if the body is malformed or huge?"]
-      - ["Check the rate limit, or 429", ["rate", "429", "limit", "throttle", "quota"], "What stops one caller sending a million requests?"]
-      - ["Run the business logic", ["logic", "process", "handler", "database", "query", "service", "work"], "Only now does it do the real work. Where does that happen?"]
+      - ["Validate the input, or 400", ["validat", "schema", "400", "413", "input", "size"], "What if the body is malformed or huge? A cheap shape check can run early, so it fits anywhere before the real work.", "before 5"]
+      - ["Check the rate limit, or 429", ["rate", "429", "limit", "throttle", "quota"], "What stops one caller sending a million requests? It often runs first at the gateway, per IP or key, and again per user after login, so it fits anywhere before the real work.", "before 5"]
+      - ["Run the business logic", ["logic", "process", "handler", "database", "query", "service", "work", "routing", "route", "controller", "data access"], "Only now does it do the real work. Where does that happen?"]
       - ["Reply with only the needed fields", ["response", "reply", "return", "200", "fields", "201"], "What goes back, and what must never be in it?"]
       - ["Log each step with a request id", ["log", "request id", "trace", "audit"], "How would you find this request later?", "any"]
     keys:
@@ -428,8 +428,8 @@ interview:
       - ["Rate limit, 429", [rate limit, 429, throttl]]
       - ["Return only the fields the caller needs, no internal errors", [minimal, fields, leak, stack trace, safe]]
     a: |
-      First it authenticates the caller from the token and rejects with `401` if there is no valid identity. Then it authorizes access to the exact object, for example this order belongs to this user, and rejects with `403`, or `404` to hide that the object exists. Then it validates the input against a schema and size limits, `400` or `413`. Then it checks rate limits for this user or key, `429` with `Retry-After`. Only then does it run the business logic. The reply holds only the fields the caller needs, and errors never show stack traces or internal details. Every step is logged with a request id.
-    fb: The order matters. Cheap checks first, and object level authorization is the step most real breaches skip.
+      First it authenticates the caller from the token and rejects with `401` if there is no valid identity. Then it authorizes access to the exact object, for example this order belongs to this user, and rejects with `403`, or `404` to hide that the object exists. It validates the input against a schema and size limits, `400` or `413`. It checks rate limits, `429` with `Retry-After`. Rate limits often run first, at the gateway per IP or key, so a flood never reaches the login check, and again per user after authentication. A cheap shape check on the input can also run early. Only after all these checks does it run the business logic and touch data. The reply holds only the fields the caller needs, and errors never show stack traces or internal details. Every step is logged with a request id.
+    fb: Authentication must come before authorization, and every check must come before the real work. Rate limits and input checks have more than one right place, as long as they run before it. Object level authorization is the step most real breaches skip.
 
 desk:
   title: Fix the leaky API
