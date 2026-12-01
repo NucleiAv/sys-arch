@@ -84,14 +84,206 @@ walk:
     try:
     - What does `304 Not Modified` save?
     - The body. The client reuses its cached copy because the ETag still matches.
-  - t: CORS in plain words
+  - t: max-age and ETag work as a team
     b: |
-      A page on `shop.example` cannot read responses from `api.other.example` unless that API allows it. This browser rule protects users. **CORS**, cross origin resource sharing, is how the API says who may read.
+      The two headers do different jobs. Together they make three phases.
 
-      The API returns `Access-Control-Allow-Origin: https://shop.example`. For some requests the browser first sends an `OPTIONS` request, the **preflight**, to ask permission. CORS is a browser rule only, so it is not a security control for your server.
+      1. **First visit, a miss.** The cache is empty. The client sends `GET /products/42`. The server sends `200 OK`, the full body, `Cache-Control: max-age=60` and `ETag: "v1"`. The client saves all three.
+      2. **Fresh, no request at all.** For the next 60 seconds the client uses its saved copy. Nothing goes on the network. The server never sees it.
+      3. **Stale, ask before you use it.** After 60 seconds the copy is **stale**. The client does not throw it away. It asks the server with `If-None-Match: "v1"`. If nothing changed, the server sends `304 Not Modified` with headers only, and the 60 second clock starts again. If the product changed, the server sends `200 OK`, the new body and a new ETag such as `"v2"`.
+
+      | Header | Is a request sent? | Is the body sent? | What it saves |
+      | --- | --- | --- | --- |
+      | `max-age`, while fresh | No | No | The whole trip. No wait and no server load. |
+      | `ETag` with `304`, once stale | Yes, a small one | No | The body. Good for big responses. |
+
+      A stale copy does not refresh by itself. The browser checks again only the next time something asks for that URL.
+    try:
+    - A response has `max-age=60`. The user opens the page at 25 seconds and again at 75 seconds. What goes on the network each time?
+    - At 25 seconds, nothing. The copy is fresh, so the browser uses it. At 75 seconds the copy is stale, so the browser sends a `GET` with `If-None-Match`. It gets back `304` with no body if nothing changed, or `200` with the new body if it did.
+  - t: Who holds the cache, one device or many people
+    b: |
+      Caching headers are plain HTTP. Any cache on the path can follow them, not only the browser.
+
+      | Cache | Examples | Who shares one copy |
+      | --- | --- | --- |
+      | Browser cache, private | Chrome, Safari, Firefox | One person on one device |
+      | Shared cache | A CDN such as Cloudflare or CloudFront, or a proxy such as Varnish | Every user who reaches the same CDN location |
+      | App HTTP client | OkHttp on Android, URLSession on iOS | One app on one device, when caching is turned on |
+
+      **Ram and Raj, with no CDN.** Ram opens product 42 at 7:00 pm. The answer has `max-age=300`, so his copy goes stale at 7:05 pm. Raj opens the same product at 7:03 pm. His browser has no copy, so it asks the server and starts its own 300 second clock. Raj's copy goes stale at 7:08 pm. Each browser keeps its own clock.
+
+      **Ram and Raj, with a CDN in front.** Now the CDN keeps the first copy from 7:00 pm. At 7:03 pm Raj's request reaches the same CDN location. The CDN answers from its copy and adds the header `Age: 180`, which means this copy is already 180 seconds old. Raj's browser works out 300 minus 180, which is 120 seconds left. So his copy also goes stale at 7:05 pm, the same time as the CDN copy.
+
+      At 7:06 pm Raj reloads. His browser sends `If-None-Match` to the CDN. The CDN copy is stale too, so the CDN asks the origin server. A `304` resets the clock on the CDN and in the browser. A `200` brings the new version to both.
+
+      !warn A shared cache must never keep one user's private data. Send `Cache-Control: private` or `no-store` on answers such as `/cart` or `/profile`. Otherwise the CDN can show Ram's cart to Raj.
+
+      A CDN has many locations. Each location usually keeps its own copy and its own clock. If you want the CDN to keep a copy for a different time than the browser, use `s-maxage`. Only shared caches read it.
+    try:
+    - With a CDN in front, the CDN copy is 180 seconds old and `max-age=300`. When does Raj's copy go stale, and why?
+    - After 120 more seconds, at the same time as the CDN copy. The `Age` header tells his browser the copy is already 180 seconds old, so only 300 minus 180 seconds are left.
+  - t: The same origin policy comes first
+    b: |
+      An **origin** is three things together. The scheme, the host and the port. `https://shop.example` and `https://shop.example:443/cart` are the same origin, because 443 is the normal HTTPS port. Change any one of the three and it is a different origin.
+
+      | URL compared with `https://shop.example` | Same origin? | Why |
+      | --- | --- | --- |
+      | `https://shop.example/cart` | Yes | Only the path differs |
+      | `http://shop.example` | No | The scheme differs |
+      | `https://api.shop.example` | No | The host differs, even as a subdomain |
+      | `https://shop.example:8443` | No | The port differs |
+
+      The **same origin policy** is a browser rule. A script on one origin cannot read the responses of another origin. It keeps your bank page safe from a script on a page you opened in another tab.
+
+      !eli5 Think of the browser as a careful parent. Children from one house may not look inside another house's toy box. That house rule is the same origin policy.
+    try:
+    - Is `https://shop.example` the same origin as `https://api.shop.example`?
+    - No. The host is different. A subdomain is a different origin, so the shop page needs CORS to read the API's answers.
+  - t: CORS is the guest list that opens the door
+    b: |
+      The same origin policy is the lock. **CORS**, Cross-Origin Resource Sharing, is the guest list. The API uses it to tell the browser which other origins may read its answers.
+
+      | | Same origin policy | CORS |
+      | --- | --- | --- |
+      | Job | Blocks reading other origins by default | Allows chosen origins on purpose |
+      | Who sets it | Built into the browser | The API, with response headers |
+      | Default | No reading across origins | Nobody is on the list until the API adds them |
+
+      **Simple requests.** A `GET`, `HEAD` or plain form `POST` with only basic headers goes straight to the API. The browser adds an `Origin` header. If the answer has no matching `Access-Control-Allow-Origin`, the browser hides the answer from the page. Note that the request still reached the server.
+
+      **Preflighted requests.** A `PUT`, a `DELETE`, a JSON body or a custom header such as `Authorization` needs a question first. The browser sends `OPTIONS` with `Origin`, `Access-Control-Request-Method` and `Access-Control-Request-Headers`. The API answers with `Access-Control-Allow-Origin`, `Access-Control-Allow-Methods` and `Access-Control-Allow-Headers`. Only then does the browser send the real request. `Access-Control-Max-Age` lets the browser remember the yes for a while, so it does not ask every time.
+
+      !eli5 Before it peeks, the browser asks the other house, please, may my friend look? That is the `OPTIONS` request. The other house says, yes, shop.example may look. That is the `Access-Control-Allow-Origin` header. This rule only works inside the browser. A script outside the browser does not ask, so the toy box still needs a real lock, which is authentication.
+
+      The two diagrams and the animation lower on this page show both paths, step by step.
     try:
     - Does CORS stop a script on a server from calling your API?
     - No. CORS is enforced by browsers. Servers and tools like curl ignore it, so your API still needs authentication.
+  - t: Never reflect any origin with credentials
+    b: |
+      Some APIs copy whatever `Origin` arrives into `Access-Control-Allow-Origin`. They also send `Access-Control-Allow-Credentials: true`, so the browser includes the user's cookies. This is called **reflecting the origin**.
+
+      Here is the attack. A user is logged in to `bank.example`. They open `evil.example` in another tab. A script on the evil page calls `https://api.bank.example/account` with credentials. The browser attaches the user's bank cookies. The API reflects `Origin: https://evil.example` and allows credentials, so the browser lets the evil page read the answer. The attacker now has the user's account data.
+
+      Browsers refuse `*` together with credentials for this reason. Teams that copy the origin back undo that protection. Keep a fixed list of trusted origins, and send `Vary: Origin` so caches do not mix up answers for different origins.
+    try:
+    - Why is `*` with credentials refused, while a reflected origin with credentials is accepted by the browser?
+    - The browser cannot tell that the API reflects every origin. It only sees an exact origin in the header, which looks like a deliberate choice. So the API must check the origin against its own list.
+  - t: Maturity levels and HATEOAS
+    b: |
+      Leonard Richardson sorted web APIs into four levels. Martin Fowler made the model well known in 2010.
+
+      | Level | What it adds | Example |
+      | --- | --- | --- |
+      | 0 | One URL, one method for everything. Plain remote calls. | `POST /api` with `{"action": "getOrder", "id": 9812}` |
+      | 1 | Resources. Each thing has its own URL. | `POST /orders/9812` to read or change it |
+      | 2 | HTTP methods and status codes with their real meaning | `GET /orders/9812` gives `200` or `404`. `DELETE` removes it. |
+      | 3 | Links in each response that say what you can do next | The order lists a `cancel` link only while it can be cancelled |
+
+      **HATEOAS** means Hypermedia As The Engine Of Application State. The client starts at one URL and follows links. It does not build URLs itself.
+
+      ```json
+      {
+        "id": 9812,
+        "status": "pending",
+        "_links": {
+          "self":   {"href": "/v1/orders/9812"},
+          "pay":    {"href": "/v1/orders/9812/payment"},
+          "cancel": {"href": "/v1/orders/9812/cancel"}
+        }
+      }
+      ```
+
+      When the order ships, the server leaves out `cancel` and `pay`. The client hides those buttons because the links are gone. The server now decides which actions exist.
+
+      **REST and HATEOAS.** HATEOAS is not a rival to REST. It is part of REST's uniform interface rule. Roy Fielding says an API without hypermedia is not truly REST. In practice most APIs stop at level 2. Clients usually hard code URLs from the docs anyway, so the links add work for little gain.
+    try:
+    - An API has `POST /orders/9812` for read, change and delete, chosen by a field in the body. Which level is it?
+    - Level 1. It has resources with their own URLs, but it does not use the HTTP methods for their meaning. Using `GET`, `PATCH` and `DELETE` would make it level 2.
+  - t: Describe the API with OpenAPI
+    b: |
+      An **OpenAPI** file describes your API in YAML or JSON. Tools read it to make docs pages, client libraries, mock servers and tests. Postman can import it too.
+
+      | Part | What it holds |
+      | --- | --- |
+      | `openapi` | The spec version, such as 3.0.0 or 3.1.0 |
+      | `info` | The API's name, version and licence |
+      | `servers` | The base URL |
+      | `paths` | Each path and method, with its parameters and responses |
+      | `components` | Shared pieces, such as data schemas, reused with `$ref` |
+
+      Write the file first and review it like code. This is called **design first**.
+    try:
+    - What does a real OpenAPI file look like? Guess the parts, then open this to see a short version of the official Petstore example.
+    - |
+      This is trimmed from the Petstore example that the OpenAPI Initiative publishes.
+
+      ```yaml
+      openapi: 3.0.0
+      info:
+        version: 1.0.0
+        title: Swagger Petstore
+        license:
+          name: MIT
+      servers:
+        - url: http://petstore.swagger.io/v1
+      paths:
+        /pets/{petId}:
+          get:
+            summary: Info for a specific pet
+            operationId: showPetById
+            tags:
+              - pets
+            parameters:
+              - name: petId
+                in: path
+                required: true
+                description: The id of the pet to retrieve
+                schema:
+                  type: string
+            responses:
+              '200':
+                description: Expected response to a valid request
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/Pet'
+              default:
+                description: unexpected error
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/Error'
+      components:
+        schemas:
+          Pet:
+            type: object
+            required:
+              - id
+              - name
+            properties:
+              id:
+                type: integer
+                format: int64
+              name:
+                type: string
+              tag:
+                type: string
+          Error:
+            type: object
+            required:
+              - code
+              - message
+            properties:
+              code:
+                type: integer
+                format: int32
+              message:
+                type: string
+      ```
+
+      Read it top down. `paths` says `GET /pets/{petId}` takes `petId` from the path. A `200` returns a `Pet`. Anything else returns an `Error`. Both shapes live once in `components` and are reused with `$ref`.
   next: Lesson {{api-graphql}} shows GraphQL, which solves the many calls problem that REST screens often have.
 
 scenes:
@@ -125,6 +317,79 @@ scenes:
         flow: [[api, app, def]]
         mark: {app: ok}
         stats: [Response, "304", "0"]
+  - title: CORS between two websites and one API
+    stats: [Step, Origin, Page can read]
+    nodes:
+      shop: {label: Page on shop.example, x: 0, y: 0, kind: box, tag: trusted site}
+      evil: {label: Page on evil.example, x: 0, y: 2, kind: atk, tag: other site}
+      br: {label: Browser, x: 2, y: 1, kind: raised, tag: enforces the rule}
+      api: {label: API, x: 4, y: 1, kind: def, tag: api.other.example}
+      cli: {label: curl script, x: 4, y: 3, kind: box, tag: no browser}
+    links: [[shop, br], [evil, br], [br, api], [cli, api]]
+    steps:
+      - title: The page wants data
+        text: "Script on `shop.example` calls `fetch` for `PUT https://api.other.example/cart/7` with a JSON body. The API is on another origin."
+        on: [shop, br]
+        flow: [[shop, br, ink]]
+        stats: [fetch, shop.example, not yet]
+      - title: The browser asks first
+        text: "A `PUT` with JSON needs a preflight. The browser sends `OPTIONS` with `Origin: https://shop.example` and `Access-Control-Request-Method: PUT`."
+        on: [br, api]
+        flow: [[br, api, ink]]
+        stats: [preflight, shop.example, not yet]
+      - title: The API says yes
+        text: "The API checks its list. It answers `204` with `Access-Control-Allow-Origin: https://shop.example` and `Access-Control-Allow-Methods: PUT`."
+        on: [api, br]
+        flow: [[api, br, def]]
+        stats: [allowed, shop.example, not yet]
+      - title: The real request
+        text: The browser sends the `PUT`. The answer carries the same allow header, so the browser hands it to the page.
+        on: [shop, br, api]
+        flow: [[br, api, ink], [api, br, def], [br, shop, def]]
+        mark: {shop: ok}
+        stats: [PUT 200, shop.example, "yes"]
+      - title: Another site tries
+        text: "A page on `evil.example` makes the same call. The API does not list that origin, so it leaves out the allow header. The browser shows a CORS error and hides the answer."
+        on: [evil, br, api]
+        flow: [[evil, br, atk], [br, api, atk], [api, br, def]]
+        mark: {evil: bad}
+        stats: [blocked, evil.example, "no"]
+      - title: A script skips the browser
+        text: A curl script calls the API directly. No browser means no CORS check at all. Only the API's own login and permission checks can stop it.
+        on: [cli, api]
+        flow: [[cli, api, atk], [api, cli, def]]
+        stats: [direct call, none, no CORS check]
+  - title: Two users and one CDN cache
+    stats: [Clock, CDN copy, Raj's copy stale at]
+    nodes:
+      ram: {label: Ram's browser, x: 0, y: 0, kind: box, tag: private cache}
+      raj: {label: Raj's browser, x: 0, y: 2, kind: box, tag: private cache}
+      cdn: {label: CDN location, x: 3, y: 1, kind: raised, tag: shared cache}
+      org: {label: Origin server, x: 6, y: 1, kind: def}
+    links: [[ram, cdn], [raj, cdn], [cdn, org]]
+    steps:
+      - title: Ram asks first
+        text: "At 7:00 pm Ram opens product 42. The CDN has no copy, so it asks the origin. The answer has `max-age=300` and `ETag: \"v1\"`."
+        on: [ram, cdn, org]
+        flow: [[ram, cdn, ink], [cdn, org, ink], [org, cdn, def], [cdn, ram, def]]
+        stats: ["7:00", fresh, none yet]
+      - title: Raj gets the shared copy
+        text: "At 7:03 pm Raj opens the same product. The CDN answers from its copy with `Age: 180`. The origin is not asked."
+        on: [raj, cdn]
+        flow: [[raj, cdn, ink], [cdn, raj, def]]
+        mark: {cdn: ok}
+        stats: ["7:03", fresh, "7:05"]
+      - title: Everything goes stale together
+        text: At 7:05 pm the CDN copy and both browser copies are stale. Nothing happens yet. A cache checks again only when someone asks.
+        on: [ram, raj, cdn]
+        flow: []
+        stats: ["7:05", stale, "7:05"]
+      - title: Raj reloads
+        text: "At 7:06 pm Raj's browser sends `If-None-Match: \"v1\"`. The CDN passes the question to the origin, which answers `304` with no body. Both clocks start again."
+        on: [raj, cdn, org]
+        flow: [[raj, cdn, ink], [cdn, org, ink], [org, cdn, def], [cdn, raj, def]]
+        mark: {raj: ok}
+        stats: ["7:06", fresh again, "7:11"]
 
 terms:
   - [Resource, "A thing with a name and a URL, such as `/users/7`."]
@@ -137,6 +402,14 @@ terms:
   - [Stateless, "Each request carries everything the server needs. The server keeps no session for the conversation."]
   - [ETag, "A tag that names one version of a resource. Used to check if it changed."]
   - [CORS, "Cross-Origin Resource Sharing. Rules that let a web page call an API on a different origin."]
+  - [Origin, "The scheme, host and port of a page together, such as `https://shop.example`."]
+  - [Same origin policy, "The browser rule that stops a page from reading answers from another origin."]
+  - [Preflight, "An `OPTIONS` request the browser sends to ask an API if a cross origin call is allowed."]
+  - [Fresh and stale, "A cached copy is fresh until its `max-age` runs out. After that it is stale and must be checked."]
+  - [Shared cache, "A cache many users share, such as a CDN. A browser cache is private to one user."]
+  - [Age header, "Seconds a shared cache has already held a copy. The browser subtracts it from `max-age`."]
+  - [HATEOAS, "Hypermedia As The Engine Of Application State. Answers include links to the next actions."]
+  - [Richardson maturity model, "Four levels, 0 to 3, that show how fully an API uses HTTP and links."]
   - [OpenAPI, "A standard file format that describes a REST API, its paths, inputs and outputs."]
 
 how: |
@@ -186,16 +459,59 @@ how: |
   - `Cache-Control: max-age=60` lets clients and caches keep it for 60 seconds.
   - `Cache-Control: no-store` forbids any copy. Use it for private data.
   - `ETag` and `If-None-Match` let a client ask "did it change?". The server answers `304` with no body if not.
+  - `Cache-Control: private` lets only the browser keep it, never a CDN. Use it for answers about one user.
+  - `s-maxage` sets a separate time for shared caches such as CDNs.
+  - `Age` tells the client how many seconds a shared cache has already held the copy.
 
-  ### CORS in plain words
+  ### The cache timeline
 
-  A browser blocks a page on `shop.example` from reading responses from `api.other.example`, unless the API agrees. This is the **same origin policy**. For many requests, the browser first sends a **preflight**, an `OPTIONS` request. The API answers with headers like `Access-Control-Allow-Origin: https://shop.example`. CORS only affects browsers. It does not protect your API from other clients such as scripts.
+  | Time | Cache state | Request sent | Server answer | Body downloaded |
+  | --- | --- | --- | --- | --- |
+  | 0 s | Empty | `GET` | `200 OK` with `ETag` | Full body |
+  | 25 s | Fresh, under 60 s | None | Served from the cache | Nothing |
+  | 75 s, unchanged | Stale, over 60 s | `GET` with `If-None-Match` | `304 Not Modified` | Headers only |
+  | 75 s, changed | Stale, over 60 s | `GET` with `If-None-Match` | `200 OK` with a new `ETag` | Full new body |
+
+  A browser cache is private, so each device keeps its own clock. A CDN is shared, so every user at one CDN location shares its copy and its clock, passed on with the `Age` header.
+
+  ### Same origin policy and CORS
+
+  A browser blocks a page on `shop.example` from reading responses from `api.other.example`, unless the API agrees. This is the **same origin policy**. An origin is the scheme, host and port together. For many requests, the browser first sends a **preflight**, an `OPTIONS` request. The API answers with headers like `Access-Control-Allow-Origin: https://shop.example`. CORS only affects browsers. It does not protect your API from other clients such as scripts.
+
+  | | Same origin policy | CORS |
+  | --- | --- | --- |
+  | What it is | The lock | The guest list |
+  | Job | Blocks reading other origins | Lets chosen origins read |
+  | Set by | The browser, always on | The API, with `Access-Control-Allow-*` headers |
+  | Stops a script on a server? | No | No |
+
+  | Preflight header | Sent by | Meaning |
+  | --- | --- | --- |
+  | `Origin` | Browser | Which site the page came from |
+  | `Access-Control-Request-Method` | Browser | The method the page wants to use |
+  | `Access-Control-Request-Headers` | Browser | Extra headers the page wants to send |
+  | `Access-Control-Allow-Origin` | API | The origin that may read |
+  | `Access-Control-Allow-Methods` | API | Methods that are allowed |
+  | `Access-Control-Allow-Headers` | API | Headers that are allowed |
+  | `Access-Control-Allow-Credentials` | API | Whether cookies may be sent and the answer read |
+  | `Access-Control-Max-Age` | API | How many seconds the browser may remember this yes |
 
   ### Maturity, from not REST to REST
 
   The Richardson maturity model has four levels. Level 0 sends everything to one URL. Level 1 has resources. Level 2 uses HTTP methods and status codes correctly. Level 3 adds links in responses, called **HATEOAS**. Most good public APIs are at level 2.
 
+  | Level | Name | One line test |
+  | --- | --- | --- |
+  | 0 | One endpoint | Every call is `POST /api` with an action name in the body |
+  | 1 | Resources | Things have their own URLs, but one method does everything |
+  | 2 | HTTP methods | `GET`, `POST`, `PATCH`, `DELETE` and status codes mean what HTTP says |
+  | 3 | Hypermedia | Answers carry links to the next allowed actions |
+
+  **REST and HATEOAS.** HATEOAS is one part of REST, not a rival. Fielding counts hypermedia as required, so by his rule a level 2 API is "REST like". Most teams accept that. Level 2 is clear, and clients rarely follow links anyway.
+
   !key Describe your API in an **OpenAPI** file. Tools then make documentation, client libraries and tests from it.
+
+  An OpenAPI file has five main parts. `openapi` names the spec version. `info` holds the name and version. `servers` gives the base URL. `paths` lists every path and method with its parameters and responses. `components` holds shared schemas that paths reuse with `$ref`.
 
   ### Designing an API from scratch
 
@@ -212,10 +528,43 @@ diagrams:
     nodes: [["Page on shop.example", "box"], ["Browser sends OPTIONS", "raised"], ["API allows the origin", "def"], ["Browser sends the real request", "def"], ["Page reads the answer", "box"]]
     edges: ["", "", "", ""]
     caption: The browser does the checking. The API only says which origins and methods it allows.
+  - type: seq
+    title: CORS between two websites and one API
+    note: a preflighted PUT
+    participants: [[page, "Page on shop.example", box], [br, Browser, raised], [api, "API on api.other.example", def]]
+    messages:
+      - [page, br, "fetch PUT /cart/7 with JSON", ink]
+      - "Different origin and a JSON body, so the browser asks first."
+      - [br, api, "OPTIONS /cart/7, Origin shop.example, Request-Method PUT", ink]
+      - [api, br, "204, Allow-Origin shop.example, Allow-Methods PUT", def]
+      - [br, api, "PUT /cart/7 with Origin shop.example", ink]
+      - [api, br, "200 OK, Allow-Origin shop.example", def]
+      - [br, page, "The page may read the answer", def]
+      - "If evil.example tried the same, the API leaves out Allow-Origin."
+      - [br, page, "CORS error, the answer stays hidden", atk]
+    caption: The browser asks the API, then lets the page read only if the API names that origin. A script outside a browser skips all of this.
+  - type: seq
+    title: Two users, one CDN, max-age 300
+    note: Ram at 7:00 pm, Raj at 7:03 pm
+    participants: [[ram, Ram's browser, box], [raj, Raj's browser, box], [cdn, CDN location, raised], [org, Origin server, def]]
+    messages:
+      - [ram, cdn, "7:00 GET /products/42", ink]
+      - [cdn, org, "Miss, GET /products/42", ink]
+      - [org, cdn, "200, max-age 300, ETag v1", def]
+      - [cdn, ram, "200, Age 0", def]
+      - [raj, cdn, "7:03 GET /products/42", ink]
+      - [cdn, raj, "Hit, 200, Age 180", def]
+      - "Raj's browser works out 300 minus 180, so 120 seconds left. Both copies go stale at 7:05 pm."
+      - [raj, cdn, "7:06 GET, If-None-Match v1", ink]
+      - [cdn, org, "Stale, GET, If-None-Match v1", ink]
+      - [org, cdn, "304 Not Modified, no body", def]
+      - [cdn, raj, "304, Age 0, clock starts again", def]
+    caption: The origin served one full body to two users. Without a CDN, Raj's browser would ask the origin and its copy would go stale at 7:08 pm.
 
 life:
   - ["A GET that deleted data", "An old admin page used links like `GET /delete?id=5`. A search engine crawler followed every link and deleted many records. GET must never change data, because tools assume it is safe."]
   - ["A news API saves bandwidth with ETags", "Phones refresh the headlines every minute. With ETags, most refreshes get `304 Not Modified` and no body. Data use dropped sharply."]
+  - ["A CDN that showed one user's cart to another", "A shop put its API behind a CDN and set `Cache-Control: max-age=60` on every answer. The cart answer was cached too, so some users saw another person's cart. The fix was `Cache-Control: private, no-store` on every answer about one user."]
   - ["The CORS error that was not a server bug", "A team saw the API work in a terminal with curl but fail in the browser. The API did not return `Access-Control-Allow-Origin` for the web app's origin. One header fixed it."]
 
 tradeoffs:
@@ -262,6 +611,18 @@ quiz:
     q: "To send a request with the curl tool and choose the method, use the option `-X`. To add a header, use the option ____."
     a: ["-H", "--header"]
     why: "`-H` adds one header. You can repeat it for more headers."
+  - q: "A CDN copy has `max-age=300` and comes back with `Age: 180`. How long may the browser use it before it must check again?"
+    opts: ["300 seconds", "120 seconds", "180 seconds"]
+    a: 1
+    why: The copy is already 180 seconds old. 300 minus 180 leaves 120 seconds of freshness.
+  - q: "An API copies any `Origin` into `Access-Control-Allow-Origin` and also sends `Access-Control-Allow-Credentials: true`. What can go wrong?"
+    opts: ["Nothing, the browser still blocks other sites", "Any website can read a logged in user's private data", "The API gets slower"]
+    a: 1
+    why: The browser sends the user's cookies, and the API says every origin may read the answer. So an evil page can read the user's data.
+  - q: An API answers each order with links to pay or cancel it, and the links change with the order state. Which maturity level is it?
+    opts: ["Level 1", "Level 2", "Level 3"]
+    a: 2
+    why: Level 3 adds hypermedia links, which is HATEOAS.
 
 interview:
   - q: What makes an API RESTful?
@@ -316,6 +677,44 @@ interview:
 
       All calls need a bearer token except reading public posts. The version in the path lets me change things later without breaking old clients.
     fb: Great answers mention who is allowed to do what, how lists are paged, and how the API can change safely. Those three are what separate a toy API from a real one.
+  - q: Ram opens a product page at 7:00 pm and Raj opens it at 7:03 pm. The answer has `max-age=300`. When does each copy go stale, with and without a CDN?
+    keys:
+      - ["Without a CDN each browser keeps its own clock, so 7:05 pm and 7:08 pm", [own clock, private, each browser, "7:08", device]]
+      - ["With a CDN both share the CDN copy and its clock", [cdn, shared, shared cache, same copy]]
+      - ["The Age header tells Raj's browser the copy is 180 seconds old", [age, "180", "120"]]
+      - ["After it goes stale the client revalidates with If-None-Match and gets 304 or 200", [if-none-match, "304", revalidate, etag]]
+      - ["Private data must use Cache-Control private or no-store", [private, no-store, user data, cart]]
+    a: |
+      Without a CDN, each browser has a private cache with its own clock. Ram's copy is stale at 7:05 pm and Raj's at 7:08 pm.
+
+      With a CDN, Ram's request fills the CDN copy at 7:00 pm. Raj gets that copy at 7:03 pm with `Age: 180`, so his browser has 300 minus 180, 120 seconds left. Both go stale at 7:05 pm. Nothing refreshes by itself. The next request sends `If-None-Match` with the ETag. The CDN asks the origin, and a `304` with no body restarts both clocks, or a `200` brings the new version.
+
+      This only works for public data. Answers about one user must carry `Cache-Control: private` or `no-store`, or the CDN may serve one user's data to another.
+    fb: Strong answers separate private and shared caches, use the Age header, and end with the private data warning.
+  - q: What is the difference between the same origin policy and CORS, and why must you never reflect any origin with credentials?
+    keys:
+      - ["The same origin policy blocks reading other origins by default", [same origin, block, default, lock]]
+      - ["An origin is scheme, host and port", [scheme, host, port]]
+      - ["CORS lets the API allow chosen origins with headers", [access-control, allow-origin, guest list, allow]]
+      - ["Reflecting the origin with credentials lets any site read a user's data", [reflect, credentials, cookie, evil, any site, any origin]]
+      - ["Keep a fixed allow list and remember it is browser only", [allow list, list, fixed, browser only, authentication]]
+    a: |
+      The same origin policy is the browser's default lock. A page may not read answers from another origin, where an origin is the scheme, host and port together. CORS is how the API makes an exception. It returns `Access-Control-Allow-Origin` and related headers, and for non simple requests it answers a preflight `OPTIONS` first.
+
+      Reflecting means copying whatever `Origin` arrives into the allow header. With `Access-Control-Allow-Credentials: true`, the browser sends the user's cookies, so any site the user visits can read their private data from the API. Browsers block `*` with credentials for this reason, and reflecting undoes that. Use a fixed allow list and `Vary: Origin`. CORS is browser only, so the API still needs real authentication.
+    fb: The lock and guest list picture, plus the cookie attack, shows you understand why the rule exists.
+  - q: Explain the Richardson maturity model. Is HATEOAS different from REST?
+    keys:
+      - ["Level 0 is one endpoint for everything", [level 0, one url, one endpoint, single]]
+      - ["Level 1 adds resources", [level 1, resource]]
+      - ["Level 2 uses HTTP methods and status codes", [level 2, method, status code, verb]]
+      - ["Level 3 adds hypermedia links, HATEOAS", [level 3, hypermedia, links, hateoas]]
+      - ["HATEOAS is part of REST, but most APIs stop at level 2", [part of rest, fielding, uniform, most apis, level 2]]
+    a: |
+      Leonard Richardson's model has four levels. Level 0 sends every call to one URL, often a `POST` with an action name. Level 1 gives each resource its own URL. Level 2 uses the HTTP methods and status codes for their real meaning. Level 3 adds hypermedia, links in each answer that tell the client what it can do next. That is HATEOAS.
+
+      HATEOAS is not a rival to REST. It is part of REST's uniform interface, and Fielding says an API without it is not fully REST. In practice most good APIs stop at level 2, because clients usually hard code URLs from an OpenAPI description anyway.
+    fb: Naming that level 2 is the common practical target, and why, is what interviewers look for.
 
 desk:
   title: Review a bookstore API
@@ -350,11 +749,36 @@ desk:
             - ["Return Access-Control-Allow-Origin for the shop", ["access-control-allow-origin", "allow-origin", "allow origin", "header"]]
             - ["Allow only that origin, not all", ["only that origin", "not all", "only", "not *"]]
           a: "Make the API answer preflight OPTIONS requests and return Access-Control-Allow-Origin with https://www.pageturn.example, plus the allowed methods and headers. Allow only that origin, not all origins."
+    - title: Round 3. Caches and CORS done safely
+      items:
+        - q: "PageTurn put a CDN in front of the API with `Cache-Control: public, max-age=300` on every answer. Which answer must change?"
+          opts: ["GET /books", "GET /me/cart", "GET /books/7"]
+          a: 1
+          why: "The cart belongs to one user. Send `Cache-Control: private` or `no-store` so the CDN never shares it."
+        - q: "A developer fixes a CORS error by copying the `Origin` header into `Access-Control-Allow-Origin`, with credentials allowed. What do you say?"
+          opts: ["Fine, it works in the browser now", "Use a fixed list of trusted origins instead", "Switch to Access-Control-Allow-Origin set to all"]
+          a: 1
+          why: Reflecting with credentials lets any site read users' data. A star with credentials is refused by browsers. A fixed list is the safe fix.
+        - type: open
+          q: Draw the full CORS exchange when the shop page sends `PUT /cart/7` with JSON to `api.pageturn.example`.
+          tool: sequence
+          steps:
+            - ["Browser sends an OPTIONS preflight with its Origin", ["options", "preflight", "origin"], "A PUT with JSON needs a question first. Which method does the browser use?"]
+            - ["API answers with Access-Control-Allow-Origin and the allowed methods", ["allow-origin", "allow origin", "access-control", "allow", "204"], "How does the API say yes?"]
+            - ["Browser sends the real PUT", ["put", "real request", "actual request"], "What does the browser send once it has the yes?"]
+            - ["API answers and the page reads it", ["200", "response", "read", "ok"], "What comes back, and who may now read it?"]
+          keys:
+            - ["Preflight OPTIONS with Origin first", ["preflight", "options"]]
+            - ["Access-Control-Allow headers in the answer", ["allow-origin", "allow origin", "access-control"]]
+            - ["Then the real PUT", ["put", "real request"]]
+          a: "The browser sends OPTIONS /cart/7 with Origin https://www.pageturn.example and Access-Control-Request-Method PUT. The API answers 204 with Access-Control-Allow-Origin set to that origin and Access-Control-Allow-Methods including PUT. The browser then sends the real PUT. The API answers 200 with the allow header again, and the page reads the result."
   card: |
     - Resources are nouns, methods are verbs.
     - GET never changes data.
     - Use ETag and Cache-Control.
     - CORS is browser rules, not API security.
+    - Never reflect any origin with credentials.
+    - Private answers get Cache-Control private or no-store.
     - Describe the API in OpenAPI.
 
 refs:
@@ -363,6 +787,10 @@ refs:
   - "MDN. [Cross-Origin Resource Sharing](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS)."
   - "Martin Fowler. [Richardson maturity model](https://martinfowler.com/articles/richardsonMaturityModel.html)."
   - "OpenAPI Initiative. [OpenAPI specification](https://spec.openapis.org/oas/latest.html)."
+  - "OpenAPI Initiative. [Example API descriptions, including Petstore](https://learn.openapis.org/examples/)."
+  - "IETF. [RFC 9111, HTTP caching](https://www.rfc-editor.org/rfc/rfc9111)."
+  - "MDN. [Same origin policy](https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy)."
+  - "PortSwigger. [CORS and the Access-Control-Allow-Origin response header](https://portswigger.net/web-security/cors/access-control-allow-origin)."
 
 security: |
   REST APIs fail in the same few ways again and again.
@@ -371,4 +799,5 @@ security: |
   - **Mass assignment.** The client sends `"role": "admin"` in a JSON body and the server saves it. Allow only listed fields.
   - **Excessive data.** The API returns the whole user object and the app hides fields. Attackers read the raw response. Return only what is needed.
   - **Unsafe methods.** Protect `PUT`, `PATCH` and `DELETE` more strictly than `GET`, and use CSRF protection when cookies carry the session.
-  - **CORS.** Never reflect any origin with credentials allowed.
+  - **CORS.** Never reflect any origin with credentials allowed. If the API copies any `Origin` into `Access-Control-Allow-Origin` and also sends `Access-Control-Allow-Credentials: true`, any website a user visits can read that user's private data. Keep a fixed list of trusted origins.
+  - **Shared caches.** Never let a CDN cache an answer about one user. Send `Cache-Control: private` or `no-store`.

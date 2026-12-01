@@ -24,7 +24,7 @@ from synonyms import expand  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-V = "20261130n"
+V = "20261201a"
 E = lambda s: html.escape(str(s), quote=True)
 
 
@@ -320,7 +320,55 @@ def d_split(d):
     return 680, H, "".join(out)
 
 
-DIAG = {"flow": d_flow, "cycle": d_cycle, "layers": d_layers, "split": d_split}
+def d_seq(d):
+    """A sequence diagram. participants is a list of [id, label, kind].
+    messages is a list of [from id, to id, label, color]. A plain string is a note row across the lifelines."""
+    W = 680
+    ps = d["participants"]
+    n = len(ps)
+    cw = W / n
+    bw = min(150, cw - 16)
+    head = max(node_h(bw, p[1], None, 44) for p in ps)
+    xs = {p[0]: cw * i + cw / 2 for i, p in enumerate(ps)}
+    out = []
+    for p in ps:
+        out.append(node(xs[p[0]] - bw / 2, 0, bw, head, p[1], p[2] if len(p) > 2 else "box"))
+    y = head + 22
+    rows = []
+    for m in d["messages"]:
+        if isinstance(m, str):
+            ls = wrap(m, W - 60, 12)
+            h = 14 * len(ls) + 16
+            rows.append(f'<rect x="20" y="{y:.0f}" width="{W - 40}" height="{h - 6}" rx="6" class="box-r" style="opacity:.55"/>')
+            rows.append(text_block(W / 2, y + (h - 6) / 2, ls, "t-s t-mute", 14))
+            y += h + 8
+            continue
+        a, b, lab = m[0], m[1], m[2]
+        col = m[3] if len(m) > 3 else "ink"
+        x1, x2 = xs[a], xs[b]
+        if a == b:
+            ls = wrap(lab, cw - 30, 11.8)[:3]
+            top = y
+            for j, l in enumerate(ls):
+                rows.append(f'<text x="{x1 + 30:.0f}" y="{top + 4 + j * 14:.0f}" class="t-mono">{E(l)}</text>')
+            ly = top + 14 * len(ls) + 2
+            rows.append(f'<path class="{LNC.get(col, "ln")}" d="M{x1:.0f} {ly:.0f} H{x1 + 24:.0f} V{ly + 16:.0f} H{x1 + 4:.0f}" fill="none" marker-end="url(#a-{mk(col)})"/>')
+            y = ly + 34
+            continue
+        span = abs(x2 - x1)
+        ls = wrap(lab, span - 12, 11.8)[:3]
+        for j, l in enumerate(ls):
+            rows.append(f'<text x="{(x1 + x2) / 2:.0f}" y="{y + j * 14:.0f}" text-anchor="middle" class="t-mono">{E(l)}</text>')
+        ay = y + 14 * (len(ls) - 1) + 10
+        s = 1 if x2 > x1 else -1
+        rows.append(f'<path class="{LNC.get(col, "ln")}" d="M{x1 + s * 3:.0f} {ay:.0f} H{x2 - s * 4:.0f}" marker-end="url(#a-{mk(col)})"/>')
+        y = ay + 30
+    for p in ps:
+        out.append(f'<path class="ln" style="stroke-dasharray:4 5;opacity:.45" d="M{xs[p[0]]:.0f} {head:.0f} V{y - 6:.0f}"/>')
+    return W, y - 4, "".join(out + rows)
+
+
+DIAG = {"flow": d_flow, "cycle": d_cycle, "layers": d_layers, "split": d_split, "seq": d_seq}
 
 
 def diagram(d):

@@ -122,7 +122,8 @@
           if (!inp.value.trim()) { res.textContent = "Type an answer first"; res.className = "res bad"; return; }
           const good = ok(inp.value);
           inp.classList.toggle("right", good); inp.classList.toggle("wrong", !good);
-          res.textContent = good ? "Correct" : "Not yet. Try again, or show the answer";
+          const peeked = box.__shown && box.__shown[qid];
+          res.textContent = good ? (peeked ? "Correct. It still counts as shown in the score, because you opened the answer" : "Correct") : "Not yet. Try again, or show the answer";
           res.className = "res " + (good ? "good" : "bad");
           if (good) { q.classList.add("done"); store.set("q." + qid, 1); }
           mark(box, qid, good);
@@ -232,7 +233,20 @@
     let s = $(".qscore", box);
     if (!s) { s = document.createElement("p"); s.className = "qscore"; box.appendChild(s); }
     s.classList.toggle("all", right === qs.length);
-    s.innerHTML = `<b>${right} of ${qs.length}</b> right. ${right === qs.length ? "Well done. Mark the page done at the bottom." : "Read the explanations above, then go back to the part you missed."}${openNote(box)}`;
+    /* Say which questions cost points and why, so a "Correct" on screen never hides a miss. */
+    const gave = box.__shown || {}, nm = q => $(".qn", q).textContent.trim();
+    const list = a => a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0];
+    const shown = qs.filter(q => gave[q.dataset.q]).map(nm);
+    const wrong = qs.filter(q => !res[q.dataset.q] && !gave[q.dataset.q]).map(nm);
+    const why = (wrong.length ? ` Not right yet, ${list(wrong)}.` : "") + (shown.length ? ` You opened the answer for ${list(shown)}, so ${shown.length > 1 ? "they count" : "it counts"} as missed even after a correct check.` : "");
+    s.innerHTML = `<b>${right} of ${qs.length}</b> right.${right === qs.length ? " Well done. Mark the page done at the bottom." : why + " Read the explanations, then press Try the quiz again."}${openNote(box)}${right === qs.length ? "" : ' <button type="button" class="btn btn-quiet btn-sm q-again">Try the quiz again</button>'}`;
+    const again = $(".q-again", s);
+    if (again) again.addEventListener("click", () => {
+      /* Only quiz state resets. Written answers and sketches live in saved notes and stay. */
+      box.__res = {}; box.__shown = {};
+      renderSet(box);
+      box.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
   /* Written questions have no single right answer, so the score leaves them out and says where to check them. */
   function openNote(box) {
