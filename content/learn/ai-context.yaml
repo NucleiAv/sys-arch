@@ -1,0 +1,284 @@
+short: Context engineering
+title: Context engineering, prompts, context budgets and structured output
+time: about 55 minutes
+tags: [context engineering, context rot, prompt caching, structured output, JSON schema]
+lede: The model only knows what is in its context window right now. Learn to choose what goes in, keep it small and fresh over long tasks, and get answers back as data your code can trust.
+
+idea: |
+  A model answers from its **context**, the tokens you send in one call. That includes the system prompt, the conversation, retrieved documents, tool definitions and tool results. **Context engineering** is deciding what goes into that window, in what order, and what stays out.
+
+  Bigger windows do not remove the problem. Models get less accurate as the context grows, an effect people call **context rot**. They also tend to use facts at the start and end of a long prompt better than facts in the middle. This was shown in the study known as **lost in the middle**. So the goal is the **smallest set of high signal tokens** that lets the model do the task.
+
+  The second half of the job is the answer. Code cannot read a friendly paragraph. **Structured output** makes the model return data that fits a **JSON schema**, so the next step can trust its shape.
+
+  !eli5 Context is the desk of a very fast worker who forgets everything when they leave the room. Each time they come back, they only know what is on the desk. Pile on too much and they miss the important page. A good manager puts only the right pages on the desk, important ones on top, and asks for the answer on a printed form, not a scribbled note.
+
+walk:
+  goals:
+  - Budget a context window and order it well.
+  - Keep long agent runs from rotting.
+  - Get answers back as validated data.
+  steps:
+  - t: Everything is context
+    b: |
+      A typical call holds a system prompt, tool definitions, retrieved chunks, the chat history and the user's question. All of it costs tokens, time and attention. A long history sent again on every turn makes each call slower and more expensive.
+    try:
+    - Name three things besides the user's question that take space in the context.
+    - The system prompt, tool definitions, retrieved documents, chat history or earlier tool results.
+  - t: Order matters
+    b: |
+      Put stable instructions first, then reference material, then the task and the question last. Put the most important facts near the start or the end, not buried in the middle of a huge block.
+    try:
+    - Where should the user's actual question go in a long prompt?
+    - Near the end, after the reference material.
+  - t: Long runs rot
+    b: |
+      An agent that works for an hour piles up tool results until the window is full of noise. Fix it with **compaction**, summarising old turns, **just in time loading**, fetching files only when needed, **notes** the agent writes to a file and reads back, and **sub agents** that do a side task in their own context and return only a short result.
+    try:
+    - What does a sub agent return to the main agent?
+    - A short summary of its result, not its whole working context.
+  - t: Cache the stable part
+    b: |
+      Providers can cache a repeated prefix, such as a long system prompt and tool list. Cached tokens are cheaper and faster on the next call. Keep the stable part first and byte for byte the same, and put changing parts after it.
+    try:
+    - Why put the date and the user's question after the system prompt?
+    - So the stable prefix stays identical and can be cached.
+  - t: Ask for data, not prose
+    b: |
+      Give the model a JSON schema through the provider's structured output or tool calling feature. Then validate the answer in code, and retry with the error message if it fails.
+    try:
+    - What should code do if the returned JSON fails validation?
+    - Retry, sending the validation error back, and stop after a few tries.
+  next: Next, retrieval that finds the right chunks to put in that context.
+
+scenes:
+  - title: Compaction keeps a long run sharp
+    stats: [Context used, Quality]
+    nodes:
+      agent: {label: Agent, x: 0, y: 1, kind: def}
+      win: {label: Context window, x: 3, y: 1, kind: raised}
+      notes: {label: Notes file, x: 6, y: 0, kind: raised}
+      sub: {label: Sub agent, x: 6, y: 2, kind: def, tag: own context}
+    links: [[agent, win], [win, notes], [agent, sub]]
+    steps:
+      - title: A fresh start
+        text: The agent starts a refactoring task with the instructions, the tools and the goal. The window is mostly empty.
+        on: [agent, win]
+        flow: [[agent, win, ink]]
+        stats: [10 percent, sharp]
+      - title: Results pile up
+        text: After 60 tool calls, old file listings and test logs fill the window. The agent starts repeating checks it already did.
+        on: [win]
+        mark: {win: warn}
+        stats: [85 percent, slipping]
+      - title: Compact
+        text: The harness summarises the old turns into a short state, what is done, what failed and what is next, and drops raw outputs.
+        on: [win, notes]
+        flow: [[win, notes, def]]
+        stats: [25 percent, sharp]
+      - title: Delegate a side task
+        text: Searching 200 files for one pattern goes to a sub agent. It works in its own window and returns a list of 6 files.
+        on: [agent, sub]
+        flow: [[agent, sub, def], [sub, agent, ok]]
+        mark: {sub: ok}
+        stats: [27 percent, sharp]
+
+terms:
+  - [Context window, "The maximum number of tokens a model reads in one call, including the prompt and the answer."]
+  - [Context engineering, "Choosing, ordering and trimming what goes into the context for each call."]
+  - [Context rot, "Accuracy falling as the context grows long and noisy."]
+  - [Lost in the middle, "Models use information at the start and end of a long context better than in the middle."]
+  - [Compaction, "Summarising older parts of a conversation or run to free space while keeping the state."]
+  - [Just in time loading, "Fetching files or data only when the task needs them, instead of loading everything up front."]
+  - [Prompt caching, "The provider reuses the processed form of a repeated prompt prefix, which is cheaper and faster."]
+  - [Structured output, "Answers constrained to a JSON schema, so code can parse them safely."]
+  - [Constrained decoding, "Generation that only allows tokens which keep the output valid for a schema or grammar."]
+
+how: |
+  ### A context budget
+
+  | Part | Budget for a 200,000 token window | Notes |
+  | --- | --- | --- |
+  | System prompt and rules | 2,000 to 5,000 | Stable, cached |
+  | Tool definitions | 1,000 to 10,000 | Fewer, clearer tools cost less |
+  | Retrieved documents | 5,000 to 30,000 | Top ranked chunks only |
+  | History or compacted state | 5,000 to 40,000 | Summarise past a limit |
+  | The task and question | Small | Last |
+  | Room for the answer | Set max tokens | Leave space |
+
+  Fill far less than the maximum. Quality and cost both get worse as you approach it.
+
+  ### Long context or retrieval
+
+  If the whole reference fits easily, a few hundred pages, and rarely changes, putting it all in context can be simpler and more accurate than a retrieval system, especially with prompt caching. For large or fast changing data, or many users with different permissions, use retrieval, as lesson {{ai-rag}} explains.
+
+  ### Five techniques for long agent runs
+
+  1. **Compaction.** Summarise old turns into a state of done, failed and next.
+  2. **Just in time loading.** Keep file paths and ids, fetch content only when needed.
+  3. **Structured notes.** The agent keeps a progress file outside the window and rereads it.
+  4. **Sub agent isolation.** Big side tasks run in their own context and return a summary.
+  5. **Tool result trimming.** Cut long tool outputs to what matters, such as the failing test only.
+
+  ### Prompt caching in practice
+
+  Order the prompt from most stable to least stable. Tools and the system prompt first, then long documents, then the conversation, then the new message. The provider caches the longest prefix that matches exactly. With Anthropic, cache reads cost a tenth of the normal input price, and writing the cache costs a little more than normal input. Other providers offer similar automatic discounts. A timestamp at the top of the system prompt breaks the cache on every call.
+
+  ### Structured output with validation
+
+  ```python
+  from pydantic import BaseModel, Field, ValidationError
+
+
+  class Refund(BaseModel):
+      order_id: str
+      amount_cents: int = Field(ge=0)
+      reason: str
+
+
+  def parse_refund(call_model, text, tries=3):
+      error = None
+      for _ in range(tries):
+          raw = call_model(text, schema=Refund.model_json_schema(), error=error)
+          try:
+              return Refund.model_validate_json(raw)
+          except ValidationError as e:
+              error = str(e)
+      raise ValueError("model did not return a valid refund")
+  ```
+
+  Native structured output and constrained decoding make invalid JSON rare. Validation is still needed, because a valid shape can hold a wrong value, such as a negative amount. Split very large extractions into steps, because asking for 40 fields at once lowers accuracy. Send results with low confidence or high value to a human review queue above a set threshold.
+
+  ### Prompts are code
+
+  Keep prompts in version control, review changes, and run evals before shipping a new prompt, as in lesson {{ai-evals}}. Small wording changes can change behaviour a lot.
+
+  !key Treat context as a budget. Stable and important first, question last, trim long runs, cache the prefix, and get answers back as validated data.
+
+diagrams:
+  - type: flow
+    title: Order a prompt for caching and attention
+    nodes: [["Tools and system rules", "def", "stable, cached"], ["Reference documents", "raised"], ["Compacted history", "raised"], ["Task and question", "def", "last"]]
+    edges: ["", "", ""]
+    caption: The stable prefix is cached. The question sits at the end where the model attends well.
+  - type: split
+    title: Keeping a long run healthy
+    source: ["Long agent run", "def"]
+    targets:
+      - ["Compaction", "raised", "summarise old turns"]
+      - ["Just in time loading", "raised", "fetch when needed"]
+      - ["Notes file", "raised", "state outside the window"]
+      - ["Sub agents", "raised", "side tasks in their own context"]
+    caption: Each technique keeps the window small and high signal.
+
+life:
+  - ["Coding agents and compaction", "Coding agents that run for hours, such as Claude Code, compact their context automatically and keep notes in files, so a long refactor does not drown in old tool output."]
+  - ["The cache breaking timestamp", "A team put the current time in the first line of a long system prompt. Every call missed the prompt cache, and the bill stayed high until they moved the time to the end of the prompt."]
+
+tradeoffs:
+  - ["Long context", "Simple, no retrieval system, sees everything.", "Slower, costlier, accuracy falls as it grows."]
+  - ["Retrieval", "Small focused context, scales to huge data.", "Can miss the right chunk, more moving parts."]
+  - ["Aggressive compaction", "Cheap and sharp.", "Can drop a detail that matters later."]
+  - ["Strict schemas", "Code can trust the shape.", "Too many fields at once lowers quality."]
+
+mistakes:
+  - Filling the window because it is large.
+  - Putting changing values at the top of the prompt, which breaks caching.
+  - Sending full tool outputs back into the context every turn.
+  - Parsing free text answers with regular expressions instead of using structured output.
+  - Changing prompts without evals.
+
+quiz:
+  - q: Why not always fill a 1 million token window?
+    opts: ["It is not allowed", "Accuracy drops and cost and latency grow as context grows", "The model ignores it"]
+    a: 1
+    why: Context rot and cost.
+  - type: fill
+    q: "Summarising old turns to free space is called ____."
+    a: ["compaction"]
+    why: It keeps the state and drops the noise.
+  - q: Where should a changing value like today's date go for good prompt caching?
+    opts: ["First line of the system prompt", "After the stable prefix, near the end", "In the tool list"]
+    a: 1
+    why: The cache matches the exact prefix.
+  - q: Structured output returned valid JSON with amount -500. What catches it?
+    opts: ["Nothing, JSON is valid", "Validation in code, such as a minimum of 0", "A bigger model"]
+    a: 1
+    why: Shape is not the same as correct values.
+  - q: What does a sub agent help with?
+    opts: ["It keeps a big side task out of the main context and returns a summary", "It makes the model larger", "It caches prompts"]
+    a: 0
+    why: Isolation keeps the main window small.
+
+interview:
+  - q: An agent works well on short tasks but gets worse during long ones. How do you fix it?
+    keys:
+      - ["Diagnose context growth, noisy tool outputs and history", [context, tool output, history, rot]]
+      - ["Compaction of old turns into state", [compaction, summar]]
+      - ["Just in time loading and trimmed tool results", [just in time, trim, fetch]]
+      - ["Notes outside the window and sub agents", [notes, sub agent]]
+      - ["Measure with evals on long tasks", [eval, measure, long]]
+    a: |
+      Long runs usually fail because the context fills with old tool outputs and history, so the important parts get lost. I check the traces for context size over time. Then I add compaction that turns old turns into a short state of done, failed and next, trim tool outputs to what matters, and load files just in time by path instead of up front. The agent keeps a progress notes file it rereads, and big side searches go to sub agents that return summaries. I measure the change with an eval set of long tasks, not only short ones.
+    fb: Naming context rot, the specific techniques and an eval on long tasks shows real experience with agents.
+  - q: Design a pipeline that extracts invoice data from emails into your accounting system.
+    tool: sketch
+    keys:
+      - ["Treat email content as untrusted input", [untrusted, injection]]
+      - ["Structured output with a JSON schema", [schema, structured, json]]
+      - ["Validate values in code and retry with the error", [validat, retry, error]]
+      - ["Split large extractions into steps", [step, split, stage]]
+      - ["Human review for low confidence or large amounts", [human, review, threshold]]
+    a: |
+      Emails arrive in a queue. A first step classifies whether the email holds an invoice. An extraction step sends only the email text and attachment text to the model with a JSON schema, using the provider's structured output, and treats the content as untrusted, so the model has no tools. Code validates every field, such as a positive amount, a known supplier and a valid date, and retries with the validation error up to three times. Large documents are split, line items first, then totals. Invoices with low confidence, new suppliers or large amounts go to a person for human review before they reach the accounting system.
+    fb: Combining structured output with code validation, untrusted input and a human threshold is what makes it production ready.
+
+desk:
+  title: Trim the context
+  lede: A support assistant is slow, costly and forgets instructions. Fix its context.
+  situation: |
+    **HelpDesk AI** sends the full 80 page product manual, the whole chat history and 25 tool definitions on every turn. The system prompt starts with the current time.
+  rounds:
+    - title: Round 1. Find the waste
+      items:
+        - type: sort
+          q: Match each problem to its fix.
+          rows:
+            - ["Full manual on every turn", "Retrieve the top chunks for the question"]
+            - ["Whole chat history every turn", "Compact older turns into a summary"]
+            - ["25 tool definitions", "Offer only the few tools this task needs"]
+            - ["Time in the first line", "Move it after the stable prefix so caching works"]
+          opts: ["Retrieve the top chunks for the question", "Compact older turns into a summary", "Offer only the few tools this task needs", "Move it after the stable prefix so caching works"]
+          why: Retrieval, compaction, fewer tools and a stable prefix.
+        - q: The bot ignores a rule that sits in the middle of a 60,000 token prompt. Why?
+          opts: ["Models attend less to the middle of long contexts", "The rule is wrong", "Tokens are lost"]
+          a: 0
+          why: Lost in the middle. Put key rules first or last and shrink the prompt.
+    - title: Round 2. Write it
+      items:
+        - type: open
+          q: Write the new order of the prompt, top to bottom.
+          keys:
+            - ["System rules and tools first, stable", ["system", "tool", "stable", "first"]]
+            - ["Retrieved chunks next", ["retriev", "chunk"]]
+            - ["Compacted history", ["summary", "compact", "history"]]
+            - ["Time and question last", ["question", "last", "time"]]
+          a: "First the system rules and the three tools this task needs, identical on every call so they are cached. Then the top retrieved manual chunks. Then a compacted summary of older turns and the last few messages. Last, the current time and the user's question."
+  card: |
+    - Context is a budget, not free space.
+    - Stable first for caching, question last.
+    - Compaction, just in time loading, notes and sub agents for long runs.
+    - Structured output plus validation in code.
+
+refs:
+  - "Anthropic. [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), 2025."
+  - "Liu and others. [Lost in the middle, how language models use long contexts](https://arxiv.org/abs/2307.03172), 2023."
+  - "Anthropic Docs. [Prompt caching](https://docs.claude.com/en/docs/build-with-claude/prompt-caching)."
+  - "OpenAI Docs. [Structured outputs](https://platform.openai.com/docs/guides/structured-outputs)."
+  - "ombharatiya. [AI system design guide, context engineering](https://github.com/ombharatiya/ai-system-design-guide)."
+
+security: |
+  - Retrieved documents, emails and web pages are untrusted and can carry prompt injection. Keep them apart from instructions and give that step no tools, as lesson {{ai-threats}} explains.
+  - Do not put secrets in prompts. Anything in context can come out in an answer.
+  - Compaction summaries can carry injected text forward. Summarise with the same care as raw input.
+  - Validate structured output before acting on it, because valid JSON can still hold harmful values.

@@ -1,7 +1,7 @@
 kind: practice
 title: Level 8 practice, AI, LLM and agent systems
 time: about 45 minutes
-lede: Mixed questions on ML systems, serving, RAG, agents, evals, AI threats, agent security and AI governance. Find the bug, the threat, the GRC gap, the benefit, the fix and the workaround.
+lede: Mixed questions on ML systems, serving, context, cost, RAG and retrieval, fine-tuning, agents and loops, evals, AI threats, agent security, AI governance and voice agents. Find the bug, the threat, the GRC gap, the benefit, the fix and the workaround.
 
 situation: |
   Many questions use one company that runs a support assistant with RAG, a fraud model, and agents that act on tickets overnight.
@@ -123,6 +123,34 @@ rounds:
           - ["Scoped identity, audit logs and a kill switch", ["identity", "scoped", "audit", "kill switch", "short lived"]]
         tool: sketch
         a: "1. Treat invoices as untrusted content and extract fields into a strict schema with a quarantined model that has no tools. 2. The payment agent never reads raw invoice text and only gets validated fields. 3. Payments only to suppliers already in the vendor master with verified bank details, and any change to bank details needs a separate human check. 4. Amount limits and human approval above a threshold, with idempotency keys. 5. Own identity with scoped, short lived tokens, full audit logs, reconciliation against invoices, and a kill switch."
+  - title: Round 6. Context, retrieval, cost, loops and voice
+    items:
+      - type: sort
+        q: Match each problem to the best first fix.
+        rows:
+          - ["A RAG bot never finds exact error codes", "Hybrid search with BM25 and RRF"]
+          - ["A long agent run forgets early decisions", "Compaction and a notes file"]
+          - ["Easy questions cost as much as hard ones", "A router or cascade to a small model"]
+          - ["An agent loops on a broken tool all night", "Budgets and repeat detection in the harness"]
+          - ["A voice agent talks over callers", "Barge in that stops speech at once"]
+        opts: ["Hybrid search with BM25 and RRF", "Compaction and a notes file", "A router or cascade to a small model", "Budgets and repeat detection in the harness", "Barge in that stops speech at once"]
+        why: Retrieval, context, cost, loop control and turn taking.
+      - q: Prices change weekly. A team wants to fine-tune them into the model. What do you say?
+        opts: ["Good idea", "Use retrieval for changing facts, fine-tune only for form", "Pretrain instead"]
+        a: 1
+        why: Tuned facts go stale.
+      - q: Find the security bug. "Our semantic cache is shared by all customers to raise the hit rate."
+        opts: ["One customer can get an answer built from another's data", "Caches are always safe", "Nothing"]
+        a: 0
+        why: Scope caches by tenant and permission.
+      - type: open
+        q: Write the stop conditions and checks for a coding agent that runs on every new bug ticket.
+        keys:
+          - ["Tests as an independent verifier", ["test", "verif"]]
+          - ["Step, time and cost budgets in the harness", ["budget", "step", "cost", "harness"]]
+          - ["Repeat and no progress detection", ["repeat", "no progress"]]
+          - ["A person reviews the change before merge", ["review", "human", "person", "pull request"]]
+        a: "The run succeeds only when the tests and linters pass, checked by the harness, not by the model. The harness enforces 40 tool calls, 30 minutes and 5 dollars per run, and stops on the same call repeated three times, or on no progress, meaning no new passing test in 8 steps. The agent opens a pull request for a person to review and never merges itself."
 card: |
   - Features once, train offline, serve online, watch drift.
   - Tokens drive cost and latency. Gateway in front of models.
@@ -131,3 +159,5 @@ card: |
   - Evals before changes. Trace everything.
   - OWASP LLM Top 10. Assume injection works. Break the lethal trifecta.
   - Inventory, owners, risk tiers, human oversight.
+  - Context is a budget. Hybrid search and rerank. Prompt for form, retrieve facts.
+  - Route easy work cheap, cache per tenant. Loops stop in code, verifiers are separate.

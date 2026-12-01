@@ -1,0 +1,294 @@
+short: Better retrieval
+title: Better retrieval, hybrid search, reranking, contextual chunks and RAG evaluation
+time: about 60 minutes
+tags: [hybrid search, BM25, RRF, reranking, contextual retrieval, RAGAS]
+lede: Most bad RAG answers come from bad retrieval. Learn the upgrades that matter most, keyword plus vector search, a reranker, chunks that carry their context, and how to measure each part.
+
+idea: |
+  Lesson {{ai-rag}} built a basic RAG system, embed chunks, find the nearest ones, and give them to the model. In production, the answer is only as good as the chunks retrieved. Four upgrades fix most failures.
+
+  1. **Hybrid search.** Vector search finds meaning, so "refund" matches "money back". Keyword search with **BM25** finds exact terms, such as error code `E-4412` or a product name. Run both and merge the lists.
+  2. **Reranking.** Take the top 50 candidates and score each one against the question with a **cross encoder**, a model that reads the question and the chunk together. Keep the best 5.
+  3. **Contextual chunks.** A chunk like "It costs 200 dollars a month" means nothing alone. Add a short line of context to each chunk before indexing, such as which document and section it comes from.
+  4. **Evaluation.** Measure retrieval and generation separately, so you know which part to fix.
+
+  Anthropic reported that contextual embeddings plus contextual BM25 cut failed retrievals by 49 percent in its tests, and 67 percent with a reranker added.
+
+  !eli5 Finding the right book in a library works best when you ask both the librarian who knows the topics and the catalogue that matches exact titles. Then an expert flips through the top 50 books and picks the 5 that really answer you. And every photocopied page has the book title written at the top, so you know where it came from.
+
+walk:
+  goals:
+  - Combine keyword and vector search with RRF.
+  - Add a reranker and choose how many candidates.
+  - Measure retrieval and answers with the RAG triad.
+  steps:
+  - t: Why one search is not enough
+    b: |
+      Vector search misses exact strings, such as part numbers, names and codes. Keyword search misses synonyms and paraphrases. Real questions mix both, such as "how do I fix error E-4412 when my card is declined".
+    try:
+    - Which search finds the exact code E-4412 more reliably?
+    - Keyword search such as BM25.
+  - t: Merge with reciprocal rank fusion
+    b: |
+      **RRF** merges ranked lists without comparing their scores. Each document gets the sum of 1 divided by k plus its rank in each list, with k often 60. Documents high in both lists rise to the top.
+    try:
+    - Why use ranks instead of raw scores to merge?
+    - BM25 and cosine scores are on different scales, ranks are comparable.
+  - t: Rerank the candidates
+    b: |
+      Retrieve about 50 with hybrid search, then let a cross encoder reranker score each one against the question and keep the top 5. It is slower per item, so only rerank a short list.
+    try:
+    - Why not run the reranker on the whole index?
+    - It reads every question and chunk pair, which is far too slow for millions of chunks.
+  - t: Give chunks their context
+    b: |
+      At indexing time, a small model writes one or two sentences per chunk that place it in its document, such as "From the 2026 pricing page, Standard plan section." Prepend it, then embed and index for BM25. Prompt caching keeps the cost low, because the whole document is the shared prefix.
+    try:
+    - When does contextual retrieval cost extra, at query time or indexing time?
+    - At indexing time, once per chunk.
+  - t: Measure the triad
+    b: |
+      Check **context relevance**, did we retrieve the right chunks, **groundedness**, is the answer supported by them, and **answer relevance**, does it answer the question. A low first score means fix retrieval. A low second means fix the prompt or model.
+    try:
+    - Answers are relevant, but often not supported by the chunks. Which part do you fix?
+    - Generation, so the model sticks to the context, not retrieval.
+  next: Next, when retrieval is not enough and you adapt the model itself.
+
+scenes:
+  - title: A hybrid query with reranking
+    stats: [Stage, Candidates]
+    nodes:
+      q: {label: Question, x: 0, y: 1, kind: box, tag: "error E-4412 refund"}
+      bm25: {label: BM25 index, x: 2, y: 0, kind: raised}
+      vec: {label: Vector index, x: 2, y: 2, kind: raised}
+      rrf: {label: RRF merge, x: 4, y: 1, kind: def}
+      rr: {label: Reranker, x: 6, y: 1, kind: def, tag: cross encoder}
+      llm: {label: LLM, x: 8, y: 1, kind: def}
+    links: [[q, bm25], [q, vec], [bm25, rrf], [vec, rrf], [rrf, rr], [rr, llm]]
+    steps:
+      - title: Two searches at once
+        text: The question goes to BM25 and to vector search in parallel. BM25 finds the chunk with E-4412. Vector search finds the refund policy.
+        on: [q, bm25, vec]
+        flow: [[q, bm25, ink], [q, vec, ink]]
+        stats: [Retrieve, 50 plus 50]
+      - title: Merge by rank
+        text: RRF adds 1 over 60 plus rank from each list. Chunks found by both rise. The merged list keeps 50.
+        on: [bm25, vec, rrf]
+        flow: [[bm25, rrf, def], [vec, rrf, def]]
+        stats: [Fuse, 50]
+      - title: Rerank
+        text: The cross encoder reads the question with each of the 50 chunks and scores them. The top 5 are the error page, the refund policy and three close matches.
+        on: [rrf, rr]
+        flow: [[rrf, rr, def]]
+        mark: {rr: ok}
+        stats: [Rerank, 5]
+      - title: Answer with sources
+        text: The model gets 5 focused chunks and answers with citations to them.
+        on: [rr, llm]
+        flow: [[rr, llm, ok]]
+        mark: {llm: ok}
+        stats: [Generate, 5 cited]
+
+terms:
+  - [BM25, "A classic keyword ranking formula. It rewards rare words that appear in a chunk, and is good at exact terms."]
+  - [Dense retrieval, "Search with embeddings, which matches meaning rather than exact words."]
+  - [Hybrid search, "Running keyword and vector search together and merging the results."]
+  - [RRF, "Reciprocal rank fusion. Merges ranked lists by summing 1 divided by k plus rank, with k often 60."]
+  - [Cross encoder, "A model that reads the question and a chunk together and scores how well they match. Accurate but slow."]
+  - [Bi encoder, "A model that embeds the question and chunks separately, which is fast and is what vector search uses."]
+  - [Contextual retrieval, "Adding a short, generated description of where a chunk fits in its document before indexing it."]
+  - [RAG triad, "Context relevance, groundedness and answer relevance, three separate checks of a RAG answer."]
+  - [GraphRAG, "Retrieval over a graph of entities and relations, good for questions that connect many documents."]
+  - [Agentic RAG, "An agent decides when and what to search, rewrites queries and searches again if results are weak."]
+
+how: |
+  ### RRF in a few lines
+
+  ```python
+  def rrf(lists, k=60, top=50):
+      scores = {}
+      for ranked in lists:
+          for rank, doc_id in enumerate(ranked, start=1):
+              scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)
+      return sorted(scores, key=scores.get, reverse=True)[:top]
+
+
+  merged = rrf([bm25_ids, vector_ids])
+  ```
+
+  Many search engines, such as Elasticsearch, OpenSearch, Weaviate, Qdrant and PostgreSQL with extensions, support hybrid queries and fusion directly.
+
+  ### Chunking choices
+
+  | Strategy | Good for |
+  | --- | --- |
+  | Fixed size with overlap, such as 400 tokens and 50 overlap | A simple default |
+  | By structure, headings, sections, functions | Manuals, code, legal text |
+  | Small chunks for search, parent section for the model | Precise search with enough context |
+  | Contextual header per chunk | Chunks that lose meaning alone |
+
+  Keep tables whole, and store the source, section and permissions with every chunk.
+
+  ### Contextual retrieval
+
+  At indexing time, for each chunk, ask a small model a question like the one below, then prepend its short answer to the chunk.
+
+  ```text
+  <document> the whole document </document>
+  Here is a chunk from it. <chunk> the chunk </chunk>
+  Write one or two sentences that place this chunk within the document, to improve search. Answer with only those sentences.
+  ```
+
+  Index the result for both BM25 and embeddings. With prompt caching on the document, each chunk costs little extra. A cheaper option is a plain header with the document title and section path.
+
+  ### How many candidates to rerank
+
+  Reranking 20 to 100 candidates is common. More candidates find more good chunks but add latency, often tens to hundreds of milliseconds. Measure recall at your chosen K and the added p95 latency, and pick the knee of the curve.
+
+  ### Beyond simple search
+
+  - **Query rewriting.** Turn a chatty question into one or more clear search queries.
+  - **Multi query.** Search several rewrites and fuse the results.
+  - **GraphRAG.** Build a graph of entities and relations for questions such as "which suppliers are linked to delayed orders".
+  - **Agentic RAG.** Let an agent decide to search again, with a new query, when results are weak. It costs more steps and needs limits, as in lesson {{ai-agents}}.
+
+  ### Evaluate each part
+
+  | Part | Metric | Question it answers |
+  | --- | --- | --- |
+  | Retriever | Recall at K, MRR, NDCG | Did the right chunk come back, and how high? |
+  | Reranker | NDCG before and after | Did it move the right chunk up? |
+  | Generator | Faithfulness or groundedness | Is every claim supported by the chunks? |
+  | Whole answer | Answer relevance, correctness | Does it answer well? |
+
+  Tools such as RAGAS compute faithfulness, answer relevancy, context precision and context recall, often with an LLM as judge. Build a golden set of real questions with known source chunks, review any synthetic questions by hand, and run it on every change.
+
+  !key Hybrid search finds both meaning and exact terms. A reranker picks the best few. Contextual chunks stop chunks losing meaning. Measure retrieval and generation separately.
+
+diagrams:
+  - type: flow
+    title: A production retrieval pipeline
+    nodes: [["Rewrite query", "box"], ["BM25 and vector in parallel", "raised"], ["RRF merge, top 50", "def"], ["Rerank, top 5", "def"], ["Answer with citations", "def"]]
+    edges: ["", "", "", ""]
+    caption: Cheap and wide first, expensive and precise last.
+  - type: split
+    title: The RAG triad
+    source: ["Question, chunks and answer", "def"]
+    targets:
+      - ["Context relevance", "raised", "are the chunks on topic"]
+      - ["Groundedness", "raised", "is the answer supported"]
+      - ["Answer relevance", "raised", "does it answer the question"]
+    caption: Each check points to a different part to fix.
+
+life:
+  - ["Contextual retrieval results", "Anthropic's 2024 tests showed failed top 20 retrievals fell from 5.7 percent to 3.7 percent with contextual embeddings, to 2.9 percent with contextual BM25 added, and to 1.9 percent with a reranker."]
+  - ["Exact codes lost in vector search", "A support bot could not find the page for an error code customers typed, because embeddings treated the code as noise. Adding BM25 in a hybrid query fixed it at once."]
+
+tradeoffs:
+  - ["Hybrid search", "Finds meaning and exact terms.", "Two indexes to build and keep in sync."]
+  - ["Cross encoder reranking", "Much better top results.", "Adds latency and cost per query."]
+  - ["Contextual retrieval", "Fewer lost chunks.", "One model call per chunk at indexing time."]
+  - ["Agentic RAG", "Handles hard, multi step questions.", "Slower, costlier, needs limits."]
+
+mistakes:
+  - Vector search only, so exact names and codes are missed.
+  - Reranking the whole index or only 5 candidates.
+  - Chunks with no title, section or permissions attached.
+  - Judging the system only by final answers, so you cannot tell which part failed.
+  - Trusting synthetic test questions without a human review.
+
+quiz:
+  - q: A user searches for the exact part number X7-220 and vector search misses it. What helps most?
+    opts: ["A bigger embedding model", "Adding BM25 keyword search in a hybrid query", "A longer prompt"]
+    a: 1
+    why: Keyword search excels at exact strings.
+  - type: fill
+    q: "RRF adds 1 divided by k plus the ____ of each document in each list."
+    a: ["rank"]
+    why: It uses ranks, not raw scores.
+  - q: Why rerank only the top 50 and not the whole index?
+    opts: ["Rerankers are slow, they read each question and chunk pair", "Rerankers need GPUs", "They only accept 50 inputs by law"]
+    a: 0
+    why: Cross encoders are accurate but expensive.
+  - q: Answers cite chunks that do not support them. Which triad score is low?
+    opts: ["Context relevance", "Groundedness", "Answer relevance"]
+    a: 1
+    why: The answer is not grounded in the retrieved context.
+  - q: When does contextual retrieval add its main cost?
+    opts: ["Every query", "Once per chunk at indexing time", "Never"]
+    a: 1
+    why: Context is generated when indexing.
+
+interview:
+  - q: Your RAG assistant gives wrong answers about 20 percent of the time. How do you find and fix the cause?
+    keys:
+      - ["Build a golden set and measure retrieval and generation separately", [golden set, retrieval, generation, separate]]
+      - ["Check recall at K for retrieval", [recall, retriev]]
+      - ["Add hybrid search and reranking if retrieval fails", [hybrid, bm25, rerank]]
+      - ["Fix chunking and add contextual chunks", [chunk, contextual]]
+      - ["If retrieval is good, fix grounding in the prompt or model", [grounded, faithful, prompt]]
+    a: |
+      First I build a golden set of real questions with the right source chunks and answers, and I score retrieval and generation separately. If recall at 5 is low, retrieval is the problem. I check failures by type. Missed exact terms mean adding BM25 in a hybrid query with RRF. Right chunk found but ranked low means a cross encoder reranker. Chunks that lose meaning mean better chunking and contextual chunk headers. If retrieval is good but answers are wrong, the generator ignores context, so I tighten the prompt to answer only from sources, require citations, or try another model. I rerun the set after every change.
+    fb: Splitting the problem into retrieval and generation with numbers is the core skill. Random changes without a golden set are the common mistake.
+  - q: Design the retrieval layer for an assistant over 2 million internal documents with per team permissions.
+    tool: sketch
+    keys:
+      - ["Ingestion with chunking, context headers and permission tags", [ingest, chunk, permission, tag]]
+      - ["Hybrid index, BM25 plus vectors", [hybrid, bm25, vector]]
+      - ["Permission filter at query time", [filter, permission, group]]
+      - ["Rerank the merged candidates", [rerank, cross encoder]]
+      - ["Eval set and monitoring", [eval, golden, monitor]]
+    a: |
+      An ingestion pipeline watches the document stores, splits each document by structure, adds a contextual header, and stores the chunk with its source, section and the groups allowed to read it. Chunks go into one search engine with both a BM25 index and a vector index. At query time the service rewrites the question, runs both searches with a filter on the user's groups, merges the top 50 with RRF, and reranks to the top 5 with a cross encoder. The model answers with citations. Deleted or changed documents are re-indexed within minutes. A golden set and dashboards for recall, groundedness and latency catch regressions.
+    fb: Filtering by permission at query time, not after the answer, is what keeps it safe.
+
+desk:
+  title: Fix the search behind the bot
+  lede: An internal help bot misses obvious answers. Upgrade its retrieval step by step.
+  situation: |
+    **DocHelper** uses vector search only, chunks of 2,000 tokens, sends the top 3 chunks to the model, and has no tests. Users search for ticket codes like `INC-2291` and product names.
+  rounds:
+    - title: Round 1. Diagnose
+      items:
+        - type: sort
+          q: Match each symptom to its fix.
+          rows:
+            - ["Ticket codes are never found", "Add BM25 and merge with RRF"]
+            - ["The right page is found but ranked 9th", "Rerank 50 candidates, keep the top 5"]
+            - ["Chunks like 'This applies to all plans' are found without the plan name", "Add contextual headers to chunks"]
+            - ["Nobody knows if a change helped", "Build a golden set and measure recall and groundedness"]
+          opts: ["Add BM25 and merge with RRF", "Rerank 50 candidates, keep the top 5", "Add contextual headers to chunks", "Build a golden set and measure recall and groundedness"]
+          why: Hybrid, rerank, context and measurement.
+        - type: num
+          q: With RRF and k of 60, what is the score of a document ranked 1st in one list and missing from the other? Give it to 4 decimal places.
+          a: 0.0164
+          tol: 0.0002
+          why: 1 divided by 61 is about 0.0164.
+    - title: Round 2. Plan it
+      items:
+        - type: open
+          q: Write the new query path in four steps.
+          keys:
+            - ["Rewrite the question", ["rewrite", "query"]]
+            - ["BM25 and vector search in parallel, merged with RRF", ["bm25", "vector", "rrf", "hybrid"]]
+            - ["Rerank to a short list", ["rerank", "cross encoder", "top 5"]]
+            - ["Answer with citations", ["citation", "cite", "source"]]
+          a: "Rewrite the user's question into a clear query. Run BM25 and vector search in parallel and merge the top 50 with RRF. Rerank them with a cross encoder and keep the top 5. Send those to the model and require citations to each chunk used."
+  card: |
+    - Hybrid search, BM25 plus vectors, merged with RRF.
+    - Rerank 20 to 100 candidates with a cross encoder.
+    - Contextual chunks keep their meaning.
+    - Measure retrieval and generation separately, the RAG triad.
+
+refs:
+  - "Anthropic. [Introducing contextual retrieval](https://www.anthropic.com/news/contextual-retrieval), 2024."
+  - "Cormack, Clarke and Buettcher. [Reciprocal rank fusion outperforms Condorcet and individual rank learning methods](https://dl.acm.org/doi/10.1145/1571941.1572114), 2009."
+  - "RAGAS. [Metrics documentation](https://docs.ragas.io/en/stable/concepts/metrics/)."
+  - "Microsoft Research. [GraphRAG](https://microsoft.github.io/graphrag/)."
+  - "ombharatiya. [AI system design guide, retrieval systems](https://github.com/ombharatiya/ai-system-design-guide)."
+
+security: |
+  - Filter by the user's permissions inside the search query, never after retrieval.
+  - Retrieved chunks can carry injected instructions. Treat them as data, as lesson {{ai-threats}} explains.
+  - Remove deleted and expired documents from every index quickly, including caches.
+  - Contextual headers are generated text. Do not let them copy secrets from one document into another's index.

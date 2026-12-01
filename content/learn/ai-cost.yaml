@@ -1,0 +1,285 @@
+short: LLM cost, routing and caching
+title: LLM cost and latency engineering, routing, caching, batching and speculative decoding
+time: about 55 minutes
+tags: [token economics, model routing, semantic cache, batch API, speculative decoding]
+lede: AI features can cost more per request than anything else you run. Learn to measure cost per task, route easy work to cheap models, cache what repeats, batch what can wait, and know when self hosting pays.
+
+idea: |
+  Lesson {{ai-serving}} showed that tokens drive latency and cost. This lesson is about lowering both without hurting quality.
+
+  Think in **cost per task**, not cost per token. A support answer that needs three model calls, a retrieval step and a retry costs all of them together. Measure it per feature and per customer.
+
+  Five levers do most of the work.
+
+  1. **Routing.** Send easy requests to a small, cheap model and hard ones to a large model. A **cascade** tries the small model first and escalates only when needed.
+  2. **Prompt caching.** Reuse the processed stable prefix of long prompts, as in lesson {{ai-context}}.
+  3. **Semantic caching.** Return a stored answer when a new question means the same as an earlier one.
+  4. **Batching.** Send work that can wait hours to a provider's batch API, often at about half price.
+  5. **Shorter outputs.** Cap max tokens and ask for short answers, because output tokens usually cost more than input.
+
+  !eli5 A clinic does not send every patient to the top surgeon. A nurse sees most people, and only hard cases go up. Common questions get a printed leaflet. Lab tests that are not urgent are sent in one overnight batch. The clinic stays fast and affordable, and the surgeon is free for the hard cases.
+
+walk:
+  goals:
+  - Compute cost per task and find the biggest lever.
+  - Design routing and caching safely.
+  - Decide between API and self hosting.
+  steps:
+  - t: Count the whole task
+    b: |
+      Cost per call is input tokens times the input price, plus output tokens times the output price. Cost per task adds every call, retries and embeddings. Tag every call with the feature and team, so you know who spends what.
+    try:
+    - A task makes three calls and one retry. How many calls do you count?
+    - Four.
+  - t: Route by difficulty
+    b: |
+      A **router** looks at the request, by rules or with a small classifier, and picks a model. Short factual questions go to a small model. Long, multi step reasoning goes to a large one. Check quality per route with evals.
+    try:
+    - What must you measure before trusting a router?
+    - Quality on each route, with evals, not only the cost saved.
+  - t: Cascade with a check
+    b: |
+      Try the small model first. If its answer fails a check, such as a schema validation, a confidence score or a verifier, call the large model. Most traffic stays cheap, and hard cases still get the big model.
+    try:
+    - When does a cascade call the large model?
+    - Only when the small model's answer fails a check.
+  - t: Cache with care
+    b: |
+      An **exact cache** returns a stored answer for the same input. A **semantic cache** embeds the question and returns a stored answer if a past question is similar enough. Set a strict similarity threshold, scope the cache by tenant and permissions, and expire entries.
+    try:
+    - Why scope a semantic cache by tenant?
+    - Otherwise one customer can receive an answer built from another customer's data.
+  - t: Batch what can wait
+    b: |
+      Nightly summaries, labels and evals do not need an answer in a second. Batch APIs take a file of requests and return results within hours, at a large discount.
+    try:
+    - Which work fits a batch API, a chat reply or tagging last night's 50,000 tickets?
+    - Tagging last night's tickets.
+  next: Next, agent loops that run for minutes or hours and stay safe and cheap.
+
+scenes:
+  - title: A cascade with a cache in front
+    stats: [Path, Cost per request]
+    nodes:
+      user: {label: Request, x: 0, y: 1, kind: box}
+      cache: {label: Semantic cache, x: 2, y: 1, kind: raised, tag: per tenant}
+      small: {label: Small model, x: 4, y: 0, kind: def}
+      check: {label: Check, x: 6, y: 0, kind: raised, tag: schema and verifier}
+      big: {label: Large model, x: 6, y: 2, kind: def}
+    links: [[user, cache], [cache, small], [small, check], [check, big]]
+    steps:
+      - title: Cache hit
+        text: "A common question, 'how do I reset my password', matches a cached answer above the similarity threshold for this tenant. No model is called."
+        on: [user, cache]
+        flow: [[user, cache, ok]]
+        mark: {cache: ok}
+        stats: [Cache, almost free]
+      - title: Small model first
+        text: A new question misses the cache. The small model answers it.
+        on: [cache, small]
+        flow: [[cache, small, def]]
+        stats: [Small model, low]
+      - title: The check passes
+        text: The answer passes the schema and the verifier, so it is returned and stored in the cache.
+        on: [small, check]
+        flow: [[small, check, def]]
+        mark: {check: ok}
+        stats: [Small model, low]
+      - title: Escalate when needed
+        text: A hard question fails the check. Only then is the large model called. Overall, most traffic stays on the cheap path.
+        on: [check, big]
+        flow: [[check, big, atk]]
+        mark: {big: ok}
+        stats: [Large model, high but rare]
+
+terms:
+  - [Cost per task, "All model, embedding and retry costs for one user goal, such as one answered ticket."]
+  - [Model router, "A rule or classifier that picks which model handles a request."]
+  - [Cascade, "Trying a cheap model first and escalating to a costlier one only when a check fails."]
+  - [Semantic cache, "A cache that returns a stored answer for questions with a similar meaning, using embeddings."]
+  - [Similarity threshold, "How close two questions must be for a semantic cache hit. Too low gives wrong answers."]
+  - [Batch API, "A provider service that runs many requests together within hours, at a discount."]
+  - [Speculative decoding, "A small draft model guesses several tokens and the large model checks them in one step, giving the same output faster."]
+  - [AI gateway, "A service in front of all model calls for keys, routing, budgets, caching, fallbacks and logs."]
+  - [Utilization, "How busy a GPU is. Self hosting pays only when GPUs stay busy."]
+
+how: |
+  ### A cost per task example
+
+  | Step | Input tokens | Output tokens |
+  | --- | --- | --- |
+  | Router on a small model | 400 | 10 |
+  | Answer on a large model | 6,000 | 400 |
+  | Verifier on a small model | 1,000 | 20 |
+
+  Multiply each line by its model's prices and add them up. Then multiply by daily volume. The large model's input, here mostly retrieved context, is usually the biggest line, so trimming context and prompt caching pay first.
+
+  ### Caching, three kinds
+
+  | Kind | Hit when | Watch out for |
+  | --- | --- | --- |
+  | Prompt cache at the provider | The prompt prefix is identical | Changing values at the top break it |
+  | Exact response cache | The whole input is identical | Personal data in keys, expiry |
+  | Semantic cache | The meaning is close enough | Wrong answers if the threshold is loose, data leaks across tenants |
+
+  A semantic cache only pays when many users ask similar questions. At low volume, the embedding and lookup can cost more than they save.
+
+  ### Routing and fallbacks in a gateway
+
+  ```yaml
+  routes:
+    - name: support-answer
+      primary: small-model
+      escalate_to: large-model
+      escalate_when: [schema_invalid, verifier_failed, low_confidence]
+      fallback_on_error: second-provider-model
+      max_output_tokens: 600
+      budget_per_day_usd: 400
+  ```
+
+  This is an example of the kind of config an AI gateway holds. Open source and managed gateways such as LiteLLM, Portkey and cloud AI gateways offer routing, budgets, retries and logging in one place. Switching models mid conversation can change behaviour, so test fallbacks with evals too.
+
+  ### Faster without changing the answer
+
+  - **Streaming** shows the first words at once.
+  - **Speculative decoding** lets a small draft model propose tokens that the big model verifies in one pass. The output distribution is the same as the big model alone. It helps most when drafts are often accepted, such as code and predictable text.
+  - **Quantization** to 8 or 4 bits speeds up self hosted models, with a small quality cost to measure.
+  - **Parallel calls** for independent steps cut wall clock time.
+
+  ### API or self hosting
+
+  | | API | Self hosted |
+  | --- | --- | --- |
+  | Cost shape | Pay per token | Pay for GPUs per hour, busy or idle |
+  | Best when | Spiky or modest volume, newest models | High, steady volume, strict data rules |
+  | Work | Little | Serving, scaling, upgrades, on call |
+
+  Self hosting is cheaper only when GPUs stay busy most of the day. Compare total cost, including engineers' time.
+
+  ### Guardrails on spend
+
+  - Budgets and alerts per team and feature in the gateway.
+  - Max output tokens on every call.
+  - Step and cost limits on agents, as in lesson {{ai-loops}}.
+  - Anomaly alerts when spend per hour jumps.
+
+  !key Measure cost per task, then route easy work to small models, cache what repeats, batch what can wait, and cap outputs. Prove quality holds with evals at every change.
+
+diagrams:
+  - type: flow
+    title: The cheapest path first
+    nodes: [["Prompt and exact cache", "raised"], ["Semantic cache", "raised"], ["Small model", "def"], ["Check", "box"], ["Large model if needed", "def"]]
+    edges: ["", "miss", "", "fail"]
+    caption: Each step is more expensive than the one before, so most requests should stop early.
+  - type: split
+    title: Where the money goes
+    source: ["Cost per task", "def"]
+    targets:
+      - ["Input tokens", "raised", "context, history, tools"]
+      - ["Output tokens", "raised", "usually pricier per token"]
+      - ["Extra calls", "raised", "routers, verifiers, retries"]
+      - ["Embeddings and search", "raised", "per query and per chunk"]
+    caption: Measure each part before choosing a lever.
+
+life:
+  - ["Cascades in research", "The FrugalGPT paper in 2023 showed that a cascade of models, trying cheaper ones first, could match the best single model's quality on several tasks at a much lower cost."]
+  - ["A runaway agent bill", "A team's agent called a failing tool in a loop overnight and spent thousands of dollars in tokens. A per run cost limit and a per day budget alert in the gateway would have stopped it within minutes."]
+
+tradeoffs:
+  - ["Routing and cascades", "Large savings on easy traffic.", "Extra calls, more parts, quality must be tested per route."]
+  - ["Semantic cache", "Instant answers for repeats.", "Risk of wrong or leaked answers, needs careful thresholds."]
+  - ["Batch APIs", "About half price.", "Results take hours."]
+  - ["Self hosting", "Cheaper at high steady load, full control.", "You run GPUs, upgrades and on call."]
+
+mistakes:
+  - Tracking only total spend, not cost per task and feature.
+  - Semantic caches shared across tenants.
+  - No max output tokens.
+  - Routing to a cheaper model without evals.
+  - Self hosting for spiky, small traffic.
+
+quiz:
+  - q: What does a cascade do?
+    opts: ["Calls every model and votes", "Tries a cheap model first and escalates only when a check fails", "Caches every answer"]
+    a: 1
+    why: Most traffic stays on the cheap path.
+  - q: Two customers share one semantic cache. What can go wrong?
+    opts: ["Nothing", "One customer can get an answer built from the other's data", "Answers get slower"]
+    a: 1
+    why: Scope caches by tenant and permission.
+  - type: fill
+    q: "A small draft model proposing tokens that a large model verifies is called ____ decoding."
+    a: ["speculative"]
+    why: It speeds up generation with the same output distribution.
+  - q: Which job fits a batch API?
+    opts: ["Live chat replies", "Labelling yesterday's 100,000 reviews", "Voice calls"]
+    a: 1
+    why: It can wait hours.
+  - q: When does self hosting usually beat an API on cost?
+    opts: ["Low, spiky traffic", "High, steady traffic that keeps GPUs busy", "Always"]
+    a: 1
+    why: Idle GPUs still cost money.
+
+interview:
+  - q: The CFO says the AI support feature costs too much. How do you cut cost without hurting quality?
+    keys:
+      - ["Measure cost per task and per feature first", [cost per task, measure, feature, tag]]
+      - ["Trim context and use prompt caching", [context, prompt cach, trim]]
+      - ["Route or cascade easy questions to a small model", [rout, cascade, small model]]
+      - ["Cache repeated questions safely, per tenant", [semantic cache, cache, tenant]]
+      - ["Batch offline work and cap outputs", [batch, max token, output]]
+      - ["Evals to prove quality holds", [eval, quality]]
+    a: |
+      First I measure cost per answered ticket, split by model calls, retries and embeddings, so I know the biggest line. Usually it is large model input, so I trim retrieved context, compact history and order prompts for prompt caching. Then I add a router or cascade so simple questions go to a small model, with a verifier that escalates failures. Common questions get a semantic cache scoped per tenant with a strict threshold. Offline jobs such as tagging move to the batch API, and every call gets a max output length. Each change ships only if the eval set shows quality holds, and the gateway reports cost per task daily.
+    fb: Starting from measurement and ending with evals frames cost cutting as engineering, not guessing.
+
+desk:
+  title: Halve the bill
+  lede: An AI writing assistant is popular and expensive. Find the savings.
+  situation: |
+    **DraftKit** sends every request to the largest model with the full document and history, about 20,000 input tokens. 40 percent of requests are short rewrites of one sentence. A nightly job summarises all documents with the same model in real time.
+  rounds:
+    - title: Round 1. Pick the lever
+      items:
+        - type: sort
+          q: Match each waste to its fix.
+          rows:
+            - ["One sentence rewrites on the largest model", "Route them to a small model"]
+            - ["Full document every time", "Send only the relevant section and cache the stable prefix"]
+            - ["Nightly summaries in real time", "Use the batch API"]
+            - ["Answers much longer than needed", "Set max output tokens and ask for brevity"]
+          opts: ["Route them to a small model", "Send only the relevant section and cache the stable prefix", "Use the batch API", "Set max output tokens and ask for brevity"]
+          why: Routing, context, batching and output caps.
+        - type: num
+          q: "A call has 20,000 input tokens at 3 dollars per million and 500 output tokens at 15 dollars per million. What does it cost in dollars?"
+          a: 0.0675
+          tol: 0.0005
+          why: 0.06 for input plus 0.0075 for output.
+    - title: Round 2. Write it
+      items:
+        - type: open
+          q: Write the routing rule and its safety check for the rewrite requests.
+          keys:
+            - ["Short single sentence edits go to the small model", ["small model", "short", "sentence", "rout"]]
+            - ["A check escalates failures to the large model", ["check", "escalat", "large model", "verif"]]
+            - ["Evals compare quality per route", ["eval", "quality", "compar"]]
+          a: "Requests under 300 characters that ask for a rewrite, shorten or fix go to the small model. A check validates the output length and format and runs a quick verifier, and failures escalate to the large model. Before launch, the eval set compares small and large model quality on rewrites, and the share of escalations is tracked daily."
+  card: |
+    - Cost per task, tagged by feature and team.
+    - Route easy work to small models, cascade with checks.
+    - Prompt cache, exact cache, semantic cache per tenant.
+    - Batch what can wait, cap outputs, budgets in the gateway.
+    - Evals prove quality holds.
+
+refs:
+  - "Chen, Zaharia and Zou. [FrugalGPT, how to use large language models while reducing cost and improving performance](https://arxiv.org/abs/2305.05176), 2023."
+  - "Leviathan, Kalman and Matias. [Fast inference from transformers via speculative decoding](https://arxiv.org/abs/2211.17192), 2023."
+  - "OpenAI Docs. [Batch API](https://platform.openai.com/docs/guides/batch)."
+  - "Anthropic Docs. [Batch processing](https://docs.claude.com/en/docs/build-with-claude/batch-processing)."
+  - "ombharatiya. [AI system design guide, cost and FinOps](https://github.com/ombharatiya/ai-system-design-guide)."
+
+security: |
+  - Scope every cache by tenant and permissions, and never cache answers that hold personal data across users.
+  - Budgets and rate limits per key stop both runaway bugs and abuse that runs up your bill.
+  - Fallback providers must meet the same data protection terms as the primary.
+  - Log cost and tokens, but not raw prompts with personal data, unless you have a clear need and retention rule.

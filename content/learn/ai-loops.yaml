@@ -1,0 +1,326 @@
+short: Agent loops in production
+title: Agent loops in production, stop conditions, verifiers, durable execution and eval gates
+time: about 60 minutes
+tags: [loop engineering, verifier, durable execution, human in the loop, eval gated CI]
+lede: Agents now run for minutes or hours, on schedules and events. Learn to give every loop a way to stop, check work with a separate verifier, survive crashes without repeating side effects, and gate every change with evals.
+
+idea: |
+  Lesson {{ai-agents}} showed the basic agent loop, think, act, observe, repeat. Production agents need more around that loop. People call this **loop engineering**. It helps to see four levels of loops.
+
+  1. **The inner loop.** One run of the agent, working towards a goal until it stops.
+  2. **The verification loop.** A separate **verifier** grades the result and sends failures back for another try.
+  3. **The application loop.** Schedules, webhooks and events start runs with no person typing a prompt.
+  4. **The improvement loop.** Traces and evals turn repeated failures into lasting fixes to prompts, tools and code.
+
+  Every loop needs **stop conditions**. Success, a budget of steps, time or money, no progress, or a repeated action. Budgets must be enforced by the harness, the code around the model, not by asking the model to stop.
+
+  Long runs crash, restart and hit timeouts. **Durable execution** saves each step, so a run resumes where it stopped and does not repeat side effects such as sending an email twice.
+
+  !eli5 A builder works on a house. A foreman checks each wall before the next one starts, the builder never checks their own work. A timesheet stops the job when the money runs out. Every finished wall is written in a logbook, so after a storm the team carries on from the last finished wall instead of rebuilding the house.
+
+walk:
+  goals:
+  - Write stop conditions and budgets that cannot be skipped.
+  - Separate the producer from the verifier.
+  - Make long runs survive crashes safely.
+  steps:
+  - t: Every loop must end
+    b: |
+      Write the stop rules before the agent starts. Stop on success. Stop at a step, time or cost limit. Stop if nothing improved in the last few steps. Stop if the same tool call with the same arguments repeats. Hand to a person if it is stuck or unsure.
+    try:
+    - An agent called the same failing tool 400 times. Which stop rule was missing?
+    - Detecting a repeated action, plus a step or cost budget.
+  - t: Budgets live in the harness
+    b: |
+      The model can be told about its budget, but the code around it must enforce it. Count steps, tokens and money per run, and stop when a limit is hit, whatever the model says.
+    try:
+    - Why not let the model decide when it has spent enough?
+    - The model can misjudge or be tricked. Code limits always hold.
+  - t: Never grade your own work
+    b: |
+      A model that checks its own answer tends to approve it. Use a separate verifier, such as tests, a schema check, a different model or prompt, or a rule engine. Give the verifier clear criteria, and return its reasons to the producer.
+    try:
+    - For a coding agent, what is the best verifier?
+    - Running the tests and checks, not asking the same model if the code is good.
+  - t: Survive a crash
+    b: |
+      With **durable execution**, tools such as Temporal record each finished step. After a crash, the workflow replays from its history and continues. Steps with side effects must be **idempotent**, so a retry does not charge a card or send an email twice.
+    try:
+    - A run crashed after sending an email but before saving that step. What prevents a second email?
+    - An idempotency key on the send, so the retry is ignored.
+  - t: Gate every change with evals
+    b: |
+      Prompts, models and tools change often. Run the eval suite in CI on every change, and block the merge if key scores drop, the same way failing tests block code.
+    try:
+    - A new prompt improves tone but lowers task success from 92 to 85 percent. What should CI do?
+    - Block the change, since a key metric dropped below the gate.
+  next: Next, agents that talk and agents that use computers.
+
+scenes:
+  - title: A retry storm stopped by the harness
+    stats: [Tool calls, Spend]
+    nodes:
+      model: {label: Model, x: 0, y: 1, kind: def}
+      harness: {label: Harness, x: 3, y: 1, kind: def, tag: limits and checks}
+      tool: {label: Deploy tool, x: 6, y: 0, kind: raised, tag: broken}
+      human: {label: On call engineer, x: 6, y: 2, kind: box}
+    links: [[model, harness], [harness, tool], [harness, human]]
+    steps:
+      - title: A tool starts failing
+        text: The deploy tool returns an error. The model decides to try again.
+        on: [model, harness, tool]
+        flow: [[model, harness, ink], [harness, tool, atk]]
+        mark: {tool: bad}
+        stats: [3, small]
+      - title: The same call repeats
+        text: The model sends the identical call with the identical arguments again and again.
+        on: [model, harness]
+        flow: [[model, harness, atk]]
+        mark: {harness: warn}
+        stats: [6, growing]
+      - title: The harness steps in
+        text: The harness sees the same call three times in a row with the same error. It blocks further calls to that tool for this run.
+        on: [harness]
+        mark: {harness: ok}
+        stats: [6, capped]
+      - title: Hand to a person
+        text: The run stops with a clear summary of what failed and pages the on call engineer, instead of looping all night.
+        on: [harness, human]
+        flow: [[harness, human, def]]
+        mark: {human: ok}
+        stats: [6, capped]
+
+terms:
+  - [Loop engineering, "Designing the loops around an agent, verification, triggers and improvement, not only the prompt."]
+  - [Harness, "The code around the model that runs the loop, calls tools, enforces limits and records traces."]
+  - [Stop condition, "A rule that ends a run, such as success, a budget, no progress or a repeated action."]
+  - [Verifier, "A separate check of the agent's output, such as tests, a schema, rules or another model with clear criteria."]
+  - [No progress detection, "Stopping when the last few steps did not move closer to the goal."]
+  - [Durable execution, "Running a workflow so each step is recorded and a crash resumes from the last finished step."]
+  - [Idempotent step, "A step that has the same effect when run twice, usually through an idempotency key."]
+  - [Interrupt, "Pausing a run to wait for a person's approval or input, then resuming."]
+  - [Eval gate, "A CI check that blocks a prompt, model or tool change when eval scores drop."]
+
+how: |
+  ### Stop conditions to write down
+
+  | Condition | Example |
+  | --- | --- |
+  | Success | Tests pass and the verifier approves |
+  | Step budget | At most 30 tool calls |
+  | Time budget | At most 20 minutes |
+  | Cost budget | At most 3 dollars of tokens |
+  | No progress | No new passing test in 5 steps |
+  | Repeated action | Same tool and arguments 3 times |
+  | Danger | An action outside the allow list, a failing safety check |
+
+  Each one ends with a clear summary and, when needed, a handoff to a person.
+
+  ### A harness loop with limits
+
+  ```python
+  def run(goal, model, tools, verify, max_steps=30, max_usd=3.0):
+      state = {"goal": goal, "notes": [], "spent": 0.0}
+      seen = {}
+      for step in range(max_steps):
+          action = model.next_action(state)
+          state["spent"] += action.cost_usd
+          if state["spent"] > max_usd:
+              return stop("cost budget reached", state)
+          if action.kind == "finish":
+              verdict = verify(action.result)
+              if verdict.ok:
+                  return done(action.result, state)
+              state["notes"].append("verifier said: " + verdict.reason)
+              continue
+          key = (action.tool, repr(action.args))
+          seen[key] = seen.get(key, 0) + 1
+          if seen[key] >= 3:
+              return stop("same call repeated 3 times", state)
+          result = tools.call(action.tool, action.args)
+          state["notes"].append(result.summary)
+      return stop("step budget reached", state)
+  ```
+
+  The limits sit in code. The verifier is a separate function. Its reason goes back to the model, so the next try can improve.
+
+  ### Verifiers by task
+
+  | Task | Strong verifier |
+  | --- | --- |
+  | Code changes | Tests, type checks, linters |
+  | Data extraction | Schema validation and business rules |
+  | Research answers | Citations checked against sources |
+  | Open text | A judge model with a rubric, checked against human labels |
+
+  ### Durable execution
+
+  - Tools such as Temporal, and the durable features of some workflow and agent platforms, save each step's result.
+  - On a crash, the workflow replays its history and skips finished steps.
+  - Model calls and tool calls run as **activities**, which retry with backoff.
+  - Side effects use idempotency keys, as in lesson {{idem}}.
+  - Long waits, such as a person's approval over a weekend, cost nothing while paused.
+
+  Not every agent needs this. A 30 second chat answer can simply retry. A two hour run that changes real systems should be durable.
+
+  ### People in the loop
+
+  Pause before irreversible or risky actions, such as sending money, emailing outsiders or deleting data. Show the person what will happen and why, record the decision, and resume. Too many approvals train people to click yes without reading, so ask only when it matters.
+
+  ### Eval gated CI
+
+  ```yaml
+  # .github/workflows/agent-evals.yml
+  name: agent-evals
+  on:
+    pull_request:
+      paths: ["prompts/**", "agent/**", "tools/**"]
+  jobs:
+    evals:
+      runs-on: ubuntu-latest
+      steps:
+        - uses: actions/checkout@v4
+        - run: pip install -r requirements.txt
+        - run: python evals/run.py --suite core --out results.json
+        - run: python evals/gate.py results.json --min-success 0.90 --max-cost-usd 0.40
+  ```
+
+  The gate fails the pull request if task success falls below 90 percent or the average cost per task rises above the limit. Lesson {{ai-evals}} covers building the suite.
+
+  !key Every loop needs code enforced limits and a way to stop. A separate verifier checks the work. Durable execution plus idempotent steps survive crashes. Evals gate every change.
+
+diagrams:
+  - type: split
+    title: Four levels of loops
+    source: ["Agent system", "def"]
+    targets:
+      - ["Inner loop", "raised", "one run to a stop condition"]
+      - ["Verification loop", "raised", "separate grader, retry"]
+      - ["Application loop", "raised", "schedules and events start runs"]
+      - ["Improvement loop", "raised", "traces and evals become fixes"]
+    caption: Each outer loop makes the inner ones safer and better over time.
+  - type: cycle
+    title: A verified run
+    nodes: [["Plan the next step", "def"], ["Act with a tool", "raised"], ["Observe and note", "raised"], ["Finish attempt", "box"], ["Verifier checks", "def"]]
+    center: Harness enforces limits
+    caption: A failed check sends its reason back. A limit or success ends the run.
+
+life:
+  - ["Coding agents and tests", "Coding agents that run tests after each change and refuse to finish while tests fail produce far more correct changes than ones that only ask the model whether the code looks right."]
+  - ["Durable workflows for long jobs", "Companies use Temporal for long running business workflows, such as orders and payments, and now for agents, because a crash mid run resumes without repeating finished steps."]
+
+tradeoffs:
+  - ["Strict budgets", "Bounded cost and damage.", "Some hard tasks stop before success."]
+  - ["Separate verifier", "Catches errors the producer misses.", "Extra calls, and the verifier itself needs testing."]
+  - ["Durable execution", "Survives crashes, long waits are free.", "Another platform to run, and workflow code has rules."]
+  - ["Many approvals", "Safe on paper.", "Approval fatigue, people stop reading."]
+
+mistakes:
+  - Asking the model to stop itself instead of enforcing limits in code.
+  - The same model grading its own work with the same prompt.
+  - Retrying side effects without idempotency keys.
+  - Agents started by events with no owner or alerts.
+  - Shipping prompt changes without running evals.
+
+quiz:
+  - q: Where must a cost budget for an agent run be enforced?
+    opts: ["In the prompt", "In the harness code", "In the model's weights"]
+    a: 1
+    why: Code limits hold even when the model misjudges.
+  - q: What is the best verifier for a coding agent?
+    opts: ["Ask the same model if the code is good", "Run the tests and checks", "Count lines of code"]
+    a: 1
+    why: Tests are an independent, objective check.
+  - type: fill
+    q: "Running a workflow so a crash resumes from the last finished step is called ____ execution."
+    a: ["durable"]
+    why: Each step is recorded and replayed.
+  - q: A durable workflow retries a step that sends an email. What prevents a duplicate email?
+    opts: ["A bigger model", "An idempotency key on the send", "A longer timeout"]
+    a: 1
+    why: The provider or your code ignores the repeat.
+  - q: Which loop turns repeated failures into permanent fixes?
+    opts: ["The inner loop", "The improvement loop", "The application loop"]
+    a: 1
+    why: It uses traces and evals over time.
+
+interview:
+  - q: An agent called a broken tool 400 times in five minutes. Diagnose it and design the fix.
+    keys:
+      - ["No repeated action detection or circuit breaker", [repeat, circuit breaker, same call]]
+      - ["Budgets enforced in the harness", [budget, harness, limit]]
+      - ["Return clear errors to the model and stop on no progress", [error, no progress, stop]]
+      - ["Escalate to a person and alert", [human, page, alert, escalat]]
+      - ["Add the case to evals", [eval, regression, test]]
+    a: |
+      The harness had no loop guard. The model kept retrying the same call because each error looked temporary, and nothing in code stopped it. The fix is in the harness. Detect the same tool and arguments three times and block that call, add a circuit breaker per tool that opens after repeated failures, and enforce step, time and cost budgets per run. Tool errors should say clearly whether retrying can help. After a stop, the run hands a summary to a person and alerts on call. Finally I add this broken tool case to the eval suite so a future change cannot bring the storm back.
+    fb: The key is that the fix lives in code around the model, not in a better prompt.
+  - q: Design an agent that triages new support tickets every five minutes and drafts replies.
+    tool: sequence
+    steps:
+      - ["A schedule starts the run", ["schedule", "cron", "every five", "trigger"], "What starts the agent when no person is typing?"]
+      - ["Fetch new tickets with a scoped token", ["fetch", "ticket", "token", "scoped"], "How does it read tickets, and with which permissions?"]
+      - ["Classify and draft each reply within budgets", ["classify", "draft", "budget", "limit"], "What does the agent produce for each ticket?"]
+      - ["A verifier checks each draft against policy", ["verif", "check", "policy", "grade"], "Who checks the draft before anyone sees it?"]
+      - ["Save drafts for an agent to approve, never send", ["save", "draft", "approv", "human", "review"], "Does the agent send replies itself?"]
+      - ["Record traces and cost, alert on failure", ["trace", "log", "alert", "cost"], "How would you find a bad run later?", "any"]
+    keys:
+      - ["Scheduled trigger with an owner", [schedule, trigger, owner]]
+      - ["Scoped access and budgets per run", [scope, budget, limit]]
+      - ["Separate verifier", [verif]]
+      - ["Drafts for human approval, no sending", [draft, approv, human]]
+      - ["Traces, alerts and evals", [trace, alert, eval]]
+    a: |
+      A scheduler starts a run every five minutes. The agent fetches new tickets with a token that can only read tickets and write drafts. For each ticket it classifies the topic, retrieves policy chunks and drafts a reply, within a step and cost budget per run. A separate verifier checks each draft against policy rules and a rubric, and failures are retried once, then flagged. Drafts are saved for a support agent to approve, and the agent cannot send. Every run records a trace with cost, and failures alert the owning team. Weekly evals on sampled tickets feed the improvement loop.
+    fb: Naming the trigger, the verifier and the no send rule shows you can run an agent with nobody watching.
+
+desk:
+  title: Make the agent dependable
+  lede: A nightly data cleanup agent is unreliable. Add the loops it is missing.
+  situation: |
+    **DataTidy** runs an agent each night to fix bad customer records. It has no step limit, grades its own work, sometimes runs for six hours, and after a crash it starts over and sends duplicate notification emails.
+  rounds:
+    - title: Round 1. Find the gaps
+      items:
+        - type: sort
+          q: Match each problem to its fix.
+          rows:
+            - ["No step limit, six hour runs", "Step, time and cost budgets in the harness"]
+            - ["Grades its own work", "A separate verifier with business rules"]
+            - ["Starts over after a crash", "Durable execution that resumes from the last step"]
+            - ["Duplicate emails after restarts", "Idempotency keys on every email"]
+          opts: ["Step, time and cost budgets in the harness", "A separate verifier with business rules", "Durable execution that resumes from the last step", "Idempotency keys on every email"]
+          why: Budgets, independent checks, durability and idempotency.
+        - q: A change to the agent's prompt is ready. What should happen before it runs tonight?
+          opts: ["Nothing, prompts are not code", "The eval suite runs in CI and blocks the change if scores drop", "A person reads the prompt"]
+          a: 1
+          why: Evals gate prompt changes like tests gate code.
+    - title: Round 2. Write it
+      items:
+        - type: open
+          q: Write the stop conditions for one nightly run.
+          keys:
+            - ["Success when the verifier approves all fixed records", ["success", "verifier", "approv"]]
+            - ["Step, time and cost limits", ["step", "time", "cost", "minute", "dollar"]]
+            - ["Repeated action or no progress", ["repeat", "no progress", "same"]]
+            - ["Hand off to a person with a summary", ["human", "person", "summary", "page"]]
+          a: "Stop with success when the verifier approves every changed record. Stop at 200 tool calls, 45 minutes or 5 dollars. Stop if the same call repeats three times or no record is fixed in 10 steps. Any stop other than success hands a summary to the data team on call."
+  card: |
+    - Four loops, inner, verification, application, improvement.
+    - Stop conditions and budgets in code, not in the prompt.
+    - Separate verifier, reasons sent back to the producer.
+    - Durable execution plus idempotent side effects.
+    - Evals gate every prompt, model and tool change.
+
+refs:
+  - "Anthropic. [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), 2024."
+  - "Temporal. [What is durable execution](https://temporal.io/blog/what-is-durable-execution)."
+  - "LangChain. [LangGraph, human in the loop](https://langchain-ai.github.io/langgraph/concepts/human_in_the_loop/)."
+  - "Yao and others. [ReAct, synergizing reasoning and acting in language models](https://arxiv.org/abs/2210.03629), 2022."
+  - "ombharatiya. [AI system design guide, loop engineering and durable execution](https://github.com/ombharatiya/ai-system-design-guide)."
+
+security: |
+  - Budgets and loop guards also limit damage from prompt injection, as lesson {{ai-agentsec}} explains.
+  - Agents started by events need an owner, scoped credentials and alerts, like any service.
+  - Approval steps must show exactly what will happen, so a person can say no with confidence.
+  - Keep traces, but mask secrets and personal data in them.

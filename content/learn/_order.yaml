@@ -30,7 +30,7 @@ levels:
   - n: 8
     t: AI, LLM and agent systems
     d: Learn how AI fits into real systems and how to keep it safe. ML systems from data to live models, serving LLMs, RAG and vector search, agents and tools, evals and guardrails, threats such as prompt injection, securing agents that run on their own, and AI governance and law.
-    items: [ai-ml, ai-serving, ai-rag, ai-agents, ai-evals, ai-threats, ai-agentsec, ai-grc, ai-mcp, ai-memory, ai-patterns, ai-multi, p8]
+    items: [ai-ml, ai-serving, ai-context, ai-cost, ai-rag, ai-retrieval, ai-tuning, ai-agents, ai-loops, ai-evals, ai-threats, ai-agentsec, ai-grc, ai-mcp, ai-memory, ai-patterns, ai-multi, ai-voice, p8]
   - n: 9
     t: AI for operations
     d: Learn how data and machine learning help run systems. AIOps collects and cleans operations data, cuts alert noise, spots anomalies, finds causes, forecasts trouble and heals known problems. MLOps versions, ships, serves and watches the models themselves.

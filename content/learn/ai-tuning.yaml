@@ -1,0 +1,267 @@
+short: Adapting models
+title: Adapting models, prompting, fine-tuning, LoRA, preference tuning and distillation
+time: about 55 minutes
+tags: [fine-tuning, LoRA, QLoRA, DPO, distillation, quantization]
+lede: Know when to change the model itself and when not to. Learn the ladder from prompts to fine-tuning, how LoRA makes tuning cheap, how preference tuning and distillation work, and how to ship adapted models safely.
+
+idea: |
+  You can shape a model's behaviour in three main ways, in this order of cost.
+
+  1. **Prompting.** Instructions and examples in the context. Cheapest, instant to change.
+  2. **Retrieval.** Put fresh facts in the context at question time, as in lesson {{ai-rag}}.
+  3. **Fine-tuning.** Train the model further on your own examples, so the behaviour is built in.
+
+  Fine-tuning is good at **form**, a fixed output style, a format, a narrow task, a tone, or making a small model do one job as well as a big one. It is poor at **facts that change**, such as prices or policies, because retraining for every change is slow and the model can still guess. Use retrieval for facts.
+
+  Full fine-tuning updates every weight, which needs a lot of GPU memory. **LoRA** freezes the model and trains two small matrices per layer instead, so you train a tiny fraction of the parameters and save a small **adapter** file. **QLoRA** does the same on a 4 bit compressed base model, so large models fit on one GPU.
+
+  !eli5 Prompting is giving a chef a note with each order. Retrieval is handing them the latest menu. Fine-tuning is sending them on a course, so they cook your style without being told. LoRA is a short course with a small notebook of tips, instead of retraining everything they know.
+
+walk:
+  goals:
+  - Choose between prompting, retrieval and fine-tuning.
+  - Explain LoRA and QLoRA.
+  - Name preference tuning, distillation and their uses.
+  steps:
+  - t: Climb the ladder
+    b: |
+      Start with a good prompt and a few examples. Add retrieval for knowledge. Fine-tune only when evals show prompting and retrieval cannot reach the quality, cost or latency you need.
+    try:
+    - Your bot must know prices that change weekly. Fine-tune or retrieve?
+    - Retrieve. Fine-tuning bakes in prices that will go stale.
+  - t: Supervised fine-tuning
+    b: |
+      **SFT** trains on pairs of input and ideal output. A few hundred to a few thousand high quality examples often beat many thousands of messy ones. Quality, variety and correct labels matter more than volume. Clean and review the data, and remove personal data for privacy.
+    try:
+    - What matters more for SFT data, volume or quality?
+    - Quality and variety, with correct outputs.
+  - t: LoRA makes it cheap
+    b: |
+      LoRA adds two small matrices, A and B, beside a weight matrix W. Training changes only A and B. The update is B times A, with a small **rank** such as 8 or 16. You can keep many adapters for one base model, one per task or customer.
+    try:
+    - What is saved after LoRA training?
+    - A small adapter with the A and B matrices, not a full copy of the model.
+  - t: Teach preferences
+    b: |
+      **Preference tuning** uses pairs of a better and a worse answer. **RLHF** trains a reward model and then uses reinforcement learning. **DPO** learns from the pairs directly, with no separate reward model, which is simpler and more stable.
+    try:
+    - What data does DPO need?
+    - Pairs of a preferred and a rejected answer for the same prompt.
+  - t: Distill a big model into a small one
+    b: |
+      **Distillation** uses a large teacher model to produce answers, then trains a small student model on them. The student can be much cheaper and faster for one narrow task. Check the provider's terms, since some forbid training competing models on their outputs.
+    try:
+    - Why distill instead of always calling the big model?
+    - The small student is cheaper and faster for that one task.
+  next: Next, how to keep the cost and latency of all this under control.
+
+scenes:
+  - title: LoRA, train the small part
+    stats: [Stage, Trainable share]
+    nodes:
+      data: {label: Training examples, x: 0, y: 1, kind: box, tag: "2,000 pairs"}
+      base: {label: Base model, x: 3, y: 0, kind: raised, tag: frozen}
+      lora: {label: LoRA adapter, x: 3, y: 2, kind: def, tag: A and B}
+      ev: {label: Eval set, x: 6, y: 1, kind: def}
+      serve: {label: Serving, x: 8, y: 1, kind: ok, tag: base plus adapters}
+    links: [[data, lora], [base, lora], [lora, ev], [ev, serve]]
+    steps:
+      - title: Freeze the base
+        text: The base model's weights stay fixed. Only the small A and B matrices beside chosen layers will learn.
+        on: [base, lora]
+        stats: [Setup, well under 1 percent]
+      - title: Train on examples
+        text: The 2,000 example pairs flow through. Gradients update only the adapter, so it fits on one GPU.
+        on: [data, lora, base]
+        flow: [[data, lora, def]]
+        stats: [Training, well under 1 percent]
+      - title: Evaluate against the baseline
+        text: The tuned model and the prompted base model both run the eval set. The tuned one wins on format and loses nothing on safety tests.
+        on: [lora, ev]
+        flow: [[lora, ev, def]]
+        mark: {ev: ok}
+        stats: [Eval, passed]
+      - title: Serve many adapters
+        text: The server keeps one base model in memory and swaps small adapters per request, one per customer or task.
+        on: [ev, serve]
+        flow: [[ev, serve, ok]]
+        stats: [Serve, adapters swapped]
+
+terms:
+  - [Fine-tuning, "Training a pretrained model further on your own examples."]
+  - [SFT, "Supervised fine-tuning, training on input and ideal output pairs."]
+  - [LoRA, "Low rank adaptation. Freezes the model and trains two small matrices per adapted layer."]
+  - [QLoRA, "LoRA on a 4 bit quantized base model, so large models can be tuned on one GPU."]
+  - [Adapter, "The small set of trained LoRA weights, loaded on top of the base model."]
+  - [RLHF, "Reinforcement learning from human feedback. A reward model trained on human preferences guides reinforcement learning."]
+  - [DPO, "Direct preference optimization. Trains on preferred and rejected answer pairs without a separate reward model."]
+  - [Distillation, "Training a small student model on the outputs of a large teacher model."]
+  - [Quantization, "Storing weights with fewer bits, such as 8 or 4, to save memory and speed up inference."]
+  - [Catastrophic forgetting, "A tuned model losing general skills it had before tuning."]
+
+how: |
+  ### Which tool for which need
+
+  | Need | Best first tool |
+  | --- | --- |
+  | Follow a format or tone | Prompt with examples, then SFT if needed |
+  | Know your changing documents | Retrieval |
+  | One narrow task, cheaper and faster | Distill or fine-tune a small model |
+  | Prefer helpful, safe answers in your style | Preference tuning such as DPO |
+  | Run on a phone or a small GPU | Quantize a small model |
+  | Learn a new domain's language deeply | Continued pretraining on domain text, then SFT |
+
+  ### LoRA in numbers
+
+  For a weight matrix of size d by k, LoRA trains A of size r by k and B of size d by r. With d and k of 4,096 and rank 8, that is about 65,000 trainable values instead of about 16.8 million, under half a percent. The LoRA paper reported cutting trainable parameters for a very large model by about 10,000 times. QLoRA showed a 65 billion parameter model could be fine-tuned on a single 48 GB GPU.
+
+  ```python
+  from peft import LoraConfig, get_peft_model
+
+  config = LoraConfig(
+      r=16,
+      lora_alpha=32,
+      lora_dropout=0.05,
+      target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
+      task_type="CAUSAL_LM",
+  )
+  model = get_peft_model(base_model, config)
+  model.print_trainable_parameters()
+  ```
+
+  This uses the Hugging Face PEFT library. `r` is the rank, and `target_modules` picks which layers get adapters.
+
+  ### Reasoning models and verifiable rewards
+
+  For tasks with checkable answers, such as maths or code with tests, models can be trained with **reinforcement learning from verifiable rewards**. The reward is whether the answer passes the check, not a human opinion. This is how many reasoning models learn to work step by step.
+
+  ### Ship a tuned model safely
+
+  1. Hold out a test set the model never trained on.
+  2. Compare against the prompted base model, not against nothing.
+  3. Run general and safety evals too, to catch forgetting and lost refusals.
+  4. Version the data, the code and the adapter, as lesson {{mlops-build}} explains.
+  5. Roll out with shadow traffic and a canary, and keep the old model ready.
+
+  ### Serving many adapters
+
+  Servers such as vLLM can keep one base model in GPU memory and apply a different LoRA adapter per request. One GPU then serves many customers or tasks without a full model copy for each.
+
+  !key Prompt first, retrieve for facts, fine-tune for form. LoRA makes tuning cheap, DPO teaches preferences, distillation makes small fast experts. Always prove the gain with evals.
+
+diagrams:
+  - type: flow
+    title: The adaptation ladder
+    nodes: [["Prompt and examples", "box", "minutes"], ["Retrieval", "raised", "days"], ["Fine-tune with LoRA", "def", "weeks"], ["Preference tuning or distillation", "def", "weeks"], ["Pretraining", "atk", "rarely worth it"]]
+    edges: ["", "", "", ""]
+    caption: Move up only when evals prove the step below cannot do it.
+  - type: split
+    title: What each method changes
+    source: ["Behaviour you want", "def"]
+    targets:
+      - ["Prompting", "raised", "the input"]
+      - ["Retrieval", "raised", "the facts in the input"]
+      - ["Fine-tuning", "raised", "the weights"]
+    caption: Facts that change belong in the input, not the weights.
+
+life:
+  - ["Distilled classifiers", "Teams often use a large model to label tens of thousands of support tickets, review a sample by hand, then fine-tune a small model on the labels. The small model then classifies new tickets far cheaper and faster."]
+  - ["Fine-tuned facts went stale", "A company fine-tuned a model on its product catalogue. Within months, prices and products changed, and the model kept quoting old ones with confidence. Moving facts to retrieval fixed it."]
+
+tradeoffs:
+  - ["Fine-tuning", "Built in behaviour, shorter prompts, smaller models.", "Data work, training cost, retrain for changes."]
+  - ["LoRA", "Cheap, small adapters, many per base model.", "Slightly less capacity than full tuning."]
+  - ["Full fine-tuning", "Most capacity.", "Huge memory and cost, one full copy per variant."]
+  - ["Distillation", "Cheap, fast student.", "Only as good as the teacher on that task, and licence limits."]
+
+mistakes:
+  - Fine-tuning to add knowledge that changes often.
+  - Training on messy or unreviewed data.
+  - No baseline, so nobody knows if tuning helped.
+  - Skipping safety evals after tuning.
+  - Ignoring the licence and terms of the base or teacher model.
+
+quiz:
+  - q: Your bot must follow a strict JSON output style, and prompting gets it right 90 percent of the time. What next?
+    opts: ["Fine-tune or use structured output to raise reliability", "Add retrieval", "Pretrain a new model"]
+    a: 0
+    why: Format is form, which tuning and structured output fix.
+  - type: fill
+    q: "LoRA freezes the base model and trains two small matrices of low ____."
+    a: ["rank"]
+    why: The rank r controls their size.
+  - q: What does DPO need that SFT does not?
+    opts: ["Pairs of preferred and rejected answers", "A bigger GPU", "No data"]
+    a: 0
+    why: It learns from preferences.
+  - q: Why is fine-tuning poor for weekly price changes?
+    opts: ["Training is slow and the model can still recall old prices", "Prices are numbers", "LoRA cannot learn numbers"]
+    a: 0
+    why: Use retrieval for changing facts.
+  - type: fill
+    q: "Training a small student on a large teacher's outputs is called ____."
+    a: ["distillation"]
+    why: The student learns to imitate the teacher on a task.
+
+interview:
+  - q: A product team wants to fine-tune a model on support transcripts. What do you ask and recommend?
+    keys:
+      - ["Ask what goal, form or knowledge, and whether prompting and retrieval were tried", [goal, prompt, retrieval, tried]]
+      - ["Use retrieval for policies and facts that change", [retriev, policy, change]]
+      - ["Clean, reviewed, privacy safe data", [clean, review, privacy, pii]]
+      - ["LoRA on a suitable base with a held out eval set", [lora, eval, held out, baseline]]
+      - ["Safety evals and canary rollout", [safety, canary, rollout]]
+    a: |
+      I ask what they want to change. If it is knowledge of policies and products, that belongs in retrieval, because it changes. If it is tone, format or handling a narrow task cheaply, tuning can help. I ask for evals showing the best prompt plus retrieval falls short. Then I clean the transcripts, remove personal data, and keep only reviewed good answers. I train a LoRA adapter on a suitable base, compare it to the prompted baseline on a held out set, and run safety and general evals to catch forgetting. It ships behind a canary with the old setup ready.
+    fb: Pushing back on tuning for knowledge, and insisting on a baseline and privacy cleaning, is what interviewers look for.
+
+desk:
+  title: Prompt, retrieve or tune
+  lede: Three teams want to fine-tune. Decide what each should really do.
+  situation: |
+    **LegalLite** wants its assistant to know new case law each week. **TicketSort** wants to classify 2 million tickets a day cheaply. **ToneBot** wants replies in a fixed brand voice.
+  rounds:
+    - title: Round 1. Choose
+      items:
+        - type: sort
+          q: Match each team to the best approach.
+          rows:
+            - ["LegalLite, new case law weekly", "Retrieval"]
+            - ["TicketSort, cheap classification at scale", "Distill into a small fine-tuned model"]
+            - ["ToneBot, a fixed brand voice", "Prompt with examples, then LoRA if needed"]
+          opts: ["Retrieval", "Distill into a small fine-tuned model", "Prompt with examples, then LoRA if needed"]
+          why: Facts, scale and form.
+        - type: num
+          q: A LoRA adapter of rank 8 on a 4,096 by 4,096 matrix has how many trainable values? A is 8 by 4,096 and B is 4,096 by 8.
+          a: 65536
+          unit: values
+          why: 2 times 8 times 4,096.
+    - title: Round 2. Write it
+      items:
+        - type: open
+          q: Write the release checks for TicketSort's tuned model.
+          keys:
+            - ["Held out test set and baseline comparison", ["held out", "baseline", "compar"]]
+            - ["Accuracy per class or group, not only overall", ["per class", "group", "class"]]
+            - ["Shadow or canary rollout with rollback", ["shadow", "canary", "rollback"]]
+            - ["Version data and adapter", ["version", "data", "adapter"]]
+          a: "Compare the tuned small model with the large teacher on a held out set the model never saw, with accuracy per ticket class, not only overall. Version the training data, code and adapter. Run it in shadow mode on live tickets for a week, then a canary at 5 percent, with the old model ready for rollback."
+  card: |
+    - Prompt, then retrieve, then tune.
+    - Tune for form, retrieve for facts.
+    - LoRA and QLoRA make tuning cheap, adapters are small.
+    - DPO for preferences, distillation for small fast experts.
+    - Baseline, held out evals, safety evals, canary.
+
+refs:
+  - "Hu and others. [LoRA, low rank adaptation of large language models](https://arxiv.org/abs/2106.09685), 2021."
+  - "Dettmers and others. [QLoRA, efficient finetuning of quantized LLMs](https://arxiv.org/abs/2305.14314), 2023."
+  - "Rafailov and others. [Direct preference optimization](https://arxiv.org/abs/2305.18290), 2023."
+  - "Hugging Face. [PEFT documentation](https://huggingface.co/docs/peft/index)."
+  - "ombharatiya. [AI system design guide, training and adaptation](https://github.com/ombharatiya/ai-system-design-guide)."
+
+security: |
+  - Training data can be poisoned. Review sources and keep data lineage, as lesson {{ai-threats}} explains.
+  - Remove personal data and secrets from training sets. Models can repeat what they were trained on.
+  - Tuning can weaken safety behaviour. Always rerun safety evals after tuning.
+  - Store adapters and models with the same access control and signing as code.
