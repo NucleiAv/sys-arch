@@ -104,7 +104,7 @@
       <div class="sq-edit">
         <div class="sq-parts"><span class="sk-lbl">Who takes part</span><span class="sq-plist"></span><button type="button" class="sq-addp">Add someone</button></div>
         <ol class="sq-steps" tabindex="-1" aria-label="Steps. Click a step number to select it."></ol>
-        <div class="sq-bar"><button type="button" class="sq-adds">Add a step</button><button type="button" class="sq-undo" title="Undo, Ctrl+Z" disabled>Undo</button><button type="button" class="sq-redo" title="Redo, Ctrl+Y" disabled>Redo</button>${steps ? '<button type="button" class="sq-check" aria-expanded="false">Check my steps</button>' : ""}<span class="sk-spacer"></span><span class="sk-status small muted" aria-live="polite"></span><button type="button" class="sq-keys" aria-expanded="false">Shortcuts</button><button type="button" class="sq-png">Download PNG</button><button type="button" class="sq-clear" hidden>Clear</button></div>
+        <div class="sq-bar"><button type="button" class="sq-adds">Add a step</button><button type="button" class="sq-undo" title="Undo, Ctrl+Z" disabled>Undo</button><button type="button" class="sq-redo" title="Redo, Ctrl+Y" disabled>Redo</button>${steps ? '<button type="button" class="sq-check" aria-expanded="false">Check my steps</button>' : ""}<span class="sk-spacer"></span><span class="sk-status small muted" aria-live="polite"></span><button type="button" class="sq-keys" aria-expanded="false">Shortcuts</button><button type="button" class="sq-png">Download PNG</button><button type="button" class="sq-md" title="A Markdown file with your steps and a Mermaid diagram">Download Markdown</button><button type="button" class="sq-clear" hidden>Clear</button></div>
         <p class="sk-keyhelp" hidden>Click a step number to select it, Shift click for more. <b>Ctrl+A</b> select all steps, <b>Ctrl+C</b> copy, <b>Ctrl+V</b> paste after the selection, <b>Delete</b> removes, <b>Ctrl+Z</b> undo, <b>Ctrl+Y</b> redo, <b>Ctrl+S</b> save, <b>Esc</b> clears the selection. Inside a text box the keys edit the text as usual. You can also paste lines such as <code>Browser -&gt; DNS: where is example.com?</code></p>
         <div class="sq-report" hidden></div>
       </div>
@@ -275,6 +275,17 @@
     redoB.addEventListener("click", redo);
     if (chk) chk.addEventListener("click", () => { checking = !checking; chk.textContent = checking ? "Hide the check" : "Check my steps"; chk.setAttribute("aria-expanded", String(checking)); chk.classList.toggle("on", checking); draw(); });
     $(".sq-keys").addEventListener("click", e => { const h = $(".sk-keyhelp"); h.hidden = !h.hidden; e.currentTarget.setAttribute("aria-expanded", String(!h.hidden)); e.currentTarget.textContent = h.hidden ? "Shortcuts" : "Hide shortcuts"; });
+    $(".sq-md").addEventListener("click", () => {
+      const s = d.s.filter(x => x.f != null && x.t != null);
+      if (!d.p.length || !window.PadExport) { say("Add someone first."); return; }
+      const X = window.PadExport, nm = i => X.cell(d.p[i]) || "Unnamed " + (i + 1);
+      const body = ["## Who takes part", "", ...d.p.map((p, i) => `- ${nm(i)}`), "",
+        "## Steps", "", ...(s.length ? s.map((x, i) => `${i + 1}. ${nm(x.f)} → ${nm(x.t)}${x.m ? `: ${X.cell(x.m)}` : ""}`) : ["No steps yet."]), "",
+        "## Diagram", "", "Paste this into any Mermaid viewer, or view the file on GitHub, to see the drawing.", "", "```mermaid", "sequenceDiagram",
+        ...d.p.map((p, i) => `  participant P${i} as ${X.mm(p) || "Unnamed " + (i + 1)}`),
+        ...s.map(x => `  P${x.f}->>P${x.t}: ${X.mm(x.m) || " "}`), "```"].join("\n");
+      X.md(slot, "sequence-" + id, "Sequence", body);
+    });
     $(".sq-png").addEventListener("click", () => { if (!d.p.length) { say("Add someone first."); return; } if (window.PadExport) window.PadExport.png(svg, "sequence-" + id); });
     clear.addEventListener("click", () => { if (confirm("Remove everyone and every step from this sequence? You can undo it while this page is open.")) change(() => { d = { p: [], s: [] }; sel = new Set(); }); });
     $(".sq-start").addEventListener("click", () => change(() => {

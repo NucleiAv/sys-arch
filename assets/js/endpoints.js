@@ -28,7 +28,7 @@
         <thead><tr><th><span class="sr-only">Select</span></th><th>Method</th><th>Path</th><th>What it does</th><th>Returns</th><th>Who can call</th><th><span class="sr-only">Remove</span></th></tr></thead>
         <tbody></tbody>
       </table></div>
-      <div class="ep-bar"><button type="button" class="ep-add">Add a call</button><button type="button" class="ep-undo" title="Undo, Ctrl+Z" disabled>Undo</button><button type="button" class="ep-redo" title="Redo, Ctrl+Y" disabled>Redo</button><span class="sk-spacer"></span><span class="sk-status small muted" aria-live="polite"></span><button type="button" class="ep-keys" aria-expanded="false">Shortcuts</button><button type="button" class="ep-png">Download PNG</button></div>
+      <div class="ep-bar"><button type="button" class="ep-add">Add a call</button><button type="button" class="ep-undo" title="Undo, Ctrl+Z" disabled>Undo</button><button type="button" class="ep-redo" title="Redo, Ctrl+Y" disabled>Redo</button><span class="sk-spacer"></span><span class="sk-status small muted" aria-live="polite"></span><button type="button" class="ep-keys" aria-expanded="false">Shortcuts</button><button type="button" class="ep-png">Download PNG</button><button type="button" class="ep-md" title="A Markdown file with your calls as a table">Download Markdown</button></div>
       <p class="sk-keyhelp" hidden>Click a row number to select it, Shift click for more. <b>Ctrl+A</b> select all rows, <b>Ctrl+C</b> copy, <b>Ctrl+V</b> paste after the selection, <b>Delete</b> removes, <b>Ctrl+Z</b> undo, <b>Ctrl+Y</b> redo, <b>Ctrl+S</b> save, <b>Esc</b> clears the selection. Inside a text box the keys edit the text as usual. You can also paste lines such as <code>POST /v1/posts | creates a post | 201 | signed in users</code></p>`;
     const body = slot.querySelector("tbody"), wrapEl = slot.querySelector(".ep-wrap"), status = slot.querySelector(".sk-status");
     const undoB = slot.querySelector(".ep-undo"), redoB = slot.querySelector(".ep-redo");
@@ -97,6 +97,14 @@
     undoB.addEventListener("click", undo);
     redoB.addEventListener("click", redo);
     slot.querySelector(".ep-keys").addEventListener("click", e => { const h = slot.querySelector(".sk-keyhelp"); h.hidden = !h.hidden; e.currentTarget.setAttribute("aria-expanded", String(!h.hidden)); e.currentTarget.textContent = h.hidden ? "Shortcuts" : "Hide shortcuts"; });
+    slot.querySelector(".ep-md").addEventListener("click", () => {
+      const r = rows.filter(filled);
+      if (!r.length || !window.PadExport) { say("Write a call first."); return; }
+      const c = window.PadExport.cell;
+      const body = ["## Endpoints", "", "| Method | Path | What it does | Returns | Who can call |", "| --- | --- | --- | --- | --- |",
+        ...r.map(x => `| ${c(x.m)} | ${x.p ? "`" + c(x.p).replace(/`/g, "") + "`" : ""} | ${c(x.w)} | ${c(x.c)} | ${c(x.a)} |`)].join("\n");
+      window.PadExport.md(slot, "endpoints-" + id, "Endpoints", body);
+    });
     slot.querySelector(".ep-png").addEventListener("click", () => { const r = rows.filter(filled); if (!r.length) { say("Write a call first."); return; } png(r, "endpoints-" + id); });
     draw();
   }

@@ -1214,7 +1214,7 @@ i.lg.k-req { background: var(--k-req); } i.lg.k-res { background: var(--k-res); 
 .sq-p button, .sq-ctl button { width: 26px; height: 26px; border: 0; background: none; color: var(--ink-3); cursor: pointer; font-size: 14px; border-radius: 6px; }
 .sq-p button:hover, .sq-ctl button:hover:not(:disabled) { color: var(--ink); background: var(--raised); }
 .sq-ctl button:disabled { opacity: .3; cursor: default; }
-.sq-addp, .sq-adds, .sq-undo, .sq-redo, .sq-check, .sq-keys, .sq-png, .sq-clear, .sq-start { height: 28px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--line-2); background: var(--paper); color: var(--ink); font: 500 13px var(--sans); cursor: pointer; }
+.sq-addp, .sq-adds, .sq-undo, .sq-redo, .sq-check, .sq-keys, .sq-png, .sq-md, .sq-clear, .sq-start { height: 28px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--line-2); background: var(--paper); color: var(--ink); font: 500 13px var(--sans); cursor: pointer; }
 .sq-undo:disabled, .sq-redo:disabled { opacity: .45; cursor: default; }
 .sq-clear { color: var(--atk); }
 .sq-clear[hidden] { display: none; }
@@ -1335,6 +1335,6 @@ body[data-track="algorithms"] .foot { display: none; }
   .ep td.ep-n { display: block; padding: 0 0 4px; }
   .ep td.ep-n::before { content: none; }
 }
-.ep-add, .ep-undo, .ep-redo, .ep-keys, .ep-png { height: 30px; padding: 0 12px; border-radius: 7px; border: 1px solid var(--line-2); background: var(--paper); color: var(--ink); font: 500 13px var(--sans); cursor: pointer; }
+.ep-add, .ep-undo, .ep-redo, .ep-keys, .ep-png, .ep-md { height: 30px; padding: 0 12px; border-radius: 7px; border: 1px solid var(--line-2); background: var(--paper); color: var(--ink); font: 500 13px var(--sans); cursor: pointer; }
 .sq-mix, .fb-seq .sq-mix { font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
 @media (max-width: 720px) { .sq-steps li .sq-ctl { bottom: auto; top: 38px; } }

@@ -51,6 +51,7 @@
           <span class="sk-spacer"></span>
           <button type="button" class="sk-keys" aria-expanded="false">Shortcuts</button>
           <button type="button" class="sk-png">Download PNG</button>
+          <button type="button" class="sk-md" title="A Markdown file with your boxes, arrows and a Mermaid diagram">Download Markdown</button>
           <button type="button" class="sk-clear" hidden>Clear sketch</button>
         </div>
         <p class="sk-keyhelp" hidden>Drag a box to move it. Shift click to select more than one. <b>Ctrl+Z</b> undo, <b>Ctrl+Y</b> redo, <b>Ctrl+A</b> select all, <b>Ctrl+C</b> and <b>Ctrl+V</b> copy and paste, <b>Ctrl+S</b> save, <b>Delete</b> removes, arrow keys nudge, <b>Esc</b> clears the selection. Double click a box to rename it. The canvas scrolls.</p>
@@ -171,6 +172,7 @@
       say(mode === "data" ? "Example added. It is not the answer. Rename the tables and add the ones your design needs." : "Starting layout added. It is not the answer. Rename the boxes for this design and add or remove parts.");
     });
     $(".sk-png").addEventListener("click", () => { if (!d.n.length) say("Draw something first."); else png(svg, id, d); });
+    $(".sk-md").addEventListener("click", () => { if (!d.n.length) say("Draw something first."); else exportMd(slot, (mode === "data" ? "tables-" : "sketch-") + id, mode === "data" ? "Tables" : "Sketch", sketchMd(d, mode)); });
 
     let drag = null;
     svg.addEventListener("pointerdown", ev => {
@@ -244,7 +246,48 @@
     };
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(c));
   }
-  window.PadExport = { png: exportPng };
+  /* Shared by every pad. Saves a Markdown file with the question, the pad as text and
+     your written answer, so it opens in any editor and renders on GitHub. */
+  const mdCell = s => String(s == null ? "" : s).replace(/\|/g, "\\|").replace(/\s+/g, " ").trim();
+  const mmText = s => String(s == null ? "" : s).replace(/"/g, "'").replace(/[\[\]{}<>|;#]/g, " ").replace(/\s+/g, " ").trim();
+  function exportMd(slot, name, kind, body) {
+    const q = slot.closest(".q");
+    const ask = q && q.querySelector(".qq") ? q.querySelector(".qq").textContent.trim() : "";
+    const ta = q && q.querySelector("textarea");
+    const mine = ta && ta.value.trim();
+    const page = document.title.replace(/\s+/g, " ").trim();
+    const lines = [`# ${kind}`, ""];
+    if (ask) lines.push(`**Question.** ${ask}`, "");
+    lines.push(`From ${page}, saved ${new Date().toLocaleDateString("en-CA")}.`, "", body.trim(), "");
+    if (mine) lines.push("## My written answer", "", mine, "");
+    const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+    const a = document.createElement("a");
+    a.download = String(name).replace(/[^a-z0-9]+/gi, "-") + ".md";
+    a.href = URL.createObjectURL(blob);
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  function sketchMd(d, mode) {
+    const byId = {}; d.n.forEach((n, i) => { byId[n.id] = { n, k: "n" + (i + 1) }; });
+    const name = n => mdCell(n.t) || "Unnamed";
+    const parts = d.n.filter(n => n.k !== "note"), notes = d.n.filter(n => n.k === "note");
+    const out = [];
+    if (mode === "data") {
+      out.push("## Tables", "", ...parts.map(n => `- **${name(n)}**`), "");
+      if (d.e.length) out.push("## Links", "", ...d.e.filter(e => byId[e.a] && byId[e.b]).map(e => `- ${name(byId[e.a].n)} to ${name(byId[e.b].n)}${e.t ? `, ${mdCell(e.t)}` : ""}`), "");
+    } else {
+      out.push("## Boxes", "", ...parts.map(n => `- **${name(n)}**${KINDS[n.k] ? ` (${KINDS[n.k].tag})` : ""}`), "");
+      if (d.e.length) out.push("## Arrows", "", ...d.e.filter(e => byId[e.a] && byId[e.b]).map(e => `- ${name(byId[e.a].n)} → ${name(byId[e.b].n)}${e.t ? `: ${mdCell(e.t)}` : ""}`), "");
+    }
+    if (notes.length) out.push("## Notes", "", ...notes.map(n => `- ${name(n)}`), "");
+    const shape = n => n.k === "db" ? `[("${mmText(n.t)}")]` : n.k === "queue" ? `[["${mmText(n.t)}"]]` : n.k === "cache" ? `[("${mmText(n.t)}")]` : `["${mmText(n.t) || "Unnamed"}"]`;
+    const mm = ["flowchart LR", ...parts.map(n => `  ${byId[n.id].k}${shape(n)}`),
+      ...d.e.filter(e => byId[e.a] && byId[e.b] && byId[e.a].n.k !== "note" && byId[e.b].n.k !== "note")
+        .map(e => `  ${byId[e.a].k} ${mode === "data" ? "---" : "-->"}${e.t ? `|"${mmText(e.t)}"|` : ""} ${byId[e.b].k}`)];
+    out.push("## Diagram", "", "Paste this into any Mermaid viewer, or view the file on GitHub, to see the drawing.", "", "```mermaid", ...mm, "```");
+    return out.join("\n");
+  }
+  window.PadExport = { png: exportPng, md: exportMd, cell: mdCell, mm: mmText };
 
   /* Questions about a system's shape get a sketch tab. API endpoint questions do not,
      because their answer is a list of calls, not boxes and arrows. */
