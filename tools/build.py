@@ -19,9 +19,12 @@ import sys
 
 import yaml
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from synonyms import expand  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-V = "20261130h"
+V = "20261130i"
 E = lambda s: html.escape(str(s), quote=True)
 
 
@@ -362,7 +365,7 @@ def prep_q(it):
     if t == "iv":
         if it.get("fb"):
             it["fb"] = md(it["fb"])
-        it["keys"] = [[inline(k[0]), [str(w).lower() for w in k[1]]] + ([k[2]] if len(k) > 2 and k[2] else []) for k in it.get("keys", [])]
+        it["keys"] = [[inline(k[0]), expand(k[1])] + ([k[2]] if len(k) > 2 and k[2] else []) for k in it.get("keys", [])]
     if t in ("mcq", None) and "opts" in it:
         it["opts"] = [inline(o) for o in it["opts"]]
         it["type"] = "mcq"

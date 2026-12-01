@@ -14,6 +14,9 @@ import sys
 
 import yaml
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from synonyms import expand  # noqa: E402
+
 TEACH = ["lede", "idea", "walk", "how", "terms", "life", "tradeoffs", "mistakes", "security", "deep", "hld", "ask", "reqs",
          "api", "data", "diagrams", "scenes", "security_diagrams", "idea_diagrams", "trade_intro"]
 WHERE = [("idea", "idea"), ("walk", "walk"), ("terms", "words"), ("how", "how"), ("diagrams", "how"), ("scenes", "watch"), ("life", "life"),
@@ -80,7 +83,7 @@ def main():
             n += 1
             a = norm(q.get("a", ""))
             for k in q.get("keys") or []:
-                if not hit(a, k[1]):
+                if not hit(a, expand(k[1])):
                     bad_answer.append((f, q["q"][:70], k[0]))
                 words = [nkey(w) for w in k[1] if nkey(w)]
                 if len([w for w in words if hit(teach, [w])]) < min(2, len(words)):
@@ -95,7 +98,7 @@ def main():
             n += 1
             a = norm(q.get("a", ""))
             for k in q.get("keys") or []:
-                if not hit(a, k[1]):
+                if not hit(a, expand(k[1])):
                     bad_answer.append(("content/interview.yaml", q["q"][:70], k[0]))
     print(f"questions {n}")
     print(f"model answers missing a key point: {len(bad_answer)}")
