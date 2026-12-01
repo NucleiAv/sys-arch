@@ -1,0 +1,437 @@
+short: OpenAPI, describe your API
+title: OpenAPI, describe, lint and version an API
+time: about 55 minutes
+tags: [OpenAPI, Swagger, contract, Spectral, breaking changes]
+lede: Write the whole API down in one file that people and tools can read. Then generate docs, lint the design, mock it and catch breaking changes before they ship.
+
+idea: |
+  An **OpenAPI** document describes an HTTP API in YAML or JSON. It lists every **path**, every **operation** such as `GET /orders/{id}`, the parameters, the request body, every response and the **schemas** of the data. It is the **contract** between the team that builds the API and everyone who calls it.
+
+  One file feeds many tools.
+
+  - **Docs**, such as Swagger UI or Redoc, render a web page you can try calls from.
+  - **Linters**, such as Spectral, check the design against rules.
+  - **Mocks** answer with example data before the server exists.
+  - **Code generators** write client libraries and server stubs.
+  - **Diff tools** find breaking changes between two versions.
+  - **Test tools**, such as Postman, import it as a ready collection.
+
+  **Design first** means you write the OpenAPI file, review it, and then build. **Code first** means you generate the file from code annotations. Design first catches problems while they are cheap to fix.
+
+  !eli5 An OpenAPI file is like a restaurant menu. It lists every dish, what goes in it and what comes out. The kitchen cooks from it, the waiter explains it, and customers order from it. If the kitchen changes a dish without changing the menu, customers get a surprise.
+
+walk:
+  goals:
+  - Read and write a small OpenAPI document.
+  - Lint it and preview the docs.
+  - Spot a breaking change.
+  steps:
+  - t: The shape of the file
+    b: |
+      ```yaml
+      openapi: 3.1.0
+      info:
+        title: Walks API
+        version: 1.0.0
+      servers:
+        - url: https://api.example.com/v1
+      paths:
+        /walks/{id}:
+          get:
+            summary: Get one walk
+            parameters:
+              - name: id
+                in: path
+                required: true
+                schema:
+                  type: string
+            responses:
+              "200":
+                description: The walk
+              "404":
+                description: No such walk
+      ```
+
+      `info` names the API, `servers` gives the base URL, and `paths` lists the calls.
+    try:
+    - Where do you list the base URL of the API?
+    - Under servers.
+  - t: Reuse schemas
+    b: |
+      Put shared shapes under `components/schemas` and point to them with `$ref`. Then a Walk looks the same in every response.
+    try:
+    - How does a response reuse the Walk schema?
+    - "Point to it with `$ref` and the path `#/components/schemas/Walk`."
+  - t: Lint the design
+    b: |
+      ```bash
+      npx @stoplight/spectral-cli lint openapi.yaml
+      ```
+
+      **Spectral** checks rules, such as every operation has a summary and an operationId. You can add your own rules, such as paths must use plural nouns.
+    try:
+    - What does a linter catch that a reviewer may miss?
+    - Rule breaks repeated across many paths, such as missing descriptions or wrong naming.
+  - t: Catch breaking changes
+    b: |
+      ```bash
+      oasdiff breaking openapi-v1.yaml openapi-v2.yaml
+      ```
+
+      Removing a field, renaming a path or making an optional field required breaks old clients. Run the diff in CI and fail the build on breaking changes, unless the version changes.
+    try:
+    - Is adding a new optional response field breaking?
+    - No. Old clients ignore fields they do not know.
+  next: Next you send these calls from Postman and save them as a collection.
+
+scenes:
+  - title: Design first, from file to clients
+    stats: [Stage, Contract]
+    nodes:
+      spec: {label: openapi.yaml, x: 0, y: 1, kind: def, tag: contract}
+      lint: {label: Spectral lint, x: 2, y: 0, kind: raised}
+      mock: {label: Mock server, x: 2, y: 2, kind: raised}
+      api: {label: Real API, x: 4, y: 1, kind: def}
+      app: {label: Mobile app, x: 6, y: 0, kind: box}
+      docs: {label: Docs page, x: 6, y: 2, kind: box}
+    links: [[spec, lint], [spec, mock], [spec, api], [api, app], [spec, docs]]
+    steps:
+      - title: Write the contract
+        text: The team writes the paths, parameters and schemas in openapi.yaml and opens a pull request.
+        on: [spec]
+        stats: [Draft, in review]
+      - title: Lint it
+        text: CI runs Spectral. A path named /getWalks fails the rule that paths use nouns, so it is renamed to /walks.
+        on: [spec, lint]
+        flow: [[spec, lint, ink]]
+        mark: {lint: warn}
+        stats: [Lint, fixed]
+      - title: Mock it
+        text: A mock server answers with the examples in the file, so the app team starts before the API exists.
+        on: [spec, mock, app]
+        flow: [[spec, mock, def]]
+        stats: [Mock, in use]
+      - title: Build to the contract
+        text: The backend team builds the real API. Contract tests check every response against the schemas.
+        on: [spec, api]
+        flow: [[spec, api, def]]
+        stats: [Build, checked]
+      - title: Ship docs and clients
+        text: Docs are rendered from the same file, and the app switches from the mock to the real URL.
+        on: [api, app, docs]
+        flow: [[api, app, ok], [spec, docs, ok]]
+        mark: {app: ok}
+        stats: [Live, one source]
+
+terms:
+  - [OpenAPI, "A standard format, in YAML or JSON, that describes an HTTP API. Version 3.1 is current, 3.0 is still common."]
+  - [Swagger, "The old name of OpenAPI version 2, and the name of tools such as Swagger UI."]
+  - [Operation, "One method on one path, such as `GET /walks/{id}`."]
+  - [Schema, "The shape of some data, written in JSON Schema, such as which fields an order has and their types."]
+  - [Components, "A section for shared schemas, parameters and responses, reused with `$ref`."]
+  - [operationId, "A unique name for an operation, used by code generators and tools."]
+  - [Contract test, "A test that checks the real API answers match the OpenAPI document."]
+  - [Breaking change, "A change that makes an old, correct client fail, such as removing a field."]
+  - [Design first, "Write and review the OpenAPI file before writing code."]
+
+how: |
+  ### A complete small document
+
+  ```yaml
+  openapi: 3.1.0
+  info:
+    title: Walks API
+    version: 1.2.0
+  servers:
+    - url: https://api.example.com/v1
+  security:
+    - bearerAuth: []
+  paths:
+    /walks:
+      get:
+        operationId: listWalks
+        summary: List walks
+        parameters:
+          - name: limit
+            in: query
+            schema:
+              type: integer
+              minimum: 1
+              maximum: 100
+              default: 20
+          - name: after
+            in: query
+            schema:
+              type: string
+        responses:
+          "200":
+            description: A page of walks
+            content:
+              application/json:
+                schema:
+                  $ref: "#/components/schemas/WalkPage"
+      post:
+        operationId: createWalk
+        summary: Book a walk
+        parameters:
+          - name: Idempotency-Key
+            in: header
+            required: true
+            schema:
+              type: string
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NewWalk"
+        responses:
+          "201":
+            description: Booked
+          "400":
+            $ref: "#/components/responses/Problem"
+  components:
+    securitySchemes:
+      bearerAuth:
+        type: http
+        scheme: bearer
+        bearerFormat: JWT
+    schemas:
+      NewWalk:
+        type: object
+        required: [dog_id, start]
+        additionalProperties: false
+        properties:
+          dog_id:
+            type: string
+          start:
+            type: string
+            format: date-time
+      Walk:
+        allOf:
+          - $ref: "#/components/schemas/NewWalk"
+          - type: object
+            properties:
+              id:
+                type: string
+              status:
+                type: string
+                enum: [booked, done, cancelled]
+      WalkPage:
+        type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: "#/components/schemas/Walk"
+          next_cursor:
+            type: string
+    responses:
+      Problem:
+        description: An error in the problem details format
+        content:
+          application/problem+json:
+            schema:
+              type: object
+  ```
+
+  Notice the details that matter. `maximum: 100` caps page size. `additionalProperties: false` rejects unknown fields, which blocks mass assignment. `security` at the top makes every call need a token unless an operation overrides it. Errors use the **problem details** format from RFC 9457.
+
+  ### Preview and lint
+
+  ```bash
+  npx @redocly/cli build-docs openapi.yaml -o docs.html
+  npx @stoplight/spectral-cli lint openapi.yaml
+  ```
+
+  The first command writes one HTML page of docs. Open it in a browser.
+
+  A small Spectral ruleset that adds the OWASP API rules.
+
+  ```yaml
+  # .spectral.yaml
+  extends:
+    - spectral:oas
+    - "@stoplight/spectral-owasp-ruleset"
+  rules:
+    operation-description: warn
+  ```
+
+  Install the ruleset with `npm install --save-dev @stoplight/spectral-owasp-ruleset` first.
+
+  ### Breaking or not
+
+  | Change | Breaking? |
+  | --- | --- |
+  | Add a new path | No |
+  | Add an optional request field | No |
+  | Add a field to a response | Usually no, if clients ignore unknown fields |
+  | Make an optional request field required | Yes |
+  | Remove or rename a field or path | Yes |
+  | Change a field type, such as integer to string | Yes |
+  | Add a value to a response enum | Can break strict clients |
+
+  ### Contract checks in CI
+
+  ```yaml
+  # .github/workflows/api-contract.yml
+  name: api-contract
+  on: [pull_request]
+  jobs:
+    contract:
+      runs-on: ubuntu-latest
+      steps:
+        - uses: actions/checkout@v4
+          with:
+            fetch-depth: 0
+        - run: npx @stoplight/spectral-cli lint openapi.yaml --fail-severity error
+        - run: git show origin/main:openapi.yaml > base.yaml
+        - uses: oasdiff/oasdiff-action/breaking@main
+          with:
+            base: base.yaml
+            revision: openapi.yaml
+            fail-on: ERR
+  ```
+
+  Pin the action to a release or a commit in real projects, as lesson {{i04}} explains.
+
+  ### Try it yourself
+
+  1. Write an OpenAPI file for three calls of an API you know, with one shared schema.
+  2. Lint it with Spectral and fix every error.
+  3. Import it into Postman and send one request to a mock.
+  4. Remove a response field in a copy and run `oasdiff breaking` on the two files.
+
+  !key The OpenAPI file is the contract. Lint it, diff it and test against it in CI, so the code and the docs never drift apart.
+
+diagrams:
+  - type: split
+    title: One file, many uses
+    source: ["openapi.yaml", "def"]
+    targets:
+      - ["Docs", "raised", "Swagger UI, Redoc"]
+      - ["Lint", "raised", "Spectral rules"]
+      - ["Mock", "raised", "example answers"]
+      - ["Tests", "raised", "Postman, contract tests"]
+      - ["Code", "raised", "clients and stubs"]
+    caption: Change the file once and every tool updates.
+  - type: flow
+    title: A design first workflow
+    nodes: [["Write the contract", "def"], ["Review and lint", "raised"], ["Mock and build", "raised"], ["Contract tests in CI", "def"], ["Publish docs", "box"]]
+    edges: ["", "", "", ""]
+    caption: Reviewing a file is far cheaper than changing a released API.
+
+life:
+  - ["A removed field broke old apps", "A team renamed a response field from phone to phone_number. The web app was updated, but older mobile app versions in users' hands crashed. A breaking change check in CI would have failed the pull request."]
+  - ["Docs that drifted", "Hand written docs said a field was optional. The code required it. Partners filed support tickets for months. Generating docs from the same OpenAPI file that contract tests use stopped the drift."]
+
+tradeoffs:
+  - ["Design first", "Problems found early, parallel work with mocks.", "Needs discipline to keep code in step."]
+  - ["Code first", "One source in the code, quick to start.", "Design is reviewed late, after it is built."]
+  - ["Strict schemas, no unknown fields", "Blocks mass assignment and typos.", "Adding fields needs care with older servers."]
+
+mistakes:
+  - Writing the spec once and never updating it.
+  - No examples, so mocks and docs are empty.
+  - Leaving page size unlimited in the schema.
+  - Reusing one schema for create and read, so clients can send read only fields such as id or role.
+  - No breaking change check in CI.
+
+quiz:
+  - q: Where do shared schemas live in an OpenAPI document?
+    opts: ["paths", "components", "servers"]
+    a: 1
+    why: Put them in components/schemas and reuse them with $ref.
+  - q: Which change is breaking?
+    opts: ["Adding a new optional query parameter", "Making an optional request field required", "Adding a new path"]
+    a: 1
+    why: Old clients that do not send the field now fail.
+  - type: fill
+    q: "The keyword that points to a shared schema is `$____`."
+    a: ["ref"]
+    why: "$ref links to another part of the document."
+  - q: What does `additionalProperties false` on a request schema help prevent?
+    opts: ["Slow responses", "Clients setting fields they should not, such as role", "Large files"]
+    a: 1
+    why: Unknown fields are rejected, which blocks mass assignment.
+  - q: Which tool checks an OpenAPI file against style and security rules?
+    opts: ["Spectral", "jq", "Newman"]
+    a: 0
+    why: Spectral is a linter for OpenAPI with rulesets such as the OWASP one.
+
+interview:
+  - q: Write the OpenAPI paths for a small notes API, list, read, create, update and delete, with versioning and paging.
+    tool: endpoints
+    keys:
+      - ["Plural noun paths with a version, such as /v1/notes", [/v1, notes, version]]
+      - ["Paging on the list with limit and a cursor", [limit, cursor, after, paging]]
+      - ["Right methods and codes, 201 on create, 204 on delete", [201, 204, post, delete]]
+      - ["Security on every call and owner checks", [bearer, token, owner, security]]
+    a: |
+      `GET /v1/notes?limit=20&after=...` returns a page and a next_cursor, 200. `GET /v1/notes/{id}` returns one note, 200 or 404. `POST /v1/notes` creates one with an Idempotency-Key header, 201 with a Location header. `PATCH /v1/notes/{id}` changes some fields, 200. `DELETE /v1/notes/{id}` removes it, 204. Every call needs a bearer token in the security scheme, and the server checks the caller owns the note. The schemas cap limit at 100 and reject unknown fields.
+    fb: Paging, idempotency, codes and ownership in one answer shows you think about real clients, not only paths.
+  - q: How do you stop a breaking API change from reaching production?
+    keys:
+      - ["Keep the OpenAPI file in the repository as the contract", [openapi, contract, repository]]
+      - ["Run a breaking change diff in CI", [oasdiff, diff, breaking, ci]]
+      - ["Contract tests against the real API", [contract test, schema, test]]
+      - ["Version or deprecate when a break is needed", [version, deprecat, v2]]
+    a: |
+      The OpenAPI file lives in the repository and changes through pull requests. CI lints it and runs a breaking change diff against main, and fails if a change would break old clients. Contract tests check the running API against the schemas, so code cannot drift from the file. When a break is truly needed, we add a new version or a new field, mark the old one deprecated with a date, and watch usage before removing it.
+    fb: Naming a concrete tool for the diff and a deprecation path is what makes this answer strong.
+
+desk:
+  title: Review the contract
+  lede: A team sends their first OpenAPI file for review. Find what will hurt clients.
+  situation: |
+    **ShelfLife** is building a books API for partner shops. The file has `GET /getBooks`, `POST /books` that reuses the Book schema with id and price, and a list call with no limit.
+  rounds:
+    - title: Round 1. Spot the problems
+      items:
+        - type: sort
+          q: Match each problem to its fix.
+          rows:
+            - ["/getBooks", "Use GET /books"]
+            - ["Create accepts id and price", "Separate NewBook schema with only allowed fields"]
+            - ["List has no limit", "Add limit with a maximum and a cursor"]
+            - ["Errors are plain text", "Use problem details JSON"]
+          opts: ["Use GET /books", "Separate NewBook schema with only allowed fields", "Add limit with a maximum and a cursor", "Use problem details JSON"]
+          why: Nouns, safe create schemas, bounded lists and structured errors.
+        - q: The team renames the field author to author_name in version 1.3. What is it?
+          opts: ["A safe change", "A breaking change for old clients", "A security fix"]
+          a: 1
+          why: Old clients still read author. Add the new field and keep the old one for a while.
+    - title: Round 2. Fix it
+      items:
+        - type: fill
+          q: "Make the CI step fail on breaking changes with `oasdiff ____ old.yaml new.yaml`."
+          a: ["breaking"]
+          why: The breaking command lists only changes that break clients.
+        - type: open
+          q: Write the path list you would publish for books.
+          tool: endpoints
+          keys:
+            - ["Plural noun paths with a version", ["/v1", "books", "version"]]
+            - ["Paged list with limit and cursor", ["limit", "after", "cursor"]]
+            - ["Create returns 201", ["201", "post"]]
+            - ["Token and partner checks", ["token", "bearer", "partner", "owner"]]
+          a: "`GET /v1/books?limit=20&after=...`, `GET /v1/books/{id}`, `POST /v1/books` returning 201, `PATCH /v1/books/{id}` and `DELETE /v1/books/{id}` returning 204. Every call needs a bearer token, and partners only change their own books."
+  card: |
+    - OpenAPI is the contract, design first.
+    - Shared schemas in components, separate create and read shapes.
+    - Lint with Spectral, diff with oasdiff in CI.
+    - Breaking means an old correct client fails.
+
+refs:
+  - "OpenAPI Initiative. [OpenAPI Specification 3.1](https://spec.openapis.org/oas/v3.1.0)."
+  - "OpenAPI Initiative. [Learn OpenAPI](https://learn.openapis.org/)."
+  - "Stoplight. [Spectral](https://github.com/stoplightio/spectral)."
+  - "oasdiff. [Breaking change detection](https://github.com/oasdiff/oasdiff)."
+  - "IETF. [RFC 9457, problem details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457)."
+
+security: |
+  - Put `security` at the top level so every call needs auth unless you opt out on purpose.
+  - Cap sizes with `maxLength`, `maximum` and `maxItems`, so the gateway can reject huge input.
+  - Use separate request schemas with `additionalProperties: false` to block mass assignment.
+  - Keep the file complete. Calls missing from the contract are often missing from testing and protection too.
+  - Do not publish internal or admin paths in public docs. Keep a separate internal document.

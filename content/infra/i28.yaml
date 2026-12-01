@@ -1,0 +1,323 @@
+short: API security testing
+title: API security testing with the OWASP API Top 10
+time: about 70 minutes
+tags: [OWASP API Top 10, BOLA, security testing, crAPI, ZAP]
+lede: Learn the ten most common ways APIs are broken, and test for each one with Postman and free tools, on deliberately vulnerable practice APIs you run yourself.
+
+idea: |
+  APIs are now the main door into most apps, and attackers know it. The **OWASP API Security Top 10**, 2023 edition, lists the risks seen most often in real breaches.
+
+  1. **API1 Broken object level authorization**, BOLA. Change an id and see someone else's data.
+  2. **API2 Broken authentication**. Weak logins, tokens or resets.
+  3. **API3 Broken object property level authorization**. Too many fields in answers, or clients setting fields they should not.
+  4. **API4 Unrestricted resource consumption**. No limits on size, rate or cost.
+  5. **API5 Broken function level authorization**. A normal user can call admin functions.
+  6. **API6 Unrestricted access to sensitive business flows**. Bots abuse a real feature, such as buying all tickets.
+  7. **API7 Server side request forgery**, SSRF. The API fetches a URL the attacker chooses.
+  8. **API8 Security misconfiguration**. Debug pages, open CORS, verbose errors, missing TLS.
+  9. **API9 Improper inventory management**. Old versions and hidden hosts nobody protects.
+  10. **API10 Unsafe consumption of APIs**. Trusting data from third party APIs too much.
+
+  Most of these are **authorization** bugs, not clever hacks. A test with two users catches the biggest one.
+
+  !warn Only test APIs you own, or practice apps such as OWASP crAPI and VAmPI running on your own machine. Testing other people's APIs without written permission is illegal in most countries.
+
+walk:
+  goals:
+  - Name and explain the OWASP API Top 10.
+  - Test BOLA, mass assignment and limits with Postman.
+  - Add automated API security checks to CI.
+  steps:
+  - t: Run a practice target
+    b: |
+      ```bash
+      docker run -d -p 5000:5000 -e vulnerable=1 --name vampi erev0s/vampi:latest
+      curl -s http://localhost:5000/createdb
+      ```
+
+      VAmPI is a small vulnerable REST API made for learning. OWASP crAPI is a larger one with a car app, a shop and a forum. Both run with Docker on your laptop.
+    try:
+    - Why run the target on your own machine?
+    - It is legal, safe, and you can reset it when you break it.
+  - t: Test BOLA with two users
+    b: |
+      Make two accounts, Asha and Ravi. As Asha, create a book and note its id. Now send `GET /books/{id}` with Ravi's token. If Ravi sees Asha's data, that is BOLA, the most common API flaw.
+    try:
+    - What should the API answer when Ravi asks for Asha's object?
+    - 403 or 404, never 200 with the data.
+  - t: Test mass assignment
+    b: |
+      Sign up with an extra field, such as `"admin": true` or `"role": "admin"`, that the form never shows. If the account becomes an admin, the API binds every field it receives. That is part of API3.
+    try:
+    - How should the API handle fields a client may not set?
+    - Accept only an allow list of fields, and reject or ignore the rest.
+  - t: Test limits
+    b: |
+      Ask for `?limit=100000`, send a 50 MB body, and call login 200 times in a minute. Each should be capped, rejected or slowed with 429. If not, that is API4.
+    try:
+    - Login allows unlimited tries. Which risks does that open?
+    - Password guessing and credential stuffing, API2 and API4.
+  - t: Automate the boring parts
+    b: |
+      Put the two user checks in a Postman collection that runs in CI, as in lesson {{i25}}. Add a ZAP API scan against a test deploy, and Spectral's OWASP rules on the OpenAPI file from lesson {{i22}}.
+    try:
+    - Which of the three runs without any server?
+    - Spectral, because it reads only the OpenAPI file.
+  next: Finish the level with the practice page.
+
+scenes:
+  - title: BOLA, one changed id
+    stats: [Request, Answer]
+    nodes:
+      ravi: {label: Ravi's app, x: 0, y: 1, kind: atk, tag: valid token}
+      gw: {label: Gateway, x: 2, y: 1, kind: def, tag: token valid}
+      svc: {label: Orders service, x: 4, y: 1, kind: def}
+      db: {label: Orders table, x: 6, y: 1, kind: raised}
+    links: [[ravi, gw], [gw, svc], [svc, db]]
+    steps:
+      - title: A normal call
+        text: Ravi asks for his own order 1001. The gateway checks his token and the service returns it.
+        on: [ravi, gw, svc, db]
+        flow: [[ravi, gw, ink], [gw, svc, ink], [svc, db, def]]
+        stats: [GET /orders/1001, 200 his order]
+      - title: Change the id
+        text: Ravi changes the id to 1002, which is Asha's order. His token is still valid, so the gateway lets it through.
+        on: [ravi, gw]
+        flow: [[ravi, gw, atk]]
+        mark: {gw: warn}
+        stats: [GET /orders/1002, pending]
+      - title: The bug
+        text: The service reads order 1002 by id alone and returns it. It never checked that the order belongs to Ravi.
+        on: [svc, db, ravi]
+        flow: [[svc, db, atk], [svc, ravi, atk]]
+        mark: {svc: bad}
+        stats: [GET /orders/1002, 200 Asha's order]
+      - title: The fix
+        text: The query now includes the owner, `WHERE id = 1002 AND user_id = ravi`. No row matches, so the service returns 404.
+        on: [svc, db]
+        flow: [[svc, db, def]]
+        mark: {svc: ok, ravi: ok}
+        stats: [GET /orders/1002, 404 Not Found]
+
+terms:
+  - [OWASP API Top 10, "A list of the ten most common API security risks. The current edition is from 2023."]
+  - [BOLA, "Broken object level authorization. The API returns or changes an object without checking the caller may access it. Also called IDOR."]
+  - [BFLA, "Broken function level authorization. A normal user can call an admin function."]
+  - [Mass assignment, "The API copies every field from the request into the object, so clients can set fields like role or balance."]
+  - [Excessive data exposure, "The API returns more fields than the client needs, such as a password hash."]
+  - [SSRF, "Server side request forgery. The server fetches a URL the attacker controls, often reaching internal services."]
+  - [crAPI, "Completely ridiculous API. An OWASP practice app full of API flaws."]
+  - [VAmPI, "A small deliberately vulnerable REST API for practice."]
+  - [ZAP, "A free security scanner from the Zed Attack Proxy project that can scan APIs from an OpenAPI file."]
+
+how: |
+  ### A test for each risk
+
+  | Risk | Quick test | Good answer |
+  | --- | --- | --- |
+  | API1 BOLA | User B reads, edits and deletes user A's objects by id | 403 or 404 |
+  | API2 Broken authentication | 200 logins in a minute, expired and edited tokens | 429, then 401 |
+  | API3 Property level | Extra fields in requests, check answers for hidden fields | Extra fields rejected, only needed fields returned |
+  | API4 Resource use | Huge limit, huge body, deep nesting, costly calls in a loop | Capped, 413, 429 |
+  | API5 Function level | Normal user calls admin paths and methods, such as DELETE | 403 |
+  | API6 Business flows | A script buys every item or creates 1,000 accounts | Bot checks, per account limits |
+  | API7 SSRF | A URL field set to `http://169.254.169.254/` or localhost | Rejected by an allow list |
+  | API8 Misconfiguration | CORS with any origin, stack traces, HTTP without TLS | Strict CORS, generic errors, TLS only |
+  | API9 Inventory | Old `/v1`, `beta.` and `staging.` hosts still live | Listed, protected or removed |
+  | API10 Unsafe consumption | A partner API returns a script or huge data | Validated and size limited like user input |
+
+  ### BOLA test in Postman
+
+  ```javascript
+  pm.test("other user cannot read this order", function () {
+    pm.expect(pm.response.code).to.be.oneOf([403, 404]);
+  });
+  ```
+
+  Send the request with `{{tokenUserB}}` and the id `{{orderIdUserA}}` that the first request saved. Run it for every endpoint that takes an id. This one test catches the risk behind many real breaches.
+
+  ### Fix BOLA in code
+
+  ```python
+  def get_order(order_id, user):
+      order = db.fetch_one(
+          "SELECT * FROM orders WHERE id = %s AND user_id = %s",
+          (order_id, user.id),
+      )
+      if order is None:
+          raise NotFound()
+      return order
+  ```
+
+  Put the owner in the query, so a missing check cannot happen by accident. Return 404 to hide which ids exist.
+
+  In a large codebase, make this the default. Route all data access through one helper or repository that always adds the owner or tenant, or call a central policy engine such as Open Policy Agent or Cedar. Random ids, such as UUIDs, make guessing harder, but they are not a fix, because ids still leak in links, logs and shared screens.
+
+  ### Fix mass assignment
+
+  Bind only an allow list of fields. In OpenAPI, use a separate create schema with `additionalProperties: false`, and never accept fields such as role, balance or is_verified from clients.
+
+  ### Scan with ZAP
+
+  ```bash
+  docker run --rm -v "$(pwd)":/zap/wrk:rw -t zaproxy/zap-stable \
+    zap-api-scan.py -t /zap/wrk/openapi3.yml -f openapi -O http://host.docker.internal:5000 -r zap-report.html
+  ```
+
+  Copy `openapi3.yml` from the VAmPI repository into the current folder first. `-O` points the scan at your local copy of the API. The scan reads the OpenAPI file, calls every operation and reports issues such as missing headers, errors that leak details and injection signs. Scanners find misconfiguration well, but they rarely find BOLA, because they do not know which data belongs to whom. Keep your two user tests.
+
+  ### Shift left with the contract
+
+  Spectral's OWASP ruleset flags missing security on operations, unlimited strings and arrays, missing rate limit responses and HTTP servers, all from the file, before any code exists.
+
+  ### A safe test plan
+
+  1. Written permission and a defined scope, or your own practice target.
+  2. Test accounts, at least two normal users and one admin.
+  3. A test environment, never production data.
+  4. Record each finding with the request, the response, the risk and a fix.
+  5. Retest after the fix, and add the test to CI so it never comes back.
+
+  ### Try it yourself
+
+  1. Run VAmPI or crAPI with Docker.
+  2. Find one BOLA flaw with two users in Postman, and write the test that proves it.
+  3. Find one mass assignment flaw.
+  4. Run ZAP's API scan against the target and read the report.
+  5. Write a one page finding report for one issue, with the fix.
+
+  !key Two users and one id change catch the most common API flaw. Test authorization on every object and function, cap every resource, and keep an inventory of every API you run.
+
+diagrams:
+  - type: layers
+    title: Defense in depth for an API
+    attack: Ravi asks for Asha's order
+    layers:
+      - ["Gateway token check", "Token is valid, so it passes", "partial"]
+      - ["Rate limits", "One call is under the limit", "partial"]
+      - ["Owner in the query", "No row for Ravi, 404", "stop"]
+      - ["Two user tests in CI", "The bug would fail the build", "stop"]
+    caption: Valid tokens pass the gateway. Only an object level check in the service stops BOLA.
+  - type: split
+    title: Where each check runs
+    source: ["API security checks", "def"]
+    targets:
+      - ["Design", "raised", "Spectral OWASP rules on OpenAPI"]
+      - ["CI", "raised", "Postman two user and limit tests"]
+      - ["Test deploy", "raised", "ZAP API scan"]
+      - ["Production", "raised", "inventory, monitoring, rate limits"]
+    caption: Each stage catches different bugs. None catches all of them.
+
+life:
+  - ["Optus, 2022", "An Australian telecom exposed records of about 10 million customers. Reports said an API endpoint needed no authentication and used ids that were easy to step through, a mix of API2, API1 and API9."]
+  - ["Mass assignment on GitHub, 2012", "A researcher used a Ruby on Rails mass assignment flaw to add his public key to a GitHub organization he did not belong to. Rails later made strong parameters, an allow list, the default."]
+  - ["T-Mobile, 2023", "T-Mobile disclosed that an attacker used one of its APIs to obtain data on about 37 million customer accounts before it was found and stopped."]
+
+tradeoffs:
+  - ["Automated scanners such as ZAP", "Fast, broad, good at misconfiguration.", "Miss authorization flaws like BOLA."]
+  - ["Manual and scripted two user tests", "Find BOLA, BFLA and business flaws.", "Need time and knowledge of the data."]
+  - ["Contract linting", "Free, early, no server needed.", "Only sees what the file describes."]
+
+mistakes:
+  - Trusting that a valid token means access to every object.
+  - Hiding admin endpoints instead of checking roles.
+  - Returning whole database rows and letting the client pick fields.
+  - No limits on page size, body size or expensive calls.
+  - Old API versions and test hosts left online without the new protections.
+  - Testing systems you do not own or have no permission to test.
+
+quiz:
+  - q: User B reads user A's invoice by changing the id. Which risk is it?
+    opts: ["API1 BOLA", "API7 SSRF", "API9 Inventory"]
+    a: 0
+    why: Object level authorization is missing.
+  - q: Sign up with role admin in the body makes you an admin. Which risk?
+    opts: ["API3 Broken object property level authorization, mass assignment", "API4 Resource consumption", "API10 Unsafe consumption"]
+    a: 0
+    why: Clients set a property they should not.
+  - q: Why do scanners like ZAP rarely find BOLA?
+    opts: ["BOLA is rare", "They do not know which data belongs to which user", "They do not send ids"]
+    a: 1
+    why: You need two users and knowledge of ownership.
+  - type: fill
+    q: "A feature that fetches a user supplied URL can lead to server side request ____."
+    a: ["forgery"]
+    why: SSRF, API7.
+  - q: An old /v1 API without the new rate limits is still online. Which risk?
+    opts: ["API9 Improper inventory management", "API5", "API2"]
+    a: 0
+    why: Forgotten versions and hosts.
+
+interview:
+  - q: You join a team with 40 APIs and no security testing. How do you start?
+    keys:
+      - ["Build an inventory of every API, version and host", [inventory, version, host]]
+      - ["Two user authorization tests for BOLA and BFLA", [two user, bola, authoriz, another user]]
+      - ["Limits on rate, size and page size", [rate limit, size, limit]]
+      - ["Contract linting and ZAP scans in CI", [spectral, zap, ci, scan]]
+      - ["Fix in code and add a regression test", [fix, regression, test]]
+    a: |
+      First an inventory, every API, version, host and owner, from the gateway logs and DNS, because you cannot protect what you do not know. Then I rank them by data and exposure. For the top ones I write Postman tests with two normal users and one admin for every endpoint that takes an id or does admin work, because BOLA and BFLA are the most common real flaws. I check limits on rate, body size and page size. I add Spectral's OWASP rules on the OpenAPI files and a ZAP API scan against a test deploy in CI. Every finding gets a fix in code, such as the owner in the query, and a regression test.
+    fb: Starting with the inventory and the two user test shows you know where real API breaches come from.
+  - q: Explain how you would prevent BOLA across a large codebase, not just fix one endpoint.
+    keys:
+      - ["Owner or tenant in every data access by default", [owner, tenant, query, scope]]
+      - ["Central authorization helper or policy engine", [policy, central, helper, middleware]]
+      - ["Return 404 to hide existence", [404, hide]]
+      - ["Two user tests in CI for every id endpoint", [test, ci, two user, another user]]
+      - ["Non guessable ids help but are not a fix", [uuid, guess, random]]
+    a: |
+      Make the safe path the default. Data access goes through a repository layer that always adds the owner or tenant to the query, so a developer cannot forget it. Shared rules live in one authorization helper or a policy engine, not copied into each handler. Missing or foreign objects return 404. Every endpoint with an id gets a two user test in the CI collection. Random ids such as UUIDs make guessing harder, but they are not a fix, because ids leak in URLs and logs.
+    fb: The point is that BOLA is a design problem. Default scoping and tests beat case by case fixes.
+
+desk:
+  title: Break your own API
+  lede: You run VAmPI on your laptop and test it like an attacker would, then plan the fixes.
+  situation: |
+    **BookNook**, a VAmPI style API, has `GET /books/{title}`, `POST /users/register`, `GET /users/v1/_debug` and `PUT /users/{name}/password`. You have two test users, Asha and Ravi.
+  rounds:
+    - title: Round 1. Classify the findings
+      items:
+        - type: sort
+          q: Match each finding to its OWASP API risk.
+          rows:
+            - ["Ravi changes Asha's password with his own token", "API1 BOLA"]
+            - ["Register accepts admin true", "API3 Property level authorization"]
+            - ["/users/v1/_debug lists every user and password", "API8 Misconfiguration"]
+            - ["Login allows unlimited tries", "API4 Resource consumption"]
+          opts: ["API1 BOLA", "API3 Property level authorization", "API8 Misconfiguration", "API4 Resource consumption"]
+          why: Object access, settable properties, debug exposure and missing limits.
+        - q: Which finding do you fix first?
+          opts: ["Login limits", "The debug endpoint that leaks every user and password", "Error messages"]
+          a: 1
+          why: It exposes everything with no skill needed.
+    - title: Round 2. Write the tests
+      items:
+        - type: open
+          q: Describe the Postman test that proves the password change bug is fixed.
+          keys:
+            - ["Use Ravi's token on Asha's resource", ["ravi", "another user", "other user", "token"]]
+            - ["Expect 403 or 404", ["403", "404"]]
+            - ["Check Asha's password still works", ["asha", "still", "login"]]
+            - ["Run it in CI", ["ci", "newman", "every"]]
+          a: "Log in as Ravi and send PUT /users/asha/password with Ravi's token. The test expects 403 or 404. Then log in as Asha with her old password and expect 200, proving it did not change. Add both requests to the collection that runs in CI on every pull request."
+  card: |
+    - API1 BOLA is number one. Test every id with two users.
+    - Allow list fields, return only needed fields.
+    - Limit rate, size, page size and cost.
+    - Inventory every version and host.
+    - Test only what you own or have permission for.
+
+refs:
+  - "OWASP. [API Security Top 10, 2023](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)."
+  - "OWASP. [crAPI, completely ridiculous API](https://github.com/OWASP/crAPI)."
+  - "erev0s. [VAmPI, vulnerable REST API](https://github.com/erev0s/VAmPI)."
+  - "ZAP. [Scanning APIs with ZAP](https://www.zaproxy.org/docs/docker/api-scan/)."
+  - "Stoplight. [Spectral OWASP ruleset](https://github.com/stoplightio/spectral-owasp-ruleset)."
+  - "OWASP. [Authorization cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)."
+
+security: |
+  - Get written permission and a clear scope before testing anything you do not own.
+  - Never test with real customer data. Use test accounts in a test environment.
+  - Report findings privately to the owner, with steps to reproduce and a fix.
+  - Every fixed bug gets a regression test in CI, so it cannot quietly return.

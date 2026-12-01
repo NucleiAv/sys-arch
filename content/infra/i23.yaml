@@ -1,0 +1,270 @@
+short: Postman basics
+title: Postman basics, requests, collections, environments and variables
+time: about 55 minutes
+tags: [Postman, collections, environments, variables, workspaces]
+lede: Move from one off curl commands to saved, shared and organised API calls. Learn Postman's building blocks and how variables let one collection work in dev, staging and production.
+
+idea: |
+  **Postman** is an app for building, sending and testing API requests. Where curl is one command at a time, Postman saves your requests so you and your team can run them again.
+
+  The building blocks are simple.
+
+  - A **request** is one call, the method, URL, headers, auth and body.
+  - A **collection** is a folder of requests, grouped into **folders**, with shared auth, scripts and variables.
+  - An **environment** is a set of **variables** for one place, such as dev or production, so `{{baseUrl}}` points to the right server.
+  - A **workspace** is where a person or team keeps collections and environments.
+
+  Variables are the key idea. Write `{{baseUrl}}/walks` once. Switch the environment from dev to staging and every request follows.
+
+  !eli5 A collection is a recipe book. Each request is one recipe. An environment is the kitchen you cook in today. The same recipe for pancakes works at home or at a friend's house, you just use the flour that kitchen has.
+
+walk:
+  goals:
+  - Send and save a request in a collection.
+  - Use environments and variables.
+  - Know which variable wins when names clash.
+  steps:
+  - t: Send a request
+    b: |
+      Open Postman, make a new request, choose GET and type `https://postman-echo.com/get?city=Pune`. Press Send. The lower half shows the status, the time, the size, the body and the headers.
+    try:
+    - Where in Postman do you see the status code?
+    - In the response area, next to the time and size.
+  - t: Save it in a collection
+    b: |
+      Save the request into a new collection called Walks API. Add folders such as Walkers and Walks. Collections can be shared, exported as a JSON file, and run as a whole.
+    try:
+    - Why put requests in a collection instead of history?
+    - So they are saved, organised, shared and can be run together.
+  - t: Use a variable for the base URL
+    b: |
+      Make an environment named dev with a variable `baseUrl` set to `https://postman-echo.com`. Change the URL to `{{baseUrl}}/get`. Select the dev environment and send. Make a staging environment with a different value and switch.
+    try:
+    - What changes when you switch the environment?
+    - The value of baseUrl, so every request goes to the other server.
+  - t: Set auth once
+    b: |
+      Open the collection, choose the Authorization tab, and set Bearer Token to `{{token}}`. Each request uses **Inherit auth from parent**. Now one change updates every request.
+    try:
+    - How do requests pick up the collection's auth?
+    - With the Inherit auth from parent setting.
+  - t: Keep secrets secret
+    b: |
+      Mark the token variable as **secret** type, and keep real values only in the **current value**, which stays on your computer. For the most sensitive keys use **Postman Vault**, written as `{{vault:token}}`, which is stored locally and never synced.
+    try:
+    - Which value of a variable is synced to the Postman cloud and shared?
+    - The initial value. The current value stays on your machine.
+  next: Next you add tests and scripts, so Postman checks the answers for you.
+
+scenes:
+  - title: Which value does {{baseUrl}} use?
+    stats: [Scope checked, Value]
+    nodes:
+      req: {label: Request, x: 0, y: 1, kind: box, tag: "{{baseUrl}}"}
+      local: {label: Local, x: 2, y: 0, kind: raised, tag: set in a script}
+      data: {label: Data file, x: 2, y: 2, kind: raised, tag: runner CSV}
+      env: {label: Environment, x: 4, y: 0, kind: def, tag: staging}
+      coll: {label: Collection, x: 4, y: 2, kind: raised}
+      glob: {label: Global, x: 6, y: 1, kind: raised}
+    links: [[req, local], [req, data], [req, env], [req, coll], [req, glob]]
+    steps:
+      - title: Narrowest scope first
+        text: Postman looks for baseUrl in the narrowest scope first. No script set a local value.
+        on: [req, local]
+        flow: [[req, local, ink]]
+        stats: [Local, not set]
+      - title: Data file next
+        text: This is a normal send, not a runner with a data file, so there is no data value.
+        on: [req, data]
+        flow: [[req, data, ink]]
+        stats: [Data, not set]
+      - title: Environment wins
+        text: The staging environment has baseUrl set to the staging server. Postman uses it and stops looking.
+        on: [req, env]
+        flow: [[req, env, def]]
+        mark: {env: ok}
+        stats: [Environment, staging URL]
+      - title: Broader values are ignored
+        text: The collection and global scopes also have a baseUrl, set to dev. They lose, because the environment is narrower.
+        on: [coll, glob]
+        mark: {coll: warn, glob: warn}
+        stats: [Collection and global, ignored]
+
+terms:
+  - [Request, "One saved API call, with method, URL, params, headers, auth, body and scripts."]
+  - [Collection, "A group of requests and folders with shared auth, scripts and variables. It can be exported as JSON and run as a whole."]
+  - [Environment, "A named set of variables for one place, such as dev, staging or production."]
+  - [Variable, "A named value used as `{{name}}` in URLs, headers, bodies and scripts."]
+  - [Variable scope, "Where a variable lives. From broad to narrow, global, collection, environment, data and local. The narrowest wins."]
+  - [Initial value, "The value saved and synced to the Postman cloud, which others in the workspace can see."]
+  - [Current value, "The value kept only on your computer. Use it for real secrets."]
+  - [Postman Vault, "Local encrypted storage for secrets, referenced as `{{vault:name}}` and never synced."]
+  - [Workspace, "A place for collections and environments, personal, for a team, or public."]
+
+how: |
+  ### Variable scopes
+
+  | Scope | Lives in | Good for |
+  | --- | --- | --- |
+  | Global | The whole workspace | Rarely, quick personal tests |
+  | Collection | One collection | Values that never change by environment, such as an API version |
+  | Environment | One environment | Base URLs, user ids and tokens per place |
+  | Data | One runner iteration | Rows from a CSV or JSON data file |
+  | Local | One request run | Temporary values set in a script |
+
+  When two scopes have the same name, the **narrowest scope wins**. Local beats data, data beats environment, environment beats collection, and collection beats global.
+
+  ### Organise a collection
+
+  ```
+  Walks API
+    Auth
+      Get token
+    Walkers
+      List walkers
+      Get one walker
+    Walks
+      Book a walk
+      Cancel a walk
+  ```
+
+  Set auth, base URL and shared scripts at the collection level. Requests inherit them. Put a short description on the collection and on each request, so the collection doubles as documentation.
+
+  ### Import instead of typing
+
+  - **From curl.** Paste a curl command into Import, and Postman builds the request.
+  - **From OpenAPI.** Import the file from lesson {{i22}}, and Postman makes a collection with every path.
+  - **To code.** The code button turns any request into curl, Python, JavaScript and other languages.
+
+  ### Secrets the safe way
+
+  1. Never put real secrets in the initial value, because it syncs to the cloud and to everyone in the workspace.
+  2. Mark sensitive variables as secret type, so they are masked on screen.
+  3. Use Postman Vault for keys you must never share.
+  4. Prefer short lived tokens that a request fetches at run time, which you will do in the next lesson.
+  5. Review public workspaces. Researchers have found many real API keys in public Postman workspaces.
+
+  ### The Postman console
+
+  Open the console from the bottom bar. It shows the exact request sent, after variables were filled in, and every script log. It is the first place to look when a call behaves strangely.
+
+  ### Try it yourself
+
+  1. Build a collection for Postman Echo with folders for GET, POST and auth.
+  2. Make dev and staging environments with different baseUrl values and switch between them.
+  3. Set basic auth on the collection for `{{baseUrl}}/basic-auth` with user postman and password password, and inherit it in the request.
+  4. Put the same variable name in global and environment scopes with different values, and check in the console which one is used.
+
+  !key Variables plus environments let one collection run anywhere. Narrowest scope wins, and real secrets never go in initial values.
+
+diagrams:
+  - type: flow
+    title: Variable scopes, broad to narrow
+    nodes: [["Global", "raised"], ["Collection", "raised"], ["Environment", "def"], ["Data", "raised"], ["Local", "def"]]
+    edges: ["", "", "", ""]
+    caption: The scope on the right wins when two have the same name.
+  - type: split
+    title: One collection, many environments
+    source: ["Walks API collection", "def"]
+    targets:
+      - ["dev", "raised", "baseUrl dev server"]
+      - ["staging", "raised", "baseUrl staging server"]
+      - ["production", "atk", "read only checks"]
+    caption: The requests stay the same. Only the variables change.
+
+life:
+  - ["Keys in public workspaces", "Security researchers have reported thousands of live API keys and tokens in public Postman workspaces, often in initial values or saved responses. Teams fixed it with secret variables, Vault, private workspaces and key rotation."]
+  - ["One collection for onboarding", "A payments team shared one documented collection with partners. New partners made their first test call in minutes instead of days, because every request had descriptions and example responses."]
+
+tradeoffs:
+  - ["Environment variables", "Easy switching between servers.", "Easy to send a test to production by mistake."]
+  - ["Collection variables", "Travel with the collection when shared.", "Not for values that differ by server."]
+  - ["Team workspace", "Shared, always current.", "Needs care with secrets and permissions."]
+
+mistakes:
+  - Real tokens in initial values that sync to the cloud.
+  - Hard coded URLs in every request instead of `{{baseUrl}}`.
+  - Global variables for everything, so values leak between projects.
+  - Running write calls with the production environment selected.
+  - Collections with no descriptions or examples.
+
+quiz:
+  - q: A variable has one value in the collection and another in the selected environment. Which is used?
+    opts: ["The collection value", "The environment value", "Postman shows an error"]
+    a: 1
+    why: Environment is narrower than collection, so it wins.
+  - type: fill
+    q: "In Postman you use a variable named baseUrl in a URL as `{{____}}`."
+    a: ["baseUrl"]
+    why: Double braces around the name.
+  - q: Where should a real API key go?
+    opts: ["The initial value of a global variable", "The current value of a secret variable, or Postman Vault", "The request description"]
+    a: 1
+    why: Current values and Vault stay on your machine.
+  - q: How does a request use the auth set on its collection?
+    opts: ["Inherit auth from parent", "Copy the header by hand", "It cannot"]
+    a: 0
+    why: Inheriting keeps one place to change auth.
+  - q: Which scope fits rows from a CSV file in the collection runner?
+    opts: ["Global", "Data", "Collection"]
+    a: 1
+    why: Data variables come from the runner's data file, one row per iteration.
+
+interview:
+  - q: Your team shares one Postman workspace for an API with dev, staging and production. How do you organise it so it is useful and safe?
+    keys:
+      - ["One collection with folders and inherited auth", [collection, folder, inherit]]
+      - ["One environment per place, with baseUrl variables", [environment, baseurl, variable]]
+      - ["Secrets as current values or Vault, never initial values", [secret, current value, vault, initial value]]
+      - ["Guard production, read only checks or separate access", [production, read only, separate]]
+      - ["Descriptions and examples so it doubles as docs", [description, example, docs]]
+    a: |
+      One collection per API, with folders by resource, auth and baseUrl set at the collection level, and requests that inherit them. One environment each for dev, staging and production, with the same variable names. Secrets are secret type variables with only current values, or in Postman Vault, so nothing real syncs to the cloud. The production environment only has read only checks, and write calls are kept in a separate collection that few people can access. Every request has a description and saved example responses, so the collection works as documentation and as a mock source.
+    fb: Calling out initial versus current values and a guarded production environment shows you know how Postman leaks happen.
+
+desk:
+  title: Tidy the workspace
+  lede: A team's Postman workspace grew without rules. Clean it up before a partner joins.
+  situation: |
+    **PawPay** has 60 loose requests with hard coded URLs, a global variable called token with a live key in its initial value, and one environment called test that points to production.
+  rounds:
+    - title: Round 1. Find the risks
+      items:
+        - q: What is the most urgent problem?
+          opts: ["Loose requests", "A live key in an initial value, which syncs to everyone in the workspace", "Missing descriptions"]
+          a: 1
+          why: Rotate the key first, then move secrets to current values or Vault.
+        - type: sort
+          q: Match each problem to its fix.
+          rows:
+            - ["Hard coded URLs", "Use `{{baseUrl}}` from an environment"]
+            - ["Environment named test points to production", "Rename it and create a real test environment"]
+            - ["Auth header copied into 60 requests", "Set auth on the collection and inherit"]
+          opts: ["Use `{{baseUrl}}` from an environment", "Rename it and create a real test environment", "Set auth on the collection and inherit"]
+          why: Variables, honest environment names and inherited auth.
+    - title: Round 2. Plan it
+      items:
+        - type: open
+          q: Write the three first steps you would take, in order.
+          keys:
+            - ["Rotate the leaked key and remove it from the initial value", ["rotat", "revoke", "key", "initial value"]]
+            - ["Move secrets to secret current values or Vault", ["vault", "current value", "secret"]]
+            - ["Group requests into a collection with inherited auth and baseUrl", ["collection", "inherit", "baseurl", "folder"]]
+          a: "First rotate the leaked key and delete it from the global initial value. Then keep tokens only as secret current values or in Postman Vault. Then move the 60 requests into one collection with folders, set auth and baseUrl at the collection level, and make dev, staging and production environments with honest names."
+  card: |
+    - Request, collection, folder, environment, workspace.
+    - "`{{baseUrl}}` everywhere, one environment per server."
+    - Narrowest scope wins, local over data over environment over collection over global.
+    - Secrets in current values or Vault, never in initial values.
+
+refs:
+  - "Postman Docs. [Store and reuse values using variables](https://learning.postman.com/docs/sending-requests/variables/variables/)."
+  - "Postman Docs. [Group requests in collections](https://learning.postman.com/docs/collections/collections-overview/)."
+  - "Postman Docs. [Store secrets in your Postman Vault](https://learning.postman.com/docs/sending-requests/postman-vault/postman-vault-secrets/)."
+  - "Postman Docs. [Manage environments](https://learning.postman.com/docs/sending-requests/variables/managing-environments/)."
+
+security: |
+  - Treat workspaces like code repositories. Private by default, reviewed before anything goes public.
+  - Never store real secrets in initial values or saved example responses.
+  - Rotate any key that was ever in a shared or public workspace.
+  - Colour or name the production environment clearly, and keep write requests out of it.

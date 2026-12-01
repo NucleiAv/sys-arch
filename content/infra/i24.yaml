@@ -1,0 +1,356 @@
+short: Postman tests and scripts
+title: Postman tests, scripts, chaining and data driven runs
+time: about 60 minutes
+tags: [Postman, pm.test, scripts, chaining, collection runner]
+lede: Make Postman check every answer for you. Write tests with pm.test, pass values from one request to the next, fetch tokens automatically, and run a whole collection with many rows of test data.
+
+idea: |
+  Each Postman request can run two small JavaScript **scripts**.
+
+  - A **pre-request script** runs before the request is sent. Use it to build values, such as a timestamp or a fresh token.
+  - A **post-response script**, called Tests in older versions, runs after the answer arrives. Use it to check the answer and to save values for later requests.
+
+  Scripts use the **pm** object. `pm.test` names a check, and `pm.expect` states what must be true. A test passes or fails, and Postman shows the results next to the response.
+
+  **Chaining** means one request saves a value, such as a new order id, and the next request uses it. The **collection runner** sends every request in a collection in order, and can repeat the run once per row of a CSV or JSON **data file**.
+
+  !eli5 A test is a checklist on a delivery. Did it arrive? Is it the right box? Is anything broken? Chaining is writing the tracking number from the first delivery on the next form, so you do not have to copy it by hand.
+
+walk:
+  goals:
+  - Write tests on status, time and body.
+  - Chain requests with variables.
+  - Run a collection with a data file.
+  steps:
+  - t: Your first test
+    b: |
+      In the post-response script of a request, write the following.
+
+      ```javascript
+      pm.test("status is 200", function () {
+        pm.response.to.have.status(200);
+      });
+      ```
+
+      Send it. The Test Results tab shows a pass or a fail for each `pm.test`.
+    try:
+    - Where do you see whether the test passed?
+    - In the Test Results tab of the response.
+  - t: Check the body
+    b: |
+      ```javascript
+      const body = pm.response.json();
+      pm.test("city is Pune", function () {
+        pm.expect(body.args.city).to.eql("Pune");
+      });
+      ```
+
+      `pm.response.json()` turns the body into an object. `pm.expect` uses the Chai style, such as `.to.eql`, `.to.be.a("string")` and `.to.have.property("id")`.
+    try:
+    - Which call turns the response body into an object?
+    - pm.response.json()
+  - t: Save a value for the next request
+    b: |
+      ```javascript
+      const walk = pm.response.json();
+      pm.collectionVariables.set("walkId", walk.id);
+      ```
+
+      The next request uses `{{walkId}}` in its URL. This is **chaining**.
+    try:
+    - How does the next request read walkId?
+    - As `{{walkId}}` in its URL, headers or body.
+  - t: Fetch a token automatically
+    b: |
+      A pre-request script on the collection can call the login endpoint with `pm.sendRequest` and save the token before every run. Then no one pastes tokens by hand.
+    try:
+    - Which script type runs before the request is sent?
+    - The pre-request script.
+  - t: Run many rows
+    b: |
+      Open the collection runner, pick a CSV file with columns such as `city` and `expected`, and run. Each row is one **iteration**. In scripts, read the row with `pm.iterationData.get("city")`.
+    try:
+    - A CSV has 12 rows. How many times does the runner run the collection?
+    - 12 times, once per row.
+  next: Next you run the same collection in CI with the Postman CLI or Newman.
+
+scenes:
+  - title: A chained run, create then read then delete
+    stats: [Request, walkId]
+    nodes:
+      auth: {label: Get token, x: 0, y: 1, kind: raised, tag: pre-request}
+      create: {label: POST /walks, x: 2, y: 1, kind: def}
+      read: {label: "GET /walks/{id}", x: 4, y: 0, kind: def}
+      del: {label: "DELETE /walks/{id}", x: 4, y: 2, kind: def}
+      vars: {label: Collection variables, x: 6, y: 1, kind: raised}
+    links: [[auth, create], [create, vars], [vars, read], [vars, del]]
+    steps:
+      - title: Get a fresh token
+        text: The collection pre-request script calls the login endpoint and saves the token, so every request is signed in.
+        on: [auth, vars]
+        flow: [[auth, vars, ink]]
+        stats: [Login, empty]
+      - title: Create and save the id
+        text: The POST answers 201 with a new walk. The post-response script tests the status and saves walk.id as walkId.
+        on: [create, vars]
+        flow: [[create, vars, def]]
+        mark: {create: ok}
+        stats: [Create, w_123]
+      - title: Read it back
+        text: The GET uses the saved walkId. Its tests check the status, the schema and that the dog is the one sent.
+        on: [vars, read]
+        flow: [[vars, read, def]]
+        mark: {read: ok}
+        stats: [Read, w_123]
+      - title: Clean up
+        text: The DELETE removes the walk and expects 204, so test runs leave no data behind.
+        on: [vars, del]
+        flow: [[vars, del, def]]
+        mark: {del: ok}
+        stats: [Delete, w_123]
+
+terms:
+  - [Pre-request script, "JavaScript that runs before a request is sent, at the collection, folder or request level."]
+  - [Post-response script, "JavaScript that runs after the response arrives. Older versions called it the Tests tab."]
+  - [pm.test, "Names one check. It passes if the function inside does not throw."]
+  - [pm.expect, "An assertion in the Chai style, such as `pm.expect(x).to.eql(5)`."]
+  - [Chaining, "Saving a value from one response in a variable and using it in later requests."]
+  - [pm.sendRequest, "Sends an extra request from inside a script, such as a login call."]
+  - [Collection runner, "Runs every request in a collection or folder in order, once per iteration."]
+  - [Iteration, "One full pass through the collection, often one row of a data file."]
+  - [JSON Schema test, "A test that checks the body matches a schema, with `pm.response.to.have.jsonSchema`."]
+
+how: |
+  ### A solid set of tests for one request
+
+  ```javascript
+  pm.test("status is 201", function () {
+    pm.response.to.have.status(201);
+  });
+
+  pm.test("answers in under 800 ms", function () {
+    pm.expect(pm.response.responseTime).to.be.below(800);
+  });
+
+  pm.test("is JSON", function () {
+    pm.response.to.have.header("Content-Type");
+    pm.expect(pm.response.headers.get("Content-Type")).to.include("application/json");
+  });
+
+  const schema = {
+    type: "object",
+    required: ["id", "dog_id", "status"],
+    properties: {
+      id: { type: "string" },
+      dog_id: { type: "string" },
+      status: { type: "string", enum: ["booked", "done", "cancelled"] }
+    }
+  };
+  pm.test("matches the Walk schema", function () {
+    pm.response.to.have.jsonSchema(schema);
+  });
+
+  const walk = pm.response.json();
+  pm.collectionVariables.set("walkId", walk.id);
+  ```
+
+  Check the status, the time, the content type and the schema, then save what later requests need.
+
+  ### A collection pre-request script that fetches a token
+
+  ```javascript
+  const expires = pm.collectionVariables.get("tokenExpires");
+  if (!expires || Date.now() > Number(expires)) {
+    pm.sendRequest({
+      url: pm.environment.get("authUrl"),
+      method: "POST",
+      header: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: {
+        mode: "urlencoded",
+        urlencoded: [
+          { key: "grant_type", value: "client_credentials" },
+          { key: "client_id", value: pm.environment.get("clientId") },
+          { key: "client_secret", value: pm.environment.get("clientSecret") }
+        ]
+      }
+    }, function (err, res) {
+      if (err) { throw err; }
+      const data = res.json();
+      pm.collectionVariables.set("token", data.access_token);
+      pm.collectionVariables.set("tokenExpires", Date.now() + (data.expires_in - 30) * 1000);
+    });
+  }
+  ```
+
+  It only fetches a new token when the old one is about to expire. Lesson {{i26}} explains the client credentials grant.
+
+  ### Which object for which variable
+
+  | Call | Scope |
+  | --- | --- |
+  | `pm.variables.get("x")` | Reads x from the narrowest scope that has it |
+  | `pm.variables.set("x", v)` | Sets a local value for this run only |
+  | `pm.environment.set("x", v)` | Sets x in the selected environment |
+  | `pm.collectionVariables.set("x", v)` | Sets x in the collection |
+  | `pm.iterationData.get("x")` | Reads x from the current data file row |
+
+  ### Data driven runs
+
+  ```csv
+  city,expected
+  Pune,Pune
+  Delhi,Delhi
+  ```
+
+  ```javascript
+  pm.test("echoes the city", function () {
+    pm.expect(pm.response.json().args.city).to.eql(pm.iterationData.get("expected"));
+  });
+  ```
+
+  Use `{{city}}` in the request URL. The runner fills it from each row.
+
+  ### Control the order
+
+  The runner goes top to bottom. To jump, call `pm.execution.setNextRequest("Request name")` in a script, or `pm.execution.setNextRequest(null)` to stop. Use this sparingly, because jumps make runs hard to follow.
+
+  ### Negative tests matter most
+
+  Good collections test failures, not only the happy path.
+
+  - No token returns 401.
+  - Another user's walk returns 404 or 403, never 200.
+  - A body with an unknown field such as role is rejected.
+  - A limit of 10000 is capped or rejected.
+
+  ### Try it yourself
+
+  1. Add status, time and schema tests to three Postman Echo requests.
+  2. Chain a POST to httpbin that saves a value with `pm.collectionVariables.set`, and use it in the next request.
+  3. Run the collection in the runner with a CSV of five cities.
+  4. Write one negative test that expects 401 from `https://postman-echo.com/basic-auth` with no credentials.
+
+  !key Test the status, time, schema and the failure cases, save ids for the next call, and let a script fetch tokens. Then one click checks the whole API.
+
+diagrams:
+  - type: flow
+    title: The life of one request in a run
+    nodes: [["Collection pre-request", "raised"], ["Folder pre-request", "raised"], ["Request pre-request", "raised"], ["Send", "def"], ["Post-response scripts", "def"]]
+    edges: ["", "", "", ""]
+    caption: Scripts run from the collection down to the request, then the post-response scripts run after the answer.
+  - type: cycle
+    title: A data driven run
+    nodes: [["Read the next CSV row", "box"], ["Fill variables", "raised"], ["Send each request", "def"], ["Run tests", "def"], ["Record pass or fail", "raised"]]
+    center: One iteration per row
+    caption: Many cases, one collection, no copy and paste.
+
+life:
+  - ["Tests that only checked 200", "A team's collection only checked status 200. A change returned 200 with an empty list for every user, and all tests passed. Adding schema and value checks caught the bug in the next run."]
+  - ["Hand copied tokens", "Testers pasted tokens from a browser into Postman every hour, and runs failed whenever one expired. A pre-request script that fetches and refreshes the token removed the problem."]
+
+tradeoffs:
+  - ["Tests in Postman", "Close to the requests, easy for anyone to read.", "JavaScript in a GUI is harder to review than code in a repository."]
+  - ["Tests in a code framework", "Reviewed like any code, flexible.", "Less friendly for non developers."]
+  - ["Shared state through variables", "Simple chaining.", "Requests depend on order and earlier runs."]
+
+mistakes:
+  - Only checking the status code.
+  - Tests that depend on data left by an earlier run.
+  - Tokens pasted by hand instead of fetched by a script.
+  - No negative tests for other users' data, missing auth or huge inputs.
+  - Logging tokens with console.log, which ends up in shared run results.
+
+quiz:
+  - type: fill
+    q: "A Postman check is written inside `pm.____(\"name\", function () { ... })`."
+    a: ["test"]
+    why: pm.test names one check.
+  - q: Which line saves an id for later requests in the collection?
+    opts: ["pm.collectionVariables.set(\"walkId\", walk.id)", "console.log(walk.id)", "pm.response.json(walk.id)"]
+    a: 0
+    why: Set it in a scope the next request can read.
+  - q: Where should a script that gets a fresh token for every request live?
+    opts: ["In each request's post-response script", "In the collection pre-request script", "In the request description"]
+    a: 1
+    why: Collection pre-request scripts run before every request in it.
+  - type: fill
+    q: "In a data driven run, read the column city with `pm.iterationData.____(\"city\")`."
+    a: ["get"]
+    why: iterationData holds the current row.
+  - q: Which test best catches a change that returns the wrong shape of data?
+    opts: ["Status is 200", "Response time below 1 second", "Response matches the JSON schema"]
+    a: 2
+    why: Schema tests check field names and types.
+
+interview:
+  - q: Show the requests and checks for an automated test of booking a walk, from login to cleanup.
+    tool: sequence
+    steps:
+      - ["Get a token from the auth server", ["token", "login", "auth", "oauth"], "How does the run sign in without a person?"]
+      - ["Create the walk with POST and expect 201", ["post", "create", "201", "book"], "Which call makes the walk, and what status means it worked?"]
+      - ["Save the new id in a variable", ["save", "variable", "walkid", "id"], "How does the next request know which walk to read?"]
+      - ["Read it back with GET and check the schema", ["get", "read", "schema", "200"], "How do you prove the walk was stored correctly?"]
+      - ["Try another user's token and expect 403 or 404", ["another user", "other user", "403", "404", "second user"], "What should happen if someone else asks for it?"]
+      - ["Delete it and expect 204", ["delete", "204", "clean"], "How do you leave no test data behind?"]
+    keys:
+      - ["Token fetched automatically", [token, pre-request, login]]
+      - ["Create returns 201 and the id is saved", [201, save, variable, id]]
+      - ["Read back with schema checks", [schema, get, read]]
+      - ["Negative test with another user", [another user, 403, 404, negative]]
+      - ["Cleanup with delete", [delete, 204, clean]]
+    a: |
+      A collection pre-request script gets a token from the auth server with the client credentials grant. `POST /walks` creates a walk and the test expects 201, then saves the id as walkId. `GET /walks/{{walkId}}` reads it back and the tests check 200, the schema and the values. Then the same GET with a second user's token must return 403 or 404, never 200. Finally `DELETE /walks/{{walkId}}` expects 204, so the run leaves no data behind.
+    fb: The negative test with a second user is what most candidates forget. It is the test that catches broken object level authorization.
+
+desk:
+  title: Make the run trustworthy
+  lede: A collection passes every night, yet bugs still reach users. Find out why.
+  situation: |
+    **TrailMate** runs a 40 request collection every night. Every test checks only `pm.response.to.have.status(200)`. Tokens are pasted into the environment on Mondays. Runs leave test bookings in the database.
+  rounds:
+    - title: Round 1. Spot the gaps
+      items:
+        - type: sort
+          q: Match each gap to its fix.
+          rows:
+            - ["Only status checks", "Add schema and value tests"]
+            - ["Tokens pasted on Mondays", "Fetch tokens in a collection pre-request script"]
+            - ["Test bookings left behind", "Delete what each run creates"]
+            - ["No tests for other users' data", "Add a second user and expect 403 or 404"]
+          opts: ["Add schema and value tests", "Fetch tokens in a collection pre-request script", "Delete what each run creates", "Add a second user and expect 403 or 404"]
+          why: Deeper checks, automatic tokens, clean runs and negative tests.
+        - q: A run fails only on Thursdays and Fridays. What is the likely cause?
+          opts: ["The API is slower late in the week", "The pasted token expires mid week", "The data file is wrong"]
+          a: 1
+          why: Fetch a fresh token per run instead.
+    - title: Round 2. Write it
+      items:
+        - type: fill
+          q: "Complete the line that checks the body shape. `pm.response.to.have.____(schema)`"
+          a: ["jsonSchema"]
+          why: It validates the body against a JSON schema.
+        - type: open
+          q: Write the post-response script for the create request.
+          keys:
+            - ["Test the 201 status", ["201", "status"]]
+            - ["Test the schema or key fields", ["schema", "jsonschema", "property", "expect"]]
+            - ["Save the id for later", ["collectionvariables", "set", "walkid", "save"]]
+          a: "`pm.test(\"201\", () => pm.response.to.have.status(201));` then `pm.test(\"schema\", () => pm.response.to.have.jsonSchema(schema));` then `pm.collectionVariables.set(\"walkId\", pm.response.json().id);` so the next requests can read and delete it."
+  card: |
+    - pm.test names a check, pm.expect states it.
+    - Test status, time, content type and schema.
+    - Save ids with pm.collectionVariables.set, use them as variables.
+    - Pre-request script fetches tokens. Data files drive many cases.
+    - Always add negative tests and clean up.
+
+refs:
+  - "Postman Docs. [Write scripts to test API response data](https://learning.postman.com/docs/tests-and-scripts/write-scripts/test-scripts/)."
+  - "Postman Docs. [Postman JavaScript reference](https://learning.postman.com/docs/tests-and-scripts/write-scripts/postman-sandbox-reference/overview/)."
+  - "Postman Docs. [Run collections using imported data](https://learning.postman.com/docs/collections/running-collections/working-with-data-files/)."
+  - "Chai. [Assertion library, BDD style](https://www.chaijs.com/api/bdd/)."
+
+security: |
+  - Never `console.log` tokens or secrets. Run logs are often shared.
+  - Fetch short lived tokens in scripts rather than storing long lived ones.
+  - Run write tests only against test environments, and clean up what they create.
+  - Include authorization tests with a second user in every collection. They catch the most common real API flaw.

@@ -1,0 +1,324 @@
+short: Postman in CI, mocks and monitors
+title: Postman in CI, Newman, the Postman CLI, mock servers and monitors
+time: about 55 minutes
+tags: [Postman CLI, Newman, CI, mock server, monitor]
+lede: Run your collections on every pull request, block merges when an API test fails, let front end teams build against mock servers, and watch production with scheduled monitors.
+
+idea: |
+  Tests are most useful when they run without anyone pressing Send. There are two command line runners for Postman collections.
+
+  - **Newman** is the open source runner. It runs an exported collection JSON file and an environment file, and writes reports such as JUnit XML for CI.
+  - The **Postman CLI** is Postman's own command line tool. It can run collections stored in your Postman workspace by id, and send the results back to Postman.
+
+  Both exit with a non zero code when a test fails, so a CI job such as GitHub Actions from lesson {{i04}} fails and blocks the merge.
+
+  A **mock server** answers with saved **examples** from a collection, so a mobile team can build screens before the real API exists. A **monitor** runs a collection on a schedule from Postman's cloud, to check that production keeps working.
+
+  !eli5 Newman is a robot that runs your Postman checklist every time someone changes the code. A mock server is a cardboard shop front, so others can practise before the real shop opens. A monitor is a guard who walks past every hour and rings you if a door is broken.
+
+walk:
+  goals:
+  - Run a collection from the command line.
+  - Fail CI when API tests fail.
+  - Use mock servers and monitors.
+  steps:
+  - t: Export and run with Newman
+    b: |
+      ```bash
+      npm install -g newman
+      newman run walks.postman_collection.json -e dev.postman_environment.json
+      ```
+
+      Export the collection and the environment as JSON files and commit them to the repository. Newman prints each request and test, then a summary table.
+    try:
+    - What two files does Newman need here?
+    - The exported collection and the environment.
+  - t: Make CI fail on a broken test
+    b: |
+      A failing test makes Newman exit with code 1. Any CI system treats a non zero exit code as a failed step, so the pull request shows a red cross.
+    try:
+    - Why does the CI job fail when one Postman test fails?
+    - Newman exits with a non zero code, which fails the step.
+  - t: Or use the Postman CLI
+    b: |
+      ```bash
+      postman login --with-api-key "$POSTMAN_API_KEY"
+      postman collection run 12345-abcd-collection-id -e 12345-efgh-environment-id
+      ```
+
+      The Postman CLI runs the latest version from your workspace, so nobody needs to export files. Keep the API key in a CI secret.
+    try:
+    - Where should the Postman API key be stored for CI?
+    - In a CI secret, such as a GitHub Actions secret.
+  - t: Build against a mock
+    b: |
+      Save **examples** on each request, such as a 200 and a 404 response. Create a mock server from the collection. Postman gives it a URL. Point the app's baseUrl at the mock URL until the real API is ready.
+    try:
+    - What does a mock server send back?
+    - The saved examples that match the request.
+  - t: Watch production with a monitor
+    b: |
+      A **monitor** runs read only checks every few minutes from chosen regions, and alerts by email, Slack or other tools when a test fails.
+    try:
+    - Should a production monitor create real bookings?
+    - No. Production monitors should run safe read only checks.
+  next: Next you learn how APIs check who is calling, with keys, OAuth and JWTs.
+
+scenes:
+  - title: A pull request runs the API tests
+    stats: [Stage, Result]
+    nodes:
+      pr: {label: Pull request, x: 0, y: 1, kind: box}
+      ci: {label: CI runner, x: 2, y: 1, kind: def}
+      api: {label: Test API, x: 4, y: 0, kind: raised, tag: preview deploy}
+      rep: {label: JUnit report, x: 4, y: 2, kind: raised}
+      gate: {label: Merge gate, x: 6, y: 1, kind: def}
+    links: [[pr, ci], [ci, api], [ci, rep], [rep, gate]]
+    steps:
+      - title: Start the job
+        text: A push to the pull request starts the workflow. It deploys a preview of the API and installs Newman.
+        on: [pr, ci]
+        flow: [[pr, ci, ink]]
+        stats: [CI, started]
+      - title: Run the collection
+        text: Newman runs every request against the preview with the ci environment. 38 of 40 tests pass.
+        on: [ci, api]
+        flow: [[ci, api, def]]
+        stats: [Run, 2 failed]
+      - title: Report the result
+        text: Newman writes a JUnit report. CI shows the two failing tests by name in the pull request.
+        on: [ci, rep]
+        flow: [[ci, rep, atk]]
+        mark: {rep: bad}
+        stats: [Report, 2 failed]
+      - title: Block the merge
+        text: The API tests are a required check, so the merge button stays disabled until the tests pass.
+        on: [rep, gate]
+        flow: [[rep, gate, atk]]
+        mark: {gate: bad}
+        stats: [Merge, blocked]
+
+terms:
+  - [Newman, "The open source command line runner for Postman collections, installed with npm."]
+  - [Postman CLI, "Postman's command line tool. It runs collections from a workspace and can send results back to Postman."]
+  - [Reporter, "A Newman output format, such as cli, json, junit or the community htmlextra report."]
+  - [Exit code, "A number a program returns. 0 means success, anything else means failure, which fails a CI step."]
+  - [Example, "A saved request and response pair on a request, used by docs and mock servers."]
+  - [Mock server, "A Postman hosted URL that answers with saved examples."]
+  - [Monitor, "A scheduled cloud run of a collection that alerts on failure."]
+  - [Contract test, "A run that checks real responses against the OpenAPI schema."]
+
+how: |
+  ### Newman options you will use
+
+  ```bash
+  newman run walks.postman_collection.json \
+    -e ci.postman_environment.json \
+    -d cases.csv \
+    -n 3 \
+    --env-var "token=$API_TOKEN" \
+    --reporters cli,junit \
+    --reporter-junit-export results/newman.xml \
+    --bail
+  ```
+
+  | Option | Meaning |
+  | --- | --- |
+  | `-e` | Environment file |
+  | `-d` | Data file, CSV or JSON |
+  | `-n` | Number of iterations |
+  | `--env-var` | Set one environment value from the CI secret, without saving it in a file |
+  | `--reporters` | Output formats |
+  | `--bail` | Stop at the first failure |
+  | `--timeout-request` | Fail a request that takes too long, in milliseconds |
+
+  ### A GitHub Actions job with Newman
+
+  ```yaml
+  # .github/workflows/api-tests.yml
+  name: api-tests
+  on: [pull_request]
+  jobs:
+    newman:
+      runs-on: ubuntu-latest
+      permissions:
+        contents: read
+      steps:
+        - uses: actions/checkout@v4
+        - uses: actions/setup-node@v4
+          with:
+            node-version: 22
+        - run: npm install -g newman
+        - run: >
+            newman run postman/walks.postman_collection.json
+            -e postman/ci.postman_environment.json
+            --env-var "token=${{ secrets.API_TEST_TOKEN }}"
+            --reporters cli,junit
+            --reporter-junit-export results/newman.xml
+        - uses: actions/upload-artifact@v4
+          if: always()
+          with:
+            name: newman-report
+            path: results/
+  ```
+
+  `if: always()` keeps the report even when tests fail. Make the job a required check so a failure blocks merging.
+
+  ### The same with the Postman CLI
+
+  ```yaml
+        - run: curl -o- "https://dl-cli.pstmn.io/install/linux64.sh" | sh
+        - run: postman login --with-api-key "${{ secrets.POSTMAN_API_KEY }}"
+        - run: postman collection run "${{ vars.COLLECTION_ID }}" -e "${{ vars.ENVIRONMENT_ID }}"
+  ```
+
+  Install commands change between versions, so copy the current one from the Postman docs and pin it where you can.
+
+  ### Newman or the Postman CLI
+
+  | | Newman | Postman CLI |
+  | --- | --- | --- |
+  | Source | Open source, npm | Postman's tool |
+  | Collection source | Exported JSON files in the repository | Workspace by id, or a file |
+  | Results | Local reports | Local output, plus results in Postman |
+  | Needs a Postman account | No | Yes, an API key |
+
+  Exported files in the repository are reviewed in pull requests like code. Running from the workspace is always up to date but changes outside code review.
+
+  ### Mock servers
+
+  1. Add examples to each request, such as `200 found` and `404 missing`.
+  2. Create a mock server from the collection.
+  3. Use the mock URL as baseUrl.
+  4. Ask for a specific example with the header `x-mock-response-name` or `x-mock-response-code`.
+
+  Mock from the OpenAPI file of lesson {{i22}} so the mock and the real API follow one contract.
+
+  ### Monitors
+
+  - Run every 5 or 15 minutes from regions near your users.
+  - Use read only requests and a dedicated test account.
+  - Alert to your on call channel, and keep the checks few and meaningful.
+  - Monitors are synthetic checks. They complement real user metrics from your observability stack, as in lesson {{i19}}.
+
+  ### Try it yourself
+
+  1. Export your Postman Echo collection and run it with Newman.
+  2. Break one test on purpose and check the exit code with `echo $?`.
+  3. Add the GitHub Actions job above to a test repository.
+  4. Make a mock server from a collection with two examples and call both with `x-mock-response-code`.
+
+  !key API tests count only when they run on every change and block bad merges. Mocks let teams work in parallel, and monitors catch breakage in production.
+
+diagrams:
+  - type: flow
+    title: API tests in the delivery pipeline
+    nodes: [["Pull request", "box"], ["Deploy preview", "raised"], ["Newman or Postman CLI run", "def"], ["Required check", "def"], ["Merge and deploy", "box"]]
+    edges: ["", "", "", ""]
+    caption: A failing test stops the pipeline before users see the bug.
+  - type: split
+    title: One collection, three jobs
+    source: ["Walks collection", "def"]
+    targets:
+      - ["CI tests", "raised", "every pull request"]
+      - ["Mock server", "raised", "front end builds early"]
+      - ["Monitor", "raised", "production every 5 minutes"]
+    caption: Write the requests once and reuse them across the life of the API.
+
+life:
+  - ["A Friday deploy saved", "A team made the Newman run a required check. A refactor changed an error code from 404 to 500 for missing items. The check failed on the pull request, and the bug never reached production."]
+  - ["Mock first, ship sooner", "A mobile team built every screen against a Postman mock with saved examples while the backend was being written. When the real API was ready, they switched baseUrl and found only two mismatches."]
+
+tradeoffs:
+  - ["Run on every pull request", "Bugs caught before merge.", "Needs a test environment or preview deploy."]
+  - ["Monitors in production", "Catches outages and expired certificates.", "Synthetic only, and costs runs."]
+  - ["Mock servers", "Front and back end work in parallel.", "Mocks drift if examples are not kept current."]
+
+mistakes:
+  - Running tests in CI but not making them a required check.
+  - Committing environment files with real secrets.
+  - Monitors that write data in production.
+  - Mocks with stale examples that no longer match the API.
+  - Losing the report because the upload step only runs on success.
+
+quiz:
+  - q: Why does a failing Postman test fail the CI job?
+    opts: ["Postman emails GitHub", "The runner exits with a non zero code", "CI reads the screen"]
+    a: 1
+    why: CI fails any step that exits with a non zero code.
+  - type: fill
+    q: "The Newman flag for a data file is `-____`."
+    a: ["d"]
+    why: "-d takes a CSV or JSON data file."
+  - q: What does a mock server answer with?
+    opts: ["Random data", "The saved examples on the requests", "The production database"]
+    a: 1
+    why: Mocks match the request to a saved example.
+  - q: How should the CI job get the API token?
+    opts: ["Commit it in the environment file", "Pass it from a CI secret with --env-var", "Ask a person"]
+    a: 1
+    why: Secrets stay in the CI secret store, never in files.
+  - q: What is a good production monitor?
+    opts: ["Book and cancel real walks every minute", "Read only checks of key endpoints every 5 minutes with alerts", "Load test production nightly"]
+    a: 1
+    why: Monitors should be safe, small and alerting.
+
+interview:
+  - q: How would you add API tests to a CI pipeline so bad changes cannot reach production?
+    tool: sketch
+    keys:
+      - ["Collection in the repository and run on every pull request", [repository, pull request, collection]]
+      - ["Run against a preview or test environment", [preview, test environment, staging]]
+      - ["Newman or the Postman CLI with secrets from CI", [newman, postman cli, secret]]
+      - ["Required check blocks merge, reports kept", [required, block, report, junit]]
+      - ["Monitors after deploy for production", [monitor, production, schedule]]
+    a: |
+      The exported collection and environments live in the repository, so changes are reviewed. On every pull request CI deploys a preview of the API, then runs the collection with Newman or the Postman CLI. Tokens come from CI secrets through --env-var, never from files. Newman writes a JUnit report that CI uploads even on failure, and the job is a required check, so a failing test blocks the merge. After deploy, a smaller read only collection runs as a monitor against production every few minutes and alerts on call.
+    fb: Mentioning the required check and the preview environment shows you know tests alone do not stop a merge.
+
+desk:
+  title: Wire up the checks
+  lede: A team has good Postman tests that nobody runs. Put them to work.
+  situation: |
+    **FarmFresh** has a tested collection. Developers run it by hand before big releases. The mobile team waits weeks for each new endpoint.
+  rounds:
+    - title: Round 1. Pick the tool
+      items:
+        - type: sort
+          q: Which feature solves each problem?
+          rows:
+            - ["Tests are run only by hand", "Newman in CI as a required check"]
+            - ["Mobile team waits for the backend", "A mock server from examples"]
+            - ["Nobody notices a broken production login at night", "A monitor with alerts"]
+          opts: ["Newman in CI as a required check", "A mock server from examples", "A monitor with alerts"]
+          why: Automate, mock and monitor.
+        - q: The CI job runs Newman but merges still happen with failing tests. Why?
+          opts: ["Newman is broken", "The job is not a required status check", "JUnit is off"]
+          a: 1
+          why: Make the check required in branch protection or a ruleset.
+    - title: Round 2. Write it
+      items:
+        - type: open
+          q: Write the Newman command for CI, with the token from a secret and a JUnit report.
+          keys:
+            - ["newman run with the collection and environment", ["newman run", "-e", "collection"]]
+            - ["Token from a secret with --env-var", ["--env-var", "secret", "token"]]
+            - ["JUnit reporter and export path", ["junit", "reporter"]]
+          a: "`newman run walks.postman_collection.json -e ci.postman_environment.json --env-var \"token=$API_TOKEN\" --reporters cli,junit --reporter-junit-export results/newman.xml`, where API_TOKEN comes from the CI secret store."
+  card: |
+    - Newman runs exported files, the Postman CLI runs from the workspace.
+    - Non zero exit fails CI. Make it a required check.
+    - Tokens via --env-var from CI secrets.
+    - Mocks from examples, monitors for production, read only.
+
+refs:
+  - "Postman. [Newman on GitHub](https://github.com/postmanlabs/newman)."
+  - "Postman Docs. [Postman CLI overview](https://learning.postman.com/docs/postman-cli/postman-cli-overview/)."
+  - "Postman Docs. [Set up a mock server](https://learning.postman.com/docs/designing-and-developing-your-api/mocking-data/setting-up-mock/)."
+  - "Postman Docs. [Monitor your APIs](https://learning.postman.com/docs/monitoring-your-api/intro-monitors/)."
+
+security: |
+  - Pass secrets to runners from the CI secret store with `--env-var`, and never commit them.
+  - Give the CI test account the least access it needs, in a test environment.
+  - Keep production monitors read only, with a dedicated account and rotated credentials.
+  - Make the Postman API key used in CI a narrowly scoped one, and rotate it.

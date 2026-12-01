@@ -1,0 +1,78 @@
+kind: practice
+title: Infra level 6 practice, APIs, Postman and API security
+time: about 35 minutes
+lede: Mixed questions on calling APIs by hand, OpenAPI, Postman tests and CI, OAuth and JWTs, gateways, and the OWASP API Top 10.
+
+rounds:
+  - title: Round 1. Pick the tool
+    items:
+      - type: sort
+        q: Which tool fits each job?
+        rows:
+          - ["See the raw headers of one call from a server", "curl -i"]
+          - ["Find a removed response field before merging", "oasdiff"]
+          - ["Run a Postman collection in GitHub Actions", "Newman"]
+          - ["Let the app team build before the API exists", "Postman mock server"]
+          - ["Scan an API for misconfiguration from its OpenAPI file", "ZAP API scan"]
+        opts: ["curl -i", "oasdiff", "Newman", "Postman mock server", "ZAP API scan"]
+        why: Raw call, contract diff, CI runner, mock and scanner.
+      - type: sort
+        q: Which OAuth grant fits each caller?
+        rows:
+          - ["A React web app where users log in", "Authorization code with PKCE"]
+          - ["A nightly billing job", "Client credentials"]
+          - ["A smart TV app", "Device authorization"]
+        opts: ["Authorization code with PKCE", "Client credentials", "Device authorization"]
+        why: People, machines and devices with no browser.
+  - title: Round 2. Spot it
+    items:
+      - q: Find the issue. "Our Postman tests only check that the status is 200."
+        opts: ["Wrong data shapes and other users' data still pass, add schema and two user tests", "200 is the wrong code", "Nothing"]
+        a: 0
+        why: Status alone proves little.
+      - q: Find the security gap. "The gateway checks every JWT, so the orders service skips ownership checks."
+        opts: ["Valid tokens can still read other users' orders, BOLA", "Gateways cannot check JWTs", "Nothing"]
+        a: 0
+        why: Object level checks need the data, so they live in the service.
+      - q: Find the issue. "Our real API key is in the initial value of a team environment."
+        opts: ["Initial values sync to everyone in the workspace, rotate the key and use current values or Vault", "Initial values are encrypted", "Nothing"]
+        a: 0
+        why: Treat it as leaked.
+      - q: Find the issue. "Clients retry at once whenever they get 429."
+        opts: ["They make the overload worse, wait for Retry-After and back off with jitter", "429 should be retried faster", "Nothing"]
+        a: 0
+        why: Back off politely.
+      - type: num
+        q: A gateway has 5 nodes, each counting a limit of 200 a minute alone. How many calls a minute can one key really make?
+        a: 1000
+        unit: calls
+        why: Share counters across nodes.
+  - title: Round 3. Write it
+    items:
+      - type: fill
+        q: "In a Postman post-response script, save the new id with `pm.collectionVariables.____(\"orderId\", body.id)`."
+        a: ["set"]
+        why: Then later requests use it as a variable.
+      - type: open
+        q: Write the endpoints for a small orders API with paging, idempotent create and ownership.
+        tool: endpoints
+        keys:
+          - ["Versioned plural noun paths", ["/v1", "orders", "version"]]
+          - ["Paged list with limit and cursor", ["limit", "after", "cursor"]]
+          - ["Idempotency key on create, 201", ["idempotency", "201"]]
+          - ["Bearer token and owner checks", ["bearer", "token", "owner"]]
+        a: "`GET /v1/orders?limit=20&after=...` returns a page and next_cursor. `GET /v1/orders/{id}` returns one, or 404 if it is not yours. `POST /v1/orders` with an Idempotency-Key header returns 201. `POST /v1/orders/{id}/cancel` cancels it. Every call needs a bearer token and the service checks the caller owns the order."
+      - type: open
+        q: An API you own has no security tests. Write the first three things you add.
+        keys:
+          - ["An inventory of every API, version and host", ["inventory", "version", "host"]]
+          - ["Two user tests for every id endpoint", ["two user", "another user", "bola", "403", "404"]]
+          - ["Limits on rate, body size and page size", ["rate limit", "size", "limit"]]
+        a: "First an inventory of every API, version and host, so nothing is forgotten. Then Postman tests with two users for every endpoint that takes an id, expecting 403 or 404 for the other user's data, running in CI. Then limits on rate, body size and page size at the gateway, with tests that check them."
+card: |
+  - curl and jq for raw calls, status first.
+  - OpenAPI is the contract. Lint with Spectral, diff with oasdiff.
+  - Postman, variables and environments, pm.test, chaining, Newman in CI.
+  - PKCE for people, client credentials for machines. Validate every JWT claim.
+  - Gateway does who and how much, services do which data.
+  - OWASP API Top 10. Two users and one id catch BOLA.

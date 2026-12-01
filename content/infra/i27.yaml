@@ -1,0 +1,312 @@
+short: API gateways, limits and versions
+title: API gateways, rate limits, quotas, versioning and deprecation
+time: about 55 minutes
+tags: [API gateway, rate limiting, quotas, versioning, deprecation]
+lede: Put one front door in front of your APIs. Configure keys, rate limits and quotas, validate requests early, and change versions without breaking the apps already in users' hands.
+
+idea: |
+  An **API gateway** sits between callers and your services. Every request passes through it, so it is the natural place for shared rules. Lesson {{l20}} shows where it fits in a design. Common gateways are Kong, AWS API Gateway, Azure API Management, Google Apigee and Envoy based gateways.
+
+  A gateway usually does these jobs.
+
+  - **Authentication**, checking API keys or JWTs before the service sees the call.
+  - **Rate limits and quotas**, so one caller cannot use up the API. Lesson {{l14}} explains the algorithms.
+  - **Request validation**, rejecting bodies that do not match the OpenAPI schema.
+  - **Routing and versions**, sending `/v1` and `/v2` to the right backends.
+  - **Observability**, logging every call with a request id, caller and latency.
+
+  A **rate limit** caps calls over a short time, such as 100 a second. A **quota** caps calls over a long time, such as 1 million a month for a paid plan. A caller over the limit gets **429 Too Many Requests**, usually with a **Retry-After** header.
+
+  **Versioning** lets you change an API without breaking old clients. When a version must go, you **deprecate** it with clear dates, and remove it only when usage is near zero.
+
+  !eli5 A gateway is the reception desk of an office. It checks badges, stops anyone who keeps rushing in, sends visitors to the right floor, and writes everyone in the visitor book. The offices upstairs can then focus on their own work.
+
+walk:
+  goals:
+  - Name what belongs in a gateway and what does not.
+  - Configure a rate limit and read 429 answers.
+  - Version and retire an API safely.
+  steps:
+  - t: One front door
+    b: |
+      Without a gateway, every service repeats the same auth, limit and logging code. With one, those rules live in one place, and services stay small.
+    try:
+    - Name two jobs a gateway takes from every service.
+    - Checking tokens or keys, and rate limiting, also logging and routing.
+  - t: Keep business rules out
+    b: |
+      The gateway checks the token is valid and has a scope. It should not decide whether user 7 may see order 42. That check needs data, so it belongs in the service.
+    try:
+    - Where should the check "this order belongs to this user" happen?
+    - In the service, because it needs the order data.
+  - t: A rate limit in Kong
+    b: |
+      ```yaml
+      plugins:
+        - name: rate-limiting
+          config:
+            minute: 600
+            policy: redis
+            limit_by: consumer
+      ```
+
+      Each consumer, such as a partner, gets 600 calls a minute. `policy: redis` shares counts across gateway nodes, so the limit holds with many nodes.
+    try:
+    - Why share counts in Redis when the gateway has several nodes?
+    - Otherwise each node counts alone and the real limit is many times higher.
+  - t: Handle 429 well
+    b: |
+      A client that gets 429 should wait as long as Retry-After says, then retry with **exponential backoff and jitter**. A client that retries at once makes the overload worse.
+    try:
+    - What header tells the client how long to wait?
+    - Retry-After.
+  - t: Retire a version kindly
+    b: |
+      Mark the old version with `Deprecation` and `Sunset` headers, email the owners of the keys still using it, watch usage per key, and remove it only after the sunset date.
+    try:
+    - Which header gives the date a version will stop working?
+    - Sunset.
+  next: Next you attack your own API the way real attackers do, with the OWASP API Top 10.
+
+scenes:
+  - title: A noisy partner hits the limit
+    stats: [Partner calls a minute, Answer]
+    nodes:
+      p1: {label: Partner A, x: 0, y: 0, kind: box}
+      p2: {label: Partner B, x: 0, y: 2, kind: atk, tag: buggy loop}
+      gw: {label: Gateway, x: 3, y: 1, kind: def}
+      redis: {label: Shared counters, x: 3, y: 3, kind: raised, tag: Redis}
+      svc: {label: Walks service, x: 6, y: 1, kind: raised}
+    links: [[p1, gw], [p2, gw], [gw, redis], [gw, svc]]
+    steps:
+      - title: Normal traffic
+        text: Both partners send about 200 calls a minute. The gateway checks keys, counts calls in Redis and forwards them.
+        on: [p1, p2, gw, svc]
+        flow: [[p1, gw, ink], [p2, gw, ink], [gw, svc, def]]
+        stats: [200, 200 OK]
+      - title: A bug starts a loop
+        text: Partner B's app retries in a tight loop and sends 5,000 calls a minute.
+        on: [p2, gw]
+        flow: [[p2, gw, atk]]
+        mark: {p2: warn}
+        stats: [5000, counting]
+      - title: The limit kicks in
+        text: After 600 calls in the minute, the gateway answers B with 429 and Retry-After. The extra calls never reach the service.
+        on: [gw, redis, p2]
+        flow: [[gw, redis, def], [gw, p2, atk]]
+        mark: {gw: ok}
+        stats: [5000, 429 Too Many Requests]
+      - title: Others are safe
+        text: Partner A keeps getting 200, and the service stays healthy. Alerts tell the team which key is looping.
+        on: [p1, gw, svc]
+        flow: [[p1, gw, ink], [gw, svc, def]]
+        mark: {svc: ok, p1: ok}
+        stats: [200, 200 OK for A]
+
+terms:
+  - [API gateway, "A service in front of APIs that handles auth, limits, routing, validation and logging for all of them."]
+  - [Rate limit, "A cap on calls in a short window, such as 100 a second per key."]
+  - [Quota, "A cap on calls in a long window, such as a month, often tied to a paid plan."]
+  - [Burst, "Extra calls allowed for a moment above the steady rate, as in a token bucket."]
+  - [Retry-After, "A response header that says how many seconds to wait, or until what time."]
+  - [Backoff with jitter, "Waiting longer after each failure, plus a random amount, so clients do not retry together."]
+  - [Deprecation header, "A response header, RFC 9745, that says this API or version is deprecated."]
+  - [Sunset header, "A response header, RFC 8594, that gives the date a resource will stop working."]
+  - [Usage plan, "In AWS API Gateway, a set of rate, burst and quota limits tied to API keys."]
+
+how: |
+  ### What goes where
+
+  | Job | Gateway | Service |
+  | --- | --- | --- |
+  | Is the token or key valid, does it have the scope | Yes | Checks again if it matters |
+  | May this user see this order | No | Yes |
+  | Rate limits and quotas per key | Yes | Business limits, such as 3 password resets an hour |
+  | Schema and size checks | Yes, early and cheap | Business validation |
+  | Routing, versions, canary splits | Yes | No |
+  | Logging with a request id | Yes | Yes, with the same id |
+
+  ### AWS API Gateway usage plans
+
+  A **usage plan** gives each API key a steady rate, a burst and an optional quota, such as 50 requests a second, a burst of 100 and 1 million a month. API Gateway throttles with a token bucket. AWS accounts also have a default throttle across all APIs in a Region, 10,000 requests a second with a burst of 5,000, which you can ask to raise.
+
+  API keys in usage plans are for metering and plans. AWS warns not to use them as your only authorization. Pair them with IAM, a Lambda authorizer or a JWT authorizer.
+
+  ### A good 429
+
+  ```http
+  HTTP/1.1 429 Too Many Requests
+  Content-Type: application/problem+json
+  Retry-After: 30
+
+  {"type": "https://api.example.com/problems/rate-limit", "title": "Too many requests", "detail": "Limit is 600 a minute for this key."}
+  ```
+
+  Many APIs also send headers that show the limit and what is left. An IETF draft standardises them as `RateLimit` and `RateLimit-Policy`. Older APIs use `X-RateLimit-Limit` and `X-RateLimit-Remaining`.
+
+  ### Client side retry
+
+  ```python
+  import random
+  import time
+
+  import requests
+
+
+  def get_with_retry(url, headers, tries=5):
+      for attempt in range(tries):
+          r = requests.get(url, headers=headers, timeout=10)
+          if r.status_code not in (429, 502, 503, 504):
+              return r
+          wait = r.headers.get("Retry-After")
+          delay = float(wait) if wait and wait.isdigit() else min(30, 2 ** attempt)
+          time.sleep(delay + random.uniform(0, 1))
+      return r
+  ```
+
+  Retry only safe or idempotent calls, or calls with an idempotency key, as lesson {{idem}} explains.
+
+  ### Versioning choices
+
+  | Style | Example | Notes |
+  | --- | --- | --- |
+  | In the path | `/v1/walks` | Clear, easy to route and cache. Most common |
+  | In a header | `Api-Version: 2026-11-01` | Clean URLs, date versions like Stripe |
+  | In the media type | `Accept: application/vnd.example.v2+json` | Precise, harder to test by hand |
+
+  Add, do not change. New optional fields and new endpoints need no new version. Breaking changes do.
+
+  ### Deprecate in public
+
+  ```http
+  Deprecation: @1764547200
+  Sunset: Wed, 01 Jul 2026 00:00:00 GMT
+  Link: <https://developer.example.com/migrate-v2>; rel="deprecation"
+  ```
+
+  The `Deprecation` value is a Unix time after an at sign, from RFC 9745. `Sunset` uses an HTTP date, from RFC 8594. Then track calls per key to the old version and contact the heaviest users.
+
+  ### Try it yourself
+
+  1. Run Kong in Docker with the rate limiting plugin at 5 calls a minute, and hit it with a loop of curl calls until you see 429.
+  2. Read the rate limit headers in the 429 answer.
+  3. Write the retry function above and test it against `https://httpbin.org/status/429`.
+  4. Write the deprecation headers for a v1 that ends in six months.
+
+  !key The gateway handles who and how much. The service handles which data. Retire versions with headers, dates and usage numbers, never by surprise.
+
+diagrams:
+  - type: flow
+    title: A request through the gateway
+    nodes: [["Key or token check", "def"], ["Rate limit and quota", "def"], ["Schema and size check", "def"], ["Route to version", "raised"], ["Service checks object access", "def"]]
+    edges: ["", "", "", ""]
+    caption: Cheap checks first. The service still decides who may see each record.
+  - type: flow
+    title: Retiring a version
+    nodes: [["Announce with dates", "box"], ["Deprecation and Sunset headers", "def"], ["Track usage per key", "raised"], ["Contact remaining users", "raised"], ["Remove after sunset", "def"]]
+    edges: ["", "", "", ""]
+    caption: Usage numbers, not the calendar alone, decide the final date.
+
+life:
+  - ["One loop, everyone down", "A partner's app bug retried failed calls in a tight loop. With no per key limit, the shared API slowed down for every customer. A per consumer rate limit at the gateway would have stopped only that partner."]
+  - ["Date based versions", "Stripe pins each account to a dated API version and keeps old versions working. Developers upgrade when they choose. It is a well known example of changing an API without breaking callers."]
+
+tradeoffs:
+  - ["Managed gateway", "No servers, built in keys and limits.", "Per call cost, less control, vendor features."]
+  - ["Self run gateway such as Kong or Envoy", "Full control, runs anywhere.", "You run, scale and patch it."]
+  - ["Version in the path", "Simple to route and read.", "Version numbers spread through clients."]
+  - ["Limits per key at the gateway", "Protects everyone from one caller.", "Needs shared counters across nodes."]
+
+mistakes:
+  - Object level authorization only at the gateway, or nowhere.
+  - Counting limits per gateway node, so the real limit is many times higher.
+  - 429 answers with no Retry-After, so clients guess and hammer.
+  - Removing an old version on a date with no usage numbers.
+  - Using API keys as the only security on sensitive calls.
+
+quiz:
+  - q: Which check belongs in the service, not the gateway?
+    opts: ["Token signature", "Rate limit per key", "Whether this user owns this order"]
+    a: 2
+    why: It needs the order data.
+  - type: fill
+    q: "A caller over its limit gets status `____ Too Many Requests`."
+    a: ["429"]
+    why: 429 is the standard code, with Retry-After.
+  - q: The gateway has 4 nodes, each counting alone with a limit of 100 a minute. What is the real limit?
+    opts: ["100", "About 400", "25"]
+    a: 1
+    why: Each node allows 100, so use shared counters.
+  - type: fill
+    q: "The header that gives the date an API stops working is `____`."
+    a: ["Sunset"]
+    why: Sunset, from RFC 8594.
+  - q: Is adding an optional field to a response a reason for a new version?
+    opts: ["Yes", "No, it is not breaking for well behaved clients", "Only for mobile"]
+    a: 1
+    why: Add, do not change.
+
+interview:
+  - q: Design the gateway layer for a public API used by partners on free and paid plans.
+    tool: sketch
+    keys:
+      - ["Gateway checks keys or tokens before services", [gateway, key, token, auth]]
+      - ["Per key rate limits and monthly quotas by plan", [rate limit, quota, plan, per key]]
+      - ["Shared counters across gateway nodes", [redis, shared, counter]]
+      - ["429 with Retry-After and limit headers", [429, retry-after, header]]
+      - ["Services still check object access", [service, object, owner, authoriz]]
+      - ["Versions in the path with a deprecation process", [version, deprecat, sunset]]
+    a: |
+      Partners call a gateway cluster behind a load balancer. The gateway checks the API key or OAuth token, then applies a per key rate limit and a monthly quota from the partner's plan, for example 10 a second free and 200 a second paid. Counters live in Redis so all gateway nodes share them. Over limit calls get 429 with Retry-After and limit headers. The gateway validates request size and schema, adds a request id and routes `/v1` and `/v2` to the right services. The services still check that the partner may access each object. Old versions get Deprecation and Sunset headers, and we track usage per key before removing them.
+    fb: Splitting "who and how much" at the gateway from "which data" in the service is the key idea.
+
+desk:
+  title: Tame the traffic
+  lede: A public API keeps slowing down. Configure the front door.
+  situation: |
+    **WeatherNow** sells a forecast API. Free users sometimes run scrapers. The gateway has 3 nodes with a limit of 1,000 calls a minute each, counted locally. v1 must be retired.
+  rounds:
+    - title: Round 1. Find the issues
+      items:
+        - type: num
+          q: With 3 nodes counting alone, how many calls a minute can one key really make?
+          a: 3000
+          unit: calls
+          why: Each node allows 1,000, so share counts in Redis.
+        - type: sort
+          q: Match each need to its gateway feature.
+          rows:
+            - ["Free plan gets 10,000 calls a month", "Quota"]
+            - ["Stop bursts of 500 calls a second", "Rate limit"]
+            - ["Send /v2 to the new service", "Routing"]
+          opts: ["Quota", "Rate limit", "Routing"]
+          why: Long window, short window and routing.
+    - title: Round 2. Write it
+      items:
+        - type: open
+          q: Write the plan to retire v1 safely.
+          keys:
+            - ["Announce with a date", ["announce", "date", "email"]]
+            - ["Deprecation and Sunset headers", ["deprecation", "sunset", "header"]]
+            - ["Track usage per key and contact users", ["usage", "per key", "contact", "track"]]
+            - ["Remove only after the date when usage is low", ["remove", "after", "low"]]
+          a: "Announce the end date six months ahead and email every key owner using v1. Add Deprecation and Sunset headers and a link to the migration guide on every v1 response. Track v1 calls per key each week and contact the heaviest users. Remove v1 after the sunset date, once usage is near zero."
+  card: |
+    - Gateway does who and how much. Services do which data.
+    - Rate limits short window, quotas long window, shared counters.
+    - 429 with Retry-After. Clients back off with jitter.
+    - Version in the path, add do not change, retire with Deprecation and Sunset.
+
+refs:
+  - "Kong. [Rate limiting plugin](https://developer.konghq.com/plugins/rate-limiting/)."
+  - "AWS Docs. [Throttle requests to your REST APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html)."
+  - "AWS Docs. [Usage plans and API keys](https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-api-usage-plans.html)."
+  - "IETF. [RFC 8594, the Sunset HTTP header field](https://www.rfc-editor.org/rfc/rfc8594)."
+  - "IETF. [RFC 9745, the Deprecation HTTP response header field](https://www.rfc-editor.org/rfc/rfc9745)."
+  - "Stripe. [API versioning](https://docs.stripe.com/api/versioning)."
+
+security: |
+  - Never rely on API keys alone for sensitive data. Pair them with OAuth or signed requests.
+  - Limit expensive and sensitive calls harder, such as login, search and exports.
+  - Reject large bodies at the gateway before they reach services.
+  - Keep an inventory of every version and host. Old, forgotten versions are a common way in.

@@ -1,0 +1,357 @@
+short: API auth, keys, OAuth and JWT
+title: API authentication in practice, keys, OAuth 2.0, PKCE and JWTs
+time: about 65 minutes
+tags: [API keys, OAuth 2.0, PKCE, JWT, OIDC]
+lede: Learn how an API knows who is calling and what they may do. Use API keys, the OAuth 2.0 flows that are still safe, PKCE, and JWTs, and test each one in Postman.
+
+idea: |
+  Every API call must answer two questions. **Authentication** asks who is calling. **Authorization** asks what they may do. Lesson {{l19}} covers the ideas. This lesson is hands on.
+
+  There are four common ways to call an API.
+
+  - An **API key** is a long secret string that identifies an app or a partner, not a person. It is simple, but it never expires on its own.
+  - **Basic auth** sends a user name and password with every call. Use it only over TLS, and mostly for small internal tools.
+  - **OAuth 2.0** lets an app get a short lived **access token** from an **authorization server**, then send it to the API as a bearer token. The token carries **scopes**, such as `walks:read`.
+  - **Mutual TLS** proves the caller with a client certificate, common between services.
+
+  Many access tokens are **JWTs**, JSON Web Tokens. A JWT has three parts, a header, a payload of **claims** and a signature. The API checks the signature and the claims before it trusts anything inside.
+
+  !eli5 An API key is a key to the building that never changes. An OAuth token is a visitor badge from the front desk. It says your name, which floors you may visit, and it stops working at 5 pm. The API is the guard who checks the badge is real, is for this building, and has not expired.
+
+walk:
+  goals:
+  - Pick the right OAuth flow for each kind of app.
+  - Read and validate a JWT.
+  - Get tokens in Postman.
+  steps:
+  - t: Keys identify apps
+    b: |
+      ```bash
+      curl -s https://api.example.com/v1/rates -H "X-API-Key: $RATES_KEY"
+      ```
+
+      Send keys in a header, never in the URL, because URLs end up in logs. Store only a hash of each key on the server, and let owners rotate them.
+    try:
+    - Why not put the API key in the query string?
+    - URLs are saved in logs, browser history and proxies, so the key would leak.
+  - t: Machine to machine with client credentials
+    b: |
+      A backend job asks the authorization server for a token with its own client id and secret. This is the **client credentials** grant. There is no user.
+
+      ```bash
+      curl -s https://auth.example.com/oauth/token \
+        -d grant_type=client_credentials \
+        -d client_id="$CLIENT_ID" \
+        -d client_secret="$CLIENT_SECRET" \
+        -d scope="walks:read"
+      ```
+    try:
+    - Which grant fits a nightly job with no user?
+    - Client credentials.
+  - t: Users with authorization code and PKCE
+    b: |
+      For apps where a person logs in, use the **authorization code** grant with **PKCE**. The app sends the user to the login page with a hashed random value. The login page sends back a short code. The app swaps the code, plus the original random value, for tokens. A thief who steals the code cannot swap it without that value.
+    try:
+    - What stops a stolen authorization code from being used?
+    - PKCE. The thief does not have the original code verifier.
+  - t: Read a JWT
+    b: |
+      A JWT looks like `xxxxx.yyyyy.zzzzz`. The middle part is base64url encoded JSON, not encrypted. Anyone can read it. Only the signature makes it trustworthy.
+    try:
+    - Is the payload of a normal JWT secret?
+    - No. It is only encoded. Never put secrets in it.
+  - t: Validate every time
+    b: |
+      The API must check the signature with the issuer's public key, the algorithm against an allow list, the issuer `iss`, the audience `aud`, and the expiry `exp`. Then it checks the scopes for this call.
+    try:
+    - A token for the billing API is sent to the walks API. Which claim should make the walks API reject it?
+    - The audience, aud, which names the billing API.
+  next: Next you put a gateway in front of the API to apply keys, limits and versions in one place.
+
+scenes:
+  - title: Authorization code with PKCE
+    stats: [Step, App holds]
+    nodes:
+      user: {label: User, x: 0, y: 0, kind: box}
+      app: {label: Mobile app, x: 0, y: 2, kind: def}
+      as: {label: Authorization server, x: 3, y: 0, kind: raised}
+      api: {label: Walks API, x: 6, y: 2, kind: def}
+    links: [[user, as], [app, as], [app, api]]
+    steps:
+      - title: Make a secret and its hash
+        text: The app makes a random code verifier and hashes it with SHA-256 into a code challenge.
+        on: [app]
+        stats: [Start, verifier]
+      - title: Send the user to log in
+        text: The app opens the login page with its client id, the scopes, a state value and the code challenge.
+        on: [app, as, user]
+        flow: [[app, as, ink], [user, as, ink]]
+        stats: [Login, verifier]
+      - title: A short code comes back
+        text: After login and consent, the server redirects to the app with a one time authorization code.
+        on: [as, app]
+        flow: [[as, app, def]]
+        stats: [Code, code and verifier]
+      - title: Swap the code with the verifier
+        text: The app sends the code and the original verifier. The server hashes the verifier and checks it matches the challenge.
+        on: [app, as]
+        flow: [[app, as, def]]
+        mark: {as: ok}
+        stats: [Token request, code and verifier]
+      - title: Call the API
+        text: The app gets a short lived access token and a refresh token, and calls the API with Authorization Bearer.
+        on: [app, api]
+        flow: [[app, api, ok]]
+        mark: {api: ok}
+        stats: [API call, access token]
+  - title: A forged token is rejected
+    stats: [Check, Result]
+    nodes:
+      atk: {label: Attacker, x: 0, y: 1, kind: atk}
+      gw: {label: API, x: 3, y: 1, kind: def}
+      jwks: {label: Issuer public keys, x: 6, y: 1, kind: raised, tag: JWKS}
+    links: [[atk, gw], [gw, jwks]]
+    steps:
+      - title: A changed token arrives
+        text: The attacker edits the payload of a JWT to add the scope admin, and sets alg to none.
+        on: [atk, gw]
+        flow: [[atk, gw, atk]]
+        stats: [Received, unchecked]
+      - title: Algorithm allow list
+        text: The API only accepts RS256 from this issuer. alg none is not on the list, so the token is refused.
+        on: [gw]
+        mark: {gw: ok}
+        stats: [Algorithm, rejected]
+      - title: Signature check
+        text: Even with RS256, the signature would not match the issuer's public key from the JWKS, because the payload changed.
+        on: [gw, jwks]
+        flow: [[gw, jwks, def]]
+        mark: {atk: bad}
+        stats: [Signature, would fail]
+
+terms:
+  - [API key, "A long secret string that identifies a calling app or partner. Send it in a header, store only its hash."]
+  - [OAuth 2.0, "A framework for apps to get limited, short lived access tokens from an authorization server."]
+  - [Authorization server, "The service that logs users in and issues tokens, such as Keycloak, Auth0, Okta or Entra ID."]
+  - [Scope, "A named permission inside a token, such as `walks:read`."]
+  - [Client credentials, "The OAuth grant for machine to machine calls, with no user."]
+  - [PKCE, "Proof Key for Code Exchange. A hashed random value that ties the authorization code to the app that asked for it."]
+  - [Refresh token, "A longer lived token used to get new access tokens without logging in again."]
+  - [JWT, "JSON Web Token. A signed token with a header, claims and a signature, written as three base64url parts."]
+  - [JWKS, "JSON Web Key Set. The issuer's public keys, published at a URL, used to check JWT signatures."]
+  - [OIDC, "OpenID Connect. A layer on OAuth 2.0 that adds an ID token, so apps can log users in."]
+
+how: |
+  ### Which method for which caller
+
+  | Caller | Use |
+  | --- | --- |
+  | A person in a web, mobile or desktop app | Authorization code with PKCE |
+  | A backend job or another service | Client credentials, or mutual TLS inside the network |
+  | A TV, a CLI or a device with no browser | Device authorization grant |
+  | A partner calling a simple public data API | API key, plus rate limits |
+  | Never use | Implicit grant and the password grant. The OAuth security best practice, RFC 9700, says not to use them |
+
+  ### A decoded JWT
+
+  ```json
+  {
+    "alg": "RS256",
+    "kid": "2026-11-key-1",
+    "typ": "JWT"
+  }
+  ```
+
+  ```json
+  {
+    "iss": "https://auth.example.com/",
+    "sub": "user_8812",
+    "aud": "https://api.example.com/walks",
+    "scope": "walks:read walks:write",
+    "iat": 1764572400,
+    "exp": 1764573300
+  }
+  ```
+
+  `sub` is who, `aud` is which API it is for, `scope` is what they may do, and `exp` is when it stops working, here 15 minutes after `iat`.
+
+  Decode one on your own machine, instead of pasting real tokens into websites.
+
+  ```bash
+  python3 -c "import sys,base64,json; p=sys.argv[1].split('.')[1]; p+='='*(-len(p)%4); print(json.dumps(json.loads(base64.urlsafe_b64decode(p)), indent=2))" "$TOKEN"
+  ```
+
+  ### Validate a JWT in code
+
+  ```python
+  import jwt
+
+  jwks = jwt.PyJWKClient("https://auth.example.com/.well-known/jwks.json")
+
+
+  def check(token):
+      key = jwks.get_signing_key_from_jwt(token)
+      claims = jwt.decode(
+          token,
+          key.key,
+          algorithms=["RS256"],
+          audience="https://api.example.com/walks",
+          issuer="https://auth.example.com/",
+      )
+      if "walks:write" not in claims.get("scope", "").split():
+          raise PermissionError("missing scope")
+      return claims
+  ```
+
+  This uses the PyJWT library. The fixed `algorithms` list blocks `alg none` and algorithm confusion. `audience` and `issuer` make the library reject tokens meant for other APIs or issuers, and expired tokens fail by default.
+
+  ### OAuth in Postman
+
+  1. Open the collection's Authorization tab and choose OAuth 2.0.
+  2. Pick the grant type, such as Authorization Code with PKCE, or Client Credentials.
+  3. Fill the auth URL, token URL, client id and scope from environment variables.
+  4. Choose Get New Access Token, log in in the browser window, then Use Token.
+  5. Turn on auto refresh where offered, so expired tokens renew.
+
+  For CI, use the client credentials pre-request script from lesson {{i24}}.
+
+  ### Rules for tokens
+
+  - Access tokens short, such as 5 to 15 minutes.
+  - Refresh tokens rotate on use, and reuse of an old one revokes the family.
+  - Store tokens in secure storage on mobile, and in http only cookies or memory in browsers, not in local storage.
+  - Never log tokens. Mask the Authorization header in logs.
+
+  ### Try it yourself
+
+  1. Call `https://httpbin.org/bearer` with and without a bearer header and compare the codes.
+  2. Decode a sample JWT with the Python line above and name each claim.
+  3. Run a local Keycloak with Docker, create a client, and get a token with client credentials in Postman.
+  4. Change one character in the token's payload and confirm your API rejects it.
+
+  !key Pick the flow by caller, PKCE for people and client credentials for machines. Check signature, algorithm, issuer, audience, expiry and scope on every call.
+
+diagrams:
+  - type: flow
+    title: Checks on every token
+    nodes: [["Signature with JWKS", "def"], ["Algorithm on allow list", "def"], ["Issuer and audience", "def"], ["Expiry", "def"], ["Scope for this call", "def"]]
+    edges: ["", "", "", ""]
+    caption: Fail closed. Any failed check means 401, and a missing scope means 403.
+  - type: split
+    title: Pick the grant by caller
+    source: ["Who is calling?", "box"]
+    targets:
+      - ["A person in an app", "def", "authorization code with PKCE"]
+      - ["A backend service", "def", "client credentials or mTLS"]
+      - ["A device with no browser", "def", "device authorization grant"]
+    caption: Implicit and password grants are out.
+
+life:
+  - ["Keys in public repositories", "Leaked API keys are found in public code every day. GitHub secret scanning reports millions of leaked secrets each year. Short lived OAuth tokens and key prefixes that scanners recognise reduce the damage."]
+  - ["alg none", "Early JWT libraries accepted tokens with alg none and no signature, so anyone could forge one. Modern libraries need an explicit algorithm list, which is why you always pass one."]
+
+tradeoffs:
+  - ["API keys", "Simple for partners and scripts.", "Long lived, identify apps not people, hard to scope."]
+  - ["OAuth with JWT access tokens", "Fast local checks, standard scopes.", "Hard to revoke before expiry, so keep them short."]
+  - ["Opaque tokens with introspection", "Revocable at once, nothing readable inside.", "An extra call to the auth server per request or cache."]
+
+mistakes:
+  - API keys in URLs or in mobile apps.
+  - Accepting a JWT without checking aud, so tokens for other APIs work.
+  - Long lived access tokens of days or weeks.
+  - Using the implicit or password grant in new apps.
+  - Pasting production tokens into online JWT decoders.
+
+quiz:
+  - q: Which grant should a single page web app use to log users in?
+    opts: ["Implicit", "Authorization code with PKCE", "Password"]
+    a: 1
+    why: PKCE protects the code. Implicit and password are no longer recommended.
+  - type: fill
+    q: "The JWT claim that names which API the token is for is `____`."
+    a: ["aud"]
+    why: Audience. Reject tokens meant for other APIs.
+  - q: A valid token lacks the scope walks:write and calls POST /walks. What should the API return?
+    opts: ["401", "403", "200"]
+    a: 1
+    why: The caller is known but not allowed.
+  - q: Why pass an explicit algorithms list when verifying a JWT?
+    opts: ["It is faster", "It blocks alg none and algorithm confusion attacks", "It encrypts the token"]
+    a: 1
+    why: The token must not choose how it is checked.
+  - type: fill
+    q: "A nightly job with no user gets tokens with the client ____ grant."
+    a: ["credentials"]
+    why: Client credentials is for machine to machine.
+
+interview:
+  - q: Walk through how a mobile app logs a user in and calls your API with OAuth.
+    tool: sequence
+    steps:
+      - ["App makes a code verifier and its hashed challenge", ["verifier", "challenge", "pkce", "s256"], "What random value does the app keep secret before login?"]
+      - ["App sends the user to the authorization server with the challenge", ["authorize", "login", "redirect", "challenge"], "Where does the user type their password, in the app or somewhere else?"]
+      - ["Server returns a one time authorization code", ["code", "redirect", "callback"], "What comes back to the app after login?"]
+      - ["App swaps the code and verifier for tokens", ["token", "verifier", "exchange", "swap"], "How does the server know the same app asked?"]
+      - ["App calls the API with the bearer access token", ["bearer", "authorization", "access token", "api"], "Which header carries the token?"]
+      - ["API validates signature, issuer, audience, expiry and scope", ["validat", "signature", "aud", "exp", "scope", "jwks"], "What must the API check before trusting the token?"]
+      - ["App uses the refresh token when the access token expires", ["refresh"], "What happens after 15 minutes?", "any"]
+    keys:
+      - ["Authorization code with PKCE", [pkce, authorization code, verifier]]
+      - ["Login happens on the authorization server, not in the app", [authorization server, login, browser]]
+      - ["Short access token as bearer, refresh token to renew", [access token, bearer, refresh]]
+      - ["API validates signature and claims and scopes", [signature, aud, exp, scope, validat]]
+    a: |
+      The app creates a random code verifier and its SHA-256 hash, the code challenge. It opens the authorization server's login page in the system browser with its client id, scopes, a state value and the challenge. After login the server redirects back with a one time code. The app swaps the code and the verifier for a short lived access token and a refresh token. It calls the API with `Authorization: Bearer`. The API checks the signature against the JWKS, the algorithm, issuer, audience, expiry and the scope for that call. When the access token expires, the app uses the refresh token, which rotates.
+    fb: Saying the login happens in the system browser, not in the app, and that the API checks aud and scope, is what separates a strong answer.
+
+desk:
+  title: Audit the auth
+  lede: Review how a startup's API handles callers, before a security review.
+  situation: |
+    **SitterSpot** has a mobile app that uses the password grant, partner keys passed as `?key=` in URLs, JWT access tokens valid for 30 days, and an API that checks only the signature.
+  rounds:
+    - title: Round 1. Find the problems
+      items:
+        - type: sort
+          q: Match each problem to its fix.
+          rows:
+            - ["Password grant in the mobile app", "Authorization code with PKCE"]
+            - ["Keys in the URL", "Send keys in a header and rotate them"]
+            - ["30 day access tokens", "Short access tokens with rotating refresh tokens"]
+            - ["Only the signature is checked", "Also check issuer, audience, expiry and scope"]
+          opts: ["Authorization code with PKCE", "Send keys in a header and rotate them", "Short access tokens with rotating refresh tokens", "Also check issuer, audience, expiry and scope"]
+          why: Safe flow, safe key transport, short tokens and full validation.
+        - q: A stolen 30 day token is found in a log. What is the main risk?
+          opts: ["None, it is signed", "An attacker can use it for up to 30 days", "The log fills up"]
+          a: 1
+          why: Short lived tokens limit the damage window.
+    - title: Round 2. Write it
+      items:
+        - type: open
+          q: List the checks your API runs on every access token.
+          keys:
+            - ["Signature against the issuer keys", ["signature", "jwks", "public key"]]
+            - ["Algorithm allow list", ["algorithm", "alg", "rs256"]]
+            - ["Issuer and audience", ["iss", "aud", "issuer", "audience"]]
+            - ["Expiry and scope", ["exp", "expir", "scope"]]
+          a: "Check the signature with the issuer's public key from the JWKS, allow only RS256, check iss is our auth server and aud is this API, reject expired tokens with exp, and check the scope needed for this call. Any failure returns 401, and a missing scope returns 403."
+  card: |
+    - Authentication is who, authorization is what.
+    - PKCE for people, client credentials for machines. No implicit, no password grant.
+    - Validate signature, alg, iss, aud, exp and scope every time.
+    - Short access tokens, rotating refresh tokens, keys in headers.
+
+refs:
+  - "IETF. [RFC 6749, OAuth 2.0](https://www.rfc-editor.org/rfc/rfc6749)."
+  - "IETF. [RFC 7636, PKCE](https://www.rfc-editor.org/rfc/rfc7636)."
+  - "IETF. [RFC 9700, Best current practice for OAuth 2.0 security](https://www.rfc-editor.org/rfc/rfc9700)."
+  - "IETF. [RFC 8725, JSON Web Token best current practices](https://www.rfc-editor.org/rfc/rfc8725)."
+  - "OAuth.net. [OAuth 2.0 grant types](https://oauth.net/2/grant-types/)."
+  - "Postman Docs. [OAuth 2.0 authorization](https://learning.postman.com/docs/sending-requests/authorization/oauth-20/)."
+
+security: |
+  - Fail closed. Missing or bad tokens return 401, valid tokens without the scope return 403.
+  - Check authorization per object as well, as lesson {{i28}} shows. A valid token does not mean access to every record.
+  - Keep client secrets only in backends, never in mobile or browser apps.
+  - Mask Authorization headers in logs and traces.
+  - Prefer a well known identity provider and library over writing your own token code.

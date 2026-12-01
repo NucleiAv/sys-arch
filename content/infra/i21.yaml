@@ -1,0 +1,321 @@
+short: HTTP and APIs by hand
+title: HTTP and APIs by hand, with curl, HTTPie and jq
+time: about 50 minutes
+tags: [HTTP, curl, JSON, status codes, headers]
+lede: Before any tool, learn to send an API request by hand and read every part of the answer. Methods, URLs, headers, bodies and status codes, with curl, HTTPie and jq.
+
+idea: |
+  An **API** is a set of calls one program offers to another. Most web APIs use **HTTP**. A **client** sends a **request** and the **server** sends back a **response**. Lessons {{l02}} and {{api-rest}} explain how to design them. This lesson shows how to call them and read the answer.
+
+  A request has four parts.
+
+  1. A **method**, such as GET to read or POST to create.
+  2. A **URL**, the address of the thing, such as `https://api.example.com/v1/orders/42`.
+  3. **Headers**, extra facts, such as who you are and what format you send.
+  4. An optional **body**, the data, usually JSON.
+
+  A response has a **status code**, such as 200 or 404, headers, and usually a JSON body.
+
+  **curl** is a command line tool that sends HTTP requests. It is installed on almost every computer. **jq** reads and filters JSON. With these two you can test any API without a graphical tool.
+
+  !eli5 Sending a request is like posting a letter. The method says what you want, the URL is the address, the headers are notes on the envelope, and the body is the letter inside. The reply comes back with a number on it that says how it went.
+
+walk:
+  goals:
+  - Send GET and POST requests with curl.
+  - Read status codes and headers.
+  - Filter JSON answers with jq.
+  steps:
+  - t: Your first request
+    b: |
+      ```bash
+      curl -i "https://postman-echo.com/get?city=Pune"
+      ```
+
+      Put URLs with `?` or `&` in quotes, or the shell may change them. `-i` shows the status line and the headers before the body. Postman Echo is a free test API that sends your request back to you, so you can see what you sent.
+    try:
+    - What does the -i flag add to the output?
+    - The status line and the response headers.
+  - t: Send JSON
+    b: |
+      ```bash
+      curl -s https://postman-echo.com/post \
+        -H "Content-Type: application/json" \
+        -d '{"name": "Asha", "plan": "pro"}'
+      ```
+
+      `-H` adds a header and `-d` adds a body. When there is a body, curl uses POST by default. The **Content-Type** header tells the server the body is JSON.
+    try:
+    - Which header tells the server the body is JSON?
+    - Content-Type, with the value application/json.
+  - t: Read the status code first
+    b: |
+      The status code is the first thing to check. **2xx** means success, **3xx** means look somewhere else, **4xx** means the client made a mistake, and **5xx** means the server failed.
+    try:
+    - Your call returns 401. Whose mistake is it, and what is wrong?
+    - The client's. The request has no valid login, so add or fix the credentials.
+  - t: Filter the answer with jq
+    b: |
+      ```bash
+      curl -s "https://postman-echo.com/get?city=Pune" | jq '.args.city'
+      ```
+
+      `jq` takes JSON on its input and prints the part you ask for. `.args.city` means the field city inside args. Use `-s` with curl to hide the progress bar.
+    try:
+    - What jq filter prints the field id inside data?
+    - .data.id
+  - t: Send a login
+    b: |
+      Many APIs want a **bearer token** in the **Authorization** header.
+
+      ```bash
+      curl -s https://httpbin.org/bearer -H "Authorization: Bearer test-token"
+      ```
+
+      Never paste a real token into a shared terminal history or a chat. Use an environment variable, such as `-H "Authorization: Bearer $API_TOKEN"`.
+    try:
+    - Where does a bearer token go?
+    - In the Authorization header, after the word Bearer.
+  next: Next you describe a whole API in one file with OpenAPI.
+
+scenes:
+  - title: One request and its response
+    stats: [Step, Status]
+    nodes:
+      you: {label: curl, x: 0, y: 1, kind: box, tag: client}
+      dns: {label: DNS, x: 2, y: 0, kind: raised}
+      tls: {label: TLS handshake, x: 2, y: 2, kind: raised}
+      api: {label: API server, x: 4, y: 1, kind: def}
+      db: {label: Database, x: 6, y: 1, kind: raised}
+    links: [[you, dns], [you, tls], [tls, api], [api, db]]
+    steps:
+      - title: Find the server
+        text: curl asks DNS for the address of the host name in the URL.
+        on: [you, dns]
+        flow: [[you, dns, ink]]
+        stats: [DNS lookup, none yet]
+      - title: Open a secure connection
+        text: For https, curl and the server agree on keys with a TLS handshake, so nobody on the way can read the request.
+        on: [you, tls, api]
+        flow: [[you, tls, ink], [tls, api, ink]]
+        stats: [TLS, none yet]
+      - title: Send the request
+        text: "curl sends the method, the path, the headers and the body. For example `POST /v1/orders` with a JSON body."
+        on: [you, api]
+        flow: [[tls, api, def]]
+        stats: [Request sent, waiting]
+      - title: The server does the work
+        text: The server checks the login, validates the body and saves the order in the database.
+        on: [api, db]
+        flow: [[api, db, def]]
+        stats: [Processing, waiting]
+      - title: The response comes back
+        text: "The server answers `201 Created` with a Location header and the new order as JSON. curl prints it."
+        on: [you, api]
+        flow: [[api, tls, ok], [tls, you, ok]]
+        mark: {you: ok}
+        stats: [Done, 201 Created]
+
+terms:
+  - [HTTP method, "The action, such as GET to read, POST to create, PUT to replace, PATCH to change part, and DELETE to remove."]
+  - [Status code, "A three digit number in the response. 2xx success, 3xx redirect, 4xx client error, 5xx server error."]
+  - [Header, "A name and value sent with a request or response, such as Content-Type or Authorization."]
+  - [Body, "The data sent with a request or response, often JSON."]
+  - [Query string, "Values after the question mark in a URL, such as `?city=Pune&limit=20`."]
+  - [Content-Type, "A header that says the format of the body, such as `application/json`."]
+  - [Bearer token, "A secret string sent as `Authorization: Bearer <token>` to prove who you are."]
+  - [curl, "A command line tool that sends HTTP requests."]
+  - [jq, "A command line tool that reads and filters JSON."]
+
+how: |
+  ### The curl flags you need most
+
+  | Flag | What it does |
+  | --- | --- |
+  | `-i` | Show the status line and response headers |
+  | `-v` | Show everything, including the request headers and the TLS steps |
+  | `-s` | Silent, hide the progress bar |
+  | `-X PUT` | Choose the method |
+  | `-H "Name: value"` | Add a header |
+  | `-d '...'` | Send a body, which makes the method POST unless you set one |
+  | `--json '...'` | Send JSON and set the JSON headers for you, in curl 7.82 or newer |
+  | `-u user:pass` | Basic authentication |
+  | `-o file` | Save the body to a file |
+  | `-w "%{http_code}"` | Print the status code, useful in scripts |
+
+  ### A full create, read, update and delete round
+
+  ```bash
+  BASE=https://httpbin.org
+  curl -s -X POST  "$BASE/post"   --json '{"title": "Walk the dog"}'
+  curl -s          "$BASE/get?id=7"
+  curl -s -X PUT   "$BASE/put"    --json '{"title": "Walk the dog twice"}'
+  curl -s -X PATCH "$BASE/patch"  --json '{"done": true}'
+  curl -s -X DELETE "$BASE/delete"
+  ```
+
+  httpbin.org is a free test service. Each path echoes the request, so you can see exactly what you sent.
+
+  ### Status codes to know by heart
+
+  | Code | Meaning |
+  | --- | --- |
+  | 200 OK | It worked, here is the result |
+  | 201 Created | A new thing was made, often with a Location header |
+  | 204 No Content | It worked, nothing to send back |
+  | 400 Bad Request | The request is malformed or fails validation |
+  | 401 Unauthorized | No valid login. The name is old, it means unauthenticated |
+  | 403 Forbidden | Logged in, but not allowed |
+  | 404 Not Found | No such thing, or you may not know it exists |
+  | 409 Conflict | Clashes with the current state, such as a duplicate |
+  | 422 Unprocessable Content | Well formed but the values are wrong |
+  | 429 Too Many Requests | Slow down, often with a Retry-After header |
+  | 500 Internal Server Error | The server failed |
+  | 502, 503, 504 | A gateway, an overloaded server or a timeout |
+
+  ### Filter JSON with jq
+
+  ```bash
+  curl -s "https://postman-echo.com/get?a=1&b=2" | jq '.args'
+  curl -s https://api.github.com/repos/curl/curl | jq '{stars: .stargazers_count, lang: .language}'
+  curl -s https://api.github.com/users/octocat/repos | jq '.[].name'
+  ```
+
+  `.args` picks a field. `{...}` builds a new object. `.[]` walks every item in a list.
+
+  ### HTTPie, a friendlier curl
+
+  ```bash
+  http GET https://postman-echo.com/get city==Pune
+  http POST https://postman-echo.com/post name=Asha plan=pro
+  ```
+
+  HTTPie sends JSON by default and colours the output. `==` adds a query value and `=` adds a JSON field.
+
+  ### Try it yourself
+
+  1. Call `https://httpbin.org/status/418` with `-i` and read the status line.
+  2. Call `https://httpbin.org/delay/3` with `--max-time 1`. What happens?
+  3. Call `https://postman-echo.com/basic-auth` with and without `-u postman:password`. Compare the status codes.
+  4. Write a one line script that prints only the status code of any URL.
+
+  !key Read the status code, then the headers, then the body. Most API bugs show up in the first two.
+
+diagrams:
+  - type: flow
+    title: The parts of a request
+    nodes: [["Method", "def", "GET, POST, PUT"], ["URL", "box", "host, path, query"], ["Headers", "raised", "Authorization, Content-Type"], ["Body", "raised", "JSON data"]]
+    edges: ["", "", ""]
+    caption: The method and URL say what you want. Headers and the body carry the details.
+  - type: split
+    title: Status code families
+    source: ["Response", "def"]
+    targets:
+      - ["2xx", "raised", "it worked"]
+      - ["3xx", "raised", "look elsewhere"]
+      - ["4xx", "atk", "client mistake"]
+      - ["5xx", "atk", "server failure"]
+    caption: The first digit tells you whose problem it is.
+
+life:
+  - ["The 200 with an error inside", "A partner API returned 200 OK with a body that said error. Monitoring counted every failure as a success for weeks. The fix was real status codes, so tools and people could see failures at once."]
+  - ["A token in shell history", "An engineer pasted a production token into a curl command. It stayed in the shell history file and was later copied into a shared script. Using an environment variable and short lived tokens would have kept it out."]
+
+tradeoffs:
+  - ["curl", "Everywhere, scriptable, exact control.", "Long commands, no saved collections."]
+  - ["HTTPie", "Short commands and coloured output.", "Must be installed."]
+  - ["A graphical client such as Postman", "Saved requests, tests and sharing.", "Another tool to learn and secure."]
+
+mistakes:
+  - Reading the body before the status code.
+  - Forgetting the Content-Type header when sending JSON.
+  - Pasting real tokens into commands that land in shell history.
+  - Using GET to change data, so a crawler or prefetch can trigger it.
+  - Turning off TLS checks with `-k` and forgetting to remove it.
+
+quiz:
+  - q: Which status code fits "you are logged in but not allowed to see this order"?
+    opts: ["401", "403", "500"]
+    a: 1
+    why: 401 means not logged in. 403 means logged in but not allowed.
+  - type: fill
+    q: "The curl flag that shows the response headers is `-____`."
+    a: ["i"]
+    why: "-i includes the status line and the headers."
+  - q: "What does `curl -d '{\"a\":1}' URL` do when you give no method?"
+    opts: ["Sends GET", "Sends POST", "Sends PUT"]
+    a: 1
+    why: A body makes curl use POST unless you set another method.
+  - type: fill
+    q: "The jq filter that prints every name in a list of objects is `.[].____`."
+    a: ["name"]
+    why: ".[] walks the list, then .name picks the field."
+  - q: The server is overloaded and asks you to slow down. Which code do you expect?
+    opts: ["429", "404", "201"]
+    a: 0
+    why: 429 Too Many Requests, often with Retry-After.
+
+interview:
+  - q: An API call from your service fails only in production. Walk through how you debug it from the command line.
+    keys:
+      - ["Reproduce the exact request with curl, method, URL, headers and body", [curl, reproduce, header, body]]
+      - ["Read the status code and headers first", [status code, header, -i, -v]]
+      - ["Check DNS and TLS with verbose output", [dns, tls, -v, verbose]]
+      - ["Compare credentials and environment values, without printing secrets", [token, credential, environment, secret]]
+      - ["Check timeouts and retries", [timeout, retry, max-time]]
+    a: |
+      I copy the exact request, method, URL, headers and body, into a curl command and run it from a machine in the same network as production. I read the status code and headers first with `-i`, and use `-v` to see the DNS answer and the TLS handshake. A 401 points to credentials, so I compare which token or environment value production uses, without printing the secret itself. A 5xx or a timeout points to the server or the network, so I add `--max-time` and check whether a retry succeeds. Finally I compare the response with the same call from staging.
+    fb: Starting from the exact request and the status code avoids guessing. Never print the secret, compare its source and expiry instead.
+
+desk:
+  title: Read the answer
+  lede: A teammate pastes curl output and asks why their call fails. Read it like a pro.
+  situation: |
+    **ParcelPal** calls a shipping API to create labels. The team tests calls with curl before writing code.
+  rounds:
+    - title: Round 1. Read the status
+      items:
+        - type: sort
+          q: Match each result to its most likely cause.
+          rows:
+            - ["401 Unauthorized", "The token is missing or expired"]
+            - ["403 Forbidden", "The token is valid but lacks the right scope"]
+            - ["415 Unsupported Media Type", "The Content-Type header is missing or wrong"]
+            - ["429 Too Many Requests", "The client sent too many calls too fast"]
+          opts: ["The token is missing or expired", "The token is valid but lacks the right scope", "The Content-Type header is missing or wrong", "The client sent too many calls too fast"]
+          why: The status code points at the layer to fix.
+        - q: "The call returns 200, but the body says `{\"error\": \"address not found\"}`. What is wrong with the API?"
+          opts: ["Nothing", "It hides a failure behind a success code, so tools cannot see it", "The client should use PUT"]
+          a: 1
+          why: Errors need 4xx or 5xx codes, with a clear JSON error body.
+    - title: Round 2. Fix the command
+      items:
+        - type: fill
+          q: "The JSON body is ignored. Add the header `-H \"Content-Type: application/____\"`."
+          a: ["json"]
+          why: The server reads the body as JSON only when told.
+        - type: open
+          q: Write a curl command that creates a label with a JSON body and a bearer token kept out of shell history.
+          keys:
+            - ["POST with a JSON body", ["post", "-d", "--json", "json"]]
+            - ["Bearer token from an environment variable", ["$", "env", "bearer", "authorization"]]
+            - ["Show the status, such as -i", ["-i", "status", "-w"]]
+          a: "`curl -i -X POST https://api.example.com/v1/labels -H \"Authorization: Bearer $SHIP_TOKEN\" --json '{\"order_id\": 42}'`. The token comes from the SHIP_TOKEN environment variable, so it never appears in the command text, and -i shows the status and headers."
+  card: |
+    - Method, URL, headers, body.
+    - Status first, 4xx is you, 5xx is them.
+    - curl -i to see headers, -v to see everything.
+    - jq to read JSON. Tokens in variables, never in commands.
+
+refs:
+  - "curl. [Everything curl](https://everything.curl.dev/)."
+  - "jq. [jq manual](https://jqlang.org/manual/)."
+  - "MDN. [HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)."
+  - "IETF. [RFC 9110, HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110)."
+  - "Postman. [Postman Echo](https://www.postman.com/postman/published-postman-templates/documentation/ae2ja6x/postman-echo)."
+
+security: |
+  - Keep tokens in environment variables or a secrets manager, not in commands, scripts or chats.
+  - Never use `-k` to skip TLS checks outside a throwaway lab.
+  - Test only APIs you own or public test services such as httpbin and Postman Echo.
+  - Treat a 404 for another user's object as correct behaviour. It hides that the object exists.

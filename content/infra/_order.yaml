@@ -19,3 +19,7 @@ levels:
     t: DevSecOps and platforms
     d: Pick a branching strategy and lock down the repository, configure servers with Ansible, manage secrets with Vault, secure the supply chain with SBOMs, signing and SLSA, run the observability stack, and build a platform with GitOps.
     items: [i15, i16, i17, i18, i19, i20, ip5]
+  - n: 6
+    t: APIs, Postman and API security
+    d: Call APIs by hand with curl, describe them with OpenAPI, test them with Postman from first request to CI, then secure them with OAuth, gateways and the OWASP API Top 10.
+    items: [i21, i22, i23, i24, i25, i26, i27, i28, ip6]

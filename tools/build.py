@@ -59,13 +59,14 @@ def lref(m):
 
 def inline(s):
     s = E(s)
-    s = re.sub(r"\{\{([\w-]+)\}\}", lref, s)
     codes = []
 
     def keep(m):
         codes.append(m.group(1))
         return f"\x00{len(codes) - 1}\x00"
+    # Code spans first, so a Postman variable such as {{baseUrl}} inside backticks stays as written.
     s = re.sub(r"`([^`]+)`", keep, s)
+    s = re.sub(r"\{\{([\w-]+)\}\}", lref, s)
     s = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", s)
 
     def lk(m):
@@ -459,7 +460,8 @@ def write(path, title, desc, track, main, r="", extra=""):
     if d:
         os.makedirs(d, exist_ok=True)
     out = HEAD.format(title=E(title), desc=E(desc), track=track, r=r, v=V) + main + TAIL.format(r=r, v=V, extra=extra)
-    out = re.sub(r"\{\{([\w-]+)\}\}", lambda m: LESSON_NUM[m.group(1)][1] if m.group(1) in LESSON_NUM else sys.exit(f"unknown lesson reference {m.group(0)} in {path}"), out)
+    # Lesson tokens left anywhere become plain numbers. Other tokens, such as {{baseUrl}} in a Postman code block, stay as written.
+    out = re.sub(r"\{\{([\w-]+)\}\}", lambda m: LESSON_NUM[m.group(1)][1] if m.group(1) in LESSON_NUM else m.group(0), out)
     out = out.replace("@ROOT@", r)
     open(path, "w", encoding="utf-8", newline="\n").write(out)
 
@@ -1141,7 +1143,7 @@ def build_home(tracks, design, nb, niv, protos):
     nq += sum(len(p["quiz"]) for p in protos)
     nl = sum(1 for L in learn if L.get("kind") != "practice")
     ni = sum(1 for L in tracks["infra"][0] if L.get("kind") != "practice")
-    stats = [(nl, "concept lessons in nine levels, each with an animated diagram"), (ni, "infra lessons, from Git to Kubernetes, Terraform, Vault and GitOps"),
+    stats = [(nl, "concept lessons in nine levels, each with an animated diagram"), (ni, "infra lessons, from Git to Kubernetes, Terraform, Vault, GitOps, Postman and API security"),
              (len(protos), "network protocols, animated packet by packet"), (len(design) - 1, "full design tasks, from a link shortener to payments and a secure AI agent platform"),
              (nq, "quiz, fill-up, code and scenario questions with reasons"), (niv, "interview questions with model answers and feedback")]
     cards = "".join(f'<a class="card" href="{c["href"]}"><span class="num">{inline(c["num"])}</span><h3>{E(c["t"])}</h3><p>{inline(c["d"])}</p><span class="go">{E(c["go"])}</span></a>' for c in H["cards"])
