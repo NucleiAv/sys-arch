@@ -33,17 +33,20 @@
     const body = slot.querySelector("tbody"), wrapEl = slot.querySelector(".ep-wrap"), status = slot.querySelector(".sk-status");
     const undoB = slot.querySelector(".ep-undo"), redoB = slot.querySelector(".ep-redo");
     const say = t => { status.textContent = t; clearTimeout(st); st = setTimeout(() => (status.textContent = ""), 2600); };
+    /* Grow a cell to show all its text. */
+    const fit = t => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; };
     const draw = () => {
       sel = new Set([...sel].filter(i => i < rows.length));
       undoB.disabled = !past.length; redoB.disabled = !future.length;
       body.innerHTML = rows.map((r, i) => `<tr data-i="${i}" class="${sel.has(i) ? "on" : ""}">
         <td class="ep-n"><button type="button" class="ep-sel mono" aria-pressed="${sel.has(i)}" aria-label="Select call ${i + 1}">${i + 1}</button></td>
         <td data-h="Method"><select data-f="m" aria-label="Method of call ${i + 1}">${METHODS.map(m => `<option${m === r.m ? " selected" : ""}>${m}</option>`).join("")}</select></td>
-        <td data-h="Path"><input data-f="p" value="${esc(r.p)}" placeholder="/v1/things" aria-label="Path of call ${i + 1}" spellcheck="false" autocomplete="off"></td>
-        <td data-h="What it does"><input data-f="w" value="${esc(r.w)}" placeholder="what it does" aria-label="What call ${i + 1} does"></td>
-        <td data-h="Returns"><input data-f="c" value="${esc(r.c)}" placeholder="200, 404" aria-label="Status codes of call ${i + 1}" spellcheck="false"></td>
-        <td data-h="Who can call"><input data-f="a" value="${esc(r.a)}" placeholder="anyone, owner" aria-label="Who can call ${i + 1}"></td>
+        <td data-h="Path"><textarea data-f="p" rows="1" placeholder="/v1/things" aria-label="Path of call ${i + 1}" spellcheck="false" autocomplete="off">${esc(r.p)}</textarea></td>
+        <td data-h="What it does"><textarea data-f="w" rows="1" placeholder="what it does" aria-label="What call ${i + 1} does">${esc(r.w)}</textarea></td>
+        <td data-h="Returns"><textarea data-f="c" rows="1" placeholder="200, 404" aria-label="Status codes of call ${i + 1}" spellcheck="false">${esc(r.c)}</textarea></td>
+        <td data-h="Who can call"><textarea data-f="a" rows="1" placeholder="anyone, owner" aria-label="Who can call ${i + 1}">${esc(r.a)}</textarea></td>
         <td><button type="button" class="ep-del" aria-label="Remove call ${i + 1}">&#215;</button></td></tr>`).join("");
+      body.querySelectorAll("textarea").forEach(fit);
     };
     const line = r => `${r.m} ${r.p} | ${r.w} | ${r.c} | ${r.a}`;
     const pasteText = txt => {
@@ -57,8 +60,10 @@
     const typing = t => t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT");
     const undo = () => { if (!past.length) { say("Nothing to undo."); return; } future.push(JSON.stringify(rows)); rows = JSON.parse(past.pop()); persist(); draw(); say("Undone."); };
     const redo = () => { if (!future.length) { say("Nothing to redo."); return; } past.push(JSON.stringify(rows)); rows = JSON.parse(future.pop()); persist(); draw(); say("Redone."); };
-    body.addEventListener("focusin", e => { if (e.target.dataset.f && e.target.tagName === "INPUT") record(); });
-    body.addEventListener("input", e => { const f = e.target.dataset.f; if (!f || e.target.tagName !== "INPUT") return; rows[+e.target.closest("tr").dataset.i][f] = e.target.value; persist(); });
+    body.addEventListener("focusin", e => { if (e.target.dataset.f && e.target.tagName === "TEXTAREA") record(); });
+    body.addEventListener("input", e => { const f = e.target.dataset.f; if (!f || e.target.tagName !== "TEXTAREA") return; e.target.value = e.target.value.replace(/[\r\n]+/g, " "); rows[+e.target.closest("tr").dataset.i][f] = e.target.value; fit(e.target); persist(); });
+    /* Enter does not add a new line. Each cell is one line of text that wraps to fit. */
+    body.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "TEXTAREA") e.preventDefault(); });
     body.addEventListener("change", e => { if (e.target.dataset.f !== "m") return; const i = +e.target.closest("tr").dataset.i, v = e.target.value; change(() => { rows[i].m = v; }); });
     body.addEventListener("click", e => {
       const s = e.target.closest(".ep-sel");
@@ -93,7 +98,7 @@
       if (txt && pasteText(txt)) { e.preventDefault(); return; }
       if (clip.length) { e.preventDefault(); pasteText(clip.map(line).join("\n")); } else say("Nothing to paste. Copy rows first.");
     });
-    slot.querySelector(".ep-add").addEventListener("click", () => { change(() => rows.push(blank())); body.querySelector("tr:last-child input").focus(); });
+    slot.querySelector(".ep-add").addEventListener("click", () => { change(() => rows.push(blank())); body.querySelector("tr:last-child textarea").focus(); });
     undoB.addEventListener("click", undo);
     redoB.addEventListener("click", redo);
     slot.querySelector(".ep-keys").addEventListener("click", e => { const h = slot.querySelector(".sk-keyhelp"); h.hidden = !h.hidden; e.currentTarget.setAttribute("aria-expanded", String(!h.hidden)); e.currentTarget.textContent = h.hidden ? "Shortcuts" : "Hide shortcuts"; });
@@ -107,6 +112,7 @@
     });
     slot.querySelector(".ep-png").addEventListener("click", () => { const r = rows.filter(filled); if (!r.length) { say("Write a call first."); return; } png(r, "endpoints-" + id); });
     draw();
+    if (window.ResizeObserver) new ResizeObserver(() => body.querySelectorAll("textarea").forEach(fit)).observe(wrapEl);
   }
 
   /* Draw the rows as a small table and save it as a PNG, in the colours on screen. */

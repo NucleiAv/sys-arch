@@ -197,6 +197,8 @@ walk:
 
       When the order ships, the server leaves out `cancel` and `pay`. The client hides those buttons because the links are gone. The server now decides which actions exist.
 
+      !key An easy way to remember the levels. **Level 1** asks, what resources exist? **Level 2** asks, what HTTP methods can I use? **Level 3** asks, what actions can I take next?
+
       **REST and HATEOAS.** HATEOAS is not a rival to REST. It is part of REST's uniform interface rule. Roy Fielding says an API without hypermedia is not truly REST. In practice most APIs stop at level 2. Clients usually hard code URLs from the docs anyway, so the links add work for little gain.
     try:
     - An API has `POST /orders/9812` for read, change and delete, chosen by a field in the body. Which level is it?
@@ -641,7 +643,7 @@ interview:
       - ["Browser sends an OPTIONS preflight with its Origin", ["options", "preflight", "origin"], "For a PUT or custom headers, the browser asks permission before the real call. Which method does it use?"]
       - ["API answers with Access-Control-Allow-Origin", ["allow-origin", "access-control-allow", "allowed", "allow"], "How does the API tell the browser this page may call it?"]
       - ["Browser sends the real request", ["put", "post", "get", "delete", "patch", "real request", "actual request"], "Once allowed, what does the browser send next?"]
-      - ["Page reads the response, or sees a CORS error", ["response", "cors error", "read", "blocked", "data", "200"], "What does the page get back, and what happens if the API did not allow it?"]
+      - ["Page reads the response, or sees a CORS error", ["response", "cors error", "reads", "read the", "blocked", "200", "201", "204", "created", "ok"], "What does the page get back, and what happens if the API did not allow it?"]
     keys:
       - ["Same origin policy blocks reading cross origin responses by default", [same origin, origin, block]]
       - ["Browser sends an OPTIONS preflight for non simple requests", [preflight, options]]

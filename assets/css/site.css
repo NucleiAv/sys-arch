@@ -1172,19 +1172,21 @@ i.lg.k-req { background: var(--k-req); } i.lg.k-res { background: var(--k-res); 
 
 /* endpoints table for API design questions */
 .ep-intro { margin: 0 0 8px; font-size: 13.5px; }
-.ep-wrap { border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; background: var(--paper); }
-.ep { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ep-wrap { border: 1px solid var(--line-2); border-radius: 10px; overflow-x: auto; overflow-y: hidden; background: var(--paper); }
+.ep { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
 .ep th { text-align: left; font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); padding: 8px 8px; border-bottom: 1px solid var(--line); background: var(--card); }
-.ep td { padding: 4px 4px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.ep td { padding: 4px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .ep tr:last-child td { border-bottom: 0; }
 .ep th:nth-child(1), .ep td:nth-child(1) { width: 34px; } .ep th:nth-child(2), .ep td:nth-child(2) { width: 104px; }
 .ep th:nth-child(3) { width: 30%; }
-.ep th:nth-child(5), .ep td:nth-child(5) { width: 110px; }
+.ep th:nth-child(5), .ep td:nth-child(5) { width: 130px; }
+.ep th:nth-child(6), .ep td:nth-child(6) { width: 18%; }
 .ep th:nth-child(7), .ep td:nth-child(7) { width: 34px; }
+.ep textarea { display: block; width: 100%; min-height: 32px; padding: 6px 8px; resize: none; overflow: hidden; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--ink); font: 400 14px var(--sans); }
 .ep input, .ep select { width: 100%; height: 32px; padding: 0 8px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--ink); font: 400 14px var(--sans); }
-.ep input[data-f="p"], .ep input[data-f="c"], .ep select { font-family: var(--mono); font-size: 13px; }
-.ep input:hover, .ep select:hover { border-color: var(--line-2); }
-.ep input:focus, .ep select:focus { outline: none; border-color: var(--def); background: var(--card); }
+.ep textarea[data-f="p"], .ep textarea[data-f="c"], .ep input[data-f="p"], .ep input[data-f="c"], .ep select { font-family: var(--mono); font-size: 13px; }
+.ep textarea:hover, .ep input:hover, .ep select:hover { border-color: var(--line-2); }
+.ep textarea:focus, .ep input:focus, .ep select:focus { outline: none; border-color: var(--def); background: var(--card); }
 .ep select { background: var(--card); border-color: var(--line-2); }
 .ep-del { width: 28px; height: 28px; border-radius: 6px; border: 1px solid transparent; background: none; color: var(--ink-3); font-size: 16px; cursor: pointer; }
 .ep-del:hover { border-color: var(--line-2); color: var(--atk); }
@@ -1193,7 +1195,7 @@ i.lg.k-req { background: var(--k-req); } i.lg.k-res { background: var(--k-res); 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 720px) {
   .ep thead { display: none; }
-  .ep, .ep tbody, .ep tr, .ep td { display: block; width: 100% !important; }
+  .ep, .ep tbody, .ep tr, .ep td { display: block; width: 100% !important; min-width: 0; }
   .ep tr { position: relative; padding: 8px 36px 8px 8px; border-bottom: 1px solid var(--line); }
   .ep td { border: 0; padding: 2px 0; display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 6px; }
   .ep td::before { content: attr(data-h); font: 500 11px var(--mono); color: var(--ink-3); text-transform: uppercase; }

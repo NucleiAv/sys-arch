@@ -24,7 +24,7 @@ from synonyms import expand  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-V = "20261201a"
+V = "20261201b"
 E = lambda s: html.escape(str(s), quote=True)
 
 

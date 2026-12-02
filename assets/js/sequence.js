@@ -71,8 +71,10 @@
     hits.forEach((h, r) => { if (rowStep[r] === null) { const k = h.find(anyStep); if (k != null) { rowStep[r] = k; if (first[k] == null) first[k] = r; } } });
     const res = steps.map((st, k) => first[k] != null ? { state: flex[k] && flex[k].before != null && first[flex[k].before] != null && first[k] > first[flex[k].before] ? "order" : "ok", row: first[k] }
       : (() => { const r = hits.findIndex(h => h.includes(k)); return r >= 0 ? { state: "order", row: r } : { state: "missing", row: -1 }; })());
-    /* A row that also holds a later step may be two messages folded into one. */
-    const mixed = rows.map((_, r) => rowStep[r] === null || anyStep(rowStep[r]) ? [] : [...new Set(hits[r])].filter(k => k > rowStep[r] && !anyStep(k)));
+    /* A row that also holds a later step may be two messages folded into one.
+       Only say so when no other row already has that later step. A preflight that names
+       the coming POST is fine when the real POST has its own row. */
+    const mixed = rows.map((_, r) => rowStep[r] === null || anyStep(rowStep[r]) ? [] : [...new Set(hits[r])].filter(k => k > rowStep[r] && !anyStep(k) && first[k] == null));
     const good = res.filter(x => x.state === "ok").length;
     return { rows, hits, rowStep, first, mixed, res, good, total: steps.length };
   }
