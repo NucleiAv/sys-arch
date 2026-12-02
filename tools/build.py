@@ -24,7 +24,7 @@ from synonyms import expand  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-V = "20261202a"
+V = "20261202c"
 E = lambda s: html.escape(str(s), quote=True)
 
 
@@ -403,6 +403,7 @@ def scenes_block(items):
 # ---------------------------------------------------------------- questions
 def prep_q(it):
     it = dict(it)
+    it.pop("bad", None)
     for k in ("q", "why"):
         if k in it and isinstance(it[k], str):
             it[k] = inline(it[k])
@@ -496,6 +497,7 @@ TAIL = """<footer id="foot"></footer>
 <script src="{r}assets/js/sketch.js?v={v}"></script>
 <script src="{r}assets/js/endpoints.js?v={v}"></script>
 <script src="{r}assets/js/sequence.js?v={v}"></script>
+<script src="{r}assets/js/codepad.js?v={v}"></script>
 <script src="{r}assets/js/learn.js?v={v}"></script>
 <script src="{r}assets/js/scene.js?v={v}"></script>{extra}
 </body>

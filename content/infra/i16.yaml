@@ -257,6 +257,52 @@ desk:
           opts: ["serial", "become", "gather_facts"]
           a: 0
           why: serial limits how many hosts change at once.
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write an Ansible playbook that installs nginx on the web group, makes sure it is running, and starts it at boot.
+        tool: code
+        lang: yaml
+        checks:
+        - - Targets the web group
+          - ['hosts\s*:\s*web\b']
+          - Set hosts to web.
+        - - Runs with privilege
+          - ['become\s*:\s*(true|yes)']
+          - Add become true, since installing needs root.
+        - - Installs nginx with state present
+          - ['(apt|package|dnf|yum)\s*:[\s\S]*name\s*:\s*nginx[\s\S]*state\s*:\s*present']
+          - Use the package module with name nginx and state present.
+        - - Keeps the service started
+          - ['(service|systemd)\s*:[\s\S]*state\s*:\s*started']
+          - Use the service module with state started.
+        - - Starts at boot
+          - ['enabled\s*:\s*(true|yes)']
+          - Add enabled true to the service.
+        bad:
+        - |-
+          - hosts: web
+            tasks:
+              - shell: apt-get install -y nginx && systemctl start nginx
+        a: |-
+          ```yaml
+          - name: Web servers run nginx
+            hosts: web
+            become: true
+            tasks:
+              - name: Install nginx
+                ansible.builtin.package:
+                  name: nginx
+                  state: present
+
+              - name: Keep nginx running and start it at boot
+                ansible.builtin.service:
+                  name: nginx
+                  state: started
+                  enabled: true
+          ```
+
+          Each task says the state you want, so running it twice changes nothing the second time.
   card: |
     - Terraform builds, Ansible configures.
     - Inventory, playbook, tasks, modules, handlers, roles.

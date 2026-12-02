@@ -244,6 +244,39 @@ desk:
           opts: ["Idempotent, so running it twice gives the same output", "Random output", "Different output each minute"]
           a: 0
           why: Idempotency limits the damage of any double run.
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write the Redis commands for a lock on the nightly report job. It must expire after 30 seconds if the holder dies, and only the holder may release it.
+        tool: code
+        lang: bash
+        checks:
+        - - SET with NX
+          - ['\bset\s+\S+\s+\S+[^\n]*\bnx\b']
+          - Use SET key value NX, which only succeeds if nobody holds the lock.
+        - - An expiry of 30 seconds
+          - [\bpx\s+30000\b, \bex\s+30\b]
+          - Add PX 30000 or EX 30.
+        - - A unique token as the value
+          - ['\bset\s+\S+\s+"?\$\{?\w+', \bset\s+\S+\s+\S*(token|uuid)]
+          - Store a random token, not just 1, so you can prove you hold it.
+        - - Releases only if the token still matches
+          - ['eval[\s\S]*get[\s\S]*==[\s\S]*del', 'if[\s\S]*get[\s\S]*then[\s\S]*del']
+          - Use a small Lua script that deletes the key only if its value is your token.
+        bad:
+        - |-
+          redis-cli SET lock:nightly-report 1
+          redis-cli DEL lock:nightly-report
+        a: |-
+          ```bash
+          # take the lock for 30 seconds, only if nobody holds it
+          redis-cli SET lock:nightly-report "$TOKEN" NX PX 30000
+
+          # release it, only if we still hold it
+          redis-cli EVAL "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end" 1 lock:nightly-report "$TOKEN"
+          ```
+
+          A plain `DEL` could remove a lock that expired and was taken by another worker. For writes to storage, also pass a fencing token.
   card: |
     - Every lock needs a lease. Renew while working.
     - Release only your own lock.

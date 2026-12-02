@@ -240,6 +240,56 @@ desk:
             - ["Extras like hotels, reviews and deals are optional", ["hotel", "review", "deal", "optional", "helpful"]]
             - ["Optional parts are hidden or cached when they fail", ["hidden", "cache", "fail", "degrad"]]
           a: "Flight search results and the ability to start a booking. Hotel prices, reviews and personalized deals are helpful but can be hidden or served from cache when their services fail."
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write a Python helper that calls a function and retries it safely. At most 4 tries, exponential backoff with jitter, only for timeouts and connection errors.
+        tool: code
+        lang: python
+        checks:
+        - - A limit on attempts
+          - [range\s*\(, 'attempts?\s*<', max_attempts]
+          - Loop a fixed number of times, such as for attempt in range(4).
+        - - Exponential backoff
+          - [2\s*\*\*\s*\w+, pow\s*\(\s*2, <<\s*\w+, \*=\s*2]
+          - Double the wait each time, such as base * 2 ** attempt.
+        - - Random jitter
+          - [random\.(random|uniform|randint)]
+          - Use random.uniform(0, delay), so clients do not retry together.
+        - - A sleep between tries
+          - [sleep\s*\(]
+          - Wait with time.sleep(delay).
+        - - Retries only errors worth retrying
+          - ['except\s+\(?\s*\w*(Timeout|Connection)']
+          - Catch TimeoutError and ConnectionError only. A 400 will never succeed.
+        - - Gives up after the last try
+          - [\braise\b]
+          - Raise the error after the last attempt.
+        bad:
+        - |-
+          def call(fn):
+              while True:
+                  try:
+                      return fn()
+                  except Exception:
+                      pass
+        a: |-
+          ```python
+          import random
+          import time
+
+          def call_with_retry(fn, max_attempts=4, base=0.2, cap=5.0):
+              for attempt in range(max_attempts):
+                  try:
+                      return fn()
+                  except (TimeoutError, ConnectionError):
+                      if attempt == max_attempts - 1:
+                          raise
+                      delay = min(cap, base * 2 ** attempt)
+                      time.sleep(random.uniform(0, delay))
+          ```
+
+          Only retry calls that are safe to repeat, such as reads or writes with an idempotency key.
   card: |
     - Timeouts everywhere, with deadlines.
     - Retry 2 or 3 times, backoff, jitter, one layer.

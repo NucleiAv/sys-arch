@@ -249,6 +249,47 @@ desk:
           q: Each saga step must be safe to repeat, which means ____.
           a: ["idempotent"]
           why: Retries will happen, and repeated steps must not double charge or double reserve.
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write the SQL that saves a new order and its "order created" event together, using the outbox pattern.
+        tool: code
+        lang: sql
+        checks:
+        - - One transaction
+          - ['\bbegin\b[\s\S]*\bcommit\b', 'start\s+transaction[\s\S]*\bcommit\b']
+          - Wrap both inserts in BEGIN and COMMIT.
+        - - Inserts the order
+          - [insert\s+into\s+orders\b]
+          - Insert the order row.
+        - - Inserts the event into an outbox table
+          - [insert\s+into\s+outbox]
+          - Insert the event into an outbox table, not straight to the broker.
+        - - Both inserts inside the transaction
+          - ['\bbegin\b[\s\S]*insert\s+into\s+(orders|outbox)[\s\S]*insert\s+into\s+(orders|outbox)[\s\S]*\bcommit\b', 'start\s+transaction[\s\S]*insert[\s\S]*insert[\s\S]*commit']
+          - Put both INSERT lines between BEGIN and COMMIT.
+        - - The event says what happened
+          - ['order[_ .]?created', OrderCreated]
+          - Store the event type, such as order.created, with its data.
+        bad:
+        - |-
+          INSERT INTO orders VALUES (9812, 7);
+          -- then publish order.created to Kafka from the app
+        a: |-
+          ```sql
+          BEGIN;
+
+          INSERT INTO orders (id, customer_id, total_paise, status)
+          VALUES (9812, 7, 129900, 'created');
+
+          INSERT INTO outbox (id, topic, payload)
+          VALUES (gen_random_uuid(), 'order.created',
+                  '{"order_id": 9812, "customer_id": 7, "total_paise": 129900}');
+
+          COMMIT;
+          ```
+
+          Both rows commit together or not at all. A relay reads unsent outbox rows, publishes them, and marks them sent. Consumers must be idempotent, because a crash can publish one twice.
   card: |
     - Majority decides. 2f plus 1 nodes survive f failures.
     - Use etcd or ZooKeeper, do not build consensus.

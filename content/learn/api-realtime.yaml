@@ -270,6 +270,55 @@ desk:
             - ["Queue the event and answer 200 at once", ["queue", "200", "at once", "fast"]]
             - ["Only mark paid if still waiting", ["still waiting", "state", "only if"]]
           a: "Skip duplicate event ids, put the event on a queue and answer 200 at once, and let a worker mark the order paid only if it is still waiting for payment."
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write a Python function that handles a payment webhook. Check the HMAC SHA-256 signature, skip events you already handled, queue the work and answer at once.
+        tool: code
+        lang: python
+        checks:
+        - - HMAC with SHA-256 over the raw body
+          - ['hmac\.new\s*\([\s\S]*sha256', 'hmac\.digest\s*\([\s\S]*sha256']
+          - Compute hmac.new(secret, raw_body, hashlib.sha256).
+        - - A constant time compare
+          - [compare_digest]
+          - Use hmac.compare_digest. A plain == can leak timing.
+        - - Rejects a bad signature with 401 or 403
+          - ['\b40[13]\b']
+          - Return 401 when the signature does not match.
+        - - Skips an event id already seen
+          - [(seen|processed|handled|already|dedup|duplicate)]
+          - Keep the ids of handled events and return early on a repeat.
+        - - Queues the work instead of doing it inline
+          - [(queue|enqueue|publish|\.delay\s*\(|send_message|\.put\s*\()]
+          - Put the event on a queue and let a worker do the slow part.
+        - - Answers with a 2xx status
+          - ['\b20[0-4]\b']
+          - Answer 200 quickly, or the provider retries.
+        bad:
+        - |-
+          def handle(body):
+              process_payment(json.loads(body))
+              return 200
+        a: |-
+          ```python
+          import hashlib
+          import hmac
+          import json
+
+          def handle_webhook(raw_body, signature, secret):
+              expected = hmac.new(secret, raw_body, hashlib.sha256).hexdigest()
+              if not hmac.compare_digest(expected, signature):
+                  return 401
+              event = json.loads(raw_body)
+              if seen.exists(event["id"]):
+                  return 200
+              seen.add(event["id"])
+              queue.put(event)
+              return 200
+          ```
+
+          Check the signature on the raw bytes before parsing. A repeat of the same event id gets `200` with no work, because providers retry. The slow work runs in a worker, so the answer goes back in milliseconds.
   card: |
     - Server only talks, use SSE.
     - Both talk, use WebSocket with pub sub.

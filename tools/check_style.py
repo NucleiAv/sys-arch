@@ -18,7 +18,7 @@ import yaml
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 BAD = re.compile("[—–\U0001F300-\U0001FAFF☀-➿]")
-SKIP_KEYS = {"raw", "u", "f", "fields", "nodes", "links", "p", "keys", "a_code"}
+SKIP_KEYS = {"raw", "u", "f", "fields", "nodes", "links", "p", "keys", "a_code", "bad"}
 bad = 0
 lengths = []
 long_ones = []

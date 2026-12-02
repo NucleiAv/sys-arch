@@ -274,6 +274,45 @@ desk:
           opts: ["Yes, so a retry from your server to the provider is also safe", "No, one layer is enough", "Only for refunds"]
           a: 0
           why: Every hop that can retry needs protection.
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write the SQL for an idempotency keys table and the insert that claims a key. A second request with the same key must not claim it again.
+        tool: code
+        lang: sql
+        checks:
+        - - A table keyed by the idempotency key
+          - ['create\s+table[\s\S]*(primary\s+key|unique)']
+          - Make the key the PRIMARY KEY, so the database refuses a second copy.
+        - - A place to keep the saved response
+          - [\b(response|result)\w*\s+\w+]
+          - Add a response column to replay the first answer.
+        - - An insert that ignores a duplicate key
+          - ['on\s+conflict[\s\S]*do\s+nothing', insert\s+ignore, on\s+duplicate\s+key]
+          - Use INSERT ... ON CONFLICT (key) DO NOTHING.
+        - - A way to know if you won
+          - [\breturning\b, 'row_?count', affected]
+          - Add RETURNING key. A row back means this request owns the key.
+        bad:
+        - |-
+          SELECT * FROM idempotency_keys WHERE key = $1;
+          INSERT INTO idempotency_keys VALUES ($1);
+        a: |-
+          ```sql
+          CREATE TABLE idempotency_keys (
+            key TEXT PRIMARY KEY,
+            request_hash TEXT NOT NULL,
+            response JSONB,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+          );
+
+          INSERT INTO idempotency_keys (key, request_hash)
+          VALUES ($1, $2)
+          ON CONFLICT (key) DO NOTHING
+          RETURNING key;
+          ```
+
+          If a row comes back, this request owns the key and does the work, then saves the response. If nothing comes back, return the saved response, or `409` while the first request is still running.
   card: |
     - Twice has the same effect as once.
     - Client makes one key per action, reuses it on retries.

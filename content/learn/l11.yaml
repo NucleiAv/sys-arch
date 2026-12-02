@@ -240,6 +240,33 @@ desk:
             - ["Update the manifest that points to it", ["manifest"]]
             - ["Give the manifest a short cache time", ["short cache", "short ttl", "very short", "minute"]]
           a: "Publish it under a new versioned name, like patch-1.4.1.bin, and update the small manifest file that tells clients which patch to download. Give the manifest a very short cache time so clients see the change within a minute."
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write the Cache-Control headers for two files. `app.3f9a1c.js` has a hash in its name and never changes. `index.html` points to the newest files.
+        tool: code
+        lang: http
+        checks:
+        - - A long max-age for the hashed file
+          - ['max-age\s*=\s*(31536000|[1-9]\d{6,})']
+          - Cache the hashed file for a year, max-age=31536000.
+        - - immutable on the hashed file
+          - [\bimmutable\b]
+          - immutable tells browsers not to recheck it at all.
+        - - index.html is checked every time
+          - ['index\.html[\s\S]*(no-cache|max-age\s*=\s*0\b)']
+          - Give index.html no-cache, so each visit asks if it changed.
+        bad: ['Cache-Control: max-age=600']
+        a: |-
+          ```http
+          # app.3f9a1c.js
+          Cache-Control: public, max-age=31536000, immutable
+
+          # index.html
+          Cache-Control: no-cache
+          ```
+
+          `no-cache` does not mean do not store. It means check with the server before each use, so a new deploy shows at once, while the hashed files come from the cache.
   card: |
     - Files in object storage, pointers in the database.
     - Presigned URLs for uploads.

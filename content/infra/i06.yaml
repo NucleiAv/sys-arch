@@ -267,6 +267,47 @@ desk:
             - ["pip install --no-cache-dir", "No pip cache in the image"]
           opts: ["Smaller base", "Fewer files copied", "No pip cache in the image"]
           why: Every byte you do not ship is faster to push, pull and scan.
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write a Dockerfile for a Node 20 web app. Rebuilds after a code change should be fast, and the app must not run as root.
+        tool: code
+        lang: dockerfile
+        checks:
+        - - A pinned Node 20 base image
+          - ['FROM\s+node:20']
+          - Use FROM node:20-slim, not latest.
+        - - Package files copied and installed before the code
+          - ['COPY\s+package[^\n]*\n[\s\S]*RUN\s+npm\s+(ci|install)[\s\S]*COPY\s+\.\s']
+          - Copy package.json and the lock file, run npm ci, then COPY . .
+        - - A clean install with npm ci
+          - [npm\s+ci\b]
+          - npm ci installs exactly what the lock file says.
+        - - Runs as a non root user
+          - ['\bUSER\s+(?!root\b)\w+']
+          - Add USER node before the start command.
+        - - A start command
+          - ['\bCMD\s*\[', \bENTRYPOINT\b]
+          - End with CMD ["node", "server.js"].
+        bad:
+        - |-
+          FROM node:latest
+          COPY . .
+          RUN npm install
+          CMD node server.js
+        a: |-
+          ```dockerfile
+          FROM node:20-slim
+          WORKDIR /app
+          COPY package.json package-lock.json ./
+          RUN npm ci --omit=dev
+          COPY . .
+          USER node
+          EXPOSE 3000
+          CMD ["node", "server.js"]
+          ```
+
+          The install layer only changes when the package files change, so a code edit reuses it from the cache.
   card: |
     - Image is the template, container is the running copy.
     - Copy dependency files first for the cache.

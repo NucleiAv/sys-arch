@@ -331,11 +331,81 @@ desk:
           why: It validates the body against a JSON schema.
         - type: open
           q: Write the post-response script for the create request.
-          keys:
-            - ["Test the 201 status", ["201", "status"]]
-            - ["Test the schema or key fields", ["schema", "jsonschema", "property", "expect"]]
-            - ["Save the id for later", ["collectionvariables", "set", "walkid", "save"]]
-          a: "`pm.test(\"201\", () => pm.response.to.have.status(201));` then `pm.test(\"schema\", () => pm.response.to.have.jsonSchema(schema));` then `pm.collectionVariables.set(\"walkId\", pm.response.json().id);` so the next requests can read and delete it."
+          tool: code
+          lang: javascript
+          checks:
+          - - A test for status 201
+            - ['pm\.test\s*\([\s\S]*status\s*\(\s*201\s*\)', 'pm\.test\s*\([\s\S]*code\)?\s*\.to\.(equal|eql)\s*\(\s*201', pm\.expect\s*\(\s*pm\.response\.code\s*\)\.to\.(equal|eql)\s*\(\s*201]
+            - Inside pm.test, check pm.response.to.have.status(201).
+          - - A check of the body or its schema
+            - [jsonSchema\s*\(, have\.property\s*\(, pm\.expect\s*\(\s*(pm\.response\.json\s*\(\s*\)|\w+)\.\w+]
+            - Check the schema with jsonSchema, or expect a key field such as id.
+          - - Saves the id for later requests
+            - ['pm\.(collectionVariables|environment|globals|variables)\.set\s*\(\s*["\'']\w+["\'']\s*,\s*[^;\n]*\.id\b']
+            - Save it with pm.collectionVariables.set("walkId", pm.response.json().id).
+          bad: [console.log(pm.response.json())]
+          a: |
+            ```javascript
+            pm.test("201", () => pm.response.to.have.status(201));
+            pm.test("schema", () => pm.response.to.have.jsonSchema(schema));
+            pm.collectionVariables.set("walkId", pm.response.json().id);
+            ```
+
+            The first two lines test the status and the schema. The last line saves the id, so the next requests can read and delete it.
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write a pre-request script that gets a token with client credentials when none is saved or it has expired, and saves it with its expiry time.
+        tool: code
+        lang: javascript
+        checks:
+        - - Checks for a saved, unexpired token first
+          - ['if\s*\([\s\S]*(expir|Date\.now\s*\(\))']
+          - Read the saved token and its expiry, and only fetch when it is missing or old.
+        - - Sends the token request
+          - [pm\.sendRequest\s*\(]
+          - Call pm.sendRequest with the token URL.
+        - - Uses the client credentials grant
+          - ['grant_type[\s\S]*client_credentials']
+          - Send grant_type client_credentials in the body.
+        - - Saves the token
+          - ['pm\.(collectionVariables|environment)\.set\s*\(\s*["\''][^"\'']*token']
+          - Save it with pm.collectionVariables.set("token", ...).
+        - - Saves when it expires
+          - [expires_in]
+          - Work out the expiry from expires_in, which is in seconds.
+        - - Secrets come from variables
+          - ['pm\.(collectionVariables|environment|variables)\.get\s*\(\s*["\'']client_?secret']
+          - Read the client secret from a variable, never write it in the script.
+        bad: ['pm.collectionVariables.set("token", "eyJhbGciOi...")']
+        a: |-
+          ```javascript
+          const token = pm.collectionVariables.get("token");
+          const expires = Number(pm.collectionVariables.get("tokenExpires") || 0);
+
+          if (!token || Date.now() > expires - 30000) {
+            pm.sendRequest({
+              url: pm.collectionVariables.get("tokenUrl"),
+              method: "POST",
+              header: { "Content-Type": "application/x-www-form-urlencoded" },
+              body: {
+                mode: "urlencoded",
+                urlencoded: [
+                  { key: "grant_type", value: "client_credentials" },
+                  { key: "client_id", value: pm.collectionVariables.get("clientId") },
+                  { key: "client_secret", value: pm.collectionVariables.get("clientSecret") }
+                ]
+              }
+            }, (err, res) => {
+              if (err) { throw err; }
+              const body = res.json();
+              pm.collectionVariables.set("token", body.access_token);
+              pm.collectionVariables.set("tokenExpires", Date.now() + body.expires_in * 1000);
+            });
+          }
+          ```
+
+          It refreshes 30 seconds early, so a request never leaves with a token that expires on the way.
   card: |
     - pm.test names a check, pm.expect states it.
     - Test status, time, content type and schema.

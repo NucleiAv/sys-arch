@@ -219,6 +219,42 @@ desk:
             - ["UUIDv7", "No coordination, time ordered, 128 bit"]
           opts: ["64 bit, time ordered, needs worker ids", "No coordination, random order", "No coordination, time ordered, 128 bit"]
           why: Each has a place. Time ordered ids are kinder to database indexes.
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write a Python function that builds a 64 bit Snowflake style id from a millisecond timestamp, a 10 bit machine id and a 12 bit sequence.
+        tool: code
+        lang: python
+        checks:
+        - - A custom epoch subtracted from the time
+          - [-\s*\w*epoch\w*]
+          - Subtract your own start date, so the 41 time bits last about 69 years from it.
+        - - Time shifted left by 22 bits
+          - [<<\s*22\b]
+          - 10 machine bits plus 12 sequence bits is 22.
+        - - Machine id shifted left by 12 bits
+          - [<<\s*12\b]
+          - Shift the machine id past the 12 sequence bits.
+        - - Parts joined with bitwise OR
+          - [\)\s*\|\s*\(]
+          - Join the three parts with |.
+        - - Sequence kept to 12 bits
+          - ['&\s*(0xfff|4095)\b', '%\s*4096\b', <\s*4096\b]
+          - Mask the sequence with & 0xFFF.
+        bad:
+        - |-
+          def make_id():
+              return int(time.time() * 1000)
+        a: |-
+          ```python
+          EPOCH_MS = 1704067200000  # 1 January 2024, UTC
+
+          def make_id(now_ms, machine_id, seq):
+              assert 0 <= machine_id < 1024
+              return ((now_ms - EPOCH_MS) << 22) | (machine_id << 12) | (seq & 0xFFF)
+          ```
+
+          Ids sort by time, and two machines never clash because the machine id is part of every id.
   card: |
     - One counter does not scale.
     - Snowflake, time plus machine plus sequence.

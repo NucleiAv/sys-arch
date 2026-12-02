@@ -774,6 +774,66 @@ desk:
             - ["Access-Control-Allow headers in the answer", ["allow-origin", "allow origin", "access-control"]]
             - ["Then the real PUT", ["put", "real request"]]
           a: "The browser sends OPTIONS /cart/7 with Origin https://www.pageturn.example and Access-Control-Request-Method PUT. The API answers 204 with Access-Control-Allow-Origin set to that origin and Access-Control-Allow-Methods including PUT. The browser then sends the real PUT. The API answers 200 with the allow header again, and the page reads the result."
+    - title: Round 4. Write the code
+      items:
+      - type: open
+        q: Write the response headers for the book list. Browsers and CDNs may keep it for 5 minutes, and clients can check cheaply whether it changed.
+        tool: code
+        lang: http
+        checks:
+        - - Cache-Control with max-age of 300 seconds
+          - ['Cache-Control\s*:[^\n]*max-age\s*=\s*300\b']
+          - max-age counts seconds. 5 minutes is 300.
+        - - Not private or no-store
+          - ['Cache-Control\s*:[^\n]*(private|no-store)']
+          - private stops CDNs from keeping it, and no-store stops every cache.
+          - not
+        - - An ETag that names this version
+          - ['ETag\s*:\s*(W/)?"[^"]+"']
+          - Add an ETag with a quoted version tag, so clients can send If-None-Match.
+        bad:
+        - |-
+          HTTP/1.1 200 OK
+          Cache-Control: no-store
+        a: |-
+          ```http
+          HTTP/1.1 200 OK
+          Content-Type: application/json
+          Cache-Control: public, max-age=300
+          ETag: "books-v42"
+          ```
+
+          For 5 minutes every cache may reuse the answer without asking. After that, clients send `If-None-Match: "books-v42"` and get `304 Not Modified` with no body if the list did not change.
+      - type: open
+        q: Write the response headers so only the web shop at `https://www.pageturn.example` can read the API's answers, with the user's cookies.
+        tool: code
+        lang: http
+        checks:
+        - - Allow-Origin names the shop exactly
+          - ['Access-Control-Allow-Origin\s*:\s*https://www\.pageturn\.example\s*(\n|$)']
+          - Name the one origin, with https and no path or slash at the end.
+        - - Not a star
+          - ['Access-Control-Allow-Origin\s*:\s*\*']
+          - A star with cookies is refused by browsers, and it would open the API to every site.
+          - not
+        - - Credentials allowed
+          - ['Access-Control-Allow-Credentials\s*:\s*true']
+          - Cookies need Access-Control-Allow-Credentials set to true.
+        - - Vary on Origin
+          - ['Vary\s*:[^\n]*\bOrigin\b']
+          - Add Vary with Origin, so caches do not reuse an answer made for another origin.
+        bad:
+        - |-
+          Access-Control-Allow-Origin: *
+          Access-Control-Allow-Credentials: true
+        a: |-
+          ```http
+          Access-Control-Allow-Origin: https://www.pageturn.example
+          Access-Control-Allow-Credentials: true
+          Vary: Origin
+          ```
+
+          The API checks the request's `Origin` against its own fixed list and sends these headers only for the shop. Any other origin gets no allow header, so the browser hides the answer.
   card: |
     - Resources are nouns, methods are verbs.
     - GET never changes data.

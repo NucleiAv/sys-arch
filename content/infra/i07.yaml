@@ -252,6 +252,62 @@ desk:
           opts: ["It publishes the database to the host network, maybe to the internet", "It slows MySQL", "It is required"]
           a: 0
           why: Only web needs to reach mysql, through the private network.
+    - title: Round 2. Write the code
+      items:
+      - type: open
+        q: Write a compose.yaml with a web service built from this folder on port 8080, and a PostgreSQL 16 database that keeps its data in a named volume. Web starts after the database.
+        tool: code
+        lang: yaml
+        checks:
+        - - A services block
+          - ['\bservices\s*:']
+          - Start with services.
+        - - Web built from this folder
+          - ['build\s*:\s*\.']
+          - Give the web service build with a dot.
+        - - Port 8080 published
+          - ['ports\s*:[\s\S]*8080']
+          - Add ports with 8080 mapped.
+        - - A PostgreSQL 16 image
+          - ['image\s*:\s*["\'']?postgres:16']
+          - Use image postgres:16.
+        - - Web depends on the database
+          - ['depends_on\s*:']
+          - Add depends_on to the web service.
+        - - A named volume for the data
+          - [':\s*/var/lib/postgresql/data[\s\S]*\nvolumes\s*:', '\nvolumes\s*:[\s\S]*:\s*/var/lib/postgresql/data']
+          - Mount a named volume at /var/lib/postgresql/data and list it under the top level volumes.
+        bad:
+        - |-
+          services:
+            web:
+              image: web
+            db:
+              image: postgres
+        a: |-
+          ```yaml
+          services:
+            web:
+              build: .
+              ports:
+                - "8080:8080"
+              environment:
+                DATABASE_URL: postgres://app:app@db:5432/app
+              depends_on:
+                - db
+            db:
+              image: postgres:16
+              environment:
+                POSTGRES_USER: app
+                POSTGRES_PASSWORD: app
+                POSTGRES_DB: app
+              volumes:
+                - dbdata:/var/lib/postgresql/data
+          volumes:
+            dbdata:
+          ```
+
+          The password here is only for a laptop. The web service reaches the database by its service name, `db`.
   card: |
     - One file, one command.
     - Service names are host names.

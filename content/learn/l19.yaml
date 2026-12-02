@@ -248,6 +248,54 @@ desk:
             - ["Logins and failed logins with IP", ["login", "ip"]]
             - ["Append only, separate from app logs", ["append only", "separate", "tamper"]]
           a: "Every change to marks with who, when, old value and new value, and every login and failed login with the IP. Audit logs should be append only and kept separate from app logs."
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write Python that verifies an access token with PyJWT before trusting it. The audience is orders-api, the issuer is `https://login.shop.example`, and tokens are signed with RS256.
+        tool: code
+        lang: python
+        checks:
+        - - Decodes with verification
+          - [jwt\.decode\s*\(]
+          - Call jwt.decode(token, public_key, ...).
+        - - An explicit algorithm list with RS256
+          - ['algorithms\s*=\s*\[\s*["\'']RS256["\'']\s*\]']
+          - Pass algorithms=["RS256"], so an attacker cannot pick none or HS256.
+        - - Checks the audience
+          - [audience\s*=]
+          - Pass audience="orders-api".
+        - - Checks the issuer
+          - [issuer\s*=]
+          - Pass issuer with the login server URL.
+        - - Rejects a bad token
+          - ['except\s+\(?\s*jwt\.\w+', except\s+\w*(InvalidToken|PyJWT|ExpiredSignature)\w*]
+          - Catch jwt.InvalidTokenError and answer 401.
+        - - Never turns off signature checks
+          - ['verify_signature["\'']?\s*:\s*False', verify\s*=\s*False]
+          - Turning off verification accepts any forged token.
+          - not
+        bad:
+        - |-
+          import jwt
+          claims = jwt.decode(token, options={"verify_signature": False})
+        a: |-
+          ```python
+          import jwt
+
+          def verify(token, public_key):
+              try:
+                  return jwt.decode(
+                      token,
+                      public_key,
+                      algorithms=["RS256"],
+                      audience="orders-api",
+                      issuer="https://login.shop.example",
+                  )
+              except jwt.InvalidTokenError:
+                  raise Unauthorized(401)
+          ```
+
+          PyJWT also checks the expiry by default. After this, the API still checks that the user may touch the order they asked for.
   card: |
     - Authenticate once, authorize everywhere.
     - Short lived tokens, slow password hashes.

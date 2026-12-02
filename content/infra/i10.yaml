@@ -248,6 +248,50 @@ desk:
           opts: ["Nothing", "It allows every action on every resource, far more than needed", "It denies everything"]
           a: 1
           why: Allow only s3:PutObject on the reports bucket.
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write an IAM policy that lets an app read and write objects only under the uploads/ prefix of the bucket shop-media, and nothing else.
+        tool: code
+        lang: json
+        checks:
+        - - Version 2012-10-17
+          - ['"Version"\s*:\s*"2012-10-17"']
+          - 'Add "Version": "2012-10-17".'
+        - - Effect Allow
+          - ['"Effect"\s*:\s*"Allow"']
+          - The statement allows the actions.
+        - - Get and put object actions
+          - ['s3:GetObject[\s\S]*s3:PutObject', 's3:PutObject[\s\S]*s3:GetObject']
+          - List s3:GetObject and s3:PutObject.
+        - - No wildcard actions
+          - ['"(s3:)?\*"']
+          - A star action grants every S3 action, including delete.
+          - not
+        - - Resource limited to the uploads prefix
+          - ['arn:aws:s3:::shop-media/uploads/\*']
+          - Use the ARN arn:aws:s3:::shop-media/uploads/*
+        - - Not the whole bucket
+          - ['arn:aws:s3:::shop-media/\*"']
+          - shop-media/* covers every object, not only uploads.
+          - not
+        bad: ['{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "s3:*", "Resource": "*"}]}']
+        a: |-
+          ```json
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "UploadsReadWrite",
+                "Effect": "Allow",
+                "Action": ["s3:GetObject", "s3:PutObject"],
+                "Resource": "arn:aws:s3:::shop-media/uploads/*"
+              }
+            ]
+          }
+          ```
+
+          Attach it to the app's role, not to a user with access keys.
   card: |
     - Regions contain zones. Use at least two zones.
     - AWS secures the cloud, you secure your settings.

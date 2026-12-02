@@ -240,6 +240,47 @@ desk:
             - ["Check and set a sent flag in one atomic step", ["flag", "email_sent", "atomic", "processed", "message id"]]
             - ["Skip if already set", ["skip", "already"]]
           a: "Make the email step idempotent. Before sending, check and set a flag like email_sent for this video id in one atomic step, or store the message id as processed. If it is already set, skip."
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write a Python handler for "video ready" messages from a queue that delivers at least once. Send the email only once per video, and acknowledge only after the work is done.
+        tool: code
+        lang: python
+        checks:
+        - - Claims the video id atomically
+          - [nx\s*=\s*True, setnx, on\s+conflict, insert\s+into]
+          - Claim with SET key NX or a unique insert, so two copies cannot both win.
+        - - Acknowledges a duplicate without sending
+          - ['if\s+not[\s\S]*\.ack\s*\([\s\S]*return']
+          - If the claim fails, ack the message and return.
+        - - Acknowledges after sending
+          - ['send\w*\s*\([\s\S]*\.ack\s*\(']
+          - Call msg.ack() only after the email call returns.
+        - - Releases the claim if sending fails
+          - ['except[\s\S]*\.(delete|unlink|remove)\s*\(']
+          - On an error, delete the claim and raise, so the retry can send.
+        bad:
+        - |-
+          def on_video_ready(msg):
+              msg.ack()
+              send_ready_email(msg.body["video_id"])
+        a: |-
+          ```python
+          def on_video_ready(msg):
+              video_id = msg.body["video_id"]
+              key = f"emailed:{video_id}"
+              if not redis.set(key, 1, nx=True, ex=7 * 24 * 3600):
+                  msg.ack()
+                  return
+              try:
+                  send_ready_email(video_id)
+              except Exception:
+                  redis.delete(key)
+                  raise
+              msg.ack()
+          ```
+
+          A duplicate copy fails the claim, so it is acknowledged and dropped. If sending fails, the claim is released and the message is not acknowledged, so the queue delivers it again.
   card: |
     - Answer fast, do slow work async.
     - Queues absorb spikes and isolate failures.

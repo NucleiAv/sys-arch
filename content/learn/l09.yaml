@@ -239,6 +239,53 @@ desk:
           q: To avoid moving almost all data when adding shards, use consistent hashing or many small ____ shards mapped onto fewer machines.
           a: ["logical", "virtual"]
           why: Logical shards can be moved whole between machines.
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write a small Python consistent hash ring. Each server gets many virtual points on the ring, and server_for(key) finds the next point clockwise.
+        tool: code
+        lang: python
+        checks:
+        - - Virtual points for each server
+          - [for\s+\w+\s+in\s+range\s*\(\s*\w*(vnode|virtual|replica|points)\w*, (vnode|virtual|replica)\w*]
+          - Place each server many times, such as 100 virtual points.
+        - - A sorted ring
+          - [sorted\s*\(, \.sort\s*\(, insort]
+          - Keep the points sorted by hash.
+        - - Binary search for the next point
+          - [bisect]
+          - Use bisect to find the first point after the key hash.
+        - - Wraps around past the end
+          - ['%\s*len\s*\(', ==\s*len\s*\(, '>=\s*len\s*\(']
+          - If the search runs past the last point, go back to the first.
+        - - A stable hash, not Python hash()
+          - [hashlib|md5|sha1|sha256|xxhash|mmh3|crc32]
+          - Python hash() changes between runs. Use hashlib or another stable hash.
+        bad:
+        - |-
+          def server_for(key, servers):
+              return servers[hash(key) % len(servers)]
+        a: |-
+          ```python
+          import bisect
+          import hashlib
+
+          def h(text):
+              return int(hashlib.md5(text.encode()).hexdigest(), 16)
+
+          class Ring:
+              def __init__(self, servers, vnodes=100):
+                  self.points = sorted(
+                      (h(f"{s}#{i}"), s) for s in servers for i in range(vnodes)
+                  )
+                  self.hashes = [p for p, _ in self.points]
+
+              def server_for(self, key):
+                  i = bisect.bisect(self.hashes, h(key)) % len(self.hashes)
+                  return self.points[i][1]
+          ```
+
+          Adding a server only takes the keys that fall just before its new points. Every other key stays where it was.
   card: |
     - Shard key from the main query.
     - High cardinality, even traffic.

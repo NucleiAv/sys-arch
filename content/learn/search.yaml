@@ -252,6 +252,48 @@ desk:
             - ["Tell users results may be incomplete", ["notice", "less complete", "tell", "message"]]
             - ["Rebuild the index from the database", ["rebuild", "reindex", "re index"]]
           a: "Fall back to a simpler database search, such as PostgreSQL full text search or prefix matches on an indexed title column, with a lower result limit. Show a small notice that results may be less complete. Rebuild the search index from the database when it is back."
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write the Elasticsearch query for a shop search box. Find "red shoes" in the name or description, allow small typos, show only products in stock, and return the first 20.
+        tool: code
+        lang: json
+        checks:
+        - - A full text match on name and description
+          - ['"multi_match"[\s\S]*"fields"\s*:\s*\[[^\]]*name[^\]]*description', '"multi_match"[\s\S]*"fields"\s*:\s*\[[^\]]*description[^\]]*name']
+          - Use multi_match with fields name and description.
+        - - Typo tolerance
+          - ['"fuzziness"\s*:\s*"?(AUTO|1|2)"?']
+          - 'Add "fuzziness": "AUTO".'
+        - - In stock as a filter, not a score
+          - ['"filter"[\s\S]*in_stock']
+          - Put the stock rule in a bool filter, so it does not change the ranking.
+        - - A page size of 20
+          - ['"size"\s*:\s*20\b']
+          - 'Set "size": 20.'
+        bad: ['{"query": {"match": {"name": "red shoes"}}}']
+        a: |-
+          ```json
+          {
+            "size": 20,
+            "query": {
+              "bool": {
+                "must": {
+                  "multi_match": {
+                    "query": "red shoes",
+                    "fields": ["name^3", "description"],
+                    "fuzziness": "AUTO"
+                  }
+                },
+                "filter": [
+                  {"term": {"in_stock": true}}
+                ]
+              }
+            }
+          }
+          ```
+
+          `name^3` makes a match in the name count three times as much. Filters are cached and do not affect the score.
   card: |
     - EXPLAIN ANALYZE first. Read inside out.
     - Composite index. Equals columns, then sort or range.

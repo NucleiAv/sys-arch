@@ -297,6 +297,52 @@ desk:
           opts: ["Minimum storage duration and how fast the business needs retrievals", "Bucket name length", "The colour of the console"]
           a: 0
           why: Deep Archive has a 180 day minimum and retrieval takes hours.
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write a bucket policy for shop-media that denies every request not sent over HTTPS.
+        tool: code
+        lang: json
+        checks:
+        - - Effect Deny
+          - ['"Effect"\s*:\s*"Deny"']
+          - This is a deny statement.
+        - - Applies to everyone
+          - ['"Principal"\s*:\s*("\*"|\{\s*"AWS"\s*:\s*"\*"\s*\})']
+          - Set "Principal" to "*".
+        - - All S3 actions
+          - ['"Action"\s*:\s*("s3:\*"|\[\s*"s3:\*"\s*\])']
+          - Use "s3:*", so no action can skip the rule.
+        - - Both the bucket and its objects
+          - ['arn:aws:s3:::shop-media"[\s\S]*arn:aws:s3:::shop-media/\*', 'arn:aws:s3:::shop-media/\*[\s\S]*arn:aws:s3:::shop-media"']
+          - List the bucket ARN and the bucket/* ARN.
+        - - When the request is not secure
+          - ['"aws:SecureTransport"\s*:\s*"false"']
+          - Add a Condition with Bool aws:SecureTransport "false".
+        bad: ['{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": "*", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::shop-media/*"}]}']
+        a: |-
+          ```json
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "DenyInsecureTransport",
+                "Effect": "Deny",
+                "Principal": "*",
+                "Action": "s3:*",
+                "Resource": [
+                  "arn:aws:s3:::shop-media",
+                  "arn:aws:s3:::shop-media/*"
+                ],
+                "Condition": {
+                  "Bool": {"aws:SecureTransport": "false"}
+                }
+              }
+            ]
+          }
+          ```
+
+          A deny always wins, so even a role with full S3 access cannot use plain HTTP on this bucket.
   card: |
     - Block for one server, file for shared, object for scale.
     - EBS and subnets are per AZ.

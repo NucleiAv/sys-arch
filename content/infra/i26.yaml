@@ -335,6 +335,39 @@ desk:
             - ["Issuer and audience", ["iss", "aud", "issuer", "audience"]]
             - ["Expiry and scope", ["exp", "expir", "scope"]]
           a: "Check the signature with the issuer's public key from the JWKS, allow only RS256, check iss is our auth server and aud is this API, reject expired tokens with exp, and check the scope needed for this call. Any failure returns 401, and a missing scope returns 403."
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write a curl command that gets an access token for a backend job with the client credentials grant. Ask only for the orders.read scope, and keep the secret out of the command text.
+        tool: code
+        lang: bash
+        checks:
+        - - A POST to the token endpoint
+          - ['-X\s*POST[\s\S]*/token', '/token[\s\S]*(-d|--data)\b', '(-d|--data)[\s\S]*/token']
+          - Send a POST to the token URL, such as .../oauth2/token.
+        - - The client credentials grant
+          - [grant_type=client_credentials]
+          - Send grant_type=client_credentials.
+        - - Client id and secret from variables
+          - ['-u\s+"?\$\{?\w+\}?:\$\{?\w+', 'client_secret=\$\{?\w+']
+          - Use -u "$CLIENT_ID:$CLIENT_SECRET", so the secret is not typed in.
+        - - A narrow scope
+          - [scope=orders\.read]
+          - Ask for scope=orders.read only.
+        - - No secret written into the command
+          - ['client_secret=[A-Za-z0-9]{12,}', '-u\s+"?\w+:[A-Za-z0-9]{12,}']
+          - Never paste the real secret. Read it from a variable.
+          - not
+        bad: ['curl https://login.shop.example/oauth2/token -d "client_id=job&client_secret=s3cr3tValue1234"']
+        a: |-
+          ```bash
+          curl -s -X POST https://login.shop.example/oauth2/token \
+            -u "$CLIENT_ID:$CLIENT_SECRET" \
+            -d grant_type=client_credentials \
+            -d scope=orders.read
+          ```
+
+          `-u` sends the id and secret as HTTP basic auth, which most servers accept for this grant. The answer has `access_token` and `expires_in`.
   card: |
     - Authentication is who, authorization is what.
     - PKCE for people, client credentials for machines. No implicit, no password grant.

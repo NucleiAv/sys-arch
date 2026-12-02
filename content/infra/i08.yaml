@@ -285,6 +285,72 @@ desk:
             - ["Watch a new version roll out", "kubectl rollout status"]
           opts: ["kubectl describe pod", "kubectl logs", "kubectl rollout status"]
           why: describe shows events such as image pull errors. logs shows app output.
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write a Kubernetes Deployment for shop-api with 3 replicas, the image `ghcr.io/acme/shop-api:1.4.2`, CPU and memory requests, and a readiness probe on /ready port 8080.
+        tool: code
+        lang: yaml
+        checks:
+        - - A Deployment in apps/v1
+          - ['apiVersion\s*:\s*apps/v1[\s\S]*kind\s*:\s*Deployment', 'kind\s*:\s*Deployment[\s\S]*apiVersion\s*:\s*apps/v1']
+          - Set apiVersion apps/v1 and kind Deployment.
+        - - 3 replicas
+          - ['replicas\s*:\s*3\b']
+          - Set replicas to 3.
+        - - A selector that matches the pod labels
+          - ['selector\s*:[\s\S]*matchLabels\s*:[\s\S]*template\s*:[\s\S]*labels\s*:']
+          - The selector matchLabels must equal the labels in the pod template.
+        - - The pinned image
+          - ['image\s*:\s*["\'']?ghcr\.io/acme/shop-api:1\.4\.2']
+          - Use the exact image tag, never latest.
+        - - CPU and memory requests
+          - ['requests\s*:[\s\S]*cpu\s*:[\s\S]*memory\s*:', 'requests\s*:[\s\S]*memory\s*:[\s\S]*cpu\s*:']
+          - Under resources, add requests for cpu and memory.
+        - - A readiness probe on /ready
+          - ['readinessProbe\s*:[\s\S]*path\s*:\s*/ready']
+          - Add readinessProbe with httpGet path /ready and port 8080.
+        bad:
+        - |-
+          kind: Pod
+          spec:
+            containers:
+              - image: shop-api:latest
+        a: |-
+          ```yaml
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: shop-api
+          spec:
+            replicas: 3
+            selector:
+              matchLabels:
+                app: shop-api
+            template:
+              metadata:
+                labels:
+                  app: shop-api
+              spec:
+                containers:
+                  - name: api
+                    image: ghcr.io/acme/shop-api:1.4.2
+                    ports:
+                      - containerPort: 8080
+                    resources:
+                      requests:
+                        cpu: 250m
+                        memory: 256Mi
+                      limits:
+                        memory: 512Mi
+                    readinessProbe:
+                      httpGet:
+                        path: /ready
+                        port: 8080
+                      periodSeconds: 5
+          ```
+
+          The scheduler uses the requests to place pods. The readiness probe keeps a pod out of the Service until it can serve.
   card: |
     - Declare desired state, Kubernetes reconciles.
     - Deployment, ReplicaSet, pods.

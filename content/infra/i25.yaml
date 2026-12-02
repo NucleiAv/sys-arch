@@ -300,11 +300,35 @@ desk:
       items:
         - type: open
           q: Write the Newman command for CI, with the token from a secret and a JUnit report.
-          keys:
-            - ["newman run with the collection and environment", ["newman run", "-e", "collection"]]
-            - ["Token from a secret with --env-var", ["--env-var", "secret", "token"]]
-            - ["JUnit reporter and export path", ["junit", "reporter"]]
-          a: "`newman run walks.postman_collection.json -e ci.postman_environment.json --env-var \"token=$API_TOKEN\" --reporters cli,junit --reporter-junit-export results/newman.xml`, where API_TOKEN comes from the CI secret store."
+          tool: code
+          lang: bash
+          checks:
+          - - newman run with the collection file
+            - [newman\s+run\s+\S+]
+            - Start with newman run and the collection file.
+          - - An environment file
+            - [(-e|--environment)\s+\S+]
+            - Pass the environment with -e.
+          - - Token from a CI secret with --env-var
+            - ['--env-var\s+["\'']?\w+=\$\{?\w+']
+            - Use --env-var "token=$API_TOKEN", with API_TOKEN set from the CI secret store.
+          - - The JUnit reporter
+            - ['(-r|--reporters)\s+[\w,]*junit']
+            - Add --reporters cli,junit.
+          - - A JUnit export path
+            - [--reporter-junit-export\s+\S+]
+            - Add --reporter-junit-export with a file path for CI to read.
+          bad: [newman run walks.json --env-var "token=abc123"]
+          a: |
+            ```bash
+            newman run walks.postman_collection.json \
+              -e ci.postman_environment.json \
+              --env-var "token=$API_TOKEN" \
+              --reporters cli,junit \
+              --reporter-junit-export results/newman.xml
+            ```
+
+            API_TOKEN comes from the CI secret store, so the token never sits in the repository.
   card: |
     - Newman runs exported files, the Postman CLI runs from the workspace.
     - Non zero exit fails CI. Make it a required check.

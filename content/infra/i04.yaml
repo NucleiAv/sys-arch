@@ -279,10 +279,85 @@ desk:
           why: needs takes the job id.
         - type: open
           q: Deploy must also run only on main, not on pull requests. What line do you add?
-          keys:
-            - ["An if condition on the ref being main", ["if", "github.ref", "refs/heads/main", "condition"]]
-            - ["Or a separate workflow on push to main", ["push", "separate workflow", "on push"]]
-          a: "Add if github.ref == 'refs/heads/main' to the deploy job, or put deploy in a separate workflow that runs only on push to main."
+          tool: code
+          lang: yaml
+          checks:
+          - - An if condition on the deploy job
+            - ['\bif\s*:']
+            - Add an if line to the deploy job.
+          - - The condition checks the main branch ref
+            - [github\.ref\s*==\s*'refs/heads/main', github\.ref\s*==\s*"refs/heads/main", github\.ref_name\s*==\s*'main']
+            - Compare github.ref with 'refs/heads/main'.
+          bad:
+          - |-
+            deploy:
+              runs-on: ubuntu-latest
+          - 'if: github.event_name == ''pull_request'''
+          a: |
+            Add an `if` condition to the deploy job.
+
+            ```yaml
+            deploy:
+              needs: test
+              if: github.ref == 'refs/heads/main'
+              runs-on: ubuntu-latest
+            ```
+
+            Or put deploy in a separate workflow that runs only on push to main.
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write a GitHub Actions workflow that runs npm test on every pull request to main, on Node 20, with a read only token.
+        tool: code
+        lang: yaml
+        checks:
+        - - Runs on pull requests
+          - ['\bon\s*:[\s\S]*pull_request']
+          - Add on with pull_request.
+        - - A job with a runner
+          - ['runs-on\s*:\s*\S+']
+          - Give the job runs-on, such as ubuntu-latest.
+        - - Checks out the code
+          - [actions/checkout@]
+          - The first step uses actions/checkout.
+        - - Sets up Node 20
+          - ['actions/setup-node@[\s\S]*node-version\s*:\s*["\'']?20']
+          - Use actions/setup-node with node-version 20.
+        - - Installs, then runs the tests
+          - ['npm\s+(ci|install)[\s\S]*npm\s+(run\s+)?test']
+          - Run npm ci, then npm test.
+        - - A read only token
+          - ['permissions\s*:[\s\S]*contents\s*:\s*read']
+          - Add permissions with contents read.
+        bad:
+        - |-
+          on: push
+          jobs:
+            test:
+              steps:
+                - run: npm test
+        a: |-
+          ```yaml
+          name: test
+          on:
+            pull_request:
+              branches: [main]
+          permissions:
+            contents: read
+          jobs:
+            test:
+              runs-on: ubuntu-latest
+              steps:
+                - uses: actions/checkout@v4
+                - uses: actions/setup-node@v4
+                  with:
+                    node-version: 20
+                    cache: npm
+                - run: npm ci
+                - run: npm test
+          ```
+
+          Make this job a required check on main, so a red test blocks the merge.
   card: |
     - CI on every pull request, fast.
     - needs for order, if for conditions.

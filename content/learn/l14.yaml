@@ -221,6 +221,57 @@ desk:
             - ["The whole cluster is at 95 percent CPU", "Shed free tier traffic first"]
           opts: ["429 with Retry-After", "Fail open and alert", "Shed free tier traffic first"]
           why: Polite rejections for individuals, keep serving if the limiter breaks, and protect paying users when the whole system is in trouble.
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write a Python token bucket class. It holds up to `capacity` tokens, refills at `rate` tokens a second, and its allow() method says whether one more request may pass.
+        tool: code
+        lang: python
+        checks:
+        - - Refills by time passed times the rate
+          - ['elapsed\s*\*\s*\w*\.?rate', 'rate\s*\*\s*\w*\.?elapsed', '\(\s*now\s*-[^)]*\)\s*\*', \*\s*\(\s*now\s*-]
+          - Add elapsed seconds times rate to the tokens.
+        - - Caps the tokens at the capacity
+          - ['min\s*\([^)]*capacity', 'if\s+[\w.]*tokens\s*>\s*[\w.]*capacity']
+          - Use min(capacity, tokens + refill), so an idle client cannot save up forever.
+        - - Takes one token when allowed
+          - [tokens\s*-=\s*1, 'tokens\s*=\s*[\w.]*tokens\s*-\s*1']
+          - Subtract 1 from tokens when the request passes.
+        - - Refuses when there is no token
+          - [return\s+False]
+          - Return False when tokens is below 1. The API then answers 429.
+        - - Uses a clock that cannot jump back
+          - [monotonic]
+          - time.monotonic() does not change when the system clock is set.
+        bad:
+        - |-
+          class Limiter:
+              def allow(self):
+                  self.count += 1
+                  return self.count < 100
+        a: |-
+          ```python
+          import time
+
+          class TokenBucket:
+              def __init__(self, capacity, rate):
+                  self.capacity = capacity
+                  self.rate = rate
+                  self.tokens = capacity
+                  self.last = time.monotonic()
+
+              def allow(self):
+                  now = time.monotonic()
+                  elapsed = now - self.last
+                  self.last = now
+                  self.tokens = min(self.capacity, self.tokens + elapsed * self.rate)
+                  if self.tokens >= 1:
+                      self.tokens -= 1
+                      return True
+                  return False
+          ```
+
+          This works on one server. For many servers, keep the same numbers in Redis and update them in one atomic script.
   card: |
     - Token bucket for bursts, sliding window for fairness.
     - Shared atomic counters.

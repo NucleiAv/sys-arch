@@ -770,11 +770,26 @@ desk:
           why: A GET with a stable id in the URL gives the CDN a cache key.
         - type: open
           q: Write the GraphQL query for the feed. 20 recipes, each with its title, its author's name, and the first 3 comments' text.
-          keys:
-            - ["Starts from a top level field with a page size of 20", ["first: 20", "first:20", "20", "recipes"]]
-            - ["Asks only the fields the screen shows", ["title", "name", "text"]]
-            - ["Nests author and comments inside each recipe", ["author", "comments"]]
-            - ["Limits comments to 3", ["first: 3", "first:3", "3"]]
+          tool: code
+          lang: graphql
+          checks:
+          - - Starts from recipes with a page size of 20
+            - ['recipes\s*\(\s*(first|limit)\s*:\s*20\s*\)']
+            - 'Ask the top level recipes field for 20 items, such as `recipes(first: 20)`.'
+          - - Asks for the title
+            - ['recipes\s*\([^)]*\)\s*\{[\s\S]*\btitle\b']
+            - Put title inside the recipes selection.
+          - - Nests the author with its name
+            - ['author\s*\{\s*[^}]*\bname\b']
+            - Open author with braces and ask for name inside it.
+          - - Nests 3 comments with their text
+            - ['comments\s*\(\s*(first|limit|last)\s*:\s*3\s*\)\s*\{\s*[^}]*\btext\b']
+            - Ask comments for 3 items, then text inside its braces.
+          - - No fields the screen does not show
+            - [\b(email|password|createdAt|created_at|likes)\b]
+            - Ask only for title, the author name and the comment text.
+            - not
+          bad: ['query { recipes { title author comments { text } } }']
           a: |
             ```graphql
             query {
@@ -789,6 +804,55 @@ desk:
               }
             }
             ```
+    - title: Round 4. Write the code
+      items:
+      - type: open
+        q: Write the GraphQL schema for Spoonful. A Recipe has an id that is never null, a title, an author and a list of comments. The list and each comment are never null. Add a top level query that lists recipes with a page size.
+        tool: code
+        lang: graphql
+        checks:
+        - - A Recipe type with a non null ID
+          - ['type\s+Recipe\s*\{[^}]*\bid\s*:\s*ID!']
+          - 'Write `id: ID!` inside type Recipe.'
+        - - Comments as a non null list of non null items
+          - ['comments\s*(\([^)]*\))?\s*:\s*\[\s*Comment!\s*\]!']
+          - 'Write `comments: [Comment!]!` so neither the list nor an item is null.'
+        - - An author field
+          - ['type\s+Recipe\s*\{[^}]*\bauthor\s*:\s*\w+']
+          - Add author with a type such as User.
+        - - A Comment type
+          - ['type\s+Comment\s*\{']
+          - Define type Comment with its fields.
+        - - A Query type with recipes and a page size
+          - ['type\s+Query\s*\{[^}]*recipes\s*\([^)]*(first|limit)\s*:\s*Int']
+          - 'Add `type Query { recipes(first: Int): [Recipe!]! }`'
+        bad: ['type Recipe { id: ID title: String comments: [Comment] }']
+        a: |-
+          ```graphql
+          type User {
+            id: ID!
+            name: String
+          }
+
+          type Comment {
+            id: ID!
+            text: String!
+            author: User
+          }
+
+          type Recipe {
+            id: ID!
+            title: String!
+            author: User
+            comments(first: Int): [Comment!]!
+          }
+
+          type Query {
+            recipes(first: Int = 20): [Recipe!]!
+          }
+          ```
+
+          `author` has no `!`, because a deleted account leaves a recipe with no author. `[Comment!]!` still allows an empty list.
   card: |
     - One endpoint, one query, exact fields.
     - Resolvers per field, batch with DataLoader.

@@ -249,6 +249,49 @@ desk:
             - ["Redis for positions and sessions", ["redis", "cache", "session"]]
             - ["Add search only when needed, fewer systems to run", ["full text", "only when", "fewer system", "less to run", "later"]]
           a: "One PostgreSQL database for orders, payments, users and menus, using a JSON column for menu extras, and Redis for rider positions and sessions. Add a search engine only when Postgres full text search is not enough. Fewer systems means less to run."
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write the SQL to create a customers table and an orders table. Each order belongs to one customer and stores its total in whole paise.
+        tool: code
+        lang: sql
+        checks:
+        - - Two CREATE TABLE statements
+          - ['create\s+table[\s\S]*create\s+table']
+          - Create customers first, then orders.
+        - - A primary key on each table
+          - ['primary\s+key[\s\S]*primary\s+key']
+          - Give each table an id with PRIMARY KEY.
+        - - A foreign key from orders to customers
+          - [references\s+customers]
+          - Write customer_id ... REFERENCES customers (id).
+        - - The customer link is NOT NULL
+          - ['customer_id\s+\w+[^,\n]*not\s+null']
+          - An order must belong to a customer, so add NOT NULL.
+        - - A whole number type for the total
+          - [total\w*\s+(bigint|integer|int|int8|int4)\b]
+          - Store paise as BIGINT.
+        - - No float for money
+          - [total\w*\s+(float|real|double)]
+          - Floats cannot hold many decimal values exactly.
+          - not
+        bad: ['CREATE TABLE orders (id INT, customer TEXT, total FLOAT);']
+        a: |-
+          ```sql
+          CREATE TABLE customers (
+            id BIGINT PRIMARY KEY,
+            email TEXT NOT NULL UNIQUE
+          );
+
+          CREATE TABLE orders (
+            id BIGINT PRIMARY KEY,
+            customer_id BIGINT NOT NULL REFERENCES customers (id),
+            total_paise BIGINT NOT NULL,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+          );
+          ```
+
+          The database itself now refuses an order for a customer who does not exist.
   card: |
     - Pick by access pattern.
     - SQL is the safe default.

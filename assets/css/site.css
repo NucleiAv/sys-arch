@@ -548,6 +548,14 @@ ul.checks li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 1
 .q .why { display: none; margin-top: 12px; font-size: 15px; color: var(--ink-2); line-height: 1.6; }
 .q.done .why { display: block; }
 .q textarea { width: 100%; border: 1px solid var(--line-2); border-radius: 10px; padding: 10px 12px; font: 400 15px/1.5 var(--sans); background: var(--paper); color: var(--ink); resize: vertical; }
+.q .cp-ta { font: 400 13.5px/1.6 var(--mono); tab-size: 2; white-space: pre; overflow: auto; min-height: 220px; background: var(--card); }
+.q .cp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 6px; }
+.q .cp-lbl { display: inline-flex; align-items: center; gap: 6px; font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); }
+.q .cp-lang { height: 28px; padding: 0 8px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--card); color: var(--ink); font: 400 13px var(--mono); text-transform: none; letter-spacing: 0; }
+.q .cp-help { font-size: 12px; }
+.cp-verdict { margin: 0 0 10px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line-2); font-size: 15px; }
+.cp-verdict.ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+.cp-verdict.bad { border-color: var(--atk); background: color-mix(in srgb, var(--atk) 8%, transparent); }
 .q .row { display: flex; gap: 12px; align-items: center; margin-top: 8px; }
 .q .saved { font-size: 11px; color: var(--ok); }
 .q .model { display: none; margin-top: 14px; padding: 14px 16px; border-left: 3px solid var(--def); background: var(--def-soft); border-radius: 0 10px 10px 0; }

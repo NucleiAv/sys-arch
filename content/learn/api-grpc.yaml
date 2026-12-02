@@ -428,6 +428,53 @@ desk:
             - ["gRPC-Web through a proxy such as Envoy", ["grpc-web", "grpc web", "proxy", "envoy"]]
             - ["Or a gateway that turns it into SSE or WebSocket", ["gateway", "server-sent", "sse", "websocket"]]
           a: "The browser cannot call gRPC directly. Use gRPC-Web through a proxy such as Envoy, or have a gateway turn the gRPC stream into server-sent events or a WebSocket for the browser."
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write the `.proto` file for an OrderService with one method, GetOrder. It takes an order id and returns the order's id, status and total in paise.
+        tool: code
+        lang: protobuf
+        checks:
+        - - The proto3 syntax line
+          - [syntax\s*=\s*"proto3"\s*;]
+          - Start with syntax = "proto3";
+        - - A request message with a numbered field
+          - ['message\s+\w+\s*\{[^}]*\b\w+\s*=\s*1\s*;']
+          - Each field needs a number, such as string order_id = 1;
+        - - A whole number type for the total
+          - [\b(int64|int32|uint64|uint32|sint64)\s+total\w*\s*=]
+          - Money is a whole number of paise, so use int64, not double.
+        - - A service with rpc GetOrder
+          - ['service\s+\w+\s*\{[\s\S]*rpc\s+GetOrder\s*\(\s*\w+\s*\)\s*returns\s*\(\s*\w+\s*\)']
+          - Write service OrderService { rpc GetOrder(GetOrderRequest) returns (Order); }
+        bad:
+        - service OrderService { rpc GetOrder(string) returns (Order); }
+        - |-
+          syntax = "proto3";
+          message Order { double total = 1; }
+          service S { rpc GetOrder(Order) returns (Order); }
+        a: |-
+          ```protobuf
+          syntax = "proto3";
+
+          package shop.v1;
+
+          message GetOrderRequest {
+            string order_id = 1;
+          }
+
+          message Order {
+            string id = 1;
+            string status = 2;
+            int64 total_paise = 3;
+          }
+
+          service OrderService {
+            rpc GetOrder(GetOrderRequest) returns (Order);
+          }
+          ```
+
+          The numbers, not the names, go on the wire. Never reuse or change them once clients use this file.
   card: |
     - One .proto contract, generated code.
     - Unary, server, client and bidirectional streaming.

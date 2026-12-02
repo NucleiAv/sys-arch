@@ -291,6 +291,46 @@ desk:
             - ["Track usage per key and contact users", ["usage", "per key", "contact", "track"]]
             - ["Remove only after the date when usage is low", ["remove", "after", "low"]]
           a: "Announce the end date six months ahead and email every key owner using v1. Add Deprecation and Sunset headers and a link to the migration guide on every v1 response. Track v1 calls per key each week and contact the heaviest users. Remove v1 after the sunset date, once usage is near zero."
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write the full HTTP response your gateway sends when a free plan key goes over 100 requests a minute.
+        tool: code
+        lang: http
+        checks:
+        - - Status 429
+          - ['^\s*HTTP/[\d.]+\s+429\b']
+          - Start with HTTP/1.1 429 Too Many Requests.
+        - - A Retry-After header
+          - ['Retry-After\s*:\s*\d+']
+          - Say how many seconds to wait with Retry-After.
+        - - The limit in a header
+          - ['(X-)?RateLimit-Limit\s*:\s*100\b', 'RateLimit\s*:[^\n]*limit\s*=\s*100']
+          - Tell the client its limit, such as RateLimit-Limit 100.
+        - - Nothing left in a header
+          - ['(X-)?RateLimit-Remaining\s*:\s*0\b', 'RateLimit\s*:[^\n]*remaining\s*=\s*0']
+          - Show RateLimit-Remaining as 0.
+        - - A JSON error body
+          - ['\n\s*\n\s*\{[\s\S]*\}']
+          - After a blank line, send a short JSON error the client can show.
+        bad:
+        - |-
+          HTTP/1.1 500 Internal Server Error
+
+          slow down
+        a: |-
+          ```http
+          HTTP/1.1 429 Too Many Requests
+          Content-Type: application/json
+          Retry-After: 30
+          RateLimit-Limit: 100
+          RateLimit-Remaining: 0
+          RateLimit-Reset: 30
+
+          {"error": "rate_limited", "message": "The free plan allows 100 requests a minute. Try again in 30 seconds."}
+          ```
+
+          Many APIs use the older `X-RateLimit-*` names. Either works, as long as you document them.
   card: |
     - Gateway does who and how much. Services do which data.
     - Rate limits short window, quotas long window, shared counters.

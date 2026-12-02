@@ -416,6 +416,71 @@ desk:
             - ["Create returns 201", ["201", "post"]]
             - ["Token and partner checks", ["token", "bearer", "partner", "owner"]]
           a: "`GET /v1/books?limit=20&after=...`, `GET /v1/books/{id}`, `POST /v1/books` returning 201, `PATCH /v1/books/{id}` and `DELETE /v1/books/{id}` returning 204. Every call needs a bearer token, and partners only change their own books."
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write the OpenAPI paths entry for GET /v1/notes. It takes limit and after as query parameters, needs a bearer token, and returns 200 with a page of notes.
+        tool: code
+        lang: yaml
+        checks:
+        - - The path under paths
+          - ['paths\s*:[\s\S]*/v1/notes\s*:']
+          - Put /v1/notes under paths.
+        - - A get operation
+          - ['/v1/notes\s*:[\s\S]*\bget\s*:']
+          - Add get under the path.
+        - - A limit query parameter
+          - ['name\s*:\s*limit[\s\S]*in\s*:\s*query', 'in\s*:\s*query[\s\S]*name\s*:\s*limit']
+          - Add a parameter with name limit and in query.
+        - - An after cursor parameter
+          - ['name\s*:\s*after\b']
+          - Add a parameter named after for the cursor.
+        - - A 200 response
+          - ['["\'']?200["\'']?\s*:']
+          - Add '200' under responses.
+        - - Bearer security
+          - ['security\s*:[\s\S]*(bearer|Bearer)']
+          - Add security with your bearer scheme, such as bearerAuth.
+        bad:
+        - |-
+          paths:
+            /getNotes:
+              post:
+                responses:
+                  default:
+                    description: ok
+        a: |-
+          ```yaml
+          paths:
+            /v1/notes:
+              get:
+                summary: List my notes
+                security:
+                  - bearerAuth: []
+                parameters:
+                  - name: limit
+                    in: query
+                    schema:
+                      type: integer
+                      minimum: 1
+                      maximum: 100
+                      default: 20
+                  - name: after
+                    in: query
+                    schema:
+                      type: string
+                responses:
+                  '200':
+                    description: A page of notes
+                    content:
+                      application/json:
+                        schema:
+                          $ref: '#/components/schemas/NotePage'
+                  '401':
+                    description: Missing or bad token
+          ```
+
+          `bearerAuth` and `NotePage` live once under `components` and are reused by every path.
   card: |
     - OpenAPI is the contract, design first.
     - Shared schemas in components, separate create and read shapes.

@@ -16,7 +16,7 @@
   /* Each written question names its practice tool in the content, tool: sketch, tables or endpoints.
      Design tasks default to a sketch. Everything else is written only. */
   const TOOL = { sketch: "system", tables: "data", endpoints: "api", sequence: "seq" };
-  const SK = (it, qid) => TOOL[it.tool] || (it.tool !== "none" && /-task\./.test(qid) ? "system" : "");
+  const SK = (it, qid) => TOOL[it.tool] || (it.tool !== "none" && it.tool !== "code" && /-task\./.test(qid) ? "system" : "");
   const mix = n => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   /* ---------- question sets ---------- */
@@ -55,14 +55,20 @@
          questions, and Feedback, which also holds the model answer behind a show and hide button. */
       const iv = it.type === "iv", sk = SK(it, qid);
       /* Open questions get their own Feedback tab beside the model answer when there is something to check. */
-      const chk = !iv && ((it.keys && it.keys.length) || sk);
+      const chk = !iv && ((it.keys && it.keys.length) || sk || (it.tool === "code" && it.checks));
       const saved = (notes.get(qid) || "").replace(/</g, "&lt;");
       const fbName = iv ? "Feedback" : "Model answer";
-      return `<div class="q open${iv ? " iv" : ""}" data-q="${qid}" data-work="ans"${sk ? ` data-sk="${sk}"` : ""}>${num}<p class="qq">${it.q}</p>${info}
+      /* Questions that ask for code get a code pad in place of the plain box. It saves to the
+         same place as the plain box, so an answer written before keeps showing. */
+      const code = it.tool === "code" && !!window.CodePad;
+      const ansPane = code
+        ? `<div class="qt-pane cp" data-p="ans">${window.CodePad.html(qid, it.lang, saved)}</div>`
+        : `<div class="qt-pane" data-p="ans"><textarea rows="${iv ? 6 : 5}" placeholder="${iv ? "Answer as if you were in the interview." : "Write your answer here."} It saves in this browser." aria-label="Your answer">${saved}</textarea></div>`;
+      return `<div class="q open${iv ? " iv" : ""}${code ? " is-code" : ""}" data-q="${qid}" data-work="ans"${sk ? ` data-sk="${sk}"` : ""}>${num}<p class="qq">${it.q}</p>${info}
         <div class="qt-tabs" role="tablist" aria-label="Answer, sketch and feedback">
-          <button type="button" role="tab" data-t="ans" aria-selected="true">Write</button>${sk ? '<button type="button" role="tab" data-t="sk" aria-selected="false">' + ({ api: "Endpoints", data: "Tables", seq: "Sequence" }[sk] || "Sketch") + '</button>' : ""}${chk ? '<button type="button" role="tab" data-t="chk" aria-selected="false">Feedback</button>' : ""}<button type="button" role="tab" data-t="fb" aria-selected="false">${fbName}</button>
+          <button type="button" role="tab" data-t="ans" aria-selected="true">${code ? "Code" : "Write"}</button>${sk ? '<button type="button" role="tab" data-t="sk" aria-selected="false">' + ({ api: "Endpoints", data: "Tables", seq: "Sequence" }[sk] || "Sketch") + '</button>' : ""}${chk ? '<button type="button" role="tab" data-t="chk" aria-selected="false">Feedback</button>' : ""}<button type="button" role="tab" data-t="fb" aria-selected="false">${fbName}</button>
         </div>
-        <div class="qt-pane" data-p="ans"><textarea rows="${iv ? 6 : 5}" placeholder="${iv ? "Answer as if you were in the interview." : "Write your answer here."} It saves in this browser." aria-label="Your answer">${saved}</textarea></div>
+        ${ansPane}
         ${sk ? '<div class="qt-pane sk-slot" data-p="sk"></div>' : ""}
         ${chk ? `<div class="qt-pane qt-fb" data-p="chk" aria-live="polite"><div class="fbk"><p class="fb-empty">Write an answer${sk ? " or use the " + ({ api: "Endpoints", data: "Tables", seq: "Sequence" }[sk] || "Sketch") + " tab" : ""}, then press <b>Check my answer</b>.</p></div></div>` : ""}
         <div class="qt-pane qt-fb" data-p="fb" aria-live="polite">
@@ -146,6 +152,7 @@
       } else {
         const iv = it.type === "iv";
         const ta = $("textarea", q), sv = $(".saved", q), fbk = $(".fbk", q), gate = $(".show-model", q);
+        if (ta.classList.contains("cp-ta")) { window.CodePad.attach(ta, $(".cp-lang", q), qid); ta.addEventListener("cp-lang", () => { if (q.classList.contains("fb-open")) check(); }); }
         const view = t => {
           q.dataset.work = t;
           $$(".qt-tabs [data-t]", q).forEach(b => b.setAttribute("aria-selected", String(b.dataset.t === t)));
@@ -158,13 +165,16 @@
           if (!fbk) return;
           const pads = { api: window.EndpointPad, seq: window.SequencePad };
           const sketch = !q.dataset.sk ? null : pads[q.dataset.sk] ? pads[q.dataset.sk].read(qid, it.steps) : (window.SketchPad ? window.SketchPad.read(qid, null, q.dataset.sk) : null);
-          fbk.innerHTML = feedback(ta.value + " " + (sketch ? sketch.text : ""), it.keys || [], sketch);
+          /* Code gets a verdict from its own checks, so different but correct code still passes. */
+          fbk.innerHTML = ta.classList.contains("cp-ta") && it.checks
+            ? window.CodePad.verdict(ta.value, it.checks, $(".cp-lang", q).value)
+            : feedback(ta.value + " " + (sketch ? sketch.text : ""), it.keys || [], sketch);
           if (qid.startsWith("bank-") && ta.value.trim().split(/\s+/).length >= 4) store.set("ivfb." + qid, 1);
           q.classList.add("fb-open");
         };
         const fbTab = iv ? "fb" : "chk";
         let t;
-        ta.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { notes.set(qid, ta.value.trim()); sv.textContent = "saved"; if (fbk && q.classList.contains("fb-open")) check(); }, 400); });
+        ta.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { notes.set(qid, ta.classList.contains("cp-ta") ? ta.value.replace(/s+$/, "") : ta.value.trim()); sv.textContent = "saved"; if (fbk && q.classList.contains("fb-open")) check(); }, 400); });
         $$(".qt-tabs [data-t]", q).forEach(b => b.addEventListener("click", () => { if (b.dataset.t === fbTab) check(); view(b.dataset.t); }));
         if (fbk) $(".reveal", q).addEventListener("click", () => { check(); view(fbTab); });
         gate.addEventListener("click", () => {

@@ -314,6 +314,53 @@ desk:
           opts: ["Create one IAM user per engineer with MFA and least privilege, delete the shared user, and plan SSO next", "Keep the shared user", "Turn off CloudTrail"]
           a: 0
           why: Named users with MFA restore accountability quickly.
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write the trust policy for a deploy role that only GitHub Actions runs from the repository acme/shop on the main branch can assume. Account 123456789012 already has the GitHub OIDC provider.
+        tool: code
+        lang: json
+        checks:
+        - - The GitHub OIDC provider as principal
+          - ['"Federated"\s*:\s*"arn:aws:iam::123456789012:oidc-provider/token\.actions\.githubusercontent\.com"']
+          - Set Principal Federated to the oidc-provider ARN for token.actions.githubusercontent.com.
+        - - Assume with a web identity
+          - ['sts:AssumeRoleWithWebIdentity']
+          - The action is sts:AssumeRoleWithWebIdentity.
+        - - Audience is sts.amazonaws.com
+          - ['token\.actions\.githubusercontent\.com:aud"\s*:\s*"sts\.amazonaws\.com"']
+          - Check the aud claim equals sts.amazonaws.com.
+        - - Subject limited to the repo and main
+          - ['token\.actions\.githubusercontent\.com:sub"\s*:\s*"repo:acme/shop:ref:refs/heads/main"']
+          - Check sub equals repo:acme/shop:ref:refs/heads/main.
+        - - No wildcard repo
+          - [':sub"\s*:\s*"repo:(\*|acme/\*)']
+          - A star lets other repositories deploy.
+          - not
+        bad: ['{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"Federated": "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"}, "Action": "sts:AssumeRoleWithWebIdentity"}]}']
+        a: |-
+          ```json
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "Federated": "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"
+                },
+                "Action": "sts:AssumeRoleWithWebIdentity",
+                "Condition": {
+                  "StringEquals": {
+                    "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+                    "token.actions.githubusercontent.com:sub": "repo:acme/shop:ref:refs/heads/main"
+                  }
+                }
+              }
+            ]
+          }
+          ```
+
+          No long lived keys exist anywhere. A pull request from a fork has a different subject, so it cannot assume the role.
   card: |
     - Default deny. Explicit deny wins. SCPs and boundaries only limit.
     - Roles and temporary credentials over keys.

@@ -250,6 +250,50 @@ desk:
           opts: ["Test them with a controlled chaos experiment", "Wait for the next outage", "Trust the config"]
           a: 0
           why: Prove it on purpose.
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write a Prometheus alerting rule that pages when more than 5 percent of checkout requests fail for 5 minutes. The metric is http_requests_total with a status label.
+        tool: code
+        lang: yaml
+        checks:
+        - - An alert with a name
+          - ['-\s*alert\s*:\s*\w+']
+          - Start the rule with alert and a name.
+        - - An error ratio from rate over a window
+          - ['rate\s*\(\s*http_requests_total\s*\{[^}]*status\s*=~\s*"5[^"]*"[\s\S]*/[\s\S]*rate\s*\(\s*http_requests_total']
+          - Divide the rate of 5xx requests by the rate of all requests, both over [5m].
+        - - Compared with 5 percent
+          - ['>\s*0?\.05\b']
+          - Compare the ratio with 0.05.
+        - - Must hold for 5 minutes
+          - ['\bfor\s*:\s*5m\b']
+          - Add for 5m, so a short blip does not page.
+        - - A severity label
+          - ['severity\s*:\s*\w+']
+          - Add a severity label for routing.
+        bad:
+        - |-
+          - alert: Errors
+            expr: http_requests_total > 100
+        a: |-
+          ```yaml
+          groups:
+            - name: checkout
+              rules:
+                - alert: CheckoutHighErrorRate
+                  expr: |
+                    sum(rate(http_requests_total{job="checkout", status=~"5.."}[5m]))
+                      /
+                    sum(rate(http_requests_total{job="checkout"}[5m])) > 0.05
+                  for: 5m
+                  labels:
+                    severity: page
+                  annotations:
+                    summary: More than 5 percent of checkout requests are failing
+          ```
+
+          A ratio pages on what users feel, not on raw counts that grow with traffic.
   card: |
     - OTel produces, Prometheus scrapes, Grafana shows.
     - Counter, gauge, histogram, summary.

@@ -252,6 +252,50 @@ desk:
           q: "To follow new lines of a log file as they arrive, run `tail ____ app.log`."
           a: ["-f"]
           why: -f means follow.
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write a systemd unit for a web app at /opt/shop/server. It runs as the user shop, restarts after a crash and starts at boot.
+        tool: code
+        lang: ini
+        checks:
+        - - A Service section with ExecStart
+          - ['\[Service\][\s\S]*ExecStart\s*=\s*/opt/shop/server']
+          - Under [Service], set ExecStart to the program path.
+        - - Runs as the shop user
+          - [\bUser\s*=\s*shop\b]
+          - Add User=shop, so the app does not run as root.
+        - - Restarts after a crash
+          - [Restart\s*=\s*(on-failure|always)]
+          - Add Restart=on-failure.
+        - - Starts at boot
+          - ['\[Install\][\s\S]*WantedBy\s*=\s*multi-user\.target']
+          - Under [Install], add WantedBy=multi-user.target, then enable the unit.
+        - - Starts after the network
+          - [After\s*=\s*network]
+          - Under [Unit], add After=network-online.target.
+        bad:
+        - |-
+          [Service]
+          ExecStart=/opt/shop/server
+        a: |-
+          ```ini
+          [Unit]
+          Description=Shop web app
+          After=network-online.target
+          Wants=network-online.target
+
+          [Service]
+          User=shop
+          ExecStart=/opt/shop/server
+          Restart=on-failure
+          RestartSec=2
+
+          [Install]
+          WantedBy=multi-user.target
+          ```
+
+          Save it as `/etc/systemd/system/shop.service`, then run `sudo systemctl enable --now shop`.
   card: |
     - ssh, systemctl, journalctl, ss, curl, df, free.
     - Keys not passwords, never run apps as root.

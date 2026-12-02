@@ -239,6 +239,36 @@ desk:
             - ["Disk 70 percent full on a log server", "Ticket for the day team"]
           opts: ["Move to dashboard", "Page on call", "Ticket for the day team"]
           why: Pages are for user pain now. Slow building issues get tickets. Causes go on dashboards.
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write one structured log line, as JSON, for a checkout that failed because the payment provider timed out.
+        tool: code
+        lang: json
+        checks:
+        - - A timestamp
+          - ['"(ts|time|timestamp|@timestamp)"\s*:']
+          - Add a time field in UTC, such as "ts".
+        - - An error level
+          - ['"(level|severity)"\s*:\s*"(error|err)"']
+          - Set "level" to "error".
+        - - A request or trace id
+          - ['"(request_id|trace_id|traceId|requestId|correlation_id)"\s*:']
+          - Add the request id, so you can find every line for this checkout.
+        - - A short fixed message
+          - ['"(msg|message|event)"\s*:']
+          - Add a short, fixed message that is easy to search.
+        - - No card number
+          - ['\b\d{13,19}\b']
+          - Never log card numbers or other secrets.
+          - not
+        bad: ['{"msg": "checkout failed for card 4111111111111111"}']
+        a: |-
+          ```json
+          {"ts": "2026-12-02T10:41:07.512Z", "level": "error", "service": "checkout", "msg": "payment provider timeout", "request_id": "req_8f2c1a", "trace_id": "4bf92f3577b34da6", "order_id": "9812", "provider": "payfast", "timeout_ms": 3000, "attempt": 2}
+          ```
+
+          Every field is a key with a value, so a log search such as `level:error AND provider:payfast` finds it.
   card: |
     - Metrics say what, traces say where, logs say why.
     - p99, not averages.

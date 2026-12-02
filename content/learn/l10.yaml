@@ -248,6 +248,48 @@ desk:
           opts: ["Let only one request rebuild the key while others get the old copy", "Make the TTL longer during the sale only", "Nothing can help"]
           a: 0
           why: Single flight rebuilds, or leases, stop the stampede.
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write a Python function get_product(pid) that uses the cache aside pattern with Redis and keeps entries for 5 minutes. Also write update_product so readers do not see the old value for long.
+        tool: code
+        lang: python
+        checks:
+        - - Reads the cache first
+          - [\.get\s*\(]
+          - Call r.get(key) before the database.
+        - - Handles a miss
+          - ['if\s+\w+\s+is\s+(not\s+)?None', if\s+not\s+\w+, 'if\s+\w+\s*:']
+          - If the cache has nothing, read the database.
+        - - Fills the cache with a 300 second TTL
+          - ['\.set\s*\([^\n]*ex\s*=\s*300', '\.setex\s*\([^\n]*300', 'expire\s*\([^\n]*300']
+          - Write r.set(key, value, ex=300).
+        - - Deletes the key when the product changes
+          - [\.(delete|unlink)\s*\(, \.del\s*\(]
+          - After the database write, call r.delete(key).
+        bad:
+        - |-
+          def get_product(pid):
+              return db.fetch_one("SELECT * FROM products WHERE id = %s", (pid,))
+        a: |-
+          ```python
+          import json
+
+          def get_product(pid):
+              key = f"product:{pid}"
+              cached = r.get(key)
+              if cached is not None:
+                  return json.loads(cached)
+              row = db.fetch_one("SELECT * FROM products WHERE id = %s", (pid,))
+              r.set(key, json.dumps(row), ex=300)
+              return row
+
+          def update_product(pid, fields):
+              db.update_product(pid, fields)
+              r.delete(f"product:{pid}")
+          ```
+
+          Delete on write, do not update the cache. The next reader fills it with fresh data. The TTL is the safety net if a delete is ever missed.
   card: |
     - Cache aside, delete on write.
     - TTL on everything, with jitter.

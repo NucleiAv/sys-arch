@@ -491,6 +491,73 @@ desk:
             - ["Bearer token and owner checks", ["bearer", "token", "owner", "auth"]]
           tool: endpoints
           a: "`GET /v1/walkers?limit=20&after=...`, `GET /v1/walkers/{id}`, `POST /v1/walks` with an `Idempotency-Key` header, `GET /v1/walks/{id}`, `POST /v1/walks/{id}/cancel`, `GET /v1/walks/{id}/reviews?limit=20&after=...` and `POST /v1/walks/{id}/reviews`. All need a bearer token, and only the owner or the walker may read a walk."
+    - title: Round 4. Write the code
+      items:
+      - type: open
+        q: Write the full HTTP request that books a walk with walker 12 at 9 am tomorrow. It must be safe to retry and carry the user's token.
+        tool: code
+        lang: http
+        checks:
+        - - A POST to a versioned walks path
+          - [^\s*POST\s+/v\d+/walks\b]
+          - Start the first line with POST and a path such as /v1/walks.
+        - - A bearer token in the Authorization header
+          - ['Authorization\s*:\s*Bearer\s+\S+']
+          - Send the token in the Authorization header after the word Bearer.
+        - - An Idempotency-Key header
+          - ['Idempotency-Key\s*:\s*\S+']
+          - Add an Idempotency-Key header with a unique value, so a retry does not book twice.
+        - - A JSON content type
+          - ['Content-Type\s*:\s*application/json']
+          - Say the body is JSON with a Content-Type header.
+        - - A JSON body after a blank line
+          - ['\n\s*\n\s*\{[\s\S]*walker[\s\S]*\}']
+          - Leave one empty line after the headers, then send the walker and start time as JSON.
+        bad:
+        - |-
+          GET /bookWalk?walker=12 HTTP/1.1
+          Host: api.walkies.example
+        a: |-
+          ```http
+          POST /v1/walks HTTP/1.1
+          Host: api.walkies.example
+          Authorization: Bearer eyJhbGci...
+          Content-Type: application/json
+          Idempotency-Key: 3f9c2a7e-1b4d-4e8a-9c1f-7d2e5a6b8c90
+
+          {"walker_id": 12, "starts_at": "2026-12-03T09:00:00+05:30"}
+          ```
+
+          The server answers `201 Created` with a `Location` header. If the phone retries with the same key, the server returns the same walk instead of booking a second one.
+      - type: open
+        q: Write the SQL for the next page of the feed. 20 posts, newest first, after the last post the user saw. Use its `created_at` and `id`, and do not use OFFSET.
+        tool: code
+        lang: sql
+        checks:
+        - - Filters to posts after the cursor
+          - ['where[\s\S]*\(\s*created_at\s*,\s*id\s*\)\s*<', 'where[\s\S]*created_at\s*<[\s\S]*\bid\s*<']
+          - Keep only rows older than the cursor, such as WHERE (created_at, id) < (?, ?).
+        - - Newest first with id as a tie breaker
+          - ['order\s+by\s+created_at\s+desc\s*,\s*id\s+desc']
+          - Sort by created_at DESC, then id DESC, so posts with the same time keep one order.
+        - - A limit of 20
+          - [limit\s+20\b]
+          - End with LIMIT 20.
+        - - No OFFSET
+          - [\boffset\b]
+          - OFFSET skips rows one by one, so deep pages get slow and new posts shift items.
+          - not
+        bad: [SELECT * FROM posts ORDER BY created_at DESC LIMIT 20 OFFSET 780;]
+        a: |-
+          ```sql
+          SELECT id, author_id, body, created_at
+          FROM posts
+          WHERE (created_at, id) < ($1, $2)
+          ORDER BY created_at DESC, id DESC
+          LIMIT 20;
+          ```
+
+          `$1` and `$2` are the `created_at` and `id` of the last post on the page before. The database jumps straight to that point in the index, so page 40 is as fast as page 1. Return the last row's values as `next_cursor`.
   card: |
     - Nouns in paths, verbs in methods.
     - Honest status codes.

@@ -278,6 +278,54 @@ desk:
             - ["Load test with sale traffic", ["load test"]]
             - ["Database can take the load", ["database", "db"]]
           a: "Set CPU and memory requests from real measurements, make sure the cluster can add nodes, test the rollout and rollback, load test with sale traffic, and make sure the database can take the extra load."
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write the probes for a container that takes up to 60 seconds to warm up. Liveness checks only that the process works. Readiness checks that it can serve traffic.
+        tool: code
+        lang: yaml
+        checks:
+        - - A startup probe that allows 60 seconds
+          - ['startupProbe\s*:[\s\S]*failureThreshold\s*:\s*\d+']
+          - Add a startupProbe with failureThreshold times periodSeconds of at least 60, such as 12 times 5.
+        - - A liveness probe on a simple endpoint
+          - ['livenessProbe\s*:[\s\S]*(path\s*:\s*/\w+|tcpSocket|exec)']
+          - Give livenessProbe a cheap check, such as /healthz.
+        - - A readiness probe
+          - ['readinessProbe\s*:[\s\S]*(path\s*:\s*/\w+|tcpSocket|exec)']
+          - Give readinessProbe a check such as /ready.
+        - - Different checks for liveness and readiness
+          - ['livenessProbe\s*:[\s\S]*path\s*:\s*(/\w+)[\s\S]*readinessProbe\s*:[\s\S]*path\s*:\s*(?!\1\b)/\w+', 'readinessProbe\s*:[\s\S]*path\s*:\s*(/\w+)[\s\S]*livenessProbe\s*:[\s\S]*path\s*:\s*(?!\1\b)/\w+']
+          - Liveness should not check the database. Readiness may.
+        bad:
+        - |-
+          livenessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            initialDelaySeconds: 0
+        a: |-
+          ```yaml
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 5
+            failureThreshold: 12
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            periodSeconds: 5
+          ```
+
+          The startup probe gives 12 times 5, which is 60 seconds, before liveness starts. Liveness only restarts a stuck process. Readiness takes the pod out of traffic while a dependency is down, without a restart.
   card: |
     - Ingress in, Service, ready pods.
     - Liveness restarts, readiness removes from traffic.

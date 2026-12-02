@@ -264,6 +264,49 @@ desk:
             - ["Compacted history", ["summary", "compact", "history"]]
             - ["Time and question last", ["question", "last", "time"]]
           a: "First the system rules and the three tools this task needs, identical on every call so they are cached. Then the top retrieved manual chunks. Then a compacted summary of older turns and the last few messages. Last, the current time and the user's question."
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write a JSON Schema for the invoice fields the model must return. Supplier name, invoice number, total amount as a number, currency as a 3 letter code, and due date. All are required and no other fields are allowed.
+        tool: code
+        lang: json
+        checks:
+        - - Type object
+          - ['"type"\s*:\s*"object"']
+          - 'The top level is "type": "object".'
+        - - A required list naming all five fields
+          - ['"required"\s*:\s*\[\s*"[^"]+"\s*,\s*"[^"]+"\s*,\s*"[^"]+"\s*,\s*"[^"]+"\s*,\s*"[^"]+"']
+          - List all five field names in "required".
+        - - No extra fields allowed
+          - ['"additionalProperties"\s*:\s*false']
+          - 'Add "additionalProperties": false.'
+        - - The total is a number
+          - ['"(total|amount)\w*"\s*:\s*\{[^}]*"type"\s*:\s*"(number|integer)"']
+          - 'Give the total "type": "number".'
+        - - Currency limited to 3 letters
+          - ['"currency\w*"\s*:\s*\{[^}]*("pattern"|"enum"|"minLength"\s*:\s*3|"maxLength"\s*:\s*3)']
+          - Add a pattern such as ^[A-Z]{3}$ to the currency.
+        - - The due date as a date format
+          - ['"format"\s*:\s*"date"']
+          - 'Give the due date "format": "date".'
+        bad: ['{"supplier": "string", "total": "number"}']
+        a: |-
+          ```json
+          {
+            "type": "object",
+            "properties": {
+              "supplier_name": {"type": "string", "minLength": 1},
+              "invoice_number": {"type": "string", "minLength": 1},
+              "total_amount": {"type": "number", "minimum": 0},
+              "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+              "due_date": {"type": "string", "format": "date"}
+            },
+            "required": ["supplier_name", "invoice_number", "total_amount", "currency", "due_date"],
+            "additionalProperties": false
+          }
+          ```
+
+          Give the schema to the model's structured output setting, then validate the reply against it in code anyway. A reply that fails goes back to the model with the error, or to a person.
   card: |
     - Context is a budget, not free space.
     - Stable first for caching, question last.

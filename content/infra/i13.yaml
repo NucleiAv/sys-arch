@@ -291,6 +291,57 @@ desk:
             - ["Merge, CI runs terraform apply", "Step 4"]
           opts: ["Step 1", "Step 2", "Step 3", "Step 4"]
           why: Nobody applies from a laptop without review.
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write Terraform for an S3 bucket named shop-invoices with versioning turned on and all public access blocked.
+        tool: code
+        lang: hcl
+        checks:
+        - - An aws_s3_bucket resource
+          - [resource\s+"aws_s3_bucket"\s+"\w+"]
+          - Start with resource "aws_s3_bucket" with a name.
+        - - The bucket name
+          - [bucket\s*=\s*"shop-invoices"]
+          - Set bucket = "shop-invoices".
+        - - Versioning enabled
+          - ['resource\s+"aws_s3_bucket_versioning"[\s\S]*status\s*=\s*"Enabled"']
+          - Add an aws_s3_bucket_versioning resource with status "Enabled".
+        - - All four public access settings true
+          - ['aws_s3_bucket_public_access_block(?=[\s\S]*block_public_acls\s*=\s*true)(?=[\s\S]*block_public_policy\s*=\s*true)(?=[\s\S]*ignore_public_acls\s*=\s*true)(?=[\s\S]*restrict_public_buckets\s*=\s*true)']
+          - Add aws_s3_bucket_public_access_block with all four settings set to true.
+        - - Linked to the bucket by reference
+          - [bucket\s*=\s*aws_s3_bucket\.\w+\.id]
+          - Point the other resources at aws_s3_bucket.NAME.id.
+        bad:
+        - |-
+          resource "aws_s3_bucket" "b" {
+            bucket = "shop-invoices"
+            acl = "public-read"
+          }
+        a: |-
+          ```hcl
+          resource "aws_s3_bucket" "invoices" {
+            bucket = "shop-invoices"
+          }
+
+          resource "aws_s3_bucket_versioning" "invoices" {
+            bucket = aws_s3_bucket.invoices.id
+            versioning_configuration {
+              status = "Enabled"
+            }
+          }
+
+          resource "aws_s3_bucket_public_access_block" "invoices" {
+            bucket                  = aws_s3_bucket.invoices.id
+            block_public_acls       = true
+            block_public_policy     = true
+            ignore_public_acls      = true
+            restrict_public_buckets = true
+          }
+          ```
+
+          Run `terraform plan` in CI and review it before `apply`.
   card: |
     - Declare the end state, plan, review, apply.
     - Remote state with locking, never in Git.

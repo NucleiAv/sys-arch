@@ -228,6 +228,27 @@ desk:
             - ["Store emails lowercase", ["store", "lowercase", "already lower", "normaliz"]]
             - ["Or an expression index on LOWER(email)", ["expression index", "index on lower", "functional index"]]
           a: "The function on the column stops the database from using the plain index. Either store emails already lowercased and query without LOWER, or create an index on LOWER(email), which Postgres supports as an expression index."
+    - title: Round 3. Write the code
+      items:
+      - type: open
+        q: Write the SQL for the index that best serves this query. `SELECT * FROM orders WHERE city = ? ORDER BY created_at DESC LIMIT 20`
+        tool: code
+        lang: sql
+        checks:
+        - - A CREATE INDEX on orders
+          - ['create\s+index[\s\S]*on\s+orders']
+          - Write CREATE INDEX name ON orders (...).
+        - - city first, then created_at
+          - ['\(\s*city\s*,\s*created_at\b']
+          - The filtered column goes first, the sorted column second.
+        bad: [CREATE INDEX ON orders (created_at);, 'CREATE INDEX i ON orders (created_at, city);']
+        a: |-
+          ```sql
+          CREATE INDEX idx_orders_city_created
+            ON orders (city, created_at DESC);
+          ```
+
+          The index keeps each city's orders already sorted by time. The database jumps to the city, reads the first 20 entries and stops. An index on `created_at` alone would read many rows from other cities.
   card: |
     - EXPLAIN first.
     - Filter column first, sort column second.

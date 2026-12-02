@@ -296,11 +296,37 @@ desk:
           why: The server reads the body as JSON only when told.
         - type: open
           q: Write a curl command that creates a label with a JSON body and a bearer token kept out of shell history.
-          keys:
-            - ["POST with a JSON body", ["post", "-d", "--json", "json"]]
-            - ["Bearer token from an environment variable", ["$", "env", "bearer", "authorization"]]
-            - ["Show the status, such as -i", ["-i", "status", "-w"]]
-          a: "`curl -i -X POST https://api.example.com/v1/labels -H \"Authorization: Bearer $SHIP_TOKEN\" --json '{\"order_id\": 42}'`. The token comes from the SHIP_TOKEN environment variable, so it never appears in the command text, and -i shows the status and headers."
+          tool: code
+          lang: bash
+          checks:
+          - - A POST request
+            - [-X\s*POST, --request\s+POST, --json\b, (-d|--data)\b]
+            - Use -X POST, or send a body with --json or -d, which makes curl use POST.
+          - - A JSON body
+            - [--json\s+\S, '(-d|--data)\s+[\''"]?\{']
+            - Send the body with --json '{...}', or with -d and a JSON content type.
+          - - JSON content type when you use -d
+            - [--json\b, 'Content-Type\s*:\s*application/json']
+            - 'With `-d`, add `-H "Content-Type: application/json"`. `--json` adds it for you.'
+          - - Bearer token from an environment variable
+            - ['Authorization\s*:\s*Bearer\s+\$\{?\w+']
+            - 'Write `-H "Authorization: Bearer $TOKEN"`, so the token is not typed into the command.'
+          - - No token written into the command
+            - ['Bearer\s+[A-Za-z0-9._-]{16,}']
+            - Never paste the real token. Read it from a variable.
+            - not
+          - - Shows the status, such as -i or -w
+            - [\s-i\b, --include, -w\s, --write-out, \s-v\b]
+            - Add -i to print the status and headers.
+          bad: ['curl https://api.example.com/v1/labels -H "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9abc"']
+          a: |
+            ```bash
+            curl -i -X POST https://api.example.com/v1/labels \
+              -H "Authorization: Bearer $SHIP_TOKEN" \
+              --json '{"order_id": 42}'
+            ```
+
+            The token comes from the SHIP_TOKEN environment variable, so it never appears in the command text. `-i` shows the status and headers. `--json` sends the body with JSON headers.
   card: |
     - Method, URL, headers, body.
     - Status first, 4xx is you, 5xx is them.
