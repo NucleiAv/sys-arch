@@ -187,7 +187,7 @@ quiz:
     why: Each service needs its own copy, which is what pub sub and streams give.
 
 interview:
-  - q: When would you put a message queue between two services?
+  - q: When would you put a message queue between two services, and what does it cost you?
     keys:
       - ["When the caller does not need the result right away", [async, right away, immediate, wait, background, later]]
       - ["To absorb spikes and smooth load", [spike, burst, smooth, buffer, peak]]

@@ -204,7 +204,7 @@ quiz:
     why: Put a model gateway in front, holding the only copy of the key.
 
 interview:
-  - q: How would you serve an LLM feature to millions of users at a reasonable cost?
+  - q: How would you serve an LLM feature to millions of users at a reasonable cost, and still make it feel fast?
     tool: sketch
     keys:
       - ["Count tokens and control prompt and output length", [token, prompt length, max tokens, trim, summar]]

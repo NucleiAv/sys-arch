@@ -217,7 +217,7 @@ quiz:
     why: Replicas and standbys copy the mistake too.
 
 interview:
-  - q: Explain the difference between RDS multi AZ and read replicas, and when you would use each.
+  - q: Explain the difference between RDS multi AZ and read replicas, and when you would use each. Is either one a backup?
     keys:
       - ["Multi AZ is a synchronous standby for failover and availability", [multi az, standby, synchronous, failover, availability]]
       - ["Read replicas are asynchronous copies for read scaling", [read replica, asynchronous, read scaling, reporting]]

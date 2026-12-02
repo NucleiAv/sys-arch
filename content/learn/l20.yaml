@@ -182,7 +182,7 @@ quiz:
     why: A gateway gives clients one front door.
 
 interview:
-  - q: When would you move from a monolith to microservices?
+  - q: When would you move from a monolith to microservices, what does it cost, and how would you move?
     keys:
       - ["Team and organization reasons, many teams blocking each other", [team, organization, blocking, independent, deploy]]
       - ["Different scaling or reliability needs for parts", [scale, scaling, reliab, different needs]]

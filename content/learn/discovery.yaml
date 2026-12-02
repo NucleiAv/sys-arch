@@ -195,7 +195,7 @@ interview:
     a: |
       Each instance registers in a service registry and keeps a heartbeat or passes health checks, so dead instances are removed. Callers either look up the list themselves and balance across it, client side discovery as with Consul or Eureka, or call a stable name and let a proxy or load balancer pick an instance, server side discovery as with Kubernetes Services. Lists are cached, so they can be stale for some seconds. Callers therefore use timeouts and retry on another instance, and instances drain gracefully before shutting down.
     fb: Saying that discovery is eventually consistent and planning for it is the mature point.
-  - q: What is the difference between liveness and readiness checks?
+  - q: What is the difference between liveness and readiness checks, and what mistake should you avoid?
     keys:
       - ["Liveness decides restart when stuck", [liveness, restart, stuck, dead]]
       - ["Readiness decides whether to send traffic", [readiness, traffic, ready, serve]]

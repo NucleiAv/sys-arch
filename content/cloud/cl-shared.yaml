@@ -217,7 +217,7 @@ quiz:
     why: The provider never decides who should see your data.
 
 interview:
-  - q: Explain the AWS shared responsibility model with examples.
+  - q: Explain the AWS shared responsibility model with examples. On which side do most breaches happen?
     keys:
       - ["AWS secures the cloud, physical, hardware, network, service software", [of the cloud, physical, hardware, data center, hypervisor]]
       - ["Customer secures in the cloud, data, identity, configuration", [in the cloud, data, iam, configuration, access]]

@@ -15,20 +15,95 @@ idea: |
 
 walk:
   goals:
-  - Explain the problem GraphQL solves.
-  - Read a schema and write a query against it.
-  - Explain the N+1 problem and how to stop expensive queries.
+  - Explain under fetching and over fetching with an example.
+  - Read a schema, including what `!` means, and write a query against it.
+  - Tell a query from a mutation, and say where resolvers run.
+  - Count N+1 queries, and show how a DataLoader cuts them.
+  - Explain persisted queries and the limits that stop expensive queries.
   before: Read lessons {{l02}} and {{api-rest}} first.
   steps:
   - t: The problem with many calls
     b: |
-      A profile screen needs the user, their last 3 orders, and each order's items. With REST that can be 1 call for the user, 1 for orders, and 3 for items. Five round trips on a slow phone network is slow. And each reply may carry fields the screen never shows.
+      Think of a shop app. You open your profile screen. It shows three things.
+
+      1. Your name.
+      2. Your last 3 orders.
+      3. The items inside each order.
+
+      With REST, each kind of thing has its own URL. So the app makes five calls for one screen.
+
+      | Call | What it gets |
+      | --- | --- |
+      | 1, `GET /users/7` | Your profile |
+      | 2, `GET /users/7/orders?last=3` | Your last 3 orders |
+      | 3, `GET /orders/101/items` | Items in order 101 |
+      | 4, `GET /orders/102/items` | Items in order 102 |
+      | 5, `GET /orders/103/items` | Items in order 103 |
+
+      Each call is a **round trip**. The phone sends a request, then waits for the reply. On a slow phone network, five waits add up. Calls 3 to 5 also cannot start until call 2 says which orders exist.
+
+      This is **under fetching**. One reply does not hold enough for the screen, so the app must ask again and again.
+
+      !eli5 Under fetching is like walking to a food counter five times to collect five dishes, one at a time.
     try:
-    - Name the two problems REST can have on a busy screen.
-    - Too many calls, called under fetching, and too much data per call, called over fetching.
+    - The app makes 5 calls to draw one screen. What is this called?
+    - Under fetching. Each reply holds only part of what the screen needs.
+  - t: Too much data in each reply
+    b: |
+      Now look inside one reply. A banking home screen shows only your name and your balance. It calls `GET /users/7`, and the reply has 8 fields.
+
+      ```json
+      {
+        "name": "Asha",
+        "balance": 5000,
+        "email": "asha@example.com",
+        "phone": "5550100",
+        "address": "12 Lake Road",
+        "date_of_birth": "2001-04-09",
+        "account_created": "2024-08-22",
+        "last_login": "2026-12-01"
+      }
+      ```
+
+      The screen uses 2 fields and ignores 6. This is **over fetching**. The screen does not show the other 6, but the phone still downloaded them. Hiding them does not undo the download.
+
+      Why does REST send extra? A REST URL is built around a thing, such as a user. Many screens share that one URL, so it returns a full user for all of them.
+
+      !eli5 Over fetching is like ordering a burger and getting a whole buffet. You only eat the burger, but you carried the whole tray home.
+
+      **Both at once.** One screen can have both problems. Five calls is under fetching. If each of those five replies also has fields the screen ignores, that is over fetching too.
+
+      | Problem | In one sentence | Cost |
+      | --- | --- | --- |
+      | Under fetching | Too little in each reply, so too many calls | More waiting |
+      | Over fetching | Too much in each reply | More data to download |
+      | Rate limiting | The server allows only so many calls per minute | Calls get refused when you go over |
+
+      Rate limiting is a different thing. It is a rule on the server, not a problem with the reply. But under fetching makes you hit it sooner. One screen with 5 calls, opened 25 times, is 125 calls. A limit of 100 calls per minute refuses 25 of them.
+
+      REST can fix both problems too. It can let the client pick fields, such as `?fields=name,balance`. Or the team builds one URL made for one screen, such as `GET /users/7/home`. This is called a **backend for frontend**. GraphQL takes another path. The app itself says which fields it wants.
+    try:
+    - The reply has 50 fields but the screen shows 5. Is this over fetching or under fetching?
+    - Over fetching. The reply sends more than the screen needs.
+  - t: Where GraphQL lives
+    b: |
+      GraphQL is a **query language** for APIs, plus a rulebook for how a server runs those queries. It is not a database. It is not a programming language like Python. You build a GraphQL server in a normal language such as JavaScript, Python, Java or Go.
+
+      It has a part on each side.
+
+      | Where | What it does there |
+      | --- | --- |
+      | The app, in the browser or phone | Writes a query that lists the fields it wants, and sends it |
+      | The GraphQL server, in the middle | Checks the query, then runs small functions to fetch each field |
+      | Databases and other services, behind | Hold the real data. GraphQL does not store anything. |
+
+      So GraphQL usually sits in front of your existing databases and services. It is a layer that shapes data for the app.
+    try:
+    - Does GraphQL replace your database?
+    - No. GraphQL sits between the app and the data. The server still reads from the databases and services behind it.
   - t: A schema lists what you can ask
     b: |
-      GraphQL starts with a **schema**, a typed list of everything the API offers.
+      Every GraphQL server has a **schema**. It is a list of every kind of thing you can ask for, and every field each thing has.
 
       ```graphql
       type User {
@@ -48,16 +123,29 @@ walk:
       }
       ```
 
-      `!` means the field is never empty. The schema is the contract, like a REST API's docs, but machine readable.
+      The schema is the contract between the app and the server, like a REST API's docs, but tools can read it.
+
+      **What `!` means.** `!` means this field is never empty, or **null**, in a reply. It does not mean the field is important. The designer decides. Here `name` has no `!`, so a user may exist with no name yet, for example just after sign up. If every user must have a name, the designer writes `name: String!`.
+
+      | Written as | The list may be null? | An item in it may be null? |
+      | --- | --- | --- |
+      | `[Order]` | Yes | Yes |
+      | `[Order]!` | No | Yes |
+      | `[Order!]` | Yes | No |
+      | `[Order!]!` | No | No |
+
+      `[Order!]!` still allows an empty list, `[]`. Never null is not the same as at least one.
+
+      **What top level means.** `Query` is the front door. You must start with one of its fields. Here there is only one, `user(id)`. From the user you go one level deeper to `name` and `orders`. From an order you go deeper to `items`. It works like folders on a computer. You open the Users folder before you can open one user's Orders folder. So `{ name }` alone fails, but `{ user(id: "7") { name } }` works.
     try:
     - In this schema, what can you ask for at the top level?
-    - Only `user(id)`, the one field on the `Query` type.
+    - Only `user(id)`, the one field on the `Query` type. Everything else is reached through it.
   - t: A query asks for exactly what you need
     b: |
-      The client sends one query, shaped like the answer it wants.
+      The app sends one query, shaped like the answer it wants.
 
       ```graphql
-      {
+      query {
         user(id: "7") {
           name
           orders(first: 3) {
@@ -70,28 +158,139 @@ walk:
       }
       ```
 
-      The server returns JSON with exactly that shape, in one round trip. Changes use **mutations**, and live updates use **subscriptions**.
+      The server returns JSON in exactly that shape, in one round trip. The five REST calls became one request, and no unused fields came back.
+
+      GraphQL does not promise speed by itself. The server still has to fetch all of it, as the next steps show.
     try:
     - Does the reply include the user's email if the query does not ask for it?
     - No. GraphQL returns only the fields in the query.
-  - t: Resolvers and the N+1 trap
+  - t: Query or mutation, read or change
     b: |
-      On the server, each field has a **resolver**, a function that fetches it. If the orders resolver runs once per user, and the items resolver runs once per order, one query can trigger hundreds of database calls. This is the **N+1 problem**.
+      GraphQL has two main kinds of request.
 
-      The fix is a **DataLoader**, which collects all the ids asked for in one moment and loads them in one batch query.
+      | Kind | Job | Examples |
+      | --- | --- | --- |
+      | **Query** | Read data. Changes nothing. | See my balance, view a profile, search |
+      | **Mutation** | Change data | Place an order, update a profile, send money |
+
+      ```graphql
+      mutation {
+        placeOrder(productId: "55", qty: 1) {
+          orderId
+          status
+        }
+      }
+      ```
+
+      A mutation also returns fields, so the app gets the new order id at once. When one request holds several mutations, the server runs them one after another, in order. Query fields may run at the same time. A mutation is not safe by magic. The server must still check who is asking and whether they may make that change.
+
+      A third kind, **subscription**, keeps a connection open so the server can push updates, such as new chat messages.
     try:
-    - A list of 50 orders makes 50 separate item queries. What is this called, and what fixes it?
-    - The N+1 problem. A DataLoader batches the 50 lookups into one query.
+    - Updating your profile picture. Query or mutation?
+    - Mutation, because it changes data on the server.
+  - t: Resolvers are the workers
+    b: |
+      The server must find each field you asked for. For each field there is a **resolver**, a small function that knows where that field comes from.
+
+      | Field | Its resolver does |
+      | --- | --- |
+      | `user(id)` | Finds the user in the users table |
+      | `name` | Reads the name from the user it found |
+      | `orders` | Asks the orders table for this user's orders |
+
+      Think of a resolver as a worker with one job. The GraphQL server is the manager. It reads your query, sends each worker off, and puts their answers together in the shape you asked for. Simple fields, such as `name`, need no special worker. The server reads them straight from the object.
+    try:
+    - Where does a resolver run, on the phone or on the server?
+    - On the server. The phone only sends the query and reads the answer.
+  - t: The N+1 trap
+    b: |
+      Workers can make too many trips. Say you open a page with your 50 friends and each friend's latest posts.
+
+      1. One database query finds you and the ids of your 50 friends.
+      2. The posts worker then runs once for each friend. That is 50 more queries.
+
+      Total, 1 plus 50, so **51 queries** for one page. With N friends it is **1 + N**. That is where the name **N+1** comes from. The 1 is the first query. The N is one more query per friend.
+
+      Some apps find the friends in a separate query from your profile. Then it is 1 + 1 + 50, which is 52. Both are the N+1 problem. The count depends on how the first step is built.
+
+      | Friends, N | Queries, 1 + N |
+      | --- | --- |
+      | 5 | 6 |
+      | 50 | 51 |
+      | 500 | 501 |
+
+      The app made one request, but the server made 51 database trips. One request from the app does not mean one database query.
+    try:
+    - A list of 50 orders makes 50 separate item queries after 1 list query. How many queries in total, and what is this called?
+    - 51 queries, 1 plus 50. This is the N+1 problem.
+  - t: DataLoader collects, then asks once
+    b: |
+      A **DataLoader** is a small helper on the server that stops the N+1 trap.
+
+      !eli5 A waiter has 50 tables. Without a DataLoader, the waiter walks to the kitchen 50 times, once per table. With a DataLoader, the waiter writes all 50 order numbers on one note, walks to the kitchen once, then hands each table its own food.
+
+      | Restaurant | GraphQL server |
+      | --- | --- |
+      | A table | A friend |
+      | The order number | The friend's id |
+      | The kitchen | The database |
+      | One note with all 50 numbers | One query for all 50 ids |
+      | Handing out each plate | Giving each friend their own posts |
+
+      In GraphQL terms, each posts worker hands its friend id to the DataLoader instead of going to the database. The DataLoader waits for the ids asked for at about the same moment. Then it sends one query, such as `WHERE user_id IN (124, 125, ...)`, and gives each worker its own posts back.
+
+      **The math.** Let N be the number of friends and B the number of batches the DataLoader sends.
+
+      | | Formula | 50 friends, one batch |
+      | --- | --- | --- |
+      | Without DataLoader | 1 + N | 51 |
+      | With DataLoader | 1 + B | 2 |
+
+      So the count is not always 2. If the DataLoader sends at most 10 ids per batch, 50 friends need 5 batches, and the total is 1 + 5, which is 6. Still far fewer than 51.
+    try:
+    - 100 friends, and the DataLoader sends up to 25 ids per batch. How many queries with and without it?
+    - Without, 1 + 100, which is 101. With, 100 divided by 25 is 4 batches, so 1 + 4, which is 5.
+  - t: Persisted queries, saved by name
+    b: |
+      Normally the app sends the full query text every time. A **persisted query** is a query saved on the server ahead of time with a short id, often a hash. The app then sends just the id.
+
+      1. The team writes the query and saves it on the server. The server gives it an id, such as `abc123`.
+      2. The app sends only `abc123`.
+      3. The server looks up `abc123`, finds the saved query and runs it.
+
+      GraphQL does not decide this by itself. The developers choose it when they set up the app and server. There are two setups.
+
+      | Setup | What happens to a new query the server has never seen |
+      | --- | --- |
+      | Automatic persisted queries | The app sends the full text once. The server saves it and accepts the id from then on. |
+      | Allow list of approved queries | Rejected. Only queries the team approved before release can run. |
+
+      Why bother? The app sends a short id, not a long query. A read can then go as `GET` with the id in the URL, so browsers and CDNs can cache it. And an allow list means an attacker cannot send a new, huge query. A server without an allow list still accepts any normal query.
+    try:
+    - Does using persisted queries always block new, unknown queries?
+    - No. Only an allow list blocks them. Automatic persisted queries accept a new query and save it.
   - t: Protect the server from heavy queries
     b: |
-      A client can write a query that nests very deep or asks for millions of rows. Defend with limits.
+      The app writes the query, so a bad user can write a very heavy one. Say every user has 50 friends, and someone asks for friends of friends of friends of friends.
 
-      - Limit query **depth**, for example 10 levels.
-      - Give each field a cost and reject queries over a **complexity** budget.
-      - Cap page sizes, and allow only known **persisted queries** from your own apps.
-      - Check authorization in each resolver, not only at the door.
+      | Level | Users it can reach |
+      | --- | --- |
+      | 1 | 50 |
+      | 2 | 50 x 50 = 2,500 |
+      | 3 | 125,000 |
+      | 4 | 6,250,000 |
+
+      One request could ask for over six million records. Sent again and again, it can take the server down. You need several limits together.
+
+      - **Depth limit.** Reject queries nested deeper than, say, 5 levels.
+      - **Cost limit.** Give each field a cost, add it up before running, and reject queries over a budget. GitHub's public GraphQL API works this way, with points.
+      - **Page size limits.** Every list needs a maximum, such as `friends(first: 20)`.
+      - **Timeouts.** Stop a query that runs too long.
+      - **Rate limits by cost.** Count the cost used per minute, not just the number of requests.
+      - **Checks in every resolver.** One query can reach many objects through nested fields, so each worker checks that this user may see this data.
+      - **Introspection.** GraphQL lets anyone ask the server for its whole schema. That helps developers. Teams often turn it off in production for private APIs. Hiding the schema is not security, so the permission checks above still matter.
     try:
-    - Why check authorization in resolvers, not only once per request?
+    - Why check permissions in each resolver, not only once per request?
     - One query can reach many objects through nested fields. Each object needs its own access check.
   next: Lesson {{api-grpc}} covers gRPC, which is built for fast calls between your own services.
 
@@ -132,6 +331,78 @@ scenes:
         flow: [[gql, app, def]]
         mark: {app: ok}
         stats: [Respond, "1", "3"]
+  - title: Five REST calls or one GraphQL query
+    stats: [Step, Trips from the phone, Fields the screen ignores]
+    nodes:
+      phone: {label: Phone, x: 0, y: 1, kind: box, tag: profile screen}
+      rest: {label: REST API, x: 3, y: 0, kind: raised, tag: one URL per thing}
+      gql: {label: GraphQL server, x: 3, y: 2, kind: def, tag: one URL}
+      db: {label: Database, x: 6, y: 1, kind: raised}
+    links: [[phone, rest], [phone, gql], [rest, db], [gql, db]]
+    steps:
+      - title: REST, call 1
+        text: "The phone asks `GET /users/7`. The reply has the full user, many fields the screen will never show."
+        on: [phone, rest, db]
+        flow: [[phone, rest, ink], [rest, db, ink], [db, rest, def], [rest, phone, def]]
+        stats: [user, "1", "6"]
+      - title: REST, call 2
+        text: "Now it knows the user, so it asks `GET /users/7/orders?last=3`. It must wait for this before it can ask for items."
+        on: [phone, rest]
+        flow: [[phone, rest, ink], [rest, phone, def]]
+        stats: [orders, "2", "6 plus more"]
+      - title: REST, calls 3 to 5
+        text: One call per order for its items. That is five round trips for one screen. This is under fetching, and each reply also over fetches.
+        on: [phone, rest]
+        flow: [[phone, rest, atk], [rest, phone, def]]
+        mark: {phone: bad}
+        stats: [items, "5", many]
+      - title: GraphQL, one query
+        text: The phone sends one query that lists exactly the fields the screen shows, including the orders and their items.
+        on: [phone, gql]
+        flow: [[phone, gql, ink]]
+        stats: [query, "1", "0"]
+      - title: The server does the joining
+        text: The server fetches the user, orders and items close to the database, where trips are fast, then returns one reply in the same shape as the query.
+        on: [gql, db, phone]
+        flow: [[gql, db, ink], [db, gql, def], [gql, phone, def]]
+        mark: {phone: ok}
+        stats: [answer, "1", "0"]
+  - title: The N+1 trap and the DataLoader fix
+    stats: [Step, Database queries so far, How]
+    nodes:
+      app: {label: App, x: 0, y: 1, kind: box}
+      gql: {label: GraphQL server, x: 2, y: 1, kind: def, tag: resolvers}
+      dl: {label: DataLoader, x: 4, y: 2, kind: def, tag: collects ids}
+      db: {label: Database, x: 6, y: 1, kind: raised}
+    links: [[app, gql], [gql, db], [gql, dl], [dl, db]]
+    steps:
+      - title: One request from the app
+        text: The app asks for me, my 50 friends and each friend's latest posts. It is one request.
+        on: [app, gql]
+        flow: [[app, gql, ink]]
+        stats: [request, "0", one query from the app]
+      - title: Find me and my friends
+        text: The first resolver runs one database query. It finds me and the ids of my 50 friends.
+        on: [gql, db]
+        flow: [[gql, db, ink], [db, gql, def]]
+        stats: [first query, "1", "1"]
+      - title: Without DataLoader
+        text: The posts resolver runs once per friend, each with its own trip. 50 more queries, so 1 plus 50 is 51. This is N+1.
+        on: [gql, db]
+        flow: [[gql, db, atk], [db, gql, def]]
+        mark: {db: bad}
+        stats: [one per friend, "51", 1 + N]
+      - title: With DataLoader
+        text: Now each posts resolver hands its friend id to the DataLoader instead. The DataLoader collects all 50 ids.
+        on: [gql, dl]
+        flow: [[gql, dl, def]]
+        stats: [collect ids, "1", waiting]
+      - title: One batch, then hand them out
+        text: The DataLoader sends one query for all 50 ids, then gives each friend its own posts. 1 plus 1 is 2 queries.
+        on: [dl, db, gql, app]
+        flow: [[dl, db, def], [db, dl, def], [dl, gql, def], [gql, app, def]]
+        mark: {app: ok}
+        stats: [one batch, "2", 1 + B]
 
 terms:
   - [Schema, "The typed description of all data and operations the API offers."]
@@ -143,7 +414,14 @@ terms:
   - [N+1 problem, "One query for a list, then one more query for each item in the list."]
   - [DataLoader, "A pattern and library that batches and caches many small lookups into one."]
   - [Introspection, "A built in query that asks the server to describe its own schema."]
-  - [Persisted query, "A query stored on the server and called by id or hash, so clients send less and servers can allow only known queries."]
+  - [Persisted query, "A query saved on the server ahead of time with a short id. The app sends the id instead of the whole query. With an allow list, the server runs only saved queries."]
+  - [Under fetching, "One reply holds too little for the screen, so the app makes many calls."]
+  - [Over fetching, "One reply holds more fields than the screen uses."]
+  - [Round trip, "One request out and its reply back. The app waits for each one."]
+  - [Null, "Empty, no value. In a schema, `!` means a field is never null."]
+  - [Backend for frontend, "A server endpoint built for one screen or one app, so it returns just what that screen needs."]
+  - [Depth limit, "The most levels of nesting a query may have."]
+  - [Cost limit, "A budget for how much work a query may cause, worked out before it runs."]
 
 how: |
   ### A schema
@@ -213,6 +491,20 @@ how: |
   | Very deep or huge queries that overload the server | Depth limits, cost limits, timeouts |
   | Hard to cache, every request is a POST to one URL | Persisted queries sent with GET, plus client side caches |
   | Anyone can read the whole schema | Turn off introspection in production if needed, and check permissions per field |
+  | Many operations packed in one request to dodge rate limits | Count operations and cost, not HTTP requests |
+
+  ### The N+1 math
+
+  | | Formula | 50 friends |
+  | --- | --- | --- |
+  | Without DataLoader | 1 + N | 51 queries |
+  | With DataLoader, B batches | 1 + B | 2 queries with one batch, 6 with batches of 10 |
+
+  N is the number of items in the list. B is how many batches the DataLoader sends.
+
+  ### Why a GraphQL page can get slower
+
+  The app now makes one request instead of five. But the server may make many database trips for that one request. Count both. One request from the app does not mean one database query.
 
   !key GraphQL does not replace your services. It is usually a layer in front of them that shapes data for clients. Large companies join many service schemas into one with **federation**.
 
@@ -228,10 +520,66 @@ diagrams:
         nodes: [["POST /graphql with one query", "def"], ["Server resolves all fields", "def"], ["One JSON answer", "def"]]
         edges: ["", ""]
     caption: GraphQL moves the joining work from the phone to the server, where the network is fast.
+  - type: seq
+    title: Under fetching with REST
+    note: five round trips
+    participants: [[ph, Phone, box], [api, REST API, raised]]
+    messages:
+      - [ph, api, "GET /users/7", ink]
+      - [api, ph, "200, the full user", def]
+      - [ph, api, "GET /users/7/orders?last=3", ink]
+      - [api, ph, "200, orders 101, 102, 103", def]
+      - "Only now does the phone know which orders to ask about."
+      - [ph, api, "GET /orders/101/items", ink]
+      - [api, ph, "200, items", def]
+      - [ph, api, "GET /orders/102/items and /103/items", ink]
+      - [api, ph, "200, items, twice", def]
+    caption: Each arrow pair is one wait on the phone network.
+  - type: seq
+    title: The same screen with GraphQL and a DataLoader
+    note: one trip from the phone
+    participants: [[ph, Phone, box], [gql, GraphQL server, def], [dl, DataLoader, def], [db, Database, raised]]
+    messages:
+      - [ph, gql, "one query, user, orders, items", ink]
+      - [gql, gql, "check the query against the schema", ink]
+      - [gql, db, "user 7 and the ids of the last 3 orders", ink]
+      - [db, gql, "user and orders 101, 102, 103", def]
+      - [gql, dl, "items for 101, 102 and 103", ink]
+      - [dl, db, "one query, WHERE order_id IN (101, 102, 103)", ink]
+      - [db, dl, "all items", def]
+      - [dl, gql, "each order gets its own items", def]
+      - [gql, ph, "one reply, only the asked fields", def]
+    caption: The phone waits once. On the server, two database queries do the work of four.
+  - type: seq
+    title: A persisted query
+    note: saved before release
+    participants: [[team, Team at release, box], [app, App, box], [srv, GraphQL server, def]]
+    messages:
+      - [team, srv, "save query GetHome, id abc123", ink]
+      - [app, srv, "GET /graphql with id abc123", ink]
+      - [srv, srv, "look up abc123, run the saved query", ink]
+      - [srv, app, "200, the data", def]
+      - "With an allow list, a query the team never saved is refused."
+      - [app, srv, "a new query nobody approved", atk]
+      - [srv, app, "rejected", atk]
+    caption: The app sends a short id instead of the full query. An allow list also blocks unknown, heavy queries.
+  - type: layers
+    title: Checks a heavy query must pass
+    attack: one GraphQL request
+    layers:
+      - ["Who are you", "Authentication on the request", "pass"]
+      - ["Is the query known", "Persisted query allow list, if used", "pass"]
+      - ["Too deep", "Depth limit, such as 5 levels", "pass"]
+      - ["Too costly", "Cost score against a budget", "stop"]
+      - ["Too often", "Rate limit counted in cost per minute", "pass"]
+      - ["May you see this", "Permission check in every resolver", "pass"]
+      - ["Run safely", "Page size limits, DataLoader, timeouts", "pass"]
+    caption: Each layer catches a different kind of abuse. Here the cost check rejects a friends of friends query before any work starts.
 
 life:
   - ["GitHub's public GraphQL API", "GitHub offers a GraphQL API next to its REST API. It limits each query with a points based cost, so one huge query cannot overload the servers."]
-  - ["A slow profile page", "A team added GraphQL and the page got slower. Each of 50 friends triggered its own database query. Adding DataLoader cut 51 queries to 2."]
+  - ["A slow profile page", "A team added GraphQL and the page got slower. The app made one request, but the server made 51 database queries, 1 to find the user and their friend ids, then 1 for each of 50 friends. Adding DataLoader sent all 50 ids in one batch, so 1 plus 1 left 2 queries."]
+  - ["A dashboard that hit its rate limit", "A banking dashboard made 3 REST calls per screen load. During a busy hour many users refreshed at once, and the API's per client limit started refusing calls. A single endpoint built for the dashboard cut it to one call per load."]
   - ["Mobile data savings", "A shop app used REST endpoints that returned 80 fields per product. The list screen needed 6. With GraphQL the product list payload became much smaller."]
 
 tradeoffs:
@@ -275,17 +623,55 @@ quiz:
     opts: ["It uses XML", "Requests are usually POSTs to one URL, so the URL does not identify the data", "It has no JSON"]
     a: 1
     why: HTTP caches key on method and URL. Persisted queries over GET help.
+  - q: The app makes 5 API calls to draw one screen. What is this?
+    opts: ["Over fetching", "Under fetching", "Rate limiting"]
+    a: 1
+    why: Each reply holds only part of what the screen needs, so the app asks again and again.
+  - q: The API returns 50 fields, but the screen shows 5. What is this?
+    opts: ["Over fetching", "Under fetching", "The N+1 problem"]
+    a: 0
+    why: The reply carries far more than the screen uses.
+  - q: "The schema says `orders: [Order!]!`. Can a user have zero orders?"
+    opts: ["Yes, an empty list is allowed", "No, ! means at least one order"]
+    a: 0
+    why: "`!` means never null. An empty list `[]` is not null."
+  - type: num
+    q: A page loads 1 list of 50 friends, then runs one more query per friend. How many database queries in total?
+    a: 51
+    tol: 0
+    unit: queries
+    why: 1 plus N, where N is 50.
+  - type: num
+    q: Same page, 50 friends, but a DataLoader sends at most 10 ids per batch. How many queries now?
+    a: 6
+    tol: 0
+    unit: queries
+    why: 50 divided by 10 is 5 batches. 1 plus 5 is 6.
+  - q: Which kind of operation is updating your profile picture?
+    opts: ["Query", "Mutation", "Subscription"]
+    a: 1
+    why: A mutation changes data. A query only reads.
+  - q: Where does a resolver run?
+    opts: ["On the phone or in the browser", "On the GraphQL server", "Inside the CDN"]
+    a: 1
+    why: The app sends the query. The server runs a resolver to fetch each field.
+  - q: A server uses automatic persisted queries with no allow list. The app sends a brand new query. What happens?
+    opts: ["It is always rejected", "It runs, and the server can save it under an id", "The server crashes"]
+    a: 1
+    why: Only an allow list rejects unknown queries.
 
 interview:
-  - q: When would you choose GraphQL over REST?
+  - q: When would you choose GraphQL over REST, and when would you stay with REST?
     keys:
-      - ["Many clients or screens with different data needs", [client, screen, mobile, different, needs]]
-      - ["Avoid over fetching and under fetching or many round trips", [over fetch, overfetch, under fetch, round trip, many calls]]
-      - ["Strong typed schema as a contract", [schema, typed, contract]]
-      - ["Costs, caching, query limits, N+1", [cach, limit, cost, n+1, complex, depth]]
+      - ["Many apps or screens need different slices of the same data", [client, screen, mobile, web, different, needs, many apps]]
+      - ["One screen would need many REST calls, under fetching", [under fetch, underfetch, round trip, many calls, many requests, one request, one query, single request]]
+      - ["REST replies carry fields the screen does not use, over fetching", [over fetch, overfetch, unused, extra fields, exact fields, only the fields, only what, too much data]]
+      - ["Stay with REST for simple or public APIs that rely on HTTP caching, or service to service calls", [simple, public, http cach, cdn, service to service, grpc, stay with rest]]
     a: |
-      I would choose GraphQL when many clients, such as web, iOS and Android, need different slices of related data, and REST would force either many round trips or big responses with unused fields. The typed schema also gives a clear contract and good tooling. I would accept the costs. HTTP caching is harder, so I would use persisted queries and client caches. I would add depth and cost limits so one query cannot overload the server, and DataLoader to avoid N+1 queries. For simple public APIs or service to service calls I would stay with REST or gRPC.
-    fb: Pair every benefit with its cost. That balance is what interviewers look for.
+      I would choose GraphQL when many apps, such as web, iOS and Android, need different slices of related data. With REST one screen might need five calls, which is under fetching, and each reply carries fields the screen ignores, which is over fetching. GraphQL lets each screen ask for exactly its fields in one request.
+
+      I would stay with REST for a simple API with a few resources, for a public API where plain HTTP caching and CDNs matter, and for service to service calls, where gRPC is often better. If I pick GraphQL, I accept extra work on the server, such as DataLoader for N+1 queries and depth and cost limits.
+    fb: The question has two halves. Strong answers give a clear case for GraphQL and a clear case for REST.
   - q: How do you protect a GraphQL API from very expensive queries?
     keys:
       - ["Limit query depth", [depth]]
@@ -293,10 +679,50 @@ interview:
       - ["Timeouts and pagination limits on lists", [timeout, first, limit, pagination, max]]
       - ["Persisted or allow listed queries and rate limits", [persisted, allow list, allowlist, whitelist, rate limit]]
     a: |
-      I limit how deep a query can nest. I compute a cost for each query, for example by counting the requested list sizes, and reject queries above a budget, like GitHub's points system. Every list field needs a maximum page size. The server has timeouts. For my own apps I use persisted queries, so the server runs only queries it already knows. Rate limits per client then work on cost, not only on request count.
-
-      I also limit query depth, for example to 10 levels.
+      I limit how deep a query can nest. I compute a cost for each query, for example by counting the requested list sizes, and reject queries above a budget, like GitHub's points system. Every list field needs a maximum page size. The server has timeouts. For my own apps I use persisted queries, so the server runs only queries it already knows. Rate limits per client then work on cost, not only on request count. I also limit query depth, for example to 10 levels.
     fb: Mentioning cost based rate limiting shows you know how real public GraphQL APIs work.
+  - q: Explain under fetching and over fetching with a dashboard example. Can both happen at once?
+    keys:
+      - ["Under fetching means one reply holds too little, so the screen needs many calls", [under fetch, underfetch, many calls, many requests, several calls, three calls, round trip]]
+      - ["Over fetching means a reply holds fields the screen does not use", [over fetch, overfetch, unused, extra fields, more fields, not use, ignore]]
+      - ["A concrete dashboard example", [dashboard, balance, transaction, card, profile, order]]
+      - ["Both can happen on the same screen", [both, same screen, at once, together]]
+    a: |
+      Under fetching means one reply does not hold enough for the screen. A banking dashboard shows the balance, the last 3 transactions and the card, but each comes from its own REST URL, so it makes three calls and waits three times.
+
+      Over fetching means a reply holds more than the screen uses. `GET /users/7` returns 8 fields, but the dashboard shows the name and balance. The other 6 still travel to the phone.
+
+      Both happen at once when the three calls each return extra fields. GraphQL fixes both by letting the screen ask for exactly its fields in one query. REST can also fix them with field selection or one endpoint made for the dashboard.
+    fb: A concrete screen with real numbers makes this answer stick.
+  - q: Explain the N+1 problem with numbers, and how a DataLoader fixes it.
+    tool: sequence
+    steps:
+      - ["App sends one query for a user, friends and posts", ["query", "request", "graphql"], "What does the app send, and how many requests is it?"]
+      - ["Server makes one database query for the user and friend ids", ["friend", "user", "ids", "select"], "What is the first database query?"]
+      - ["Posts resolvers hand their ids to the DataLoader", ["dataloader", "collect", "ids", "load"], "Instead of each going to the database, where do the posts resolvers send their friend ids?"]
+      - ["DataLoader sends one batch query for all ids", ["batch", "in (", "where", "one query", "all"], "How many queries does the DataLoader send for the 50 ids?"]
+      - ["Server returns one reply to the app", ["reply", "response", "200", "data", "posts"], "What does the app get back?"]
+    keys:
+      - ["N+1 means 1 query for the list, then 1 more per item", [n+1, 1 + n, one per, each friend, per item]]
+      - ["Real numbers, such as 50 friends make 51 queries", ["51", "101", "50"]]
+      - ["A DataLoader collects the ids and loads them in one batch", [dataloader, batch, collect]]
+      - ["With DataLoader it is 1 + B, often 2", ["1 + b", "2 queries", "two queries", "batches", "2"]]
+    a: |
+      Say a page shows my 50 friends and each friend's posts. One query finds me and my 50 friend ids. Then the posts resolver runs once per friend, so 50 more queries. That is 1 plus N, 51 queries, even though the app sent one request. That is the N+1 problem.
+
+      A DataLoader collects the friend ids asked for at about the same moment and sends one batch query, such as `WHERE user_id IN (...)`. Then it gives each friend their own posts. The total becomes 1 plus B, where B is the number of batches. With one batch it is 2. With batches of 10 it is 6.
+    fb: Saying 1 plus N and 1 plus B, with real numbers, shows you can reason about it, not just name it.
+  - q: What is a persisted query, and does it stop users sending any query they like?
+    keys:
+      - ["A query saved on the server with an id or hash, and the app sends the id", [saved, stored, registered, hash, id]]
+      - ["Developers choose it, GraphQL does not decide by itself", [developer, team, choose, configure, set up]]
+      - ["Only an allow list blocks unknown queries", [allow list, allowlist, approved, only approved, reject]]
+      - ["Benefits, smaller requests and GET caching", [smaller, less, get, cache, cdn, bandwidth]]
+    a: |
+      A persisted query is saved on the server ahead of time under a short id, often a hash. The app sends the id instead of the full query text, and the server runs the saved query. The developers choose this when they set up the app and server.
+
+      It does not block other queries by itself. With automatic persisted queries, a new query is sent once in full and then saved. Only an allow list, where the server runs just the queries the team approved, stops users sending new ones. The benefits are smaller requests, reads that can go as GET so CDNs can cache them, and with an allow list, no surprise heavy queries.
+    fb: Separating persisted queries from an allow list is the point most people miss.
 
 desk:
   title: Speed up a recipe app with GraphQL
@@ -326,17 +752,59 @@ desk:
             - ["Page size limits on lists", ["page size", "list", "limit"]]
             - ["A timeout", ["timeout"]]
           a: "A maximum query depth, for example 5, and a cost limit based on requested list sizes. Every list field must have a maximum page size, and the server needs a timeout."
+    - title: Round 3. Read the schema and count the work
+      items:
+        - q: "The schema says `author: User` with no `!`. What can the reply hold for author?"
+          opts: ["Always a user", "A user, or null", "A list of users"]
+          a: 1
+          why: "No `!` means the field may be null, for example if the author deleted their account."
+        - type: num
+          q: The feed shows 20 recipes. A DataLoader batches the author lookups and the comment lookups, one batch each. How many database queries now?
+          a: 3
+          tol: 0
+          unit: queries
+          why: 1 for the recipes, 1 batch for the authors, 1 batch for the comments.
+        - q: Spoonful wants the recipe feed cached by a CDN. What helps most?
+          opts: ["Send every query as POST", "Persisted queries sent as GET with an id", "Turn off the schema"]
+          a: 1
+          why: A GET with a stable id in the URL gives the CDN a cache key.
+        - type: open
+          q: Write the GraphQL query for the feed. 20 recipes, each with its title, its author's name, and the first 3 comments' text.
+          keys:
+            - ["Starts from a top level field with a page size of 20", ["first: 20", "first:20", "20", "recipes"]]
+            - ["Asks only the fields the screen shows", ["title", "name", "text"]]
+            - ["Nests author and comments inside each recipe", ["author", "comments"]]
+            - ["Limits comments to 3", ["first: 3", "first:3", "3"]]
+          a: |
+            ```graphql
+            query {
+              recipes(first: 20) {
+                title
+                author {
+                  name
+                }
+                comments(first: 3) {
+                  text
+                }
+              }
+            }
+            ```
   card: |
     - One endpoint, one query, exact fields.
     - Resolvers per field, batch with DataLoader.
     - Limit depth and cost.
     - Persisted queries for caching and safety.
+    - Under fetching means many calls. Over fetching means unused fields.
+    - N+1 is 1 + N queries. A DataLoader makes it 1 + B.
 
 refs:
   - "GraphQL Foundation. [Introduction to GraphQL](https://graphql.org/learn/)."
   - "GraphQL Foundation. [GraphQL specification](https://spec.graphql.org/)."
   - "GitHub Docs. [Rate limits and query limits for the GraphQL API](https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api)."
   - "GraphQL. [DataLoader on GitHub](https://github.com/graphql/dataloader)."
+  - "GraphQL Foundation. [Schemas and types, including non null and lists](https://graphql.org/learn/schema/)."
+  - "Apollo GraphQL. [Automatic persisted queries](https://www.apollographql.com/docs/apollo-server/performance/apq)."
+  - "OWASP. [GraphQL cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/GraphQL_Cheat_Sheet.html)."
 
 security: |
   GraphQL gives clients a lot of power, so you must set limits.

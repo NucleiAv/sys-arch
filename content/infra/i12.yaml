@@ -194,7 +194,7 @@ quiz:
     why: Warm copies run without this delay.
 
 interview:
-  - q: When would you choose serverless functions over containers?
+  - q: When would you choose serverless functions over containers, and what must your code handle?
     keys:
       - ["Spiky, event driven or unpredictable load", [spiky, event, unpredictable, burst, scale to zero]]
       - ["No servers to manage, pay per use", [manage, pay per, per use, operations]]

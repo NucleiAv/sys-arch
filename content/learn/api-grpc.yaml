@@ -369,7 +369,7 @@ quiz:
     why: The binary form only carries numbers. Renaming does change the JSON form, so check JSON users.
 
 interview:
-  - q: Why do many companies use gRPC between internal services instead of REST?
+  - q: Why do many companies use gRPC between internal services instead of REST, and what does it cost them?
     keys:
       - ["Binary protobuf is smaller and faster to encode", [binary, protobuf, small, compact, fast]]
       - ["HTTP/2 multiplexing over one connection", [http/2, http2, multiplex, one connection]]

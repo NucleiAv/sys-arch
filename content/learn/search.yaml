@@ -208,7 +208,7 @@ interview:
     a: |
       I run EXPLAIN ANALYZE on the exact query. If I see a Seq Scan over the whole table, or an index scan followed by a big Sort, the index does not match the query. For WHERE user_id = ? ORDER BY created_at DESC LIMIT 20, I add a composite index on (user_id, created_at), so the database walks one user's rows already sorted and stops after 20. I also check that estimated and actual rows are close, and run ANALYZE if they are not. Then I measure again and watch write latency, since each index costs on writes.
     fb: Saying the order of columns and why the sort disappears shows real understanding.
-  - q: When would you add a search engine like Elasticsearch, and how do you keep it in sync?
+  - q: When would you add a search engine like Elasticsearch, how does it find matches fast, and how do you keep it in sync?
     keys:
       - ["Free text, ranking, typo tolerance, facets", [free text, rank, relevan, typo, fuzzy, facet]]
       - ["Inverted index and analyzers", [inverted, analyz, stem, token]]

@@ -637,7 +637,7 @@ interview:
     a: |
       REST comes from Roy Fielding's constraints. Resources have URLs, and clients act on them with standard HTTP methods, GET to read, POST to create, PUT or PATCH to change, DELETE to remove, with real status codes. Every request is stateless and carries its own authentication. Responses say if they are cacheable. The interface is uniform, so proxies and caches in the middle can understand it. Full REST also includes links in responses, HATEOAS, but most practical APIs stop at correct resources, methods and status codes.
     fb: Naming statelessness and caching shows you know REST is more than "JSON over HTTP".
-  - q: Explain what happens when a browser page calls an API on another domain.
+  - q: Explain what happens when a browser page calls an API on another domain. Does this protect the API?
     tool: sequence
     steps:
       - ["Browser sends an OPTIONS preflight with its Origin", ["options", "preflight", "origin"], "For a PUT or custom headers, the browser asks permission before the real call. Which method does it use?"]

@@ -182,7 +182,7 @@ task:
       fb: Explaining adaptive bitrate in one plain sentence is the moment interviewers check for. Practice it.
 
 interview:
-  - q: Why split videos into small segments instead of streaming one big file?
+  - q: Why split videos into small segments instead of streaming one big file, and what does it cost?
     keys:
       - ["Allows switching quality between segments", [switch, quality, adaptive]]
       - ["Easy to cache on CDNs as normal files", [cache, cdn, http, file]]

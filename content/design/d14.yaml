@@ -185,7 +185,7 @@ task:
       fb: Connecting cost to tokens, and then naming three ways to cut tokens, is what makes this answer senior.
 
 interview:
-  - q: Why stream the response instead of returning it when complete?
+  - q: Why stream the response instead of returning it when complete, and how do you build it?
     keys:
       - ["Generation takes seconds, so waiting feels slow", [seconds, slow, wait, long]]
       - ["Users see the first words fast, time to first token", [first token, first word, perceived, feels faster]]

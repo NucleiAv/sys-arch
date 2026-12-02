@@ -24,7 +24,7 @@ from synonyms import expand  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-V = "20261201b"
+V = "20261202a"
 E = lambda s: html.escape(str(s), quote=True)
 
 
@@ -350,7 +350,7 @@ def d_seq(d):
             ls = wrap(lab, cw - 30, 11.8)[:3]
             top = y
             for j, l in enumerate(ls):
-                rows.append(f'<text x="{x1 + 30:.0f}" y="{top + 4 + j * 14:.0f}" class="t-mono">{E(l)}</text>')
+                rows.append(f'<text x="{x1 + 30:.0f}" y="{top + 4 + j * 14:.0f}" class="t-mono t-halo">{E(l)}</text>')
             ly = top + 14 * len(ls) + 2
             rows.append(f'<path class="{LNC.get(col, "ln")}" d="M{x1:.0f} {ly:.0f} H{x1 + 24:.0f} V{ly + 16:.0f} H{x1 + 4:.0f}" fill="none" marker-end="url(#a-{mk(col)})"/>')
             y = ly + 34
@@ -358,7 +358,7 @@ def d_seq(d):
         span = abs(x2 - x1)
         ls = wrap(lab, span - 12, 11.8)[:3]
         for j, l in enumerate(ls):
-            rows.append(f'<text x="{(x1 + x2) / 2:.0f}" y="{y + j * 14:.0f}" text-anchor="middle" class="t-mono">{E(l)}</text>')
+            rows.append(f'<text x="{(x1 + x2) / 2:.0f}" y="{y + j * 14:.0f}" text-anchor="middle" class="t-mono t-halo">{E(l)}</text>')
         ay = y + 14 * (len(ls) - 1) + 10
         s = 1 if x2 > x1 else -1
         rows.append(f'<path class="{LNC.get(col, "ln")}" d="M{x1 + s * 3:.0f} {ay:.0f} H{x2 - s * 4:.0f}" marker-end="url(#a-{mk(col)})"/>')
