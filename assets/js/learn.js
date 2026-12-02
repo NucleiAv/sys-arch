@@ -12,6 +12,18 @@
   };
   const TICK = '<span class="box"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13c2 1.4 3.7 3.2 5.2 5.4C11.6 12.6 15.4 7.4 21 3"/></svg>';
   const norm = s => String(s).toLowerCase().replace(/[^a-z0-9.]/g, "");
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  /* A typo, not a wrong idea. At most two letters added, removed or changed, on words of 4 letters or more. */
+  function near(a, b) {
+    if (a.length < 4 || Math.abs(a.length - b.length) > 2) return false;
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[b.length] <= 2;
+  }
   /* Shuffle so the right answer is never in the same place. Returns a new list of indexes. */
   /* Each written question names its practice tool in the content, tool: sketch, tables or endpoints.
      Design tasks default to a sketch. Everything else is written only. */
@@ -129,7 +141,8 @@
           const good = ok(inp.value);
           inp.classList.toggle("right", good); inp.classList.toggle("wrong", !good);
           const peeked = box.__shown && box.__shown[qid];
-          res.textContent = good ? (peeked ? "Correct. It still counts as shown in the score, because you opened the answer" : "Correct") : "Not yet. Try again, or show the answer";
+          const close = !good && it.a.some(x => near(norm(x), norm(inp.value)));
+          res.textContent = good ? (peeked ? "Correct. It still counts as shown in the score, because you opened the answer" : "Correct") : close ? "Very close. Check the spelling, a letter or two is off" : "Not yet. Try again, or show the answer";
           res.className = "res " + (good ? "good" : "bad");
           if (good) { q.classList.add("done"); store.set("q." + qid, 1); }
           mark(box, qid, good);
@@ -141,6 +154,11 @@
           const b = e.currentTarget;
           if (!inp.classList.contains("shown")) {
             mine = inp.value; inp.value = it.a[0]; inp.classList.add("shown");
+            /* Say the answer in words too, above the reason, so it stays visible if the box is edited. */
+            if (!$(".ans-line", q)) {
+              const more = it.a.slice(1).filter(x => norm(x) !== norm(it.a[0]));
+              $(".why", q).insertAdjacentHTML("afterbegin", `<p class="ans-line"><b>The answer is</b> <code>${esc(it.a[0])}</code>.${more.length ? ` Also accepted, ${more.map(x => `<code>${esc(x)}</code>`).join(", ")}.` : ""}</p>`);
+            }
             res.textContent = "The answer is filled in. Read why below"; res.className = "res"; q.classList.add("done"); mark(box, qid, false, true);
             b.textContent = "Hide answer";
           } else {

@@ -15,7 +15,9 @@ walk:
   goals:
   - Explain RPC, Protobuf and stubs in plain words.
   - Read a .proto file and pick a call type.
-  - Set deadlines, use status codes and change messages safely.
+  - Work out a tag from a field number and wire type, and read protobuf bytes by hand.
+  - Name the main status codes, say which to retry, and explain HTTP 200 with a gRPC error.
+  - Set deadlines, pass them down a chain, and change messages safely.
   before: Read lesson {{l02}} first. Its gRPC section is a gentle start.
   steps:
   - t: Calling a function on another computer
@@ -55,6 +57,131 @@ walk:
     try:
     - Does a protobuf message contain the word name?
     - No. It holds the field number as a tag. The reader maps the number to name using its own copy of the .proto file.
+  - t: Field number, wire type and tag
+    b: |
+      Protobuf turns a message into bytes before it travels. It does not send the field names. It needs three small ideas instead.
+
+      | Idea | Plain meaning | In `string name = 2;` |
+      | --- | --- | --- |
+      | **Field name** | The variable name people read | `name` |
+      | **Field number** | The field's permanent ID. This is what travels | `2` |
+      | **Data type** | The type you declare in the schema | `string` |
+      | **Wire type** | How the value is packed into bytes, so the reader knows how many bytes to read | `2`, text with a length |
+      | **Tag** | Field number and wire type joined into one number | `18` |
+
+      Data type and wire type are not the same thing. `int64`, `int32` and `bool` are different types, but they all use wire type 0.
+
+      | Wire type | Name | Used for |
+      | --- | --- | --- |
+      | 0 | Varint | Whole numbers and booleans |
+      | 1 | 64 bit | `fixed64`, `double` |
+      | 2 | Length delimited | `string`, `bytes`, nested messages |
+      | 5 | 32 bit | `fixed32`, `float` |
+
+      Wire types 3 and 4 are an old feature called groups. You will not meet them in new code.
+
+      **The tag formula.** Tag = field number x 8 + wire type. Why 8? The lowest 3 bits of the tag hold the wire type, and 3 bits can count 0 to 7. So the field number sits in the bits above them.
+
+      Now find the tags in the Users contract from the step before.
+
+      | Message | Field | Field number | Wire type | Working | Tag | Hex |
+      | --- | --- | --- | --- | --- | --- | --- |
+      | GetUserRequest | `id` | 1 | 0 | 1 x 8 + 0 | 8 | `08` |
+      | User | `id` | 1 | 0 | 1 x 8 + 0 | 8 | `08` |
+      | User | `name` | 2 | 2 | 2 x 8 + 2 | 18 | `12` |
+
+      Both `id` fields have tag 8. That is fine, because each lives in its own message.
+
+      !eli5 Field name is what you call your friend. Field number is their roll number. Wire type is whether they arrive by bus or by bike, so you know how to meet them. The tag is the roll number and the transport written on one card.
+    try:
+    - What is the tag for `bool verified = 3;`?
+    - A bool uses wire type 0, so 3 x 8 + 0 is 24, which is hex 18.
+  - t: Reading the bytes
+    b: |
+      Service A asks for user 123. The request message is `GetUserRequest { id: 123 }`.
+
+      | Byte | Meaning |
+      | --- | --- |
+      | `08` | Tag 8. Field 1, wire type 0, a whole number comes next |
+      | `7B` | The value 123. 123 in hex is 7B |
+
+      The server reads `08`, splits it into field 1 and wire type 0, reads the number 7B, which is 123, and looks up field 1 in its own `.proto` file. Field 1 is `id`. So `id = 123`. The word id never travelled.
+
+      The reply `User { id: 123, name: "John" }` is `08 7B 12 04 4A 6F 68 6E`.
+
+      | Bytes | Meaning |
+      | --- | --- |
+      | `08 7B` | Field 1, id, the value 123 |
+      | `12` | Tag 18. Field 2, wire type 2, a length comes next |
+      | `04` | The text is 4 bytes long |
+      | `4A 6F 68 6E` | J, o, h, n |
+
+      **The shape of every field.**
+
+      | Wire type | Shape on the wire |
+      | --- | --- |
+      | 0, varint | tag, then value |
+      | 2, length delimited | tag, then length, then value |
+      | 1, 64 bit | tag, then exactly 8 bytes |
+      | 5, 32 bit | tag, then exactly 4 bytes |
+
+      A string needs a length, because the reader cannot otherwise tell where the text ends. A varint does not, because each of its bytes says whether another byte follows.
+
+      **Length counts bytes, not letters.** John is 4 bytes and Water is 5, because each plain English letter is 1 byte in UTF-8. But é takes 2 bytes, and an emoji takes 4. So a word of 3 visible characters can be 7 bytes long.
+
+      **Big numbers take more bytes.** A varint holds 7 bits of the number in each byte. Numbers from 0 to 127 fit in 1 byte. 150 needs 2 bytes, `96 01`, and 300 is `AC 02`. Tags work the same way, so fields 1 to 15 have a 1 byte tag. Give those numbers to the fields you send most often.
+    try:
+    - How long is the length byte for the name Water, and what tag comes before it if name is field 2?
+    - The length is 5, because Water is 5 bytes. The tag is 2 x 8 + 2, which is 18, hex 12. So it starts `12 05`.
+  - t: JSON and protobuf, byte by byte
+    b: |
+      Count the JSON `{"name": "Alex", "age": 25}` one piece at a time.
+
+      | Piece | Bytes |
+      | --- | --- |
+      | `{` | 1 |
+      | `"name"` | 6 |
+      | colon and space | 2 |
+      | `"Alex"` | 6 |
+      | comma and space | 2 |
+      | `"age"` | 5 |
+      | colon and space | 2 |
+      | `25` | 2 |
+      | `}` | 1 |
+      | **Total** | **27** |
+
+      Each plain character is 1 byte, so 1 + 6 + 2 + 6 + 2 + 5 + 2 + 2 + 1 = 27.
+
+      The same data with `string name = 1;` and `int32 age = 2;` is 8 bytes.
+
+      | Bytes | Meaning |
+      | --- | --- |
+      | `0A` | Tag 10. Field 1, wire type 2 |
+      | `04` | Length 4 |
+      | `41 6C 65 78` | Alex |
+      | `10` | Tag 16. Field 2, wire type 0 |
+      | `19` | The number 25 |
+
+      Together it is one run of bytes, `0A 04 41 6C 65 78 10 19`. 27 minus 8 saves 19 bytes, about 70 percent. The saving comes from not sending the names `name` and `age`, the quotes and the spaces.
+
+      gRPC then puts a 5 byte frame in front of each message. 1 byte says whether it is compressed, and 4 bytes give its length. So this reply is 13 bytes inside gRPC, before the HTTP/2 framing.
+    try:
+    - Why is the protobuf form smaller, if both carry Alex and 25?
+    - JSON repeats the names, quotes and spaces in every message. Protobuf sends a one byte tag instead of each name, because both sides already have the schema.
+  - t: Who turns what into bytes
+    b: |
+      JSON is usually not involved in gRPC at all.
+
+      1. Service A's code builds a request object, such as `GetUserRequest(id=123)`, in its own language.
+      2. The generated stub encodes the object into protobuf bytes.
+      3. gRPC sends the bytes over HTTP/2.
+      4. Service B's generated code decodes the bytes into a `GetUserRequest` object and calls your function.
+      5. Your function returns a `User` object. It is encoded, sent back and decoded into a `User` object in Service A.
+
+      Protobuf does the encoding and decoding. gRPC does the calling, the connection and the status. If Service A needs JSON, for example for a browser, its own code turns the object into JSON.
+    try:
+    - Does gRPC turn the reply into JSON for Service A?
+    - No. Service A gets a typed object. Its own code may turn it into JSON if it needs to.
   - t: The number is the field's permanent ID
     b: |
       Because only the number travels, the number is the field's identity, not its position or its name. Old clients, other teams' services and stored messages keep using the old meaning for years.
@@ -78,14 +205,152 @@ walk:
     try:
     - Which kind fits uploading 10 thousand sensor readings and getting back one average?
     - Client streaming.
-  - t: Deadlines and honest errors
+  - t: Status codes say what went wrong
     b: |
-      Every call should set a **deadline**, such as 300 ms. The server can see the time left in its context and stop work nobody waits for. Errors come back as **status codes** such as `NOT_FOUND`, `INVALID_ARGUMENT`, `PERMISSION_DENIED` and `UNAVAILABLE`.
+      Every gRPC call ends with a **status code**. It works like an HTTP status code, but it has a name and its own number. Four come up all the time. Take `GetUser(id = 123)` on a banking app.
 
-      Retry only `UNAVAILABLE` and similar, with backoff, and only for calls that are safe to repeat.
+      | Code | Plain meaning | Example |
+      | --- | --- | --- |
+      | `NOT_FOUND` | I understood you, but that thing does not exist | User 123 is not in the database |
+      | `INVALID_ARGUMENT` | Your request is wrong. Fix it before you send it again | The id is -50, and ids must be positive |
+      | `PERMISSION_DENIED` | You are known, but not allowed to do this | You ask for another customer's account |
+      | `UNAVAILABLE` | I cannot answer right now. Try again later | The server is restarting or overloaded |
+
+      `NOT_FOUND` and `UNAVAILABLE` are easy to mix up. `NOT_FOUND` is a real answer, the server looked and the user is not there. `UNAVAILABLE` is no answer, the server could not look at all.
+
+      !eli5 NOT_FOUND is a library that is open, but the book is not in its catalogue. UNAVAILABLE is a library that is closed today, so you cannot even check.
+
+      | Situation | Code |
+      | --- | --- |
+      | User 123 does not exist | `NOT_FOUND` |
+      | The database is unreachable for a moment | `UNAVAILABLE` |
+      | The server is down | `UNAVAILABLE` |
+      | User 123 exists but you may not see it | `PERMISSION_DENIED` |
+      | The user id is not valid | `INVALID_ARGUMENT` |
     try:
-    - Should a client retry `INVALID_ARGUMENT`?
-    - No. The request itself is wrong, so it will fail again.
+    - The server is restarting. Which code does the client see, and should it retry?
+    - UNAVAILABLE. Yes, retry after a short wait with backoff, if the call is safe to repeat.
+  - t: All 17 codes, and which to retry
+    b: |
+      gRPC has exactly 17 standard status codes. Each has a name and a number.
+
+      | No. | Code | Meaning | Like HTTP |
+      | --- | --- | --- | --- |
+      | 0 | `OK` | It worked | 200 |
+      | 1 | `CANCELLED` | The caller cancelled the call | 499 |
+      | 2 | `UNKNOWN` | An error with no better code | 500 |
+      | 3 | `INVALID_ARGUMENT` | The input is wrong | 400 |
+      | 4 | `DEADLINE_EXCEEDED` | Time ran out before it finished | 504 |
+      | 5 | `NOT_FOUND` | It does not exist | 404 |
+      | 6 | `ALREADY_EXISTS` | It exists already | 409 |
+      | 7 | `PERMISSION_DENIED` | Not allowed | 403 |
+      | 8 | `RESOURCE_EXHAUSTED` | A quota or limit is used up | 429 |
+      | 9 | `FAILED_PRECONDITION` | The system is not in the state this needs | 400 |
+      | 10 | `ABORTED` | Stopped by a clash, such as two writes at once | 409 |
+      | 11 | `OUT_OF_RANGE` | Past a valid range, such as reading past the end | 400 |
+      | 12 | `UNIMPLEMENTED` | This method does not exist on the server | 501 |
+      | 13 | `INTERNAL` | A bug inside the server | 500 |
+      | 14 | `UNAVAILABLE` | Not reachable right now | 503 |
+      | 15 | `DATA_LOSS` | Data was lost or damaged | 500 |
+      | 16 | `UNAUTHENTICATED` | No valid login or token | 401 |
+
+      The HTTP column shows the nearest idea, not an exact match.
+
+      **Retry temporary failures, not permanent mistakes.**
+
+      | Code | Retry? | Why |
+      | --- | --- | --- |
+      | `UNAVAILABLE` | Usually yes | The service may recover in a moment |
+      | `RESOURCE_EXHAUSTED` | Sometimes, later | Wait for the quota to refill |
+      | `DEADLINE_EXCEEDED` | With care | The work may have finished, and only the reply was late |
+      | `ABORTED` | Retry the whole operation | A clash, so read again and try again |
+      | `NOT_FOUND` | No | Asking again will not create it |
+      | `INVALID_ARGUMENT` | No | Fix the input first |
+      | `PERMISSION_DENIED` | No | Asking again will not grant access |
+      | `UNAUTHENTICATED` | Not as it is | Get a fresh token, then try |
+
+      **Backoff** means waiting longer after each failure. For example, wait about 1 second, then 2, then 4, with a little random jitter, and stop after a few tries. Only retry calls that are safe to repeat. `GetUser` is safe. `TransferMoney` could pay twice unless it carries an idempotency key.
+    try:
+    - Which two of these should a client retry. NOT_FOUND, UNAVAILABLE, INVALID_ARGUMENT, RESOURCE_EXHAUSTED?
+    - UNAVAILABLE and RESOURCE_EXHAUSTED, with backoff. The other two will fail the same way every time.
+  - t: HTTP 200 and grpc-status 5 at once
+    b: |
+      gRPC runs on HTTP/2, so every reply has an HTTP status too. The two answer different questions.
+
+      | Layer | Question it answers | Where it is |
+      | --- | --- | --- |
+      | HTTP | Did the request and reply travel properly? | `:status` in the first headers |
+      | gRPC | Did the function you called succeed? | `grpc-status` in the **trailers**, headers sent after the message |
+
+      A real gRPC server answers with HTTP `200` even when the function fails. The failure is in the trailers.
+
+      ```http
+      :status: 200
+      content-type: application/grpc
+
+      grpc-status: 5
+      grpc-message: User not found
+      ```
+
+      This means the message got there and back fine, and the server ran `GetUser`, but user 123 does not exist. In REST the same case is a plain `404 Not Found`. In gRPC it is HTTP `200` with `grpc-status 5`. The client library reads the trailer and gives your code a `NOT_FOUND` error, never a success.
+
+      !eli5 You phone a restaurant. Someone answers and takes your order, so the call worked. Then they say the dish is sold out. The call is the HTTP 200. The sold out dish is grpc-status 5.
+
+      | Case | REST | gRPC |
+      | --- | --- | --- |
+      | Success | HTTP 200 | HTTP 200 and grpc-status 0 |
+      | User not found | HTTP 404 | HTTP 200 and grpc-status 5 |
+      | Bad input | HTTP 400 | HTTP 200 and grpc-status 3 |
+      | Not allowed | HTTP 403 | HTTP 200 and grpc-status 7 |
+      | Service down for a moment | HTTP 503 | HTTP 200 and grpc-status 14, or a non 200 from a proxy |
+    try:
+    - A reply has HTTP status 200 and grpc-status 5. Did the call succeed?
+    - No. The transport worked, but the function failed with NOT_FOUND. Always read grpc-status.
+  - t: Three places a call can fail
+    b: |
+      "Failed" can mean three different things. Keep them apart.
+
+      | Layer | Question | Example problem | What the client sees |
+      | --- | --- | --- | --- |
+      | Connection | Can A reach B at all? | B's machine is off | No HTTP reply at all, so the library reports `UNAVAILABLE` |
+      | HTTP | Did a proper gRPC reply come back? | A proxy in the middle answers 503 | A non 200 status and no grpc-status, so the library maps it |
+      | Application | Could B do the work? | User 123 does not exist | HTTP 200 with grpc-status 5 |
+
+      A non 200 HTTP status does not mean the connection failed. A connection was made and something answered, often a proxy or load balancer, but it was not a proper gRPC reply. The client library then turns the HTTP status into a gRPC code.
+
+      | HTTP status, with no grpc-status | gRPC code the client reports |
+      | --- | --- |
+      | 400 | `INTERNAL` |
+      | 401 | `UNAUTHENTICATED` |
+      | 403 | `PERMISSION_DENIED` |
+      | 404 | `UNIMPLEMENTED` |
+      | 429, 502, 503, 504 | `UNAVAILABLE` |
+      | Any other | `UNKNOWN` |
+
+      An HTTP 404 from a proxy becomes `UNIMPLEMENTED`, not `NOT_FOUND`, because it usually means the path to the method is wrong. A call with a non 200 HTTP status never ends as `OK`.
+    try:
+    - B's server is switched off. Is there an HTTP status code?
+    - No. No HTTP reply ever arrives. The client library reports UNAVAILABLE.
+  - t: Deadlines are a countdown, not a priority
+    b: |
+      A **deadline** is a time limit, not a ranking. A 200 ms deadline is not more important than a 2 second one. It just has less time.
+
+      | Word | Question it answers |
+      | --- | --- |
+      | Priority | Which job goes first? |
+      | Timeout | How long will I wait? Such as 200 ms |
+      | Deadline | By what moment must it finish? Such as 10:00:00.200 |
+
+      You usually give a timeout, and gRPC turns it into a deadline. It sends the time left in a `grpc-timeout` header, so the server knows it too.
+
+      **Deadlines pass down the chain.** Checkout gives inventory 200 ms. Inventory spends 50 ms, then calls the database with the 150 ms that is left. The database should not start a 5 second job when the first caller stops waiting in 150 ms. When time runs out, every service in the chain stops, and the client gets `DEADLINE_EXCEEDED`.
+
+      **With no deadline,** most gRPC libraries wait with no limit. If B gets slow or stuck, A keeps waiting. Each waiting call holds memory, a connection and often a worker. A thousand stuck calls can fill A, and then A fails too. A broken connection or a server crash still ends the call, but a slow server does not.
+
+      No deadline is not an attack by itself. It is a weakness that makes a denial of service attack easier. An attacker sends calls that trigger slow work, and every caller waits forever. Pair deadlines with rate limits, a cap on calls in progress, and message size limits.
+    try:
+    - Checkout has a 300 ms budget and spends 120 ms before it calls pricing. What deadline should pricing get?
+    - About 180 ms, the time that is left. gRPC passes the remaining deadline along when you pass the request's context.
   - t: Where gRPC fits
     b: |
       gRPC shines between your own backend services, where both sides share the contract and speed matters. Browsers cannot speak raw gRPC, so a public web API usually stays REST, or uses gRPC-Web or a gateway that turns REST into gRPC.
@@ -158,6 +423,73 @@ scenes:
         on: [new]
         mark: {new: ok}
         stats: [v3 fixed, retired, works]
+  - title: One call, four endings
+    stats: [Case, HTTP status, gRPC status]
+    nodes:
+      a: {label: Service A, x: 0, y: 1, kind: box, tag: gRPC client}
+      px: {label: Proxy, x: 2, y: 1, kind: raised, tag: load balancer}
+      b: {label: Service B, x: 4, y: 1, kind: def, tag: gRPC server}
+      db: {label: User database, x: 6, y: 1, kind: raised}
+    links: [[a, px], [px, b], [b, db]]
+    steps:
+      - title: It works
+        text: "A calls `GetUser(id = 123)`. B finds the user and replies with the User message, then the trailer `grpc-status: 0`."
+        on: [a, px, b, db]
+        flow: [[a, px, ink], [px, b, ink], [b, db, ink], [db, b, def], [b, px, def], [px, a, def]]
+        mark: {a: ok}
+        stats: [success, "200", 0 OK]
+      - title: The user does not exist
+        text: "B runs the lookup and finds nothing. The reply still has HTTP 200, but the trailer says `grpc-status: 5`. A's code gets a NOT_FOUND error. The call travelled fine, the function failed."
+        on: [a, px, b, db]
+        flow: [[a, px, ink], [px, b, ink], [b, db, ink], [db, b, def], [b, px, atk], [px, a, atk]]
+        stats: [not found, "200", 5 NOT_FOUND]
+      - title: The proxy answers instead
+        text: "B is overloaded, so the proxy answers 503 itself. There is no grpc-status. A's library maps HTTP 503 to UNAVAILABLE, which is safe to retry with backoff."
+        on: [a, px]
+        flow: [[a, px, ink], [px, a, atk]]
+        mark: {b: bad}
+        stats: [proxy 503, "503", 14 UNAVAILABLE]
+      - title: Nothing answers
+        text: B's machine is off and the proxy has nowhere to send it, or A cannot even connect. No HTTP reply arrives, so there is no HTTP status at all. The library reports UNAVAILABLE.
+        on: [a]
+        flow: [[a, px, atk]]
+        mark: {a: bad}
+        stats: [no connection, none, 14 UNAVAILABLE]
+  - title: A deadline budget passes down the chain
+    stats: [Step, Time left, Result]
+    nodes:
+      co: {label: Checkout, x: 0, y: 1, kind: def, tag: starts with 200 ms}
+      inv: {label: Inventory, x: 2, y: 1, kind: def}
+      pr: {label: Pricing, x: 4, y: 1, kind: def}
+      db: {label: Database, x: 6, y: 1, kind: raised}
+    links: [[co, inv], [inv, pr], [pr, db]]
+    steps:
+      - title: Set the budget
+        text: "Checkout calls inventory with a 200 ms timeout. gRPC sends `grpc-timeout: 200m` with the request."
+        on: [co, inv]
+        flow: [[co, inv, ink]]
+        stats: [start, 200 ms, waiting]
+      - title: Pass on what is left
+        text: Inventory spends 50 ms, then calls pricing with the same context, so pricing gets the 150 ms that is left, not a fresh 200.
+        on: [inv, pr]
+        flow: [[inv, pr, ink]]
+        stats: [inventory, 150 ms, waiting]
+      - title: Each hop spends some
+        text: Pricing spends 40 ms and calls the database with 110 ms left.
+        on: [pr, db]
+        flow: [[pr, db, ink]]
+        stats: [pricing, 110 ms, waiting]
+      - title: Time runs out
+        text: The database is slow today. At 200 ms the deadline passes. Every service in the chain sees it and stops, so nobody keeps working for a caller who has gone.
+        on: [co, inv, pr, db]
+        flow: [[db, pr, atk], [pr, inv, atk], [inv, co, atk]]
+        mark: {co: bad}
+        stats: [deadline, 0 ms, DEADLINE_EXCEEDED]
+      - title: Fail fast, stay up
+        text: Checkout shows "prices are slow, try again" in 200 ms. Without a deadline, thousands of checkouts would wait on the slow database and fill every worker.
+        on: [co]
+        mark: {co: ok}
+        stats: [after, fast error, system stays up]
 
 terms:
   - [RPC, "Remote procedure call. Calling a function that runs on another machine."]
@@ -171,7 +503,13 @@ terms:
   - [Tag, "The bytes before each value. Field number times 8, plus the wire type."]
   - [Wire type, "How a value is stored on the wire, such as 0 for a whole number or 2 for text and nested messages with a length."]
   - [Reserved, "A .proto rule that retires field numbers and names so they cannot be reused."]
-  - [Status code, "gRPC's own result codes, such as OK, NOT_FOUND, UNAVAILABLE and DEADLINE_EXCEEDED."]
+  - [Status code, "gRPC's own result codes, such as OK, NOT_FOUND, UNAVAILABLE and DEADLINE_EXCEEDED. There are 17, numbered 0 to 16."]
+  - [Trailers, "Headers sent after the message at the end of an HTTP/2 reply. gRPC puts grpc-status there."]
+  - [grpc-status, "The number in the trailers that says if the call worked. 0 is OK, 5 is NOT_FOUND, 14 is UNAVAILABLE."]
+  - [Varint, "A way to store whole numbers in as few bytes as they need, 7 bits of the number in each byte."]
+  - [Length delimited, "Wire type 2. A length comes before the value, for text, bytes and nested messages."]
+  - [Timeout, "How long a caller will wait. gRPC turns it into a deadline."]
+  - [Backoff, "Waiting longer after each failed try, often with random jitter, before trying again."]
   - [gRPC-Web, "A variant that lets browsers call gRPC services through a proxy."]
 
 how: |
@@ -211,6 +549,23 @@ how: |
   ### Deadlines and status codes
 
   Always set a **deadline**. If the checkout gives inventory 200 ms, inventory knows when to stop. Deadlines pass down the chain, so deeper services stop too. Failed calls return a status code, such as `UNAVAILABLE`, which is safe to retry, or `INVALID_ARGUMENT`, which is not.
+
+  ### The tag and the bytes
+
+  Every field is packed as a tag, then the value. A string or a nested message also has a length.
+
+  | Wire type | Shape | Used for |
+  | --- | --- | --- |
+  | 0, varint | tag, value | `int32`, `int64`, `bool`, enums |
+  | 1, 64 bit | tag, 8 bytes | `fixed64`, `double` |
+  | 2, length delimited | tag, length, value | `string`, `bytes`, messages |
+  | 5, 32 bit | tag, 4 bytes | `fixed32`, `float` |
+
+  Tag = field number x 8 + wire type. A reader divides the tag by 8. The whole part is the field number and the remainder is the wire type. So tag 18 is field 2 with wire type 2.
+
+  ### Status codes and HTTP
+
+  A proper gRPC reply always has HTTP status 200. The result of the call is in `grpc-status`, in the trailers. A client reports success only when it gets HTTP 200 and `grpc-status 0`. If a proxy answers with another HTTP status and no grpc-status, the library maps it, such as 503 to `UNAVAILABLE` and 404 to `UNIMPLEMENTED`.
 
   ### gRPC in browsers
 
@@ -302,6 +657,40 @@ diagrams:
     nodes: [["1. Create", "def", "email = 3"], ["2. Use", "box", "clients and servers depend on 3"], ["3. Remove", "box", "delete email from the schema"], ["4. Reserve", "atk", "reserved 3 and email, never reuse"]]
     edges: ["", "", ""]
     caption: A number belongs to its field forever. Once retired, it stays reserved.
+  - type: seq
+    title: One gRPC call on the wire
+    note: GetUser for id 123
+    participants: [[a, Service A, box], [b, Service B, def]]
+    messages:
+      - [a, b, "HEADERS, POST /Users/GetUser, content-type application/grpc, grpc-timeout 200m", ink]
+      - [a, b, "DATA, 5 byte frame, then 08 7B", ink]
+      - [b, b, "decode, run GetUser(123)", ink]
+      - [b, a, "HEADERS, :status 200", def]
+      - [b, a, "DATA, 5 byte frame, then 08 7B 12 04 4A 6F 68 6E", def]
+      - [b, a, "TRAILERS, grpc-status 0", def]
+      - "If user 123 did not exist, B would send no DATA, and the trailers would say grpc-status 5, NOT_FOUND."
+    caption: The HTTP status comes first and the gRPC status comes last, in the trailers. Read both.
+  - type: seq
+    title: The same missing user, over REST and over gRPC
+    note: user 123 does not exist
+    participants: [[a, Service A, box], [b, Service B, def], [db, Database, raised]]
+    messages:
+      - "REST"
+      - [a, b, "GET /users/123", ink]
+      - [b, db, "find user 123", ink]
+      - [db, b, "no row", def]
+      - [b, a, "HTTP 404 Not Found", atk]
+      - "gRPC"
+      - [a, b, "GetUser(id 123)", ink]
+      - [b, db, "find user 123", ink]
+      - [db, b, "no row", def]
+      - [b, a, "HTTP 200, then trailer grpc-status 5", atk]
+    caption: REST puts the result in the HTTP status. gRPC keeps HTTP for the transport and puts the result in grpc-status.
+  - type: flow
+    title: How a tag is built
+    nodes: [["Field number 2", "def", "which field"], ["x 8", "box", "make room for 3 bits"], ["+ wire type 2", "def", "how it is packed"], ["Tag 18, hex 12", "raised", "one byte on the wire"]]
+    edges: ["", "", ""]
+    caption: Tag = field number x 8 + wire type. The reader reverses it, tag divided by 8 is the field, the remainder is the wire type.
 
 life:
   - ["Google's internal RPC", "gRPC grew from Stubby, the RPC system Google used inside its data centers for many years. It was designed for very high call volumes between services."]
@@ -367,6 +756,46 @@ quiz:
     opts: ["Names never travel, only field numbers do", "Protobuf ignores names and numbers", "Renaming also changes the number"]
     a: 0
     why: The binary form only carries numbers. Renaming does change the JSON form, so check JSON users.
+  - type: num
+    q: What is the tag, in decimal, for `string city = 3;`?
+    a: 26
+    tol: 0
+    why: A string uses wire type 2. 3 x 8 + 2 is 26, which is hex 1A.
+  - type: num
+    q: What is the tag, in decimal, for `int64 id = 5;`?
+    a: 40
+    tol: 0
+    why: An int64 uses wire type 0. 5 x 8 + 0 is 40, which is hex 28.
+  - type: num
+    q: "The bytes `12 05` start a string field. How many bytes of text follow?"
+    a: 5
+    tol: 0
+    why: "`12` is the tag, field 2 with wire type 2. `05` is the length, 5 bytes, such as Water."
+  - type: num
+    q: "How many bytes is the JSON `{\"name\": \"Alex\", \"age\": 25}`?"
+    a: 27
+    tol: 0
+    why: 1 + 6 + 2 + 6 + 2 + 5 + 2 + 2 + 1 is 27. The same data in protobuf is 8 bytes.
+  - q: A gRPC reply has HTTP status 200 and grpc-status 5. What happened?
+    opts: ["The call worked", "The message travelled fine, but the thing asked for does not exist", "The connection failed"]
+    a: 1
+    why: HTTP 200 covers the transport. grpc-status 5 is NOT_FOUND, the result of the function.
+  - q: Which status code is usually safe to retry with backoff?
+    opts: ["INVALID_ARGUMENT", "PERMISSION_DENIED", "UNAVAILABLE"]
+    a: 2
+    why: UNAVAILABLE is often temporary. The other two fail the same way every time.
+  - q: A proxy in front of a gRPC service returns HTTP 503 with no grpc-status. What does the client report?
+    opts: ["OK", "UNAVAILABLE", "NOT_FOUND"]
+    a: 1
+    why: The gRPC rules map HTTP 503 to UNAVAILABLE. A non 200 reply never ends as OK.
+  - q: What does a shorter deadline mean?
+    opts: ["The call is more important", "The call has less time to finish", "The call is retried more often"]
+    a: 1
+    why: A deadline is a countdown, not a priority.
+  - type: fill
+    q: The trailer value that means a gRPC call succeeded is `grpc-status ____`.
+    a: ["0"]
+    why: 0 is OK. Any other number is an error, such as 5 for NOT_FOUND or 14 for UNAVAILABLE.
 
 interview:
   - q: Why do many companies use gRPC between internal services instead of REST, and what does it cost them?
@@ -398,6 +827,42 @@ interview:
     a: |
       gRPC lets one program call a function on another computer as if it were local. Both sides share a `.proto` file that lists the methods and the exact shape of each message. Tools generate client stubs and server code from it in many languages. Messages are encoded with Protobuf, a compact binary format, and sent over HTTP/2, which also allows streaming in one or both directions. I would pick gRPC for calls between our own backend services, where speed, strict types and streaming matter. For a public API, or one that browsers call directly, I would pick REST with JSON, since everyone can read and call it easily.
     fb: Naming the contract, the binary format and the right place to use it covers what interviewers look for.
+  - q: A gRPC call returns HTTP status 200 but grpc-status 5. Explain what happened and how it differs from REST.
+    keys:
+      - ["HTTP status is about the transport, grpc-status is about the call itself", [transport, travel, http layer, the call, function, operation]]
+      - ["5 means NOT_FOUND", [not_found, not found]]
+      - ["grpc-status travels in the trailers at the end", [trailer]]
+      - ["REST would answer HTTP 404 instead", ["404"]]
+      - ["Non 200 HTTP means a proxy or something else answered, and the client maps it", [proxy, map, unavailable, "503"]]
+    a: |
+      The request and reply travelled fine, so HTTP says 200. The server ran the method, but the thing asked for does not exist, so the trailers carry `grpc-status 5`, NOT_FOUND. Trailers are headers sent after the message. The client library reads them and raises a NOT_FOUND error, so the code never sees a success.
+
+      REST puts the result in the HTTP status itself, so the same case is a 404. gRPC keeps HTTP for the transport and has its own 17 codes for the result. If the HTTP status is not 200, a proxy or load balancer answered instead of a gRPC server, and the client maps it, such as 503 to UNAVAILABLE.
+    fb: Separating the transport result from the call result, and naming trailers, is what shows real understanding.
+  - q: What happens if a gRPC call has no deadline, and how should deadlines work across a chain of services?
+    keys:
+      - ["Without a deadline the caller can wait with no limit", [forever, no limit, indefinite, wait]]
+      - ["Waiting calls pile up and use workers, memory and connections", [pile, resource, worker, memory, connection, thread]]
+      - ["This can spread failure and makes denial of service easier", [cascad, spread, denial, dos, overload]]
+      - ["Pass the remaining time down the chain", [remaining, left, propagat, pass down, context]]
+      - ["DEADLINE_EXCEEDED, and pair with rate and size limits", [deadline_exceeded, deadline exceeded, rate limit, size limit]]
+    a: |
+      Most gRPC libraries have no deadline by default, so a caller waits with no limit. If the server is slow or stuck, the calls pile up, each holding memory, a connection and often a worker. The caller can fill up and fail, and the failure spreads to everything that calls it. It also makes a denial of service attack easier, because slow work ties up callers for free.
+
+      Every call should set a deadline that fits the screen or job, such as 200 ms. gRPC sends it as `grpc-timeout`. Each service passes the remaining time to the next call through its context, so inventory with 150 ms left gives pricing at most that. When time runs out, every hop stops, and the client gets DEADLINE_EXCEEDED. I would also add rate limits, a cap on calls in progress and message size limits.
+    fb: Saying the remaining budget passes down, not a fresh timeout per hop, is the detail interviewers look for.
+  - q: Show how protobuf encodes a user with name Alex and age 25, with the math, and say why it is smaller than JSON.
+    keys:
+      - ["Tag is field number x 8 plus wire type", ["x 8", "* 8", "times 8", "multiply", "8 +", "<< 3"]]
+      - ["Name is field 1 with wire type 2, tag 0A, then length 04", ["0a", "10", "wire type 2", "length"]]
+      - ["Age is field 2 with wire type 0, tag 10, then 19", ["19", "16", "wire type 0"]]
+      - ["8 bytes against 27 for JSON", ["8 bytes", "27"]]
+      - ["No field names travel, the schema maps numbers to names", [name, schema, proto, no field names]]
+    a: |
+      With `string name = 1;` and `int32 age = 2;`, each field is a tag and a value. The tag is the field number x 8 plus the wire type. Name is field 1 with wire type 2, so 1 x 8 + 2 is 10, hex `0A`. A string needs a length, `04`, then the bytes of Alex, `41 6C 65 78`. Age is field 2 with wire type 0, so 2 x 8 + 0 is 16, hex `10`, then 25 as hex `19`.
+
+      The message is `0A 04 41 6C 65 78 10 19`, 8 bytes. The JSON `{"name": "Alex", "age": 25}` is 27 bytes, because it repeats the names, quotes and spaces. Protobuf sends numbers instead of names, and both sides look the numbers up in the same `.proto` file.
+    fb: Working the tag out by hand, not just naming it, is rare in interviews and stands out.
 
 desk:
   title: Design the contract for a delivery tracker
@@ -475,10 +940,67 @@ desk:
           ```
 
           The numbers, not the names, go on the wire. Never reuse or change them once clients use this file.
+    - title: Round 4. Errors, deadlines and bytes
+      items:
+        - type: sort
+          q: Which status code should the tracking service return?
+          rows:
+            - ["Parcel id P-77 does not exist", "NOT_FOUND"]
+            - ["The parcel id is empty", "INVALID_ARGUMENT"]
+            - ["A courier asks for a parcel that belongs to another courier", "PERMISSION_DENIED"]
+            - ["The location database is restarting", "UNAVAILABLE"]
+          opts: ["NOT_FOUND", "INVALID_ARGUMENT", "PERMISSION_DENIED", "UNAVAILABLE"]
+          why: Ask whether the thing exists, whether the input is valid, whether the caller may see it, and whether the service can answer at all.
+        - type: num
+          q: Dispatch has a 300 ms budget for a screen. It spends 120 ms before it calls tracking. How many ms should the tracking call get, at most?
+          a: 180
+          tol: 0
+          unit: ms
+          why: Pass on what is left. 300 minus 120 is 180 ms.
+        - type: num
+          q: "Location has `double lat = 1;`. A double uses wire type 1. What is the tag in decimal?"
+          a: 9
+          tol: 0
+          why: 1 x 8 + 1 is 9. After the tag come exactly 8 bytes.
+        - type: open
+          q: Write the Python client call for `GetLocation` with a 300 ms deadline. Retry up to 3 times with backoff, only when the status is UNAVAILABLE.
+          tool: code
+          lang: python
+          checks:
+            - ['A 300 ms deadline on the call', ['timeout\s*=\s*0?\.3\b', 'timeout\s*=\s*300\s*/\s*1000'], 'Pass `timeout=0.3`. gRPC Python takes seconds.']
+            - ['Catches grpc.RpcError', ['except\s+grpc\.RpcError'], 'Wrap the call in try and catch `grpc.RpcError`.']
+            - ['Retries only UNAVAILABLE', ['code\s*\(\s*\)\s*(==|!=|is|is not)\s*grpc\.StatusCode\.UNAVAILABLE', 'code\s*\(\s*\)\s*(not\s+)?in\s*[\(\[{][^)\]}]*UNAVAILABLE'], 'Check `e.code() == grpc.StatusCode.UNAVAILABLE` before retrying.']
+            - ['Raises other errors at once', ['\braise\b'], 'Any other code, such as NOT_FOUND, should be raised, not retried.']
+            - ['A limit of 3 tries', ['range\s*\(\s*3\s*\)', 'attempt\w*\s*<\s*3', 'max_\w+\s*=\s*3'], 'Loop with `for attempt in range(3)`.']
+            - ['Backoff between tries', ['sleep\s*\('], 'Wait longer each time, such as `time.sleep(0.1 * 2 ** attempt)`.']
+          bad:
+            - "loc = stub.GetLocation(req)"
+            - "for i in range(3):\n    try:\n        return stub.GetLocation(req)\n    except Exception:\n        pass"
+          a: |
+            ```python
+            import random
+            import time
+
+            import grpc
+
+            def get_location(stub, req):
+                for attempt in range(3):
+                    try:
+                        return stub.GetLocation(req, timeout=0.3)
+                    except grpc.RpcError as e:
+                        if e.code() != grpc.StatusCode.UNAVAILABLE or attempt == 2:
+                            raise
+                        time.sleep(random.uniform(0, 0.1 * 2 ** attempt))
+            ```
+
+            `timeout=0.3` sets a 300 ms deadline for each try. NOT_FOUND, INVALID_ARGUMENT and the rest are raised at once, because asking again will not help. For a whole screen budget, also stop retrying when the screen's own time is nearly used up.
   card: |
     - One .proto contract, generated code.
     - Unary, server, client and bidirectional streaming.
-    - Always set deadlines.
+    - Always set deadlines, and pass the time left down the chain.
+    - Tag = field number x 8 + wire type.
+    - HTTP 200 can still carry a gRPC error. Read grpc-status.
+    - Retry UNAVAILABLE with backoff. Never retry INVALID_ARGUMENT or NOT_FOUND.
     - Add fields, never reuse numbers.
 
 refs:
@@ -486,6 +1008,9 @@ refs:
   - "Protocol Buffers. [Language guide, proto3](https://protobuf.dev/programming-guides/proto3/)."
   - "gRPC Blog. [gRPC on HTTP/2, engineering a robust, high performance protocol](https://grpc.io/blog/grpc-on-http2/)."
   - "gRPC. [Status codes](https://grpc.io/docs/guides/status-codes/)."
+  - "gRPC. [HTTP to gRPC status code mapping](https://github.com/grpc/grpc/blob/master/doc/http-grpc-status-mapping.md)."
+  - "gRPC. [Deadlines](https://grpc.io/docs/guides/deadlines/) and [retry](https://grpc.io/docs/guides/retry/)."
+  - "Protocol Buffers. [Encoding](https://protobuf.dev/programming-guides/encoding/)."
 
 security: |
   gRPC is often used inside a network, where teams relax. Do not.

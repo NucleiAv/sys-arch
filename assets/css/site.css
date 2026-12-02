@@ -546,6 +546,7 @@ ul.checks li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 1
 .q .opts button.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--paper)); }
 .q .opts button.wrong { border-color: var(--atk); background: var(--atk-soft); }
 .q .why { display: none; margin-top: 12px; font-size: 15px; color: var(--ink-2); line-height: 1.6; }
+.q .why .ans-line { margin: 0 0 4px; color: var(--ink); }
 .q.done .why { display: block; }
 .q textarea { width: 100%; border: 1px solid var(--line-2); border-radius: 10px; padding: 10px 12px; font: 400 15px/1.5 var(--sans); background: var(--paper); color: var(--ink); resize: vertical; }
 .q .cp-ta { font: 400 13.5px/1.6 var(--mono); tab-size: 2; white-space: pre; overflow: auto; min-height: 220px; background: var(--card); }

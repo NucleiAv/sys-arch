@@ -24,7 +24,7 @@ from synonyms import expand  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-V = "20261202c"
+V = "20261203a"
 E = lambda s: html.escape(str(s), quote=True)
 
 
@@ -347,12 +347,16 @@ def d_seq(d):
         col = m[3] if len(m) > 3 else "ink"
         x1, x2 = xs[a], xs[b]
         if a == b:
-            ls = wrap(lab, cw - 30, 11.8)[:3]
+            # A lane on the right half loops to the left, so its label stays inside the picture.
+            d = -1 if x1 > W / 2 else 1
+            room = (x1 - 8) if d < 0 else (W - x1 - 8)
+            ls = wrap(lab, min(room, cw * 1.4) - 30, 11.8)[:3]
             top = y
+            anchor = "end" if d < 0 else "start"
             for j, l in enumerate(ls):
-                rows.append(f'<text x="{x1 + 30:.0f}" y="{top + 4 + j * 14:.0f}" class="t-mono t-halo">{E(l)}</text>')
+                rows.append(f'<text x="{x1 + d * 30:.0f}" y="{top + 4 + j * 14:.0f}" text-anchor="{anchor}" class="t-mono t-halo">{E(l)}</text>')
             ly = top + 14 * len(ls) + 2
-            rows.append(f'<path class="{LNC.get(col, "ln")}" d="M{x1:.0f} {ly:.0f} H{x1 + 24:.0f} V{ly + 16:.0f} H{x1 + 4:.0f}" fill="none" marker-end="url(#a-{mk(col)})"/>')
+            rows.append(f'<path class="{LNC.get(col, "ln")}" d="M{x1:.0f} {ly:.0f} H{x1 + d * 24:.0f} V{ly + 16:.0f} H{x1 + d * 4:.0f}" fill="none" marker-end="url(#a-{mk(col)})"/>')
             y = ly + 34
             continue
         span = abs(x2 - x1)
