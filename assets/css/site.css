@@ -1364,3 +1364,10 @@ body[data-track="algorithms"] .foot { display: none; }
 .md-prev pre.code { margin: 8px 0; }
 .md-prev[hidden] { display: none; }
 .q textarea[hidden] { display: none; }
+.md-wrap { position: relative; border-radius: 10px; background: var(--paper); }
+.md-wrap[hidden] { display: none; }
+.md-wrap > textarea { position: relative; z-index: 1; background: transparent; white-space: pre-wrap; overflow-wrap: break-word; }
+.md-hl { position: absolute; z-index: 0; box-sizing: border-box; overflow: hidden; white-space: pre-wrap; overflow-wrap: break-word; color: transparent; pointer-events: none; border-radius: 9px; }
+.md-hl mark { color: transparent; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.md-hl .md-c { background: color-mix(in srgb, var(--def) 30%, transparent); padding: 1px 0; }
+.md-hl .md-b { background: color-mix(in srgb, var(--def) 26%, transparent); }

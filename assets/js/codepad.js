@@ -152,12 +152,48 @@
     ta.dataset.md = "1";
     const bar = document.createElement("div");
     bar.className = "md-bar";
-    bar.innerHTML = `<button type="button" class="md-btn" data-md="inline" title="Inline code, Ctrl+E"><code>\`</code> Code</button><button type="button" class="md-btn" data-md="block" title="Code block, Ctrl+Shift+E"><code>\`\`\`</code> Code block</button><button type="button" class="md-btn" data-md="prev" aria-pressed="false">Preview</button><span class="md-help small muted">Wrap code in \` for a word, or \`\`\` on its own lines for a block.</span>`;
+    bar.innerHTML = `<button type="button" class="md-btn" data-md="inline" title="Inline code, Ctrl+E"><code>\`</code> Code</button><button type="button" class="md-btn" data-md="block" title="Code block, Ctrl+Shift+E"><code>\`\`\`</code> Code block</button><button type="button" class="md-btn" data-md="prev" aria-pressed="false">Preview</button><span class="md-help small muted">Wrap code in \` for a word, or \`\`\` on its own lines for a block. Code is tinted as you type. Preview shows it formatted.</span>`;
     const prev = document.createElement("div");
     prev.className = "md-prev";
     prev.hidden = true;
     ta.parentNode.insertBefore(bar, ta);
     ta.parentNode.insertBefore(prev, ta.nextSibling);
+    /* A textarea shows one font only, so code is marked by a layer behind it. The layer holds the
+       same text in clear ink, with tinted marks under code. The textarea above it draws the letters. */
+    const wrapEl = document.createElement("div");
+    wrapEl.className = "md-wrap";
+    ta.parentNode.insertBefore(wrapEl, ta);
+    wrapEl.appendChild(ta);
+    const hl = document.createElement("div");
+    hl.className = "md-hl";
+    hl.setAttribute("aria-hidden", "true");
+    wrapEl.insertBefore(hl, ta);
+    const marks = t => {
+      const inl = x => esc(x).replace(/`[^`\n]+`/g, c => `<mark class="md-c">${c}</mark>`);
+      let out = "", last = 0, m;
+      const re = /```[\s\S]*?(```|$)/g;
+      while ((m = re.exec(t))) {
+        out += inl(t.slice(last, m.index)) + `<mark class="md-b">${esc(m[0])}</mark>`;
+        last = re.lastIndex;
+        if (re.lastIndex >= t.length) break;
+      }
+      return out + inl(t.slice(last)) + "\n";
+    };
+    const KEYS = ["fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "wordSpacing", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "tabSize"];
+    const sync = () => {
+      const cs = getComputedStyle(ta);
+      KEYS.forEach(k => { hl.style[k] = cs[k]; });
+      hl.style.top = cs.borderTopWidth;
+      hl.style.left = cs.borderLeftWidth;
+      hl.style.width = ta.clientWidth + "px";
+      hl.style.height = ta.clientHeight + "px";
+      hl.innerHTML = marks(ta.value);
+      hl.scrollTop = ta.scrollTop;
+    };
+    ta.addEventListener("input", sync);
+    ta.addEventListener("scroll", () => { hl.scrollTop = ta.scrollTop; });
+    if (window.ResizeObserver) new ResizeObserver(sync).observe(ta);
+    sync();
     const put = (text, a, b) => {
       ta.focus();
       if (a != null) ta.setSelectionRange(a, b);
@@ -179,7 +215,7 @@
       if (!sel) { const c = s + pre.length + 4; ta.setSelectionRange(c, c); }
     };
     const showPrev = on => {
-      prev.hidden = !on; ta.hidden = on;
+      prev.hidden = !on; wrapEl.hidden = on;
       bar.querySelector('[data-md="prev"]').setAttribute("aria-pressed", String(on));
       bar.querySelector('[data-md="prev"]').textContent = on ? "Edit" : "Preview";
       if (on) prev.innerHTML = render(ta.value);
