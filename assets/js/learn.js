@@ -171,6 +171,7 @@
         const iv = it.type === "iv";
         const ta = $("textarea", q), sv = $(".saved", q), fbk = $(".fbk", q), gate = $(".show-model", q);
         if (ta.classList.contains("cp-ta")) { window.CodePad.attach(ta, $(".cp-lang", q), qid); ta.addEventListener("cp-lang", () => { if (q.classList.contains("fb-open")) check(); }); }
+        else if (window.CodePad && window.CodePad.md) window.CodePad.md(ta);
         const view = t => {
           q.dataset.work = t;
           $$(".qt-tabs [data-t]", q).forEach(b => b.setAttribute("aria-selected", String(b.dataset.t === t)));

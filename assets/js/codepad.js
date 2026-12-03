@@ -129,5 +129,80 @@
       : `<li class="miss"><span>${rich(r[1])}</span> <button type="button" class="hint-btn" aria-expanded="false">Hint</button><span class="hint" hidden>${rich(r[2])}</span></li>`).join("");
     return `${head}<ul class="fb-list fb-grid">${items}</ul><p class="fb-note">The check reads your code for the parts the task needs. It does not run it, so a misspelt name can still slip through. Different code that does the same job passes too.</p>`;
   }
-  window.CodePad = { LANGS, html, attach, run, verdict, langOf };
+
+  /* ---------- Write boxes. Markdown style code with ` and ```, a toolbar and a preview ---------- */
+  /* The answer stays plain text, so saved answers and the key word check work as before. */
+  function render(text) {
+    const out = [];
+    let src = String(text || ""), re = /```[ \t]*([\w+-]*)[ \t]*\n([\s\S]*?)(?:\n?```|$)/g, last = 0, m;
+    const para = t => t.split(/\n{2,}/).map(x => x.replace(/^\n+|\n+$/g, "")).filter(x => x.trim()).map(p => `<p>${inline(p).replace(/\n/g, "<br>")}</p>`).join("");
+    while ((m = re.exec(src))) {
+      out.push(para(src.slice(last, m.index)));
+      out.push(`<pre class="code"><code>${esc(m[2])}</code></pre>`);
+      last = re.lastIndex;
+    }
+    out.push(para(src.slice(last)));
+    return out.join("") || '<p class="muted">Nothing to preview yet.</p>';
+  }
+  const inline = t => esc(t).replace(/`([^`\n]+)`/g, "<code>$1</code>");
+  /* Inside an open ``` block, the box indents like the code pad. */
+  const inFence = (v, i) => ((v.slice(0, i).match(/^```/gm) || []).length % 2) === 1;
+  function md(ta) {
+    if (ta.dataset.md) return;
+    ta.dataset.md = "1";
+    const bar = document.createElement("div");
+    bar.className = "md-bar";
+    bar.innerHTML = `<button type="button" class="md-btn" data-md="inline" title="Inline code, Ctrl+E"><code>\`</code> Code</button><button type="button" class="md-btn" data-md="block" title="Code block, Ctrl+Shift+E"><code>\`\`\`</code> Code block</button><button type="button" class="md-btn" data-md="prev" aria-pressed="false">Preview</button><span class="md-help small muted">Wrap code in \` for a word, or \`\`\` on its own lines for a block.</span>`;
+    const prev = document.createElement("div");
+    prev.className = "md-prev";
+    prev.hidden = true;
+    ta.parentNode.insertBefore(bar, ta);
+    ta.parentNode.insertBefore(prev, ta.nextSibling);
+    const put = (text, a, b) => {
+      ta.focus();
+      if (a != null) ta.setSelectionRange(a, b);
+      if (!document.execCommand || !document.execCommand("insertText", false, text)) {
+        ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, "end");
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    };
+    const wrapInline = () => {
+      const s = ta.selectionStart, e = ta.selectionEnd, sel = ta.value.slice(s, e);
+      put("`" + sel + "`");
+      if (!sel) ta.setSelectionRange(s + 1, s + 1);
+    };
+    const wrapBlock = () => {
+      const v = ta.value, s = ta.selectionStart, e = ta.selectionEnd, sel = v.slice(s, e);
+      const pre = s > 0 && v.charAt(s - 1) !== "\n" ? "\n" : "";
+      const post = e < v.length && v.charAt(e) !== "\n" ? "\n" : "";
+      put(pre + "```\n" + (sel ? sel + (sel.endsWith("\n") ? "" : "\n") : "\n") + "```" + post);
+      if (!sel) { const c = s + pre.length + 4; ta.setSelectionRange(c, c); }
+    };
+    const showPrev = on => {
+      prev.hidden = !on; ta.hidden = on;
+      bar.querySelector('[data-md="prev"]').setAttribute("aria-pressed", String(on));
+      bar.querySelector('[data-md="prev"]').textContent = on ? "Edit" : "Preview";
+      if (on) prev.innerHTML = render(ta.value);
+    };
+    bar.addEventListener("click", e => {
+      const b = e.target.closest("[data-md]"); if (!b) return;
+      if (b.dataset.md === "prev") { showPrev(prev.hidden); return; }
+      if (!prev.hidden) showPrev(false);
+      b.dataset.md === "inline" ? wrapInline() : wrapBlock();
+    });
+    ta.addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && (e.key === "e" || e.key === "E")) { e.preventDefault(); e.shiftKey ? wrapBlock() : wrapInline(); return; }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const v = ta.value, s = ta.selectionStart;
+      if (!inFence(v, s)) return;
+      const ls = v.lastIndexOf("\n", s - 1) + 1, line = v.slice(ls, s), ind = (line.match(/^ */) || [""])[0];
+      if (e.key === "Tab" && !e.shiftKey && s === ta.selectionEnd) { e.preventDefault(); put("  "); }
+      else if (e.key === "Enter" && s === ta.selectionEnd) {
+        e.preventDefault();
+        const last = line.trimEnd().slice(-1);
+        put("\n" + ind + ("{[(:".includes(last) && last ? "  " : ""));
+      }
+    });
+  }
+  window.CodePad = { LANGS, html, attach, run, verdict, langOf, md, render };
 })();

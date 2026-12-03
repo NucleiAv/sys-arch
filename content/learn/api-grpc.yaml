@@ -150,7 +150,9 @@ walk:
       | `}` | 1 |
       | **Total** | **27** |
 
-      Each plain character is 1 byte, so 1 + 6 + 2 + 6 + 2 + 5 + 2 + 2 + 1 = 27.
+      Each plain character is 1 byte, so 1 + 6 + 2 + 6 + 2 + 5 + 2 + 2 + 1 = 27. Each 2 for punctuation is the symbol and the space after it. Counted one character at a time, that is 1 colon and 1 space, three times, plus 1 comma and 1 space.
+
+      Most servers send **compact JSON** with no spaces, `{"name":"Alex","age":25}`. That is 24 bytes, because the 3 spaces go. Protobuf is still a third of that.
 
       The same data with `string name = 1;` and `int32 age = 2;` is 8 bytes.
 
@@ -775,7 +777,7 @@ quiz:
     q: "How many bytes is the JSON `{\"name\": \"Alex\", \"age\": 25}`?"
     a: 27
     tol: 0
-    why: 1 + 6 + 2 + 6 + 2 + 5 + 2 + 2 + 1 is 27. The same data in protobuf is 8 bytes.
+    why: "Count each piece. `{` is 1, `\"name\"` is 6, the colon and the space after it are 2, `\"Alex\"` is 6, the comma and its space are 2, `\"age\"` is 5, the colon and its space are 2, `25` is 2, `}` is 1. That is 27. Without the spaces, `{\"name\":\"Alex\",\"age\":25}` is 24 bytes. The same data in protobuf is 8 bytes."
   - q: A gRPC reply has HTTP status 200 and grpc-status 5. What happened?
     opts: ["The call worked", "The message travelled fine, but the thing asked for does not exist", "The connection failed"]
     a: 1
