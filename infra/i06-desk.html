@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/site.css?v=20261204c">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261204f">
 </head>
 <body data-root="../" data-track="infra">
 <a class="skip" href="#main">Skip to content</a>
@@ -20,12 +20,12 @@ COPY . /app
 WORKDIR /app
 RUN pip install -r requirements.txt
 CMD [&quot;python&quot;, &quot;main.py&quot;]</code></pre><div class="qset" data-id="i06-desk-r1"></div><script type="application/json" data-for="i06-desk-r1">[{"q": "Why does every code change reinstall all packages?", "opts": ["pip is slow", "COPY . comes before the install, so any change breaks the cache for the install layer", "Python 3.12"], "a": 1, "why": "Copy requirements.txt first, install, then copy the code.", "type": "mcq"}, {"type": "fill", "q": "Add this line before CMD so the app does not run as root. <code>____ app<\/code>", "a": ["USER"], "why": "Create a user, then switch with USER."}]</script></section><section class="block round" id="r2"><h2>Round 2. Make it small</h2><div class="qset" data-id="i06-desk-r2"></div><script type="application/json" data-for="i06-desk-r2">[{"type": "sort", "q": "Match each fix to what it saves.", "rows": [["Use python:3.12-slim", "Smaller base"], ["Add .dockerignore with .git and tests", "Fewer files copied"], ["pip install --no-cache-dir", "No pip cache in the image"]], "opts": ["Smaller base", "Fewer files copied", "No pip cache in the image"], "why": "Every byte you do not ship is faster to push, pull and scan."}]</script></section><section class="block round" id="r3"><h2>Round 3. Write the code</h2><div class="qset" data-id="i06-desk-r3"></div><script type="application/json" data-for="i06-desk-r3">[{"type": "open", "q": "Write a Dockerfile for a Node 20 web app. Rebuilds after a code change should be fast, and the app must not run as root.", "tool": "code", "lang": "dockerfile", "checks": [["A pinned Node 20 base image", ["FROM\\s+node:20"], "Use FROM node:20-slim, not latest."], ["Package files copied and installed before the code", ["COPY\\s+package[^\\n]*\\n[\\s\\S]*RUN\\s+npm\\s+(ci|install)[\\s\\S]*COPY\\s+\\.\\s"], "Copy package.json and the lock file, run npm ci, then COPY . ."], ["A clean install with npm ci", ["npm\\s+ci\\b"], "npm ci installs exactly what the lock file says."], ["Runs as a non root user", ["\\bUSER\\s+(?!root\\b)\\w+"], "Add USER node before the start command."], ["A start command", ["\\bCMD\\s*\\[", "\\bENTRYPOINT\\b"], "End with CMD [\"node\", \"server.js\"]."]], "a": "<pre class=\"code\"><code>FROM node:20-slim\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci --omit=dev\nCOPY . .\nUSER node\nEXPOSE 3000\nCMD [&quot;node&quot;, &quot;server.js&quot;]<\/code><\/pre>\n<p>The install layer only changes when the package files change, so a code edit reuses it from the cache.<\/p>"}]</script></section><section class="block round" id="r4"><h2 class="case-head">A real case</h2><p><b>Backdoored images on Docker Hub, 2018.</b> Security researchers reported 17 images on Docker Hub, published by one account over about a year, that contained cryptocurrency miners and backdoors. Researchers estimated they had been pulled about 5 million times before Docker removed them in May 2018.</p><div class="qset" data-id="i06-desk-r4"></div><script type="application/json" data-for="i06-desk-r4">[{"q": "What was the risk of pulling these images?", "opts": ["They were large", "Running someone else&#x27;s code you never checked, with hidden miners and backdoors", "They were slow to download"], "a": 1, "why": "An image is code. Trust it only from a known publisher.", "type": "mcq"}, {"q": "Which practice reduces the risk?", "opts": ["Pull any image that matches your need", "Use official or verified images, pin by digest, and scan images before use", "Run as root to be safe"], "a": 1, "why": "Known sources, fixed digests and scanning catch most bad images.", "type": "mcq"}]</script></section><section class="block" id="card"><h2>Pocket card. Keep this</h2><ul><li>Image is the template, container is the running copy.</li><li>Copy dependency files first for the cache.</li><li>Slim base, multi-stage, USER, .dockerignore.</li><li>Secrets at run time, version tags always.</li></ul></section><nav class="pager" aria-label="Lesson pages"><a class="pg prev" href="i06.html"><span class="mono">Previous</span>Docker images and containers</a><a class="pg next" href="i07.html"><span class="mono">Next</span>Docker Compose, many containers on one machine</a></nav></main></div><footer id="foot"></footer>
-<script src="../assets/js/site.js?v=20261204c"></script>
-<script src="../assets/js/sketch.js?v=20261204c"></script>
-<script src="../assets/js/endpoints.js?v=20261204c"></script>
-<script src="../assets/js/sequence.js?v=20261204c"></script>
-<script src="../assets/js/codepad.js?v=20261204c"></script>
-<script src="../assets/js/learn.js?v=20261204c"></script>
-<script src="../assets/js/scene.js?v=20261204c"></script>
+<script src="../assets/js/site.js?v=20261204f"></script>
+<script src="../assets/js/sketch.js?v=20261204f"></script>
+<script src="../assets/js/endpoints.js?v=20261204f"></script>
+<script src="../assets/js/sequence.js?v=20261204f"></script>
+<script src="../assets/js/codepad.js?v=20261204f"></script>
+<script src="../assets/js/learn.js?v=20261204f"></script>
+<script src="../assets/js/scene.js?v=20261204f"></script>
 </body>
 </html>

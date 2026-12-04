@@ -100,7 +100,7 @@
       if (!btn.firstChild) btn.innerHTML = '<span></span><i aria-hidden="true"></i>';
       btn.firstChild.textContent = o ? o.text : "";
       btn.classList.toggle("placeholder", !sel.value);
-      list.innerHTML = Array.from(sel.options).map((o, i) => `<li role="option" data-i="${i}" aria-selected="${i === sel.selectedIndex}"${o.value === "" ? ' class="ph"' : ""}>${o.text}</li>`).join("");
+      list.innerHTML = Array.from(sel.options).map((o, i) => `<li role="option" data-i="${i}" aria-selected="${i === sel.selectedIndex}"${o.value === "" ? ' class="ph"' : o.className ? ` class="${o.className}"` : ""}>${o.text}</li>`).join("");
     };
     let active = 0;
     const setActive = i => {
@@ -337,21 +337,36 @@
 
   /* ---------- Interview bank ---------- */
   function initBank() {
-    const f = $("#iv-filter"); if (!f) return;
-    f.addEventListener("click", e => {
-      const b = e.target.closest("button"); if (!b) return;
-      $$("button", f).forEach(x => x.setAttribute("aria-pressed", x === b));
-      $$(".iv-group").forEach(g => { g.hidden = !!b.dataset.lvl && g.dataset.lvl !== b.dataset.lvl; });
+    const sel = $("#iv-topic"); if (!sel) return;
+    const groups = $$(".iv-group");
+    const values = [...sel.options].map(o => o.value);
+    const show = v => {
+      groups.forEach(g => {
+        g.hidden = !v || !(v === "all" || g.dataset.topic === v || (v.startsWith("lvl:") && g.dataset.lvl === v.slice(4)));
+      });
+    };
+    const pick = v => { sel.value = v; show(v); sel.dispatchEvent(new Event("change")); };
+    const h = decodeURIComponent(location.hash.slice(1));
+    const hg = h && groups.find(x => x.id === h);
+    if (h && values.includes(h)) pick(h);
+    else if (hg) pick(hg.dataset.topic);
+    else pick("");
+    sel.addEventListener("change", () => {
+      show(sel.value);
+      history.replaceState(null, "", sel.value ? "#" + encodeURIComponent(sel.value) : location.pathname);
     });
     const rb = $("#iv-random");
     if (rb) rb.addEventListener("click", () => {
-      const qs = $$(".iv-group .q").filter(q => !q.closest(".iv-group").hidden);
+      let qs = $$(".iv-group .q").filter(q => !q.closest(".iv-group").hidden);
+      if (!qs.length) qs = $$(".iv-group .q");
       if (!qs.length) return;
       $$(".q.pick").forEach(q => q.classList.remove("pick"));
       const q = qs[Math.floor(Math.random() * qs.length)];
+      const g = q.closest(".iv-group");
+      if (g.hidden) pick(g.dataset.topic);
       q.classList.add("pick");
       q.scrollIntoView({ behavior: "smooth", block: "center" });
-      const t = $("textarea", q); if (t) setTimeout(() => t.focus({ preventScroll: true }), 500);
+      const ta = $("textarea", q); if (ta) setTimeout(() => ta.focus({ preventScroll: true }), 500);
     });
   }
 

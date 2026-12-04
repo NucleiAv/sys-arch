@@ -24,7 +24,7 @@ from synonyms import expand  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-V = "20261204c"
+V = "20261204f"
 E = lambda s: html.escape(str(s), quote=True)
 
 
@@ -893,27 +893,37 @@ def build_interview(tracks, design):
     total = sum(len(L["interview"]) for _, L, _ in groups)
     body = ""
     for track, L, lvl in groups:
-        body += (f'<section class="block iv-group" data-lvl="{E(lvl)}" id="{track}-{L["slug"]}"><h2><a href="{track}/{L["slug"]}.html">{E(L["short"])}</a></h2>'
+        body += (f'<section class="block iv-group" data-lvl="{E(lvl)}" data-topic="{track}-{L["slug"]}" id="{track}-{L["slug"]}" hidden><h2><a href="{track}/{L["slug"]}.html">{E(L["short"])}</a></h2>'
                  f'<p class="small muted">{E(lvl)} · {TRACKS[track]["eyebrow"].lower()} {E(L["num"])}</p>'
                  + qset(iv_items(L["interview"], L, f'{track}/{L["slug"]}.html'), f'bank-{track}-{L["slug"]}') + "</section>")
-    chips = ["All"]
-    for _, _, lvl in groups:
-        if lvl not in chips:
-            chips.append(lvl)
-    filt = '<div class="chips" id="iv-filter" role="group" aria-label="Filter">' + "".join(
-        f'<button type="button" data-lvl="{"" if l == "All" else E(l)}" aria-pressed="{"true" if l == "All" else "false"}">{E(l)}</button>' for l in chips) + "</div>"
     I = load("content/interview.yaml")
     beh = ""
     if I.get("framework"):
         beh = section("method", "The answer method", md(I["framework"]) + "".join(diagram(d) for d in I.get("diagrams", [])))
+    gen = ""
     if I.get("general"):
-        beh += section("general", "Questions about you and your choices", qset(iv_items(I["general"]), "bank-general"))
-    main = (f'<main id="main"><section class="page-head"><div class="wrap"><div class="eyebrow">Interview prep · {total + len(I.get("general", []))} questions with feedback</div>'
+        gen = ('<section class="block iv-group" data-lvl="About you" data-topic="general" id="general" hidden><h2>Questions about you and your choices</h2>'
+               + qset(iv_items(I["general"]), "bank-general") + "</section>")
+    levels = []
+    for track, L, lvl in groups:
+        if lvl not in levels:
+            levels.append(lvl)
+    n_all = total + len(I.get("general", []))
+    opts = f'<option value="">Choose a topic</option><option value="all">All topics ({n_all})</option>'
+    if I.get("general"):
+        opts += f'<option value="general">Questions about you and your choices ({len(I["general"])})</option>'
+    for lvl in levels:
+        gs = [(t, L) for t, L, l in groups if l == lvl]
+        opts += f'<option class="dd-head" value="lvl:{E(lvl)}">All of {E(lvl)} ({sum(len(L["interview"]) for _, L in gs)})</option>'
+        opts += "".join(f'<option value="{t}-{L["slug"]}">{E(str(L["num"]))} {E(L["short"])} ({len(L["interview"])})</option>' for t, L in gs)
+    filt = (f'<label class="iv-pick"><span>Topic</span><select id="iv-topic">{opts}</select></label>'
+            )
+    main = (f'<main id="main"><section class="page-head"><div class="wrap"><div class="eyebrow">Interview prep · {n_all} questions with feedback</div>'
             f'<h1>Interview questions, answered and explained</h1><p class="lede">{inline(I["lede"])}</p>'
             f'<div class="actions"><button class="btn btn-primary" id="iv-random" type="button">Give me a random question</button></div></div></section>'
-            f'<div class="wrap narrow doc iv-page">{md(I.get("intro"))}{beh}<section class="block" id="bank"><h2>The question bank</h2>{filt}</section>{body}</div></main>')
+            f'<div class="wrap narrow doc iv-page">{md(I.get("intro"))}{beh}<section class="block" id="bank"><h2>The question bank</h2>{filt}</section>{gen}{body}</div></main>')
     write("interview.html", "Interview questions. System design", I["lede"][:155], "", main)
-    return total + len(I.get("general", []))
+    return n_all
 
 
 # ---------------------------------------------------------------- plan

@@ -1372,3 +1372,8 @@ body[data-track="algorithms"] .foot { display: none; }
 .md-hl mark { color: transparent; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .md-hl .md-c { background: color-mix(in srgb, var(--def) 30%, transparent); padding: 1px 0; }
 .md-hl .md-b { background: color-mix(in srgb, var(--def) 26%, transparent); }
+
+.iv-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 6px; }
+.iv-pick > span { font: 500 13px/1 var(--mono); color: var(--ink-3); }
+.iv-pick .dd { flex: 1 1 260px; }
+.dd-list li.dd-head { font-weight: 600; border-top: 1px solid var(--line); }
