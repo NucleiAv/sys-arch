@@ -24,7 +24,7 @@ from synonyms import expand  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-V = "20261204f"
+V = "20261204i"
 E = lambda s: html.escape(str(s), quote=True)
 
 
@@ -893,7 +893,7 @@ def build_interview(tracks, design):
     total = sum(len(L["interview"]) for _, L, _ in groups)
     body = ""
     for track, L, lvl in groups:
-        body += (f'<section class="block iv-group" data-lvl="{E(lvl)}" data-topic="{track}-{L["slug"]}" id="{track}-{L["slug"]}" hidden><h2><a href="{track}/{L["slug"]}.html">{E(L["short"])}</a></h2>'
+        body += (f'<section class="block iv-group" data-area="{track}" data-lvl="{E(lvl)}" data-topic="{track}-{L["slug"]}" id="{track}-{L["slug"]}" hidden><h2><a href="{track}/{L["slug"]}.html">{E(L["short"])}</a></h2>'
                  f'<p class="small muted">{E(lvl)} · {TRACKS[track]["eyebrow"].lower()} {E(L["num"])}</p>'
                  + qset(iv_items(L["interview"], L, f'{track}/{L["slug"]}.html'), f'bank-{track}-{L["slug"]}') + "</section>")
     I = load("content/interview.yaml")
@@ -902,22 +902,32 @@ def build_interview(tracks, design):
         beh = section("method", "The answer method", md(I["framework"]) + "".join(diagram(d) for d in I.get("diagrams", [])))
     gen = ""
     if I.get("general"):
-        gen = ('<section class="block iv-group" data-lvl="About you" data-topic="general" id="general" hidden><h2>Questions about you and your choices</h2>'
+        gen = ('<section class="block iv-group" data-area="general" data-lvl="About you" data-topic="general" id="general" hidden><h2>Questions about you and your choices</h2>'
                + qset(iv_items(I["general"]), "bank-general") + "</section>")
-    levels = []
-    for track, L, lvl in groups:
-        if lvl not in levels:
-            levels.append(lvl)
     n_all = total + len(I.get("general", []))
-    opts = f'<option value="">Choose a topic</option><option value="all">All topics ({n_all})</option>'
+    AREA = {"learn": "System design concepts", "design": "Design case studies", "infra": "Infra", "cloud": "Cloud"}
+    areas = []
+    for key in ("learn", "design", "infra", "cloud"):
+        gs = [(t, L, l) for t, L, l in groups if t == key]
+        if not gs:
+            continue
+        lv = []
+        for t, L, l in gs:
+            lab = f'Level {L["level"]}' if key != "design" else None
+            if not lv or lv[-1]["label"] != lab:
+                lv.append({"label": lab, "key": l, "topics": []})
+            lv[-1]["topics"].append({"id": f"{t}-{L['slug']}", "label": f'{L["num"]} {L["short"]}', "n": len(L["interview"])})
+        for x in lv:
+            x["n"] = sum(tp["n"] for tp in x["topics"])
+        areas.append({"id": key, "label": AREA[key], "n": sum(x["n"] for x in lv), "levels": lv})
     if I.get("general"):
-        opts += f'<option value="general">Questions about you and your choices ({len(I["general"])})</option>'
-    for lvl in levels:
-        gs = [(t, L) for t, L, l in groups if l == lvl]
-        opts += f'<option class="dd-head" value="lvl:{E(lvl)}">All of {E(lvl)} ({sum(len(L["interview"]) for _, L in gs)})</option>'
-        opts += "".join(f'<option value="{t}-{L["slug"]}">{E(str(L["num"]))} {E(L["short"])} ({len(L["interview"])})</option>' for t, L in gs)
-    filt = (f'<label class="iv-pick"><span>Topic</span><select id="iv-topic">{opts}</select></label>'
-            )
+        areas.append({"id": "general", "label": "Questions about you and your choices", "n": len(I["general"]), "levels": []})
+    aopts = '<option value="">Choose an area</option>' + "".join(f'<option value="{x["id"]}">{E(x["label"])} ({x["n"]})</option>' for x in areas)
+    data = json.dumps(areas, ensure_ascii=False).replace("</", "<\\/")
+    filt = (f'<div class="iv-picks"><label class="iv-pick"><span>Area</span><select id="iv-area" data-search="1">{aopts}</select></label>'
+            '<label class="iv-pick" id="iv-topic-row" hidden><span>Topic</span><select id="iv-topic" data-search="1"><option value="">Choose a topic</option></select></label></div>'
+            '<p class="small muted iv-pickbar" id="iv-pickbar" hidden>One random question from this topic. <button type="button" class="linkish" id="iv-showall">Show every question in this topic</button></p>'
+            f'<script type="application/json" id="iv-data">{data}</script>')
     main = (f'<main id="main"><section class="page-head"><div class="wrap"><div class="eyebrow">Interview prep · {n_all} questions with feedback</div>'
             f'<h1>Interview questions, answered and explained</h1><p class="lede">{inline(I["lede"])}</p>'
             f'<div class="actions"><button class="btn btn-primary" id="iv-random" type="button">Give me a random question</button></div></div></section>'

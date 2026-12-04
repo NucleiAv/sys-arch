@@ -95,35 +95,65 @@
     const list = document.createElement("ul");
     list.className = "dd-list"; list.setAttribute("role", "listbox"); list.hidden = true;
     wrap.appendChild(btn); wrap.appendChild(list);
-    const paint = () => {
-      const o = sel.options[sel.selectedIndex];
-      if (!btn.firstChild) btn.innerHTML = '<span></span><i aria-hidden="true"></i>';
-      btn.firstChild.textContent = o ? o.text : "";
-      btn.classList.toggle("placeholder", !sel.value);
-      list.innerHTML = Array.from(sel.options).map((o, i) => `<li role="option" data-i="${i}" aria-selected="${i === sel.selectedIndex}"${o.value === "" ? ' class="ph"' : o.className ? ` class="${o.className}"` : ""}>${o.text}</li>`).join("");
-    };
-    let active = 0;
+    /* Long lists get a search box at the top. Typing on the closed button opens it. */
+    const searchable = () => sel.dataset.search === "1" || sel.options.length > 10;
+    let search = null, active = 0;
+    const items = () => Array.from(list.querySelectorAll("li[data-i]")).filter(li => !li.hidden);
     const setActive = i => {
-      const items = list.children; if (!items.length) return;
-      active = (i + items.length) % items.length;
-      Array.from(items).forEach((li, k) => li.classList.toggle("act", k === active));
-      items[active].scrollIntoView({ block: "nearest" });
+      list.querySelectorAll("li.act").forEach(li => li.classList.remove("act"));
+      const its = items(); if (!its.length) return;
+      active = (i + its.length) % its.length;
+      its[active].classList.add("act");
+      its[active].scrollIntoView({ block: "nearest" });
+    };
+    const filter = () => {
+      const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let n = 0;
+      list.querySelectorAll("li[data-i]").forEach(li => {
+        const txt = li.textContent.toLowerCase();
+        const ok = !words.length || words.every(w => txt.includes(w) || (w.length > 3 && txt.includes(w.replace(/(ing|es|e|s)$/, ""))));
+        li.hidden = !ok; if (ok) n++;
+      });
+      list.querySelector(".dd-none").hidden = n > 0;
+      setActive(0);
     };
     const choose = i => {
       if (sel.selectedIndex !== i) { sel.selectedIndex = i; sel.dispatchEvent(new Event("change", { bubbles: true })); }
       paint(); closeDrop(); btn.focus();
     };
-    const open = () => { closeDrop(); paint(); list.hidden = false; btn.setAttribute("aria-expanded", "true"); openDrop = { wrap, list, btn }; setActive(Math.max(0, sel.selectedIndex)); };
-    btn.addEventListener("click", () => (list.hidden ? open() : closeDrop()));
-    list.addEventListener("click", e => { const li = e.target.closest("li"); if (li) choose(+li.dataset.i); });
-    list.addEventListener("mousemove", e => { const li = e.target.closest("li"); if (li) setActive(+li.dataset.i); });
-    btn.addEventListener("keydown", e => {
-      if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key) && list.hidden) { e.preventDefault(); open(); return; }
-      if (list.hidden) return;
+    const keys = e => {
       if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
       else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
-      else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(active); }
-      else if (e.key === "Escape" || e.key === "Tab") closeDrop();
+      else if (e.key === "Enter" || (e.key === " " && e.target === btn)) { e.preventDefault(); const it = items()[active]; if (it) choose(+it.dataset.i); }
+      else if (e.key === "Escape") { e.preventDefault(); closeDrop(); btn.focus(); }
+      else if (e.key === "Tab") closeDrop();
+    };
+    function paint() {
+      const o = sel.options[sel.selectedIndex];
+      if (!btn.firstChild) btn.innerHTML = '<span></span><i aria-hidden="true"></i>';
+      btn.firstChild.textContent = o ? o.text : "";
+      btn.classList.toggle("placeholder", !sel.value);
+      list.innerHTML = (searchable() ? '<li class="dd-sr" role="presentation"><input type="search" class="dd-search" placeholder="Type to search" aria-label="Search this list" autocomplete="off"></li>' : "")
+        + Array.from(sel.options).map((o, i) => `<li role="option" data-i="${i}" aria-selected="${i === sel.selectedIndex}"${o.value === "" ? ' class="ph"' : o.className ? ` class="${o.className}"` : ""}>${o.text}</li>`).join("")
+        + '<li class="dd-none" role="presentation" hidden>Nothing matches</li>';
+      search = list.querySelector(".dd-search");
+      if (search) { search.addEventListener("input", filter); search.addEventListener("keydown", keys); }
+    }
+    const open = ch => {
+      closeDrop(); paint(); list.hidden = false; btn.setAttribute("aria-expanded", "true"); openDrop = { wrap, list, btn };
+      setActive(Math.max(0, items().findIndex(li => +li.dataset.i === sel.selectedIndex)));
+      if (search) { if (ch) { search.value = ch; filter(); } search.focus({ preventScroll: true }); }
+    };
+    btn.addEventListener("click", () => (list.hidden ? open() : closeDrop()));
+    list.addEventListener("click", e => { const li = e.target.closest("li[data-i]"); if (li) choose(+li.dataset.i); });
+    list.addEventListener("mousemove", e => { const li = e.target.closest("li[data-i]"); if (li) { const k = items().indexOf(li); if (k !== active) setActive(k); } });
+    btn.addEventListener("keydown", e => {
+      if (list.hidden) {
+        if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) { e.preventDefault(); open(); }
+        else if (searchable() && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); open(e.key); }
+        return;
+      }
+      keys(e);
     });
     sel.addEventListener("change", paint);
     paint();
@@ -337,36 +367,112 @@
 
   /* ---------- Interview bank ---------- */
   function initBank() {
-    const sel = $("#iv-topic"); if (!sel) return;
+    const area = $("#iv-area"), topic = $("#iv-topic"), row = $("#iv-topic-row"), raw = $("#iv-data");
+    if (!area || !topic || !raw) return;
+    const AREAS = JSON.parse(raw.textContent);
     const groups = $$(".iv-group");
-    const values = [...sel.options].map(o => o.value);
-    const show = v => {
-      groups.forEach(g => {
-        g.hidden = !v || !(v === "all" || g.dataset.topic === v || (v.startsWith("lvl:") && g.dataset.lvl === v.slice(4)));
-      });
+    const bar = $("#iv-pickbar");
+    const KEY = "bna.interview.choice";
+    let pick = null;   /* {g: group id, i: question index} while one random question is shown */
+    let base = null;   /* the topic the person chose, which random draws from */
+    const esc = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const match = (g, a, v) => {
+      if (a === "general") return g.dataset.area === "general";
+      if (!a || !v) return false;
+      if (v === "all") return g.dataset.area === a;
+      if (v.startsWith("lvl:")) return g.dataset.lvl === v.slice(4);
+      return g.dataset.topic === v;
     };
-    const pick = v => { sel.value = v; show(v); sel.dispatchEvent(new Event("change")); };
-    const h = decodeURIComponent(location.hash.slice(1));
-    const hg = h && groups.find(x => x.id === h);
-    if (h && values.includes(h)) pick(h);
-    else if (hg) pick(hg.dataset.topic);
-    else pick("");
-    sel.addEventListener("change", () => {
-      show(sel.value);
-      history.replaceState(null, "", sel.value ? "#" + encodeURIComponent(sel.value) : location.pathname);
+    const qsOf = g => $$(".q", g);
+    const show = () => {
+      groups.forEach(g => {
+        const on = pick ? g.id === pick.g : match(g, area.value, topic.value);
+        g.hidden = !on;
+        qsOf(g).forEach((q, i) => { q.hidden = !!pick && on && i !== pick.i; q.classList.toggle("pick", !!pick && on && i === pick.i); });
+      });
+      if (bar) bar.hidden = !pick;
+    };
+    const fill = a => {
+      const A = AREAS.find(x => x.id === a);
+      let h = '<option value="">Choose a topic</option>';
+      if (A && A.levels.length) {
+        h += `<option value="all">All of ${esc(A.label)} (${A.n})</option>`;
+        A.levels.forEach(L => {
+          if (L.label) h += `<option class="dd-head" value="lvl:${esc(L.key)}">All of ${esc(L.label)} (${L.n})</option>`;
+          L.topics.forEach(tp => { h += `<option value="${esc(tp.id)}">${esc(tp.label)} (${tp.n})</option>`; });
+        });
+      }
+      topic.innerHTML = h;
+      topic.dataset.area = a || "";
+      row.hidden = !A || !A.levels.length;
+    };
+    /* the address and this browser both remember the choice, so a reload keeps it */
+    const save = () => {
+      const a = area.value, v = topic.value;
+      let k = pick ? `pick:${pick.g}:${pick.i}` : a === "general" ? "general" : v ? (v === "all" ? "all:" + a : v) : a;
+      history.replaceState(null, "", k ? "#" + encodeURIComponent(k) : location.pathname + location.search);
+      try { localStorage.setItem(KEY, k || ""); } catch (e) {}
+    };
+    let quiet = false;
+    const set = (a, v) => {
+      quiet = true;
+      area.value = a || ""; fill(area.value); topic.value = v || "";
+      area.dispatchEvent(new Event("change")); topic.dispatchEvent(new Event("change"));
+      quiet = false;
+      show(); save();
+    };
+    area.addEventListener("change", () => {
+      if (quiet) return;
+      pick = null; base = { a: area.value, v: "" };
+      if (topic.dataset.area !== area.value) { fill(area.value); topic.value = ""; quiet = true; topic.dispatchEvent(new Event("change")); quiet = false; }
+      show(); save();
     });
+    topic.addEventListener("change", () => { if (quiet) return; pick = null; base = { a: area.value, v: topic.value }; show(); save(); });
+    const choosePick = (g, i, scroll) => {
+      set(g.dataset.area, g.dataset.area === "general" ? "" : g.dataset.topic);
+      pick = { g: g.id, i };
+      show(); save();
+      const q = qsOf(g)[i];
+      if (q && scroll) {
+        q.scrollIntoView({ behavior: "smooth", block: "center" });
+        const ta = $("textarea", q); if (ta) setTimeout(() => ta.focus({ preventScroll: true }), 500);
+      }
+    };
+    const restore = k => {
+      if (!k) return false;
+      if (k.startsWith("pick:")) {
+        const [, gid, i] = k.match(/^pick:(.+):(\d+)$/) || [];
+        const g = gid && groups.find(x => x.id === gid);
+        if (g && qsOf(g)[+i]) { choosePick(g, +i, false); return true; }
+        if (g) { set(g.dataset.area, g.dataset.area === "general" ? "" : g.dataset.topic); return true; }
+        return false;
+      }
+      const g = groups.find(x => x.id === k || x.dataset.topic === k);
+      if (g) { set(g.dataset.area, g.dataset.area === "general" ? "" : g.dataset.topic); return true; }
+      if (k.startsWith("all:") && AREAS.some(x => x.id === k.slice(4))) { set(k.slice(4), "all"); return true; }
+      if (k.startsWith("lvl:")) { const x = groups.find(q => q.dataset.lvl === k.slice(4)); if (x) { set(x.dataset.area, k); return true; } }
+      if (AREAS.some(x => x.id === k)) { set(k, ""); return true; }
+      return false;
+    };
+    /* questions are drawn by learn.js after this runs, so restore on the next tick */
+    setTimeout(() => {
+      const k = decodeURIComponent(location.hash.slice(1)) || (() => { try { return localStorage.getItem(KEY) || ""; } catch (e) { return ""; } })();
+      if (!restore(k)) set("", "");
+      if (!pick) base = { a: area.value, v: topic.value };
+    }, 0);
+    const sa = $("#iv-showall");
+    if (sa) sa.addEventListener("click", () => { pick = null; base = { a: area.value, v: topic.value }; show(); save(); });
     const rb = $("#iv-random");
     if (rb) rb.addEventListener("click", () => {
-      let qs = $$(".iv-group .q").filter(q => !q.closest(".iv-group").hidden);
-      if (!qs.length) qs = $$(".iv-group .q");
-      if (!qs.length) return;
-      $$(".q.pick").forEach(q => q.classList.remove("pick"));
-      const q = qs[Math.floor(Math.random() * qs.length)];
-      const g = q.closest(".iv-group");
-      if (g.hidden) pick(g.dataset.topic);
-      q.classList.add("pick");
-      q.scrollIntoView({ behavior: "smooth", block: "center" });
-      const ta = $("textarea", q); if (ta) setTimeout(() => ta.focus({ preventScroll: true }), 500);
+      /* pick from the chosen topic, or from everything if none is chosen */
+      let pool = base ? groups.filter(g => match(g, base.a, base.v)) : [];
+      if (!pool.length) pool = groups;
+      const all = [];
+      pool.forEach(g => qsOf(g).forEach((q, i) => all.push([g, i])));
+      if (!all.length) return;
+      let n = Math.floor(Math.random() * all.length);
+      if (all.length > 1 && pick && all[n][0].id === pick.g && all[n][1] === pick.i) n = (n + 1) % all.length;
+      choosePick(all[n][0], all[n][1], true);
     });
   }
 
