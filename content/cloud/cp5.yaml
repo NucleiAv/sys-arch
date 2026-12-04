@@ -65,6 +65,24 @@ rounds:
           - ["Short cutover, stop writes and wait for catch up", ["switch", "cutover", "stop writes", "catch up"]]
           - ["Keep the old database for rollback", ["rollback", "roll back", "keep the old"]]
         a: "Use AWS Database Migration Service with an initial full load plus ongoing change data capture to keep the new database in sync. Test the app against the new database, then switch over in a short window by stopping writes, waiting for replication to catch up, and pointing the app to the new endpoint. Keep the old database for rollback for a while."
+  - title: Round 4. A real case
+    info: |-
+      **Datadog, 8 March 2023.** At 06:00 UTC an automatic security update to systemd was applied to Datadog's virtual machines in several regions at once. When systemd's network service restarted, it deleted routes that the Kubernetes network plugin needed, so tens of thousands of nodes dropped off the network. A legacy update channel was still on in the base OS image, and its default window was the same hour in every region. Web access came back that day, and the incident was fully resolved on 10 March.
+
+      Source. [Datadog. 2023-03-08 incident, infrastructure connectivity issue affecting multiple regions](https://www.datadoghq.com/blog/2023-03-08-multiregion-infrastructure-connectivity-issue/).
+    items:
+    - q: Why did several regions fail together?
+      opts: [One region failed and the others copied it, 'They shared one automatic update window, so the same change hit them all at once', Users moved between regions]
+      a: 1
+      why: Regions only help if changes reach them at different times.
+    - q: Which operations practice fits OS patching?
+      opts: [Let every machine update itself whenever it wants, Never patch, 'Roll out patches in waves, region by region, and watch health between waves']
+      a: 2
+      why: Patch on purpose, in stages, with a way to stop.
+    - q: What did Datadog change afterwards?
+      opts: [Disabled the legacy update channel and audited for similar settings, Moved to a single region, Stopped using Kubernetes]
+      a: 0
+      why: Find hidden defaults in base images before they find you.
 card: |
   - ECS or EKS, Fargate or EC2.
   - CloudWatch, CloudTrail, Config, traces, Session Manager.

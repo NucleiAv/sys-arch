@@ -132,7 +132,24 @@ rounds:
           - ["A Redis lock with no expiry", "Problem"]
         opts: ["Problem", "Fix"]
         why: Spot the design smell before it hurts.
+  - title: Round 7. A real case
+    info: |-
+      **Twitter's Snowflake, 2010.** Twitter was moving tweets from MySQL to Cassandra, which has no auto increment ids. It needed ids that many machines could make without talking to each other, at least 10,000 a second per process, that fit in 64 bits and sort roughly by time. Snowflake builds each id from 41 bits of time in milliseconds, 10 bits of machine id for up to 1,024 machines, and a 12 bit sequence that allows 4,096 ids per millisecond on each machine. It refuses to make ids while the machine's clock runs backwards.
 
+      Source. [Twitter. Snowflake source code and design notes, 2010](https://github.com/twitter-archive/snowflake/tree/snowflake-2010).
+    items:
+    - q: Why not use one database counter for every tweet id?
+      opts: [Counters cannot count that high, Counters are always random, One counter is a bottleneck and a single point of failure for every write]
+      a: 2
+      why: Machines that need no coordination can keep working alone.
+    - q: Why does Snowflake put the time at the front of the id?
+      opts: [So ids sort roughly by when they were made, So ids are secret, So ids are shorter]
+      a: 0
+      why: Time first makes newer ids bigger, which helps sorting and paging.
+    - q: Why does Snowflake stop when the clock goes backwards?
+      opts: [To save power, 'It could create an id that was already given out, a duplicate', Clocks never go backwards]
+      a: 1
+      why: Ids must be unique. A clock that jumps back can repeat time and sequence.
 card: |
   - Pick consistency per feature.
   - Ack after the work, consumers idempotent.

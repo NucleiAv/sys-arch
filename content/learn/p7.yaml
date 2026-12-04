@@ -104,6 +104,24 @@ rounds:
           - ["Daily reconciliation", ["reconcil"]]
         tool: sketch
         a: "1. A double entry ledger in integer paise with locks on the paying account and idempotency keys on every request. 2. UPI top ups with a unique transaction id, a pending state, status polling and no second request while pending. 3. Offline mode on the canteen terminal with a small per payment limit, a total offline limit and signed records with counters, synced when Wi-Fi returns. 4. Daily reconciliation of top ups against the provider's settlement report and of offline records against the ledger."
+  - title: Round 6. A real case
+    info: |-
+      **Revolut, 2022.** The Financial Times reported in 2023 that criminals took more than 20 million dollars from Revolut's US business over several months in 2022. Differences between US and European payment systems meant that when some card payments were declined, Revolut still refunded the money from its own funds. Gangs made purchases that would be declined and took the refunds out at ATMs. A US partner bank noticed that Revolut held less cash than expected, and the gap was closed in 2022. Customer accounts were not affected.
+
+      Source. [Banking Dive. Criminals stole 20M via Revolut payment loophole, report says](https://www.bankingdive.com/news/criminals-stole-20m-revolut-payment-loophole-report-neobank/685989/).
+    items:
+    - q: Which control found the problem?
+      opts: ['Reconciliation, the partner bank''s balance did not match what was expected', A customer complaint, A load test]
+      a: 0
+      why: Comparing your ledger with the bank's every day catches money leaks.
+    - q: What was the core bug in the money flow?
+      opts: [Card numbers were stored in plain text, A refund was paid for a payment that never went through, Fees were too high]
+      a: 1
+      why: Every refund must match a real, completed payment.
+    - q: Which design would have limited the loss sooner?
+      opts: [Larger ATMs, Fewer customers, 'Daily reconciliation with alerts on mismatches, plus limits on unusual refund patterns']
+      a: 2
+      why: Reconcile often and cap risk, so a bug costs little before it is found.
 card: |
   - Authorize, capture, settle. Refunds and chargebacks after.
   - Ledger entries sum to zero. Integers. Append only.

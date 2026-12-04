@@ -122,7 +122,24 @@ rounds:
           - ["Today, reject very deep queries with a clear error", ["reject", "error", "deeper"]]
           - ["Cache the most common query", ["cache"]]
         a: "Mitigation. Add query depth and cost limits, and use DataLoader to batch database calls. Workaround today. Reject queries deeper than 6 levels with a clear error, and add a short cache for the most common query."
+  - title: Round 6. A real case
+    info: |-
+      **Slack, 4 January 2021.** On the first working morning of the year, network packet loss inside AWS slowed Slack's servers. The 7 AM peak then overloaded the web tier, and Slack went down for many users. Autoscaling tried to add 1,200 web servers in 15 minutes, but the tool that set up new servers hit a Linux open files limit and an AWS quota. The root cause was an AWS Transit Gateway that did not scale up fast enough. Slack later moved its dashboards and alerts closer to its databases, so they keep working when the network is bad.
 
+      Source. [Engineering at Slack. Slack's outage on January 4th 2021](https://slack.engineering/slacks-outage-on-january-4th-2021/).
+    items:
+    - q: Slack sends billions of messages. Before the outage, more than 99.999 percent arrived. At 6.57 AM it was 99 percent. Why does that small drop matter?
+      opts: [1 percent of a huge number is a huge number of failed messages, It does not matter, It means 99 percent of users left]
+      a: 0
+      why: Small percentages of big traffic are many real users.
+    - q: Why did adding 1,200 servers at once not save Slack?
+      opts: [Servers can never be added fast, 'The scaling path itself had limits, such as open files and quotas, that nobody had tested at that size', '1,200 is too few']
+      a: 1
+      why: Load test the scaling tools too, not only the app.
+    - q: Which foundation idea does this outage show best?
+      opts: [Load balancers are not needed, Latency never affects users, One slow shared network part can take down many healthy servers]
+      a: 2
+      why: Every request travels through the network, so a slow hop hurts everything behind it.
 card: |
   - Architecture first, design second.
   - Divide a day by 100 thousand seconds.

@@ -151,6 +151,24 @@ rounds:
           - ["Repeat and no progress detection", ["repeat", "no progress"]]
           - ["A person reviews the change before merge", ["review", "human", "person", "pull request"]]
         a: "The run succeeds only when the tests and linters pass, checked by the harness, not by the model. The harness enforces 40 tool calls, 30 minutes and 5 dollars per run, and stops on the same call repeated three times, or on no progress, meaning no new passing test in 8 steps. The agent opens a pull request for a person to review and never merges itself."
+  - title: Round 7. A real case
+    info: |-
+      **Samsung, April and May 2023.** Samsung found that staff had uploaded internal, sensitive data to ChatGPT. From 1 May 2023 it banned generative AI tools such as ChatGPT, Bing and Bard on company devices and on its internal networks. Staff using AI elsewhere were told not to submit company or personal data. Samsung said it was building its own AI tools for software development and translation.
+
+      Source. [TechCrunch. Samsung bans use of generative AI tools like ChatGPT after April internal data leak](https://techcrunch.com/2023/05/02/samsung-bans-use-of-generative-ai-tools-like-chatgpt-after-april-internal-data-leak/).
+    items:
+    - q: What was the main risk of staff pasting data into a public chatbot?
+      opts: [The chatbot was slow, Sensitive data left the company and was stored by an outside service, The answers were too short]
+      a: 1
+      why: Data sent to an outside AI service leaves your control.
+    - q: Which governance step fits an AI system that staff want to use?
+      opts: [Ban AI forever, Let each person decide alone, 'A clear policy on which data may go to which AI tools, plus an approved tool with data controls']
+      a: 2
+      why: Give people a safe approved path, not only a ban.
+    - q: Why build an in house AI tool, as Samsung planned?
+      opts: [The company keeps control of the data and logs, It is always cheaper, Public models cannot write code]
+      a: 0
+      why: Owning the deployment means owning data handling and retention.
 card: |
   - Features once, train offline, serve online, watch drift.
   - Tokens drive cost and latency. Gateway in front of models.

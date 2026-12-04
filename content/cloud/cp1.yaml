@@ -67,6 +67,24 @@ rounds:
           - ["Record the risk with an owner", ["risk", "owner"]]
           - ["After launch, two instances behind a load balancer and multi AZ database", ["load balancer", "multi az", "two instance", "after launch"]]
         a: "Launch with automated backups and a tested restore, an AMI or template that can rebuild the server in another AZ quickly, and monitoring with alerts. Write the risk down with an owner. Right after launch, move to two instances behind a load balancer and turn on multi AZ for the database."
+  - title: Round 4. A real case
+    info: |-
+      **Spotify moves to Google Cloud, 2016.** In February 2016 Spotify, then with more than 75 million users, announced it would move from its own data centres to Google Cloud. It said it did not want to be in the data centre business. Services would run on Compute Engine and Cloud Storage, with managed databases such as Bigtable and Datastore. The data team moved from Hadoop jobs it ran itself to managed tools such as BigQuery, Pub/Sub and Dataflow, and got answers in a minute or two instead of hours.
+
+      Source. [Google Cloud. Spotify chooses Google Cloud Platform to power data infrastructure](https://cloud.google.com/blog/products/gcp/spotify-chooses-google-cloud-platform-to-power-data-infrastructure).
+    items:
+    - q: Why would a company leave its own data centres for the cloud?
+      opts: ['To stop running buildings and hardware, and spend that effort on its own product', The cloud is always cheaper, Data centres are illegal]
+      a: 0
+      why: The cloud moves undifferentiated work to the provider.
+    - q: After the move, who is responsible for Spotify's access settings and data?
+      opts: [Google, 'Spotify, the provider secures the cloud, the customer secures what it puts in it', Nobody]
+      a: 1
+      why: That is the shared responsibility model.
+    - q: Which cloud benefit gave the data team answers in minutes?
+      opts: [Fewer users, Smaller files, Managed services that scale on demand]
+      a: 2
+      why: Managed, elastic services remove the wait for your own hardware.
 card: |
   - IaaS, PaaS, SaaS.
   - Regions, AZs, edge. Production in two or more AZs.

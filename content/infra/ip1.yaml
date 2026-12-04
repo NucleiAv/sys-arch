@@ -98,7 +98,24 @@ rounds:
           - ["CODEOWNERS for the infra folder", "The right people review risky files"]
         opts: ["No unreviewed code on main", "Blocks keys before they land", "The right people review risky files"]
         why: Small settings, big protection.
+  - title: Round 5. A real case
+    info: |-
+      **Ultralytics, December 2024.** Attackers published four malicious versions of the popular Ultralytics Python package to PyPI, 8.3.41, 8.3.42, 8.3.45 and 8.3.46, carrying a crypto miner. PyPI itself was not breached. The attackers compromised the project's GitHub Actions workflows, including by poisoning the GitHub Actions cache used during the build. The second pair of releases used a PyPI API token that had not been revoked. PyPI advised projects to avoid risky workflow triggers such as pull_request_target and to remove unused tokens.
 
+      Source. [PyPI. Supply chain attack analysis, Ultralytics](https://blog.pypi.org/posts/2024-12-11-ultralytics-attack-analysis/).
+    items:
+    - q: Where did this attack get in?
+      opts: [The release pipeline in GitHub Actions, A developer's password on PyPI, The PyPI servers]
+      a: 0
+      why: Your CI pipeline is part of your software supply chain.
+    - q: Why was the unrevoked API token a problem?
+      opts: [Tokens slow down builds, It let attackers publish again even after the first fix, It was too short]
+      a: 1
+      why: Remove long lived tokens you do not need. Prefer short lived OIDC credentials.
+    - q: Which workflow practice reduces this risk?
+      opts: [Give every job write access to everything, Cache everything forever, 'Run untrusted pull request code without secrets, and avoid pull_request_target for it']
+      a: 2
+      why: Keep secrets and release rights away from code you have not reviewed.
 card: |
   - add, commit, push, pull, revert.
   - Conflicts, choose, clean, add, commit.

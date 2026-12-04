@@ -62,6 +62,24 @@ rounds:
           - ["Allow only the partner's account", ["allow", "partner", "account", "permission"]]
           - ["Overlapping ranges do not matter, and only one service is exposed", ["overlap", "one service", "not your network", "not the network"]]
         a: "Expose the API behind a Network Load Balancer as a PrivateLink endpoint service, allow only the partner's account, and let them create an interface endpoint in their VPC. Overlapping ranges do not matter with PrivateLink, and the partner gets access to one service, not your network."
+  - title: Round 4. A real case
+    info: |-
+      **Cloudflare 1.1.1.1, 14 July 2025.** Cloudflare's public DNS resolver, 1.1.1.1, was unreachable for 62 minutes. On 6 June a configuration error had linked the 1.1.1.1 address ranges to a test service. On 14 July an unrelated change to that test service made Cloudflare withdraw those address routes from the internet everywhere at once. The legacy system that made the change did not roll out step by step. Traffic came back after Cloudflare reverted the change.
+
+      Source. [Cloudflare. Cloudflare 1.1.1.1 incident on July 14, 2025](https://blog.cloudflare.com/cloudflare-1-1-1-1-incident-on-july-14-2025/).
+    items:
+    - q: Why did users suddenly fail to reach 1.1.1.1?
+      opts: [The servers ran out of disk, DNS records expired, 'The routes to its addresses were withdrawn, so networks had no path to it']
+      a: 2
+      why: With no route announced, packets have nowhere to go.
+    - q: What made a small change hit the whole world at once?
+      opts: [The legacy system pushed it everywhere instead of rolling out in stages, Too many users, A DDoS attack]
+      a: 0
+      why: Progressive rollout lets a bad change hit a small area first.
+    - q: Which practice limits this risk for network changes?
+      opts: [Change routes by hand at night, 'Stage changes, check routes after each step, and keep a fast rollback', Never change routes]
+      a: 1
+      why: Treat network config like code, with canaries and rollback.
 card: |
   - Public, private, isolated subnets in each AZ.
   - NAT per AZ. Security groups stateful, NACLs stateless.

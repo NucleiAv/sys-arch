@@ -75,7 +75,24 @@ rounds:
           - ["Or merge carts with a union rule", ["crdt", "merge", "union"]]
           - ["Workaround, sticky routing of cart writes", ["sticky", "route", "one region"]]
         a: "Mitigation. Give each user a home region for writes, or merge carts with a CRDT style rule like union of items. Workaround. Route cart writes for each user to one region using a sticky routing key at the global load balancer."
+  - title: Round 5. A real case
+    info: |-
+      **UniSuper and Google Cloud, May 2024.** Google Cloud deleted the private cloud that the Australian pension fund UniSuper ran on Google Cloud VMware Engine. When it was set up in 2023, one input in an internal tool was left blank, so the system gave it a hidden fixed term of one year, and it was deleted when that year ran out. The private cloud ran across two zones, but both were in the deleted subscription. Backups in Google Cloud Storage and in third party backup software survived, and teams worked around the clock for several days to restore service.
 
+      Source. [Google Cloud. Details of Google Cloud GCVE incident](https://cloud.google.com/blog/products/infrastructure/details-of-google-cloud-gcve-incident).
+    items:
+    - q: Why did running across two zones not protect UniSuper?
+      opts: [Zones are never useful, 'The deletion removed the whole private cloud, so both zones went together', Only one zone was used]
+      a: 1
+      why: Zones protect against a building failing, not against the whole resource being deleted.
+    - q: What made recovery possible at all?
+      opts: [Read replicas in the same private cloud, A bigger instance, Backups kept outside the deleted private cloud]
+      a: 2
+      why: Backups must live outside what they protect.
+    - q: Which recovery practice does this support?
+      opts: ['Keep backups separate from the system, and test restoring them', Trust the provider and skip backups, Keep backups on the same disk]
+      a: 0
+      why: Separate, tested backups are the last line of recovery.
 card: |
   - RPO is data, RTO is time.
   - Reads anywhere, writes are the hard part.

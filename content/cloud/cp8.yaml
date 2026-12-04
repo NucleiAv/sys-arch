@@ -49,6 +49,24 @@ rounds:
           - ["Small tasks so retries are cheap", ["small", "retr", "checkpoint"]]
           - ["Some On Demand as a fallback", ["on demand", "fallback"]]
         a: "Allow many instance types and sizes across several AZs, use a capacity optimized allocation strategy, keep tasks small so retries are cheap, and add a small On Demand fallback for the final steps if the deadline is close."
+  - title: Round 4. A real case
+    info: |-
+      **CrowdStrike, 19 July 2024.** CrowdStrike, a security company, pushed a faulty update to its Falcon sensor, and Windows machines that ran it crashed and would not start. Microsoft estimated that 8.5 million Windows devices were affected, less than one percent of all Windows machines. Airlines, hospitals, banks and broadcasters lost key systems. Many machines had to be fixed by hand, one at a time.
+
+      Source. [Microsoft. Helping our customers through the CrowdStrike outage](https://blogs.microsoft.com/blog/2024/07/20/helping-our-customers-through-the-crowdstrike-outage/).
+    items:
+    - q: Why did less than one percent of Windows machines cause so much harm?
+      opts: [They were the slowest machines, 'They ran many of the most critical, tier one systems in big organisations', Most people do not use Windows]
+      a: 1
+      why: Impact depends on which tier the broken machines serve.
+    - q: Which design choice protects a tier one system from one vendor's update?
+      opts: [Let every vendor update all machines at once, Never install security tools, 'Stage updates, starting with a small group, and keep a tested recovery plan']
+      a: 2
+      why: Even trusted updates need staged rollout for critical tiers.
+    - q: Why did recovery take so long?
+      opts: ['Many machines could not start, so each needed hands on repair', The cloud was down, Backups were too new]
+      a: 0
+      why: Plan how to recover machines that cannot boot, before you need it.
 card: |
   - Tier by business impact. Numbers are company defined.
   - Tier 0 foundation must be the most available.

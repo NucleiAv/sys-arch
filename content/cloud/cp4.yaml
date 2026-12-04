@@ -65,6 +65,24 @@ rounds:
           - ["Fix, run it on Fargate, Batch or Step Functions", ["fargate", "ecs", "batch", "step functions", "container"]]
           - ["Move the heavy query off the main database", ["read replica", "warehouse", "replica"]]
         a: "Workaround, split the report into smaller date ranges and run them in parallel Lambdas, then merge. Proper fix, run the report as an ECS task on Fargate or an AWS Batch job, or orchestrate the chunks with Step Functions, and move the heavy query to a read replica or the data warehouse."
+  - title: Round 4. A real case
+    info: |-
+      **Figma's databases, 2020 to 2024.** In 2020 Figma ran on a single Postgres database on AWS's largest physical instance. Its database stack then grew almost 100 times. By the end of 2022 it used caching, read replicas and a dozen databases split by table groups, which is vertical partitioning. Some tables had several terabytes and billions of rows, and busy tables would soon pass the input and output limits of Amazon RDS. So Figma added horizontal sharding, which spreads one table's rows across many databases. Sharding its first table took about nine months.
+
+      Source. [Figma. How Figma's databases team lived to tell the scale](https://www.figma.com/blog/how-figmas-databases-team-lived-to-tell-the-scale/).
+    items:
+    - q: What did read replicas and caching fix for Figma?
+      opts: [Read load on the main database, Write limits on one table, Backups]
+      a: 0
+      why: Replicas and caches spread reads, not writes.
+    - q: Why was splitting tables into separate databases not enough?
+      opts: [It was too expensive, 'One very large, write heavy table still sat on one database', Postgres cannot split tables]
+      a: 1
+      why: Vertical partitioning cannot split a single table. Horizontal sharding can.
+    - q: Why did Figma stay on a managed database service as long as it could?
+      opts: [Sharding is never needed, RDS has no limits, 'Managed services remove patching, backups and failover work']
+      a: 2
+      why: Take the simplest managed option until a real limit forces a bigger change.
 card: |
   - EC2 pricing mix. Auto Scaling across AZs.
   - Block, file, object. S3 classes and lifecycle.

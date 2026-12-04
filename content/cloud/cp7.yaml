@@ -49,6 +49,24 @@ rounds:
           - ["Good, a clearly better service or a real requirement", ["better", "bigquery", "regulat", "customer requirement", "specific"]]
           - ["Bad, everything twice just to avoid lock in", ["lock in", "lock-in", "double", "everything"]]
         a: "Good, a specific service that is much better for a clear need, such as BigQuery for analytics, or a regulatory or customer requirement. Bad, running everything on two clouds only to avoid lock in, which doubles cost, skills and testing."
+  - title: Round 4. A real case
+    info: |-
+      **Amazon DynamoDB, 20 September 2015.** In AWS's US East region, a short network problem hit some DynamoDB storage servers. When they asked an internal metadata service for their data, the answers had grown large, because of the growing use of global secondary indexes, and took too long. The servers gave up and retried, which kept the metadata service overloaded. Errors reached about 55 percent. Services built on DynamoDB, such as SQS, EC2 Auto Scaling and CloudWatch, were also hit. AWS paused requests to the metadata service to recover, then added capacity and better monitoring.
+
+      Source. [AWS. Summary of the Amazon DynamoDB service disruption and related impacts in the US East region](https://aws.amazon.com/message/5467D2/).
+    items:
+    - q: Why did retries make things worse?
+      opts: ['Every server kept retrying at once, so the overloaded service never got a break', Retries are always wrong, Retries used too little memory]
+      a: 0
+      why: Use backoff with jitter and limits, so retries do not become an attack.
+    - q: Many apps depended on DynamoDB in one region. What resilience choice helps the most critical ones?
+      opts: [Use a bigger instance, Run in a second region that can take over, Turn off monitoring]
+      a: 1
+      why: A regional dependency needs a regional fallback for top tier apps.
+    - q: What did AWS say it lacked before the event?
+      opts: [Any servers, Backups, Detailed monitoring of how large the metadata answers had grown]
+      a: 2
+      why: Watch the dimensions that slowly grow toward a limit.
 card: |
   - The constraint decides between working answers.
   - Multi AZ for availability, replicas and caches for reads.

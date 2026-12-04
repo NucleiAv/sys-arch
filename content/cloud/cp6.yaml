@@ -56,6 +56,24 @@ rounds:
           - ["Read only on one bucket or prefix", ["read", "one bucket", "prefix", "nothing else"]]
           - ["Monitor use and remove it at contract end", ["monitor", "cloudtrail", "access analyzer", "remove", "review"]]
         a: "Create a role in your account that trusts only the vendor's AWS account and requires an external ID. Give the role read access to that one bucket, or one prefix, and nothing else. Monitor its use in CloudTrail and IAM Access Analyzer, and review or remove it when the contract ends."
+  - title: Round 4. A real case
+    info: |-
+      **Snowflake customer accounts, 2024.** A group that Mandiant calls UNC5537 stole data from many companies' Snowflake accounts. About 165 organisations were told they might be affected. The attackers simply logged in with usernames and passwords stolen by infostealer malware, some taken as early as November 2020. The accounts had no multi factor authentication, the passwords had not been changed for years, and there were no network allow lists. Snowflake's own platform was not breached.
+
+      Source. [Google Cloud, Mandiant. UNC5537 targets Snowflake customer instances for data theft and extortion](https://cloud.google.com/blog/topics/threat-intelligence/unc5537-snowflake-data-theft-extortion).
+    items:
+    - q: Under the shared responsibility model, whose job was MFA on these accounts?
+      opts: [Snowflake's alone, The attacker's, 'The customer''s, who manages its own users and sign in rules']
+      a: 2
+      why: The provider gives the controls. The customer must turn them on.
+    - q: Which control would have stopped stolen passwords alone from working?
+      opts: [Multi factor authentication enforced for every user, A longer username, More storage]
+      a: 0
+      why: MFA makes a stolen password not enough.
+    - q: Which detective control fits this attack?
+      opts: [Daily backups only, Alerts on logins from new places and large unusual data exports, Turning off logs]
+      a: 1
+      why: Watch for odd access, not only for malware.
 card: |
   - Detect with GuardDuty, see all in Security Hub, check settings with Config.
   - IMDSv2, no long term keys, least privilege, limit PassRole.

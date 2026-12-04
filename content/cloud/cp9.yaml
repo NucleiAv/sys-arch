@@ -54,6 +54,24 @@ rounds:
           - ["Fix, route through the hub firewall with an FQDN allow list", ["firewall", "hub", "fqdn", "allow list"]]
           - ["Log the outbound traffic", ["log"]]
         a: "Workaround, attach a NAT Gateway to the app subnet so it has explicit outbound access. Proper fix, route outbound traffic through Azure Firewall in the hub with an FQDN allow list for that API, and log it."
+  - title: Round 4. A real case
+    info: |-
+      **Azure Front Door, 29 October 2025.** An accidental tenant configuration change in Azure Front Door, Microsoft's global entry point for web traffic, caused a disruption of nearly nine hours. A software defect let the change skip the deployment system's safety checks. Microsoft 365, Xbox Live, the Azure portal and thousands of customer websites were affected. Microsoft blocked all further Front Door configuration changes and rolled back to the last known good configuration across its global fleet.
+
+      Source. [InfoQ. Azure Front Door outage, how a single control plane defect exposed architectural fragility](https://www.infoq.com/news/2025/11/azure-afd-control-plane-failure/).
+    items:
+    - q: Why did one configuration change hit so many services?
+      opts: [Each site had its own copy, Users changed their browsers, 'Front Door is a shared global entry point, so many sites depend on it']
+      a: 2
+      why: Shared global front doors need the strictest change controls.
+    - q: What did Microsoft do first to stop the damage?
+      opts: [Blocked new changes and rolled back to the last known good configuration, Added more servers, Waited for traffic to drop]
+      a: 0
+      why: Freeze, then roll back to what worked.
+    - q: How can a site reduce its dependency on one global front door?
+      opts: [Use only one region, 'Keep a tested fallback path, such as a second route to the origin through Traffic Manager or another CDN', Remove health probes]
+      a: 1
+      why: A tested alternate route keeps critical sites reachable.
 card: |
   - Tenant, management groups, subscriptions, resource groups. RBAC, managed identities, PIM.
   - VNets, NSGs, private endpoints with DNS, hub and spoke, explicit outbound.

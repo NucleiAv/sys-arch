@@ -99,7 +99,24 @@ rounds:
           - ["Database in a private subnet", ["private subnet", "private"]]
           - ["Policy as code check in CI", ["policy as code", "checkov", "config rule", "ci", "scan"]]
         a: "Change the rule to allow 5432 only from the app tier's security group, and keep the database in a private subnet. To prevent repeats, add a policy as code check in CI, like Checkov or an AWS Config rule, that fails any security group open to the world on database ports."
+  - title: Round 5. A real case
+    info: |-
+      **Imperva, 2019.** Imperva, a security company, created an internal compute instance in AWS that could be reached from the internet. It held an AWS API key. An attacker stole the key and used it to take a snapshot of a database with data on customers of its Cloud WAF product, including emails, hashed passwords, API keys and TLS keys. Afterwards customers changed more than 13,000 passwords and rotated more than 13,500 certificates. Imperva rotated all AWS admin keys and put internal instances behind a VPN by default.
 
+      Source. [Imperva. Imperva security update](https://www.imperva.com/blog/ceoblog/).
+    items:
+    - q: Which cloud mistake opened the door?
+      opts: [A slow database, Too many regions, An internal instance that was reachable from the internet and held a long lived key]
+      a: 2
+      why: Keep internal machines private and keep keys off them.
+    - q: What should an instance use instead of a stored AWS API key?
+      opts: ['An IAM role, which gives short lived credentials automatically', A key in a text file, The root account]
+      a: 0
+      why: Roles remove long lived keys from machines.
+    - q: Which network control did Imperva add?
+      opts: [Public IPs for all instances, Internal instances behind a VPN by default, Open security groups]
+      a: 1
+      why: Private by default shrinks what an attacker can reach.
 card: |
   - Least privilege, explicit deny wins.
   - Public subnets for load balancers and NAT only.

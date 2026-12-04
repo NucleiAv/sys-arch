@@ -145,7 +145,24 @@ rounds:
           - ["200 pods must not exceed 100 database connections", "External pooler such as PgBouncer"]
         opts: ["Database transaction", "Search engine with stemming", "External pooler such as PgBouncer"]
         why: Pick the tool for the problem.
+  - title: Round 7. A real case
+    info: |-
+      **Stack Overflow, 2016.** On 9 February 2016, Stack Overflow's load balancers took about 209 million HTTP requests in one day. Behind them were only 11 web servers, 4 Microsoft SQL Servers, 2 Redis servers and 3 Elasticsearch servers. That day Redis answered about 5.8 billion cache hits, far more than the 504 million SQL queries. Elasticsearch ran about 17 million searches.
 
+      Source. [Nick Craver. Stack Overflow, the architecture, 2016 edition](https://nickcraver.com/blog/2016/02/17/stack-overflow-the-architecture-2016-edition/).
+    items:
+    - q: Why could 4 SQL Servers carry a site that large?
+      opts: [SQL Server has no limits, 'Most reads were served from a cache, such as Redis, so far fewer queries reached the database', Users rarely read pages]
+      a: 1
+      why: Cache hits outnumbered SQL queries by more than ten to one.
+    - q: Why use Elasticsearch for search, not the SQL database?
+      opts: [SQL cannot store text, Elasticsearch is the source of truth, 'A search engine is built for full text search and ranking, which keeps that load off the main database']
+      a: 2
+      why: Pick the store by the access pattern. The database stays the source of truth.
+    - q: Stack Overflow reads far more than it writes. Which design follows from that?
+      opts: [Cache hot reads and keep the database small and fast, Shard every table first, Remove the database]
+      a: 0
+      why: A read heavy site gains most from caching.
 card: |
   - SQL by default, other stores for clear reasons.
   - Filter column first in composite indexes.

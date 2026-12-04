@@ -106,7 +106,24 @@ rounds:
           - ["A WAF rule or config change to block the exploit", ["waf", "block", "config"]]
           - ["Monitor for attempts and record the residual risk", ["monitor", "residual risk", "owner", "risk"]]
         a: "Find all services using it from SBOMs or dependency scans, rank them by exposure, and patch internet facing ones first. Today, add a WAF rule or config change that blocks the exploit path if one exists, raise monitoring for exploit attempts, and record the residual risk with an owner until all 30 are patched."
+  - title: Round 6. A real case
+    info: |-
+      **Roblox, October 2021.** Roblox was down for 73 hours. Its service discovery system, Consul, slowed to a crawl after a new Consul streaming feature caused heavy contention under load, and a storage problem in BoltDB made it worse. Many other systems, such as Nomad and Vault, depended on Consul. Roblox's own monitoring also depended on Consul, so the tools engineers needed to find the cause were broken too. Roblox removed that circular dependency afterwards.
 
+      Source. [Roblox. Roblox return to service, 10/28 to 10/31 2021](https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021).
+    items:
+    - q: Why did one slow Consul cluster take down almost everything?
+      opts: ['Many critical systems depended on it, so it was a single point of failure', Consul was too new, Users overloaded it]
+      a: 0
+      why: Find the shared parts that everything depends on, and make them resilient.
+    - q: What made the outage much harder to fix?
+      opts: [There were no logs at all, 'The monitoring depended on the broken system, so engineers lost their signals', Engineers were on holiday]
+      a: 1
+      why: Your monitoring must not depend on the thing it watches.
+    - q: Which practice limits the risk of a new feature like Consul streaming?
+      opts: [Turn it on everywhere at once, Never upgrade anything, 'Roll it out slowly behind a flag, watch signals, and be able to turn it off fast']
+      a: 2
+      why: Small, reversible changes limit how much one feature can break.
 card: |
   - Timeouts, retries with backoff, breakers, bulkheads.
   - Page on symptoms with SLO burn.

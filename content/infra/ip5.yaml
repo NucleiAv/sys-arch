@@ -54,6 +54,24 @@ rounds:
           - ["More reviewers on call across time zones", ["on call", "reviewer", "time zone"]]
           - ["Put break glass in the ruleset", ["ruleset", "rule"]]
         a: "Workaround, use the documented break glass rule that allows one approval from the on call lead, logged and reviewed the next day. Proper fix, keep at least two reviewers on call in every time zone and make the break glass path part of the ruleset."
+  - title: Round 4. A real case
+    info: |-
+      **CircleCI, January 2023.** Malware on a CircleCI engineer's laptop, which antivirus did not detect, stole a valid single sign on session that was already protected by two factor authentication. With it, an attacker reached production systems and stole data, including encrypted customer secrets and the keys able to decrypt them. CircleCI told every customer to rotate all secrets stored in CircleCI, revoked all project API tokens, and rotated GitHub OAuth tokens.
+
+      Source. [CircleCI. CircleCI incident report for January 4, 2023 security incident](https://circleci.com/blog/jan-4-2023-incident-report/).
+    items:
+    - q: Why did two factor authentication not stop this?
+      opts: [2FA was turned off, The attacker stole a session that had already passed 2FA, The password was weak]
+      a: 1
+      why: Session tokens are as valuable as passwords. Keep them short lived and bound to the device.
+    - q: Why did every customer have to rotate secrets?
+      opts: [Secrets expire every month anyway, To test the system, Secrets stored in a CI system are exposed if that system is breached]
+      a: 2
+      why: A CI platform holds keys to many systems. Plan for its breach.
+    - q: Which DevSecOps practice limits this kind of damage?
+      opts: [Use short lived OIDC credentials in pipelines instead of long lived stored secrets, Store more secrets in CI, Share one secret across all projects]
+      a: 0
+      why: Nothing long lived to steal means less to rotate.
 card: |
   - Short branches, rulesets, CODEOWNERS, signed commits, push protection.
   - Ansible, idempotent modules, check and diff, serial, Vault for secrets.

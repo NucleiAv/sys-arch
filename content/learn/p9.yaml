@@ -50,6 +50,24 @@ rounds:
           - ["Use dependency topology to group only linked services", ["topology", "dependenc", "linked", "service catalog"]]
           - ["Feed corrections back", ["feed", "correction", "tune", "feedback"]]
         a: "Workaround, shorten the correlation time window and let on call engineers split incidents by hand. Proper fix, add the dependency topology from the service catalog so only linked services are grouped, and feed engineer corrections back to tune the rules."
+  - title: Round 4. A real case
+    info: |-
+      **Uber's Michelangelo, 2017.** Before Michelangelo, Uber had no reliable way to build the same training data twice and no standard path to put a model into production. Michelangelo gave every team one workflow. Manage data, train models, evaluate models, deploy models, make predictions and monitor predictions. Each trained model is stored as a versioned object in a model repository. Predictions are logged and later joined with what really happened, so accuracy can be measured and alerted on.
+
+      Source. [Uber Engineering. Meet Michelangelo, Uber's machine learning platform](https://www.uber.com/blog/michelangelo-machine-learning-platform/).
+    items:
+    - q: Why store every trained model as a versioned object?
+      opts: [To use more disk, Versions make models faster, So you know exactly which model is live and can roll back to an earlier one]
+      a: 2
+      why: A model registry is the version control of MLOps.
+    - q: Why join predictions with what really happened later?
+      opts: [To measure live accuracy and catch drift, To train on test data, To delete old logs]
+      a: 0
+      why: Monitoring real outcomes shows when the world has changed.
+    - q: What problem does one shared ML platform solve for many teams?
+      opts: [Every team builds its own pipeline from scratch, 'Each team gets a repeatable, tested path from data to production', It removes the need for data]
+      a: 1
+      why: A shared platform turns one off work into a golden path.
 card: |
   - Data first, names, changes, topology.
   - Correlate by time, topology and text. Baselines over fixed thresholds.

@@ -105,7 +105,24 @@ rounds:
           - ["SSH only from a VPN or bastion", ["vpn", "bastion", "only from"]]
           - ["Quick fix, fail2ban and a firewall rule", ["fail2ban", "firewall", "known ip"]]
         a: "Mitigation. Use SSH keys only, set PasswordAuthentication no and PermitRootLogin no, and allow SSH only from a VPN or bastion. Quick workaround today. Add fail2ban and a firewall rule limiting port 22 to known IPs."
+  - title: Round 5. A real case
+    info: |-
+      **runc, CVE-2019-5736, February 2019.** runc is the low level tool that Docker and Kubernetes use to start containers. A flaw let a malicious container overwrite the runc program on the host, and so gain root access to the host. The attack needed the process inside the container to run as root. The fixes were to upgrade runc, run containers as a non root user, and use trusted images pinned by their hash.
 
+      Source. [Kubernetes. runc and CVE-2019-5736](https://kubernetes.io/blog/2019/02/11/runc-and-cve-2019-5736/).
+    items:
+    - q: Why was this flaw so serious?
+      opts: [It only slowed containers, It let code break out of a container and take over the host, It deleted images]
+      a: 1
+      why: A container escape breaks the isolation that containers promise.
+    - q: Which Kubernetes setting would have blocked this attack?
+      opts: [More replicas, A bigger node, 'Run the container as a non root user, such as runAsUser 1000']
+      a: 2
+      why: Do not run containers as root unless you must.
+    - q: Why pin images by hash?
+      opts: ['So you run exactly the image you checked, not one that changed under the same tag', Hashes make images smaller, Tags are not allowed]
+      a: 0
+      why: A tag can move. A hash cannot.
 card: |
   - df, free, journalctl, ss, curl.
   - Dependency files before code in Dockerfiles.

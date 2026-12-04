@@ -171,6 +171,24 @@ rounds:
           - ["The risk in plain words and its impact", ["unsigned", "attacker", "firmware", "risk"]]
           - ["How long the fix takes", ["week", "days", "how long"]]
         a: "Recommendation, not fit for release yet. The update channel accepts unsigned firmware, which would let an attacker on the hospital network change heater behaviour, and the fix with signing and verification needs about three weeks."
+  - title: Round 7. A real case
+    info: |-
+      **MOVEit Transfer, May and June 2023.** The CL0P ransomware gang exploited CVE-2023-34362, a SQL injection flaw in Progress MOVEit Transfer, a file transfer product many organisations put on the internet. Exploitation began on 27 May 2023. The attackers installed a web shell called LEMURLOOT and used it to steal stored files. CISA added the flaw to its list of known exploited vulnerabilities on 2 June and published a joint advisory on 7 June.
+
+      Source. [CISA. CL0P ransomware gang exploits CVE-2023-34362 MOVEit vulnerability](https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-158a).
+    items:
+    - q: What kind of security bug let the attackers in?
+      opts: [A weak password, A lost laptop, 'SQL injection, user input was run as part of a database query']
+      a: 2
+      why: Parameterised queries stop SQL injection.
+    - q: Before a patch is ready, which workaround fits best?
+      opts: ['Take the service off the internet or limit who can reach it, and watch for signs of the web shell', Do nothing until the patch, Restart the server every hour]
+      a: 0
+      why: When you cannot fix now, isolate, watch and document.
+    - q: Why is a file transfer service a high risk part of an architecture?
+      opts: [It uses a lot of CPU, It holds many sensitive files and faces the internet, It is always open source]
+      a: 1
+      why: High value data plus an internet facing door means strong controls and fast patching.
 card: |
   - Hash is not a signature. Login is not authorization.
   - Name the principle and the STRIDE letter.

@@ -69,6 +69,24 @@ rounds:
           - ["Two user tests for every id endpoint", ["two user", "another user", "bola", "403", "404"]]
           - ["Limits on rate, body size and page size", ["rate limit", "size", "limit"]]
         a: "First an inventory of every API, version and host, so nothing is forgotten. Then Postman tests with two users for every endpoint that takes an id, expecting 403 or 404 for the other user's data, running in CI. Then limits on rate, body size and page size at the gateway, with tests that check them."
+  - title: Round 4. A real case
+    info: |-
+      **Trello, January 2024.** A public Trello API endpoint let anyone, without logging in, ask whether an email address belonged to a Trello account and get back that account's profile. An attacker fed it a list of 500 million email addresses, rotating proxy servers to get past per IP rate limits, and built a list of about 15 million accounts with their emails. Atlassian then changed the API so that users who are not logged in cannot look up another user by email.
+
+      Source. [BleepingComputer. Trello API abused to link email addresses to 15 million accounts](https://www.bleepingcomputer.com/news/security/trello-api-abused-to-link-email-addresses-to-15-million-accounts/).
+    items:
+    - q: Which API weakness made this possible?
+      opts: [Slow responses, Too many versions, An endpoint that returned other users' data without authentication]
+      a: 2
+      why: Every endpoint that returns user data needs authentication and authorisation.
+    - q: Why did per IP rate limits not stop it?
+      opts: [The attacker spread requests across many IPs with proxies, Rate limits were too strict, Trello had no IPs]
+      a: 0
+      why: Rate limit by account or token too, and watch for enumeration patterns.
+    - q: Which Postman test would have caught this before release?
+      opts: [Call it as the owner only, Call the endpoint with no token and expect 401, Check the response time only]
+      a: 1
+      why: Negative tests prove the endpoint refuses strangers.
 card: |
   - curl and jq for raw calls, status first.
   - OpenAPI is the contract. Lint with Spectral, diff with oasdiff.
