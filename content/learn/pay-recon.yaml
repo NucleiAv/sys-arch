@@ -239,6 +239,17 @@ desk:
           opts: ["Old breaks are escalated before they become losses or audit findings", "It makes matching faster", "It hides breaks"]
           a: 0
           why: An old break is more likely to be a real problem.
+    - title: Round 3. A real case
+      info: '**Wirecard, June 2020.** Auditors at the German payments company Wirecard could not confirm 1.9 billion euros that were supposed to sit in trust accounts in Asian banks. The banks said the documents were false. Wirecard admitted the money probably did not exist and filed for insolvency within days.'
+      items:
+      - q: Which check exposed the problem?
+        opts: [Asking the company, Confirming the balances directly with the banks, Reading the annual report]
+        a: 1
+        why: Reconciliation means matching your records with an independent source.
+      - q: Why must reconciliation use outside records?
+        opts: [It is faster, 'Your own records can be wrong or faked, outside records show what really happened', It is required by email]
+        a: 1
+        why: Only an independent source can prove your books.
   card: |
     - Two records of the same money. Match daily.
     - Match by provider id. Normalize time zones and units.
@@ -247,5 +258,6 @@ desk:
     - Reconciliation is the safety net.
 
 refs:
+  - "Wikipedia. Wirecard scandal. [Source](https://en.wikipedia.org/wiki/Wirecard_scandal)."
   - "Stripe. [Payout reconciliation report](https://docs.stripe.com/reports/payout-reconciliation)."
   - "Wikipedia. [Reconciliation in accounting](https://en.wikipedia.org/wiki/Reconciliation_%28accounting%29)."

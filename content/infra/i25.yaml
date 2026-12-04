@@ -329,6 +329,17 @@ desk:
             ```
 
             API_TOKEN comes from the CI secret store, so the token never sits in the repository.
+    - title: Round 3. A real case
+      info: '**Google Cloud, 12 June 2025.** Google added a new feature to Service Control, which checks API requests. The new code path was never exercised in tests, because it only ran when a certain kind of policy appeared. A policy with blank fields reached it in production, caused a crash, and spread worldwide within seconds. Many Google Cloud services and customers such as Cloudflare were affected for hours.'
+      items:
+      - q: Why did CI not catch the bug?
+        opts: [CI was down, 'The tests never ran the new code path, and the feature had no flag to switch it off', The code was too short]
+        a: 1
+        why: Untested paths and no feature flag let one bad input reach everyone.
+      - q: Which checks belong after a deploy?
+        opts: [None, 'Monitors that run real calls against production and alert fast, plus flags to turn new features off', Weekly reports]
+        a: 1
+        why: Post deploy monitors and kill switches limit a bug that tests missed.
   card: |
     - Newman runs exported files, the Postman CLI runs from the workspace.
     - Non zero exit fails CI. Make it a required check.
@@ -336,6 +347,7 @@ desk:
     - Mocks from examples, monitors for production, read only.
 
 refs:
+  - "Google Cloud. Incident report for the 12 June 2025 service disruption. [Source](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)."
   - "Postman. [Newman on GitHub](https://github.com/postmanlabs/newman)."
   - "Postman Docs. [Postman CLI overview](https://learning.postman.com/docs/postman-cli/postman-cli-overview/)."
   - "Postman Docs. [Set up a mock server](https://learning.postman.com/docs/designing-and-developing-your-api/mocking-data/setting-up-mock/)."

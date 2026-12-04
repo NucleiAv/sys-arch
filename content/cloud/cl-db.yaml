@@ -271,6 +271,17 @@ desk:
           opts: ["Move the 7 pm reports to run at 2 am", "Restart the database at 7 pm", "Add more app servers"]
           a: 0
           why: Shifting heavy batch work off peak is a quick, safe win.
+    - title: Round 3. A real case
+      info: '**Instapaper, February 2017.** Instapaper''s MySQL database on Amazon RDS hit a 2 terabyte file size limit that came from the older file system it had been created on. New writes failed, and the service was down for about 31 hours while the team moved the data to a new instance.'
+      items:
+      - q: What limit did Instapaper hit?
+        opts: [CPU, A file size limit of an older storage setup that nobody was watching, Network bandwidth]
+        a: 1
+        why: Hidden limits become outages when nobody tracks them.
+      - q: Which practice would have warned them?
+        opts: [Waiting for errors, Know the limits of your managed database and alert well before you reach them, Bigger instances]
+        a: 1
+        why: Capacity monitoring against known limits buys time to act.
   card: |
     - Managed beats self run for most databases.
     - Multi AZ for availability, replicas for reads, backups for mistakes.
@@ -279,6 +290,7 @@ desk:
     - Purpose built databases for special needs.
 
 refs:
+  - "Instapaper. Instapaper outage cause and recovery. [Source](https://medium.com/making-instapaper/instapaper-outage-cause-recovery-3c32a7e9cc5f)."
   - "AWS. [Multi AZ deployments for RDS](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html)."
   - "AWS. [Amazon Aurora storage and reliability](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.StorageReliability.html)."
   - "AWS. [Best practices for DynamoDB](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/best-practices.html)."

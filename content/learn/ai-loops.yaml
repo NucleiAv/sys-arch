@@ -305,6 +305,17 @@ desk:
             - ["Repeated action or no progress", ["repeat", "no progress", "same"]]
             - ["Hand off to a person with a summary", ["human", "person", "summary", "page"]]
           a: "Stop with success when the verifier approves every changed record. Stop at 200 tool calls, 45 minutes or 5 dollars. Stop if the same call repeats three times or no record is fixed in 10 steps. Any stop other than success hands a summary to the data team on call."
+    - title: Round 3. A real case
+      info: '**The Flash Crash, 6 May 2010.** One firm''s selling program was set to sell 75,000 futures contracts based on trading volume, with no limit on price or time. High speed trading programs bought and resold the same contracts to each other, which raised the volume, which made the selling program sell faster. US stocks fell nearly 1,000 points in minutes and mostly recovered within about half an hour.'
+      items:
+      - q: What was missing from the selling program?
+        opts: [A faster network, Stop conditions on price and time, More data]
+        a: 1
+        why: A loop that only watches volume can feed itself. It needs limits that stop it.
+      - q: Markets later added circuit breakers that pause trading on big moves. What is the agent version?
+        opts: [Let the agent run until it finishes, 'Budgets, step limits and a kill switch that stop the run on unusual behaviour', Ask the agent to slow down]
+        a: 1
+        why: Automatic stops in the harness work even when the loop is confused.
   card: |
     - Four loops, inner, verification, application, improvement.
     - Stop conditions and budgets in code, not in the prompt.
@@ -313,6 +324,7 @@ desk:
     - Evals gate every prompt, model and tool change.
 
 refs:
+  - "Wikipedia. 2010 flash crash. [Source](https://en.wikipedia.org/wiki/2010_flash_crash)."
   - "Anthropic. [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), 2024."
   - "Temporal. [What is durable execution](https://temporal.io/blog/what-is-durable-execution)."
   - "LangChain. [LangGraph, human in the loop](https://langchain-ai.github.io/langgraph/concepts/human_in_the_loop/)."

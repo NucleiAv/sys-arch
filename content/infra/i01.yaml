@@ -234,6 +234,17 @@ desk:
           q: "To stop this from happening again, Raj adds the line `.env` to the file ____."
           a: [".gitignore", "gitignore"]
           why: Git then ignores .env.
+    - title: Round 3. A real case
+      info: '**Toy Story 2, 1998.** During production at Pixar, someone ran a delete command on the drive that held the film''s files, and most of the movie began to disappear. The backups had not been working. The film was saved because a technical director, Galyn Susman, had a copy of the files on her computer at home, made so she could work remotely.'
+      items:
+      - q: What saved the film?
+        opts: [The nightly backup, An extra copy kept somewhere else, Undo in the editor]
+        a: 1
+        why: Only a copy that is separate and actually tested protects you.
+      - q: What does Git give a team that Pixar's files lacked?
+        opts: [Faster rendering, 'Full history on every clone, so any copy can restore the project', Smaller files]
+        a: 1
+        why: Every Git clone holds the whole history, so one lost machine is not a disaster.
   card: |
     - Edit, status, add, commit.
     - One idea per commit, message as a command.
@@ -241,6 +252,7 @@ desk:
     - Secrets never go in Git.
 
 refs:
+  - "Wikipedia. Toy Story 2, production. [Source](https://en.wikipedia.org/wiki/Toy_Story_2)."
   - "Scott Chacon and Ben Straub. [Pro Git book, chapter 2, Git basics](https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository)."
   - "Git. [Reference manual](https://git-scm.com/docs)."
   - "GitHub. [Removing sensitive data from a repository](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)."

@@ -230,6 +230,17 @@ desk:
           tol: 0
           unit: servers
           why: 10,000 divided by 500 is 20. Add spares, around 25, so one or two can fail.
+    - title: Round 3. A real case
+      info: '**Cloudflare, 2 July 2019.** Cloudflare deployed a new web firewall rule to all of its proxies at once. The rule held a regular expression that backtracked badly, and it pushed every CPU on every edge server to 100 percent. Visitors saw 502 errors for about 27 minutes, until the rule was turned off.'
+      items:
+      - q: Why did every site behind Cloudflare fail at once?
+        opts: [The servers were hacked, One bad rule reached every proxy at the same time, DNS failed]
+        a: 1
+        why: The reverse proxy layer is shared, so a change there hits everyone.
+      - q: Which release practice would have limited the harm?
+        opts: [Deploy rules to all proxies at once, Roll out to a small share of proxies first and watch CPU, Never change rules]
+        a: 1
+        why: A staged rollout turns a global outage into a small one.
   card: |
     - Two load balancers, never one.
     - Shallow health checks.
@@ -237,6 +248,7 @@ desk:
     - Rolling deploys with draining.
 
 refs:
+  - "Cloudflare. Details of the Cloudflare outage on July 2, 2019. [Source](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/)."
   - "NGINX. [What is load balancing?](https://www.nginx.com/resources/glossary/load-balancing/)"
   - "AWS Builders' Library. [Implementing health checks](https://aws.amazon.com/builders-library/implementing-health-checks/)."
   - "Cloudflare. [What is a reverse proxy?](https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/)"

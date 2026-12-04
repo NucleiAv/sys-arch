@@ -240,6 +240,17 @@ desk:
           opts: ["It keeps the shape of the data, so any percentile can be read", "It is always smaller", "It removes slow requests"]
           a: 0
           why: Percentiles come from the shape.
+    - title: Round 3. A real case
+      info: '**Speed and money, 2006.** In public talks, Amazon''s Greg Linden reported that experiments adding 100 milliseconds of delay to pages cost about 1 percent of sales. Google''s Marissa Mayer reported that pages taking half a second longer to load caused about a 20 percent drop in searches and revenue.'
+      items:
+      - q: What do these results say about latency?
+        opts: [Small delays do not matter, 'Even small delays change what users do, and that costs money', Only errors matter]
+        a: 1
+        why: Users feel latency. It shows up in sales.
+      - q: Which number should you watch to protect most users?
+        opts: [The average, A high percentile such as p99, The fastest request]
+        a: 1
+        why: The slow tail is where users notice delay, and busy users hit it most.
   card: |
     - Latency is one request. Throughput is many.
     - Read p50, p95, p99. Never average percentiles.
@@ -248,5 +259,6 @@ desk:
     - Little's law sizes pools.
 
 refs:
+  - "Greg Linden. Marissa Mayer at Web 2.0. [Source](https://glinden.blogspot.com/2006/11/marissa-mayer-at-web-20.html)."
   - "Jeffrey Dean and Luiz Andre Barroso. [The Tail at Scale](https://research.google/pubs/the-tail-at-scale/). Communications of the ACM, 2013."
   - "Google SRE book. [Monitoring distributed systems](https://sre.google/sre-book/monitoring-distributed-systems/)."

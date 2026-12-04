@@ -258,6 +258,17 @@ desk:
           opts: ["Put CloudFront in front of the image bucket only and make the bucket private", "Make the bucket bigger", "Turn off images"]
           a: 0
           why: Static images are the biggest and easiest win.
+    - title: Round 3. A real case
+      info: '**Dyn DDoS, 21 October 2016.** The Mirai botnet, made of hacked cameras and routers, flooded Dyn, a large DNS provider. Many sites that used only Dyn for DNS, including Twitter, Netflix, Reddit and GitHub, became hard to reach for parts of the day, even though their own servers were fine.'
+      items:
+      - q: Why were working sites unreachable?
+        opts: [Their servers crashed, 'Their only DNS provider was overwhelmed, so names could not be resolved', Browsers were broken]
+        a: 1
+        why: DNS is part of your edge. If it fails, you are offline.
+      - q: Which edge design reduces this risk?
+        opts: [One DNS provider, 'DNS from more than one provider, and a DDoS protected edge', Short passwords]
+        a: 1
+        why: Redundant DNS and DDoS protection keep names resolving.
   card: |
     - Route 53 policies. Weighted, latency, failover, geo, multivalue.
     - Alias at the apex.
@@ -266,6 +277,7 @@ desk:
     - WAF rules and rate limits. Shield Standard for all.
 
 refs:
+  - "Wikipedia. 2016 Dyn cyberattack. [Source](https://en.wikipedia.org/wiki/2016_Dyn_cyberattack)."
   - "AWS. [Choosing a routing policy](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html)."
   - "AWS. [Restricting access to an S3 origin with OAC](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html)."
   - "AWS. [AWS Shield](https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html)."

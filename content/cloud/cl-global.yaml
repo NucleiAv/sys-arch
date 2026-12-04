@@ -249,6 +249,17 @@ desk:
           opts: ["Multi AZ in one region, with backups to a second region", "Single AZ with no backups", "Active active in four regions"]
           a: 0
           why: Multi AZ is the cheapest big step in reliability. Add more as the business grows.
+    - title: Round 3. A real case
+      info: '**Google Cloud Paris, April 2023.** Water entered a data center building in Paris and a fire followed in a battery room. The europe-west9 region was badly affected, and one of its zones stayed down for weeks. Workloads spread across zones or regions could fail over, while those in a single zone could not.'
+      items:
+      - q: Which workloads kept running?
+        opts: [Those in the damaged zone only, Those spread across several zones or regions, None]
+        a: 1
+        why: A zone is a failure unit. Spread across them.
+      - q: What does this mean when you choose where to run?
+        opts: [Pick one zone for simplicity, 'Use more than one zone, and a second region for the most important systems', Zones never fail]
+        a: 1
+        why: Multi AZ covers a zone loss. Multi region covers a region loss.
   card: |
     - Region, AZs, edge locations.
     - Pick a region by law, latency, services, price.
@@ -257,6 +268,7 @@ desk:
     - Multi region for the most critical systems.
 
 refs:
+  - "Google Cloud. Service health incident, europe-west9. [Source](https://status.cloud.google.com/incidents/dS9ps52MUnxQfyDGPfkY)."
   - "AWS. [Global infrastructure](https://aws.amazon.com/about-aws/global-infrastructure/)."
   - "AWS. [Regions and Availability Zones](https://aws.amazon.com/about-aws/global-infrastructure/regions_az/)."
   - "AWS. [Summary of the Amazon S3 service disruption, February 2017](https://aws.amazon.com/message/41926/)."

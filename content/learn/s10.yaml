@@ -261,6 +261,17 @@ desk:
             - ["If so, extend and use cheap storage", ["extend", "cheap storage", "archive"]]
             - ["If not, change the policy with approval", ["policy change", "approv", "record"]]
           a: "This is a compliance gap between policy and practice. Check whether 1 year is required by law or contract. If it is, extend retention and move old logs to cheap storage. If it is not, propose a policy change with a risk based reason, get it approved, and record the change. Either way, policy and practice must match."
+    - title: Round 3. A real case
+      info: '**Meta''s record GDPR fine, May 2023.** Ireland''s Data Protection Commission, following a decision of the European Data Protection Board, fined Meta 1.2 billion euros for moving Facebook users'' personal data from the EU to the US without adequate protection, and ordered it to stop.'
+      items:
+      - q: Which kind of rule did Meta break?
+        opts: [A coding standard, A law on where personal data may go and how it must be protected, A password policy]
+        a: 1
+        why: Compliance includes where data flows, not only how it is secured.
+      - q: What should an architect know before choosing a cloud region?
+        opts: [Nothing, Which laws apply to the data and where it may be stored and sent, Only the price]
+        a: 1
+        why: Data residency is an architecture decision with legal weight.
   card: |
     - Governance directs. Risk prioritizes. Compliance proves.
     - Policy, standard, procedure, guideline.
@@ -269,6 +280,7 @@ desk:
     - Compliance is the floor, not the ceiling.
 
 refs:
+  - "EDPB. 1.2 billion euro fine for Facebook as a result of EDPB binding decision. [Source](https://www.edpb.europa.eu/news/news/2023/12-billion-euro-fine-facebook-result-edpb-binding-decision_en)."
   - "European Union. [GDPR full text](https://gdpr-info.eu/)."
   - "US HHS. [HIPAA Security Rule](https://www.hhs.gov/hipaa/for-professionals/security/index.html)."
   - "European Commission. [Cyber Resilience Act](https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act)."

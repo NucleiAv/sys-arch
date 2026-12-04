@@ -269,6 +269,17 @@ desk:
             - ["Block the service port to only the engineering room", ["block", "port", "network rule", "firewall"]]
             - ["Change the password by hand meanwhile", ["change the password", "by hand", "change"]]
           a: "Mitigation. Give each unit a unique password set at the factory, or better, service login with personal accounts and a second factor. Workaround until then. Block the service port with network rules so only the biomedical engineering room can reach it, and change the password on each unit by hand."
+    - title: Round 3. A real case
+      info: '**Mirai, 2016.** The Mirai botnet took over hundreds of thousands of internet connected cameras and routers by trying a short list of factory default usernames and passwords. In October 2016 it flooded the DNS provider Dyn, which made sites such as Twitter, Netflix and GitHub hard to reach for parts of a day.'
+      items:
+      - q: Which design principle did those devices break?
+        opts: [Least privilege, 'Fail safe defaults, they shipped open with known passwords', Open design]
+        a: 1
+        why: Secure by default means no shared default passwords.
+      - q: What would have stopped Mirai from spreading?
+        opts: [Faster devices, 'A unique password per device, or forcing a change on first use', More bandwidth]
+        a: 1
+        why: Unique credentials remove the list attackers relied on.
   card: |
     - CIA. Read, change, use.
     - In devices, integrity and availability touch safety.
@@ -276,6 +287,7 @@ desk:
     - Security from keys, not from hidden designs.
 
 refs:
+  - "Wikipedia. Mirai malware. [Source](https://en.wikipedia.org/wiki/Mirai_(malware))."
   - "Saltzer and Schroeder. [The Protection of Information in Computer Systems, 1975](https://www.cs.virginia.edu/~evans/cs551/saltzer/)."
   - "NIST. [SP 800-160 Vol. 1, Engineering Trustworthy Secure Systems](https://csrc.nist.gov/pubs/sp/800/160/v1/r1/final)."
   - "FBI. [The Morris worm](https://www.fbi.gov/history/famous-cases/morris-worm)."

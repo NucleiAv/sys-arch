@@ -248,6 +248,17 @@ desk:
           opts: ["Audits reuse continuous evidence instead of last minute screenshots", "It removes the audit", "It lowers AWS prices"]
           a: 0
           why: Continuous compliance.
+    - title: Round 3. A real case
+      info: '**Uber and the FTC, 2018.** After Uber hid a 2016 breach, the US Federal Trade Commission expanded its settlement. Uber must run a privacy program with independent assessments every two years for 20 years, share all the audit reports, and report future incidents, with penalties if it does not.'
+      items:
+      - q: What does this mean for governance?
+        opts: [Breaches can be kept quiet, Regulators can require years of audits and evidence of controls, Audits are optional]
+        a: 1
+        why: Controls must be provable over time.
+      - q: How does a landing zone help with years of audits?
+        opts: [It hides logs, 'Central, locked logs and automated evidence from controls and conformance packs', It removes the need for audits]
+        a: 1
+        why: Evidence collected automatically from day one makes audits routine.
   card: |
     - Landing zone, a secure multi account starting point.
     - Control Tower, Log Archive and Audit accounts, Account Factory.
@@ -256,6 +267,7 @@ desk:
     - Data residency covers every copy. Deny other regions.
 
 refs:
+  - "Hunton Andrews Kurth. FTC revises its security settlement with Uber. [Source](https://www.hunton.com/privacy-and-cybersecurity-law-blog/ftc-revises-its-security-settlement-with-uber)."
   - "AWS. [What is AWS Control Tower](https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html)."
   - "AWS. [Organizing your AWS environment using multiple accounts](https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html)."
   - "AWS. [AWS services in scope by compliance program](https://aws.amazon.com/compliance/services-in-scope/)."

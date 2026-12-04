@@ -281,6 +281,17 @@ desk:
           ```
 
           A duplicate copy fails the claim, so it is acknowledged and dropped. If sending fails, the claim is released and the message is not acknowledged, so the queue delivers it again.
+    - title: Round 4. A real case
+      info: '**Amazon Kinesis, 25 November 2020.** AWS added capacity to the front end fleet of Kinesis Data Streams in us-east-1. Each front end server keeps a thread for every other server, so the new total pushed servers past the operating system''s thread limit, and the fleet failed. Services that use Kinesis, such as Cognito and CloudWatch, were affected for many hours.'
+      items:
+      - q: What surprising thing caused the outage?
+        opts: [Too little capacity, 'Adding capacity, because each server''s work grew with the number of servers', A hacker]
+        a: 1
+        why: Designs where every node talks to every node get worse as you grow.
+      - q: What does this teach about queues and streams?
+        opts: [They are always safe, 'They are shared dependencies, so know their limits and test scaling changes', Never use them]
+        a: 1
+        why: Many services relied on one stream service, so its failure spread.
   card: |
     - Answer fast, do slow work async.
     - Queues absorb spikes and isolate failures.
@@ -288,6 +299,7 @@ desk:
     - Dead letter queue and alerts on queue length.
 
 refs:
+  - "AWS. Summary of the Amazon Kinesis event in the Northern Virginia region. [Source](https://aws.amazon.com/message/11201/)."
   - "Jay Kreps. [I Heart Logs, O'Reilly](https://www.oreilly.com/library/view/i-heart-logs/9781491909379/), a short book on logs and streams."
   - "Apache Kafka. [Introduction](https://kafka.apache.org/intro)."
   - "AWS. [Amazon SQS dead letter queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html)."

@@ -278,6 +278,27 @@ desk:
             - ["It removes most round trips", ["trip", "round trip"]]
             - ["A new region is bigger but brings data copying problems", ["region", "later", "copy", "replicat"]]
           a: "Reuse connections and join the calls. It is a code change, it needs no new servers, and it removes most of the trips. A new region is the bigger win later, but it brings data copying problems you meet in lesson {{l21}}."
+    - title: Round 3. A real case
+      info: '**Facebook, 4 October 2021.** During routine maintenance, a command meant to check the capacity of Facebook''s backbone network accidentally disconnected all of its data centers. Facebook''s DNS servers are built to stop announcing themselves when they cannot reach the data centers, so they withdrew their **BGP** routes. Now the rest of the internet had no path to Facebook''s DNS servers. Every lookup of facebook.com, instagram.com and whatsapp.net failed. The outage lasted about six hours. Engineers had to go to the data centers in person, because their own tools were down too.'
+      items:
+      - q: A user types facebook.com during the outage. Which step of the request fails first?
+        opts: [The TLS handshake, The DNS lookup, The HTTP response from the server]
+        a: 1
+        why: Before any connection, the browser must turn the name into an IP address. No route reached Facebook's DNS servers, so the lookup failed.
+      - q: Why did fixing it take hours, not minutes?
+        opts: [The servers were destroyed, The tools and access the engineers needed ran on the same network that was down, DNS changes always take six hours]
+        a: 1
+        why: When the management tools depend on the system they manage, an outage can lock you out. Out of band access is the fix.
+      - type: open
+        q: Name two design lessons you would take from this outage.
+        keys:
+        - - Keep a way in that does not depend on the main network, out of band access
+          - [out of band, separate, independent, backup access, console]
+        - - Check or limit commands that can change the whole network at once
+          - [audit, check, review, limit, guard, blast radius, dry run]
+        - - Spread DNS so one failure does not remove every server
+          - [dns, spread, redundan, different provider, secondary]
+        a: Keep a way to reach and fix systems that does not depend on the network being healthy, out of band access. Guard commands that can change the whole backbone at once, with checks, dry runs and a smaller blast radius. And make sure no single change can withdraw every DNS server at the same time.
   card: |
     - Latency is mostly trips times distance.
     - Reuse connections. Batch calls.
@@ -285,6 +306,7 @@ desk:
     - Lower DNS TTL before a planned move.
 
 refs:
+  - "Facebook Engineering. [More details about the October 4 outage](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/), 2021."
   - "Cloudflare Learning Center. [What is DNS?](https://www.cloudflare.com/learning/dns/what-is-dns/)"
   - "MDN Web Docs. [An overview of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview)"
   - "MDN Web Docs. [HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status)"

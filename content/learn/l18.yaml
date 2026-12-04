@@ -269,6 +269,17 @@ desk:
           ```
 
           Every field is a key with a value, so a log search such as `level:error AND provider:payfast` finds it.
+    - title: Round 4. A real case
+      info: '**Etsy, 2011.** Etsy wrote Measure Anything, Measure Everything and released StatsD, a small daemon that lets any engineer add a counter or timer with one line of code and see it on a graph within seconds. Etsy said it tracked tens of thousands of metrics this way and used them to spot problems right after each deploy.'
+      items:
+      - q: Why make adding a metric a one line change?
+        opts: [To fill disks, 'So engineers measure everything that matters, not only what is easy', Because graphs look nice]
+        a: 1
+        why: Low effort means more coverage, so you see problems sooner.
+      - q: What did Etsy look at right after a deploy?
+        opts: [Nothing, 'Graphs of key metrics, to catch a bad change in minutes', Only the logs a week later]
+        a: 1
+        why: Fast feedback after each change is the point of good observability.
   card: |
     - Metrics say what, traces say where, logs say why.
     - p99, not averages.
@@ -276,6 +287,7 @@ desk:
     - Page on symptoms, never on noise.
 
 refs:
+  - "Etsy, Code as Craft. Measure anything, measure everything. [Source](https://codeascraft.com/2011/02/15/measure-anything-measure-everything/)."
   - "Google. [Site Reliability Engineering, chapters 4 and 6, SLOs and monitoring](https://sre.google/sre-book/service-level-objectives/)."
   - "OpenTelemetry. [What is OpenTelemetry?](https://opentelemetry.io/docs/what-is-opentelemetry/)"
   - "Google. [The SRE workbook, alerting on SLOs](https://sre.google/workbook/alerting-on-slos/)."

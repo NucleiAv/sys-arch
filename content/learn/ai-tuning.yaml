@@ -246,6 +246,17 @@ desk:
             - ["Shadow or canary rollout with rollback", ["shadow", "canary", "rollback"]]
             - ["Version data and adapter", ["version", "data", "adapter"]]
           a: "Compare the tuned small model with the large teacher on a held out set the model never saw, with accuracy per ticket class, not only overall. Version the training data, code and adapter. Run it in shadow mode on live tickets for a week, then a canary at 5 percent, with the old model ready for rollback."
+    - title: Round 3. A real case
+      info: '**Fine-tuning can remove safety, 2023.** Researchers showed that fine-tuning GPT-3.5 Turbo on just 10 harmful examples, costing under 20 cents through the provider''s own API, largely removed its safety training. Even fine-tuning on ordinary, harmless data weakened safety a little.'
+      items:
+      - q: What is the main lesson for a team tuning a model?
+        opts: [Tuning cannot change safety, 'Run safety evals again after any fine-tune, even on harmless data', Tune only on large datasets]
+        a: 1
+        why: Tuning changes behaviour broadly. Test safety again before release.
+      - q: How many examples did the harmful fine-tune need?
+        opts: ['10', '10,000', 1 million]
+        a: 0
+        why: A tiny dataset was enough, which is why tuning access needs care.
   card: |
     - Prompt, then retrieve, then tune.
     - Tune for form, retrieve for facts.
@@ -254,6 +265,7 @@ desk:
     - Baseline, held out evals, safety evals, canary.
 
 refs:
+  - "Qi and others. Fine-tuning aligned language models compromises safety. [Source](https://arxiv.org/abs/2310.03693)."
   - "Hu and others. [LoRA, low rank adaptation of large language models](https://arxiv.org/abs/2106.09685), 2021."
   - "Dettmers and others. [QLoRA, efficient finetuning of quantized LLMs](https://arxiv.org/abs/2305.14314), 2023."
   - "Rafailov and others. [Direct preference optimization](https://arxiv.org/abs/2305.18290), 2023."

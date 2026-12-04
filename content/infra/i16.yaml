@@ -303,6 +303,17 @@ desk:
           ```
 
           Each task says the state you want, so running it twice changes nothing the second time.
+    - title: Round 4. A real case
+      info: '**Google Cloud network, 2 June 2019.** A configuration change meant for a small number of servers in one region was wrongly applied to a larger number of servers in several regions. Those servers stopped managing network traffic, and Google Cloud, YouTube and Gmail had heavy problems for about four hours in parts of the US.'
+      items:
+      - q: What made a small change so large?
+        opts: [A big server, Its scope reached far more servers and regions than intended, A slow disk]
+        a: 1
+        why: Configuration changes need a checked, limited scope.
+      - q: Which Ansible practice fits?
+        opts: [Run on all hosts at once, 'Check mode first, then small batches with serial, and stop on failure', Skip the inventory]
+        a: 1
+        why: Dry runs and batches keep a mistake small.
   card: |
     - Terraform builds, Ansible configures.
     - Inventory, playbook, tasks, modules, handlers, roles.
@@ -311,6 +322,7 @@ desk:
     - Secrets in Ansible Vault or a secrets manager.
 
 refs:
+  - "Google Cloud. Incident report, Google Cloud networking incident 19009. [Source](https://status.cloud.google.com/incident/cloud-networking/19009)."
   - "Ansible Documentation. [Getting started with Ansible](https://docs.ansible.com/ansible/latest/getting_started/index.html)."
   - "Ansible Documentation. [Validating tasks, check mode and diff mode](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_checkmode.html)."
   - "Ansible Documentation. [Protecting sensitive data with Ansible Vault](https://docs.ansible.com/ansible/latest/vault_guide/index.html)."

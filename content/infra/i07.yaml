@@ -308,6 +308,17 @@ desk:
           ```
 
           The password here is only for a laptop. The web service reaches the database by its service name, `db`.
+    - title: Round 3. A real case
+      info: '**Graboid, 2019.** Palo Alto Networks'' Unit 42 found Graboid, the first known cryptojacking worm that spread through containers. It searched the internet for Docker Engines whose API was open with no authentication, started containers on them to mine Monero, and used each one to find more. It had reached more than 2,000 hosts.'
+      items:
+      - q: What did the worm abuse?
+        opts: [A bug in Monero, Docker Engine APIs exposed to the internet with no authentication, Weak SSH keys]
+        a: 1
+        why: The Docker API gives root on the host. Never expose it openly.
+      - q: Which compose and host setting matters most here?
+        opts: ['Bind the Docker socket and API only locally, and publish only the ports a service needs', Publish every port, Run every container privileged]
+        a: 0
+        why: Keep the control API private and expose as little as possible.
   card: |
     - One file, one command.
     - Service names are host names.
@@ -315,6 +326,7 @@ desk:
     - Health checks for real readiness.
 
 refs:
+  - "Unit 42. Graboid, first ever cryptojacking worm found in images on Docker Hub. [Source](https://unit42.paloaltonetworks.com/graboid-first-ever-cryptojacking-worm-found-in-images-on-docker-hub/)."
   - "Docker Docs. [Docker Compose overview](https://docs.docker.com/compose/)."
   - "Docker Docs. [Compose file reference](https://docs.docker.com/reference/compose-file/)."
   - "Docker Docs. [Networking in Compose](https://docs.docker.com/compose/how-tos/networking/)."

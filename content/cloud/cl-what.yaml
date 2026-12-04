@@ -271,6 +271,17 @@ desk:
             - ["Tag resources with an owner", ["tag", "owner"]]
             - ["Review the bill and stop test servers at night", ["review", "stop", "night", "schedul"]]
           a: "Set a monthly budget with email alerts at 50, 80 and 100 percent. Use managed services that scale to zero or near zero outside results day. Tag every resource with an owner. Review the bill each month, and schedule test servers to stop at night."
+    - title: Round 3. A real case
+      info: '**37signals leaves the cloud, 2022 and 2023.** 37signals, the company behind Basecamp and HEY, moved most of its apps from AWS to its own servers in rented data center space. Its CTO said it expected to save millions of dollars over five years, because its load was steady and predictable and it had the skills to run hardware.'
+      items:
+      - q: Why did leaving the cloud make sense for 37signals?
+        opts: [Cloud is always too expensive, 'Steady, predictable load and in house skills made owned servers cheaper', AWS was down]
+        a: 1
+        why: Cloud shines for variable load and speed. Steady load can be cheaper on owned hardware.
+      - q: What should a school ask before moving to the cloud?
+        opts: [Which brand is coolest, 'How steady its load is, what skills it has, and what it will pay for each option', Nothing]
+        a: 1
+        why: The right choice depends on load, skills and total cost.
   card: |
     - Rent, do not buy. Pay for what you use.
     - IaaS, PaaS, SaaS. Control versus effort.
@@ -278,6 +289,7 @@ desk:
     - Your data and access are always your job.
 
 refs:
+  - "David Heinemeier Hansson. We stand to save 7 million dollars over five years from our cloud exit. [Source](https://world.hey.com/dhh/we-stand-to-save-7m-over-five-years-from-our-cloud-exit-53996caa)."
   - "NIST. [SP 800-145, The NIST definition of cloud computing](https://csrc.nist.gov/pubs/sp/800/145/final)."
   - "AWS. [What is cloud computing](https://aws.amazon.com/what-is-cloud-computing/)."
   - "Netflix. [Completing the Netflix cloud migration](https://about.netflix.com/en/news/completing-the-netflix-cloud-migration)."

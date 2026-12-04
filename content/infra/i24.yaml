@@ -406,6 +406,17 @@ desk:
           ```
 
           It refreshes 30 seconds early, so a request never leaves with a token that expires on the way.
+    - title: Round 4. A real case
+      info: '**Optus, September 2022.** An attacker pulled personal data on about 9.5 million current and former customers from an Optus API. Australia''s media regulator later said in court that a coding error made in 2018 had broken the API''s access controls. Optus found and fixed the same error on its main website in 2021, but not on the subdomain that served the API, which stayed open until the attack.'
+      items:
+      - q: Which test would have shown the broken access control?
+        opts: [Calling the API as the logged in owner, 'Calling it with no token, and with another user''s token, and expecting 401 or 403', Checking the response time]
+        a: 1
+        why: Negative tests prove that access control actually blocks people.
+      - q: Why run the same collection against every host and version of an API?
+        opts: [To use more CI minutes, 'A fix in one place can be missed in another, as with Optus''s old subdomain', Hosts never differ]
+        a: 1
+        why: Data driven runs over every environment catch the copy you forgot.
   card: |
     - pm.test names a check, pm.expect states it.
     - Test status, time, content type and schema.
@@ -414,6 +425,7 @@ desk:
     - Always add negative tests and clean up.
 
 refs:
+  - "iTnews. Optus breach allegedly enabled by access control coding error. [Source](https://www.itnews.com.au/news/optus-breach-allegedly-enabled-by-access-control-coding-error-608985)."
   - "Postman Docs. [Write scripts to test API response data](https://learning.postman.com/docs/tests-and-scripts/write-scripts/test-scripts/)."
   - "Postman Docs. [Postman JavaScript reference](https://learning.postman.com/docs/tests-and-scripts/write-scripts/postman-sandbox-reference/overview/)."
   - "Postman Docs. [Run collections using imported data](https://learning.postman.com/docs/collections/running-collections/working-with-data-files/)."

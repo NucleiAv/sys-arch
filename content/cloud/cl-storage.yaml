@@ -343,6 +343,17 @@ desk:
           ```
 
           A deny always wins, so even a role with full S3 access cannot use plain HTTP on this bucket.
+    - title: Round 4. A real case
+      info: '**Dow Jones, 2017.** UpGuard found an Amazon S3 bucket of Dow Jones that allowed access to any AWS authenticated user, which means anyone with any AWS account. It held names and some details of up to about 2.2 million customers. Dow Jones said the access setting was a mistake.'
+      items:
+      - q: Why was any authenticated AWS user too wide?
+        opts: [It means only Dow Jones staff, It means anyone who signs up for any AWS account, It means nobody]
+        a: 1
+        why: Authenticated users once meant every AWS account in the world.
+      - q: Which control prevents this class of mistake?
+        opts: [Read every bucket by hand, 'Block Public Access on, and bucket policies that name exact principals', Larger buckets]
+        a: 1
+        why: Account wide blocks and explicit principals remove this risk.
   card: |
     - Block for one server, file for shared, object for scale.
     - EBS and subnets are per AZ.
@@ -351,6 +362,7 @@ desk:
     - Block Public Access, versioning, replication, Object Lock.
 
 refs:
+  - "UpGuard. Dow Jones data exposure. [Source](https://www.upguard.com/breaches/cloud-leak-dow-jones)."
   - "AWS. [Amazon S3 storage classes](https://aws.amazon.com/s3/storage-classes/)."
   - "AWS. [Amazon EBS volume types](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html)."
   - "AWS. [Using S3 Object Lock](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html)."

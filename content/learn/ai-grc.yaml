@@ -248,6 +248,17 @@ desk:
           opts: ["A data protection and policy issue, needing rules on what data may go to which AI tools", "A performance issue", "No issue"]
           a: 0
           why: Data sent to an outside model may be stored, so policy and tool settings matter.
+    - title: Round 3. A real case
+      info: '**Amazon''s recruiting tool, reported 2018.** Amazon built a model to score job applicants, trained on ten years of past resumes, mostly from men. It learned to mark down resumes that included the word women''s, such as women''s chess club captain. Engineers could not be sure it would not find other ways to discriminate, and Amazon dropped the project.'
+      items:
+      - q: Where did the bias come from?
+        opts: [A bug in the code, 'Training data that reflected past hiring, mostly of men', The model was too small]
+        a: 1
+        why: A model learns the patterns in its data, including unfair ones.
+      - q: Which governance control fits a hiring model?
+        opts: ['No testing, it is just a helper', 'A high risk rating, bias testing per group, and human review of decisions', Hide it from the users]
+        a: 1
+        why: Hiring decisions affect people's lives, so they need the strongest checks and laws such as the EU AI Act class them as high risk.
   card: |
     - Inventory every AI system. Name an owner.
     - NIST AI RMF. Govern, Map, Measure, Manage.
@@ -256,6 +267,7 @@ desk:
     - Test per group. Real human oversight. Logs and model cards.
 
 refs:
+  - "Reuters. Amazon scraps secret AI recruiting tool that showed bias against women. [Source](https://www.reuters.com/article/us-amazon-com-jobs-automation-insight-idUSKCN1MK08G)."
   - "NIST. [AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework) and [AI 600-1, generative AI profile](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence)."
   - "ISO. [ISO/IEC 42001, AI management systems](https://www.iso.org/standard/81230.html)."
   - "European Commission. [AI Act](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)."

@@ -247,6 +247,17 @@ desk:
           opts: ["Only that service's short lived, limited credential is exposed", "All services are exposed", "Nothing changes"]
           a: 0
           why: Blast radius is one service for one hour.
+    - title: Round 3. A real case
+      info: '**Toyota''s T-Connect key, 2022.** Toyota found that part of the source code for its T-Connect app, with a secret access key for a customer data server, had sat in a public GitHub repository for nearly five years, after a contractor uploaded it by mistake. Email addresses and customer numbers of about 296,000 customers could have been accessed.'
+      items:
+      - q: Why did the key stay exposed so long?
+        opts: [GitHub hid it, 'Nobody scanned for secrets, and the key never expired', It was encrypted]
+        a: 1
+        why: Long lived secrets plus no scanning means years of exposure.
+      - q: Which secrets practice fixes both problems?
+        opts: [Longer keys, 'A secrets manager with short lived, dynamic credentials, plus secret scanning on every push', Store keys in a wiki]
+        a: 1
+        why: Short lives and scanning make a leaked secret useless or caught fast.
   card: |
     - No secrets in code, images or env files.
     - Auth with workload identity, policies deny by default.
@@ -255,6 +266,7 @@ desk:
     - Auto unseal, audit logs, high availability.
 
 refs:
+  - "BleepingComputer. Toyota discloses data leak after access key exposed on GitHub. [Source](https://www.bleepingcomputer.com/news/security/toyota-discloses-data-leak-after-access-key-exposed-on-github/)."
   - "HashiCorp. [What is Vault?](https://developer.hashicorp.com/vault/docs/about-vault/what-is-vault)."
   - "HashiCorp. [Database secrets engine](https://developer.hashicorp.com/vault/docs/secrets/databases)."
   - "HashiCorp. [Kubernetes auth method](https://developer.hashicorp.com/vault/docs/auth/kubernetes)."

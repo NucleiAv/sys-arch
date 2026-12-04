@@ -275,6 +275,17 @@ desk:
             - ["Filler phrase while a tool runs", ["filler", "let me check", "while"]]
             - ["Streaming TTS of the first sentence", ["tts", "first sentence", "speech"]]
           a: "End of turn detection decides the caller finished after a short pause. The streaming transcript goes straight to the LLM. If a tool is needed, the LLM speaks a short filler such as let me check, while the tool runs. Streaming text to speech starts on the first sentence, and barge in stays active the whole time."
+    - title: Round 3. A real case
+      info: '**Arup deepfake call, January 2024.** A finance worker at the engineering firm Arup in Hong Kong joined a video call with what looked and sounded like the chief financial officer and other colleagues. All of them were deepfakes. The worker made 15 transfers totalling about 200 million Hong Kong dollars, about 25 million US dollars.'
+      items:
+      - q: Which control would most likely have stopped the transfers?
+        opts: [A clearer video, 'Confirming large payments through a separate, known channel, such as calling back a saved number', Asking the caller their name]
+        a: 1
+        why: Voice and video can be faked, so confirm on a channel the attacker does not control.
+      - q: What should a voice agent never do on voice alone?
+        opts: [Book a table, Move money or change account details, Answer opening hours]
+        a: 1
+        why: High impact actions need strong identity checks, not a familiar voice.
   card: |
     - Voice, cascade for control, speech to speech for feel.
     - Stream everything, measure p95 to first audio.
@@ -282,6 +293,7 @@ desk:
     - Computer use, sandbox, allow list, confirm risky actions, prefer APIs.
 
 refs:
+  - "CNN. Arup revealed as victim of 25 million dollar deepfake scam. [Source](https://edition.cnn.com/2024/05/16/tech/arup-deepfake-scam-loss-hong-kong-intl-hnk/index.html)."
   - "OpenAI Docs. [Realtime API](https://platform.openai.com/docs/guides/realtime)."
   - "Anthropic Docs. [Computer use tool](https://docs.claude.com/en/docs/agents-and-tools/tool-use/computer-use-tool)."
   - "Pipecat. [Open source framework for voice agents](https://github.com/pipecat-ai/pipecat)."

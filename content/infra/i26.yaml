@@ -368,6 +368,17 @@ desk:
           ```
 
           `-u` sends the id and secret as HTTP basic auth, which most servers accept for this grant. The answer has `access_token` and `expires_in`.
+    - title: Round 4. A real case
+      info: '**Peloton''s API, 2021.** Researchers at Pen Test Partners found that Peloton''s API returned private account data, such as age, gender, city, weight and workout stats, to anyone who asked, even for users who had set their profile to private. Some calls needed no authentication at all. Peloton fixed it after the issue became public.'
+      items:
+      - q: Which two checks were missing?
+        opts: [Rate limits and caching, 'Authentication on every call, and authorization for each user''s data', HTTPS and DNS]
+        a: 1
+        why: Who are you, and may you see this record, must both be checked.
+      - q: Which test would have caught it?
+        opts: [Only testing as the owner, Calling the API with no token and with another user's token, Testing on a fast network]
+        a: 1
+        why: Negative tests with no token and the wrong user find these bugs.
   card: |
     - Authentication is who, authorization is what.
     - PKCE for people, client credentials for machines. No implicit, no password grant.
@@ -375,6 +386,7 @@ desk:
     - Short access tokens, rotating refresh tokens, keys in headers.
 
 refs:
+  - "Pen Test Partners. Tour de Peloton, exposed user data. [Source](https://www.pentestpartners.com/security-blog/tour-de-peloton-exposed-user-data/)."
   - "IETF. [RFC 6749, OAuth 2.0](https://www.rfc-editor.org/rfc/rfc6749)."
   - "IETF. [RFC 7636, PKCE](https://www.rfc-editor.org/rfc/rfc7636)."
   - "IETF. [RFC 9700, Best current practice for OAuth 2.0 security](https://www.rfc-editor.org/rfc/rfc9700)."

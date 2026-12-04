@@ -239,6 +239,17 @@ desk:
           opts: ["It warns early enough to act, based on the growth rate", "It never fires", "It is easier to read"]
           a: 0
           why: Forecast based alerts give lead time.
+    - title: Round 3. A real case
+      info: '**Facebook''s FBAR, 2011.** Facebook described FBAR, its auto remediation system. It watched for common failures across its server fleet, such as a failed disk or a hung process, and ran tested fixes automatically, so engineers no longer handled the same repairs by hand thousands of times.'
+      items:
+      - q: Which problems suit automatic fixes?
+        opts: ['Rare, unusual failures nobody has seen', 'Common, well understood failures with a tested fix', Every alert]
+        a: 1
+        why: Automate the boring repeats first, where the fix is known to be safe.
+      - q: What keeps auto remediation safe?
+        opts: [Let it change anything, 'Limits on how many machines it touches at once, and a way to stop it', No logs]
+        a: 1
+        why: Rate limits and a kill switch stop a bad fix from spreading.
   card: |
     - Forecast trends and seasonality. Alert on time left.
     - Pre scale before known peaks.
@@ -247,5 +258,6 @@ desk:
     - Review every incident and feed it back.
 
 refs:
+  - "Facebook Engineering. Making Facebook self healing. [Source](https://engineering.fb.com/2011/09/15/production-engineering/making-facebook-self-healing/)."
   - "Google SRE book. [Eliminating toil](https://sre.google/sre-book/eliminating-toil/)."
   - "Rob Hyndman and George Athanasopoulos. [Forecasting, principles and practice](https://otexts.com/fpp3/)."

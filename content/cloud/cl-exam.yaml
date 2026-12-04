@@ -259,6 +259,17 @@ desk:
             - ["The provider does patching, scaling and capacity", ["patch", "scal", "capacity", "manage"]]
             - ["Fewest servers to run means least overhead", ["fewest", "fewer server", "no server", "servers to run", "least"]]
           a: "Serverless and managed services remove work such as patching, scaling and capacity planning, because AWS does it. When several answers meet the need, the one with the fewest servers to run has the least operational overhead."
+    - title: Round 3. A real case
+      info: '**Netflix moves to the cloud, 2008 to 2016.** In August 2008, database corruption stopped Netflix from shipping DVDs for three days. Netflix decided to move away from vertically scaled systems in its own data centers to horizontally scaled, distributed systems in AWS. It finished the move in January 2016.'
+      items:
+      - q: What pushed Netflix to change its architecture?
+        opts: [Cheaper servers, A single point of failure in a big database that stopped the business for days, A new CEO]
+        a: 1
+        why: One large system that fails takes everything with it.
+      - q: Which exam style principle matches their choice?
+        opts: [Scale up one big server, Remove single points of failure and scale out across zones, Use one Availability Zone]
+        a: 1
+        why: Reliability pillar answers favour redundancy and scaling out.
   card: |
     - 65 questions, 130 minutes, 720 of 1,000 to pass.
     - Secure 30, Resilient 26, Performing 24, Cost 20.
@@ -267,6 +278,7 @@ desk:
     - Prefer the most managed option that fits.
 
 refs:
+  - "Netflix. Completing the Netflix cloud migration. [Source](https://about.netflix.com/en/news/completing-the-netflix-cloud-migration)."
   - "AWS. [AWS Certified Solutions Architect Associate](https://aws.amazon.com/certification/certified-solutions-architect-associate/)."
   - "AWS. [SAA-C03 exam guide](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html)."
   - "AWS. [AWS Well-Architected Tool](https://docs.aws.amazon.com/wellarchitected/latest/userguide/intro.html)."

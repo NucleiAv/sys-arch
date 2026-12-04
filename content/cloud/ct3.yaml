@@ -251,6 +251,17 @@ desk:
           opts: ["Lower cost, since a day of downtime is acceptable to the business", "It needs no security", "It never fails"]
           a: 0
           why: Spend on resilience where outages hurt.
+    - title: Round 3. A real case
+      info: '**Kronos ransomware, December 2021.** A ransomware attack on Ultimate Kronos Group took down its Kronos Private Cloud for weeks. Many employers, including hospitals and city governments, lost their payroll and time tracking systems and had to pay staff by hand or estimate pay.'
+      items:
+      - q: What made the outage so painful for customers?
+        opts: [The app was slow, They had no tested way to run payroll without the vendor for weeks, Payroll is optional]
+        a: 1
+        why: Even a SaaS HR app needs a continuity plan.
+      - q: Which plan fits an internal HR app?
+        opts: [Hope it never fails, 'Backups in a separate account, a tested restore, and a manual fallback for pay', One copy only]
+        a: 1
+        why: Tested backups and a manual process keep people paid.
   card: |
     - Tier 3, 99.5 percent, RTO 24 hours.
     - Private only. Verified Access with SSO and device checks.
@@ -259,6 +270,7 @@ desk:
     - Lower tier, same care for personal data.
 
 refs:
+  - "Wikipedia. 2021 Ultimate Kronos Group ransomware attack. [Source](https://en.wikipedia.org/wiki/Ultimate_Kronos_Group)."
   - "AWS. [What is AWS Verified Access](https://docs.aws.amazon.com/verified-access/latest/ug/what-is-verified-access.html)."
   - "AWS. [Creating backup copies across AWS Regions](https://docs.aws.amazon.com/aws-backup/latest/devguide/cross-region-backup.html)."
   - "OWASP. [API1 Broken object level authorization](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/)."

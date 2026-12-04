@@ -241,6 +241,17 @@ desk:
             - ["Skip if it was already sent", ["skip", "already sent", "fails"]]
             - ["Move the check into the service later", ["later", "move", "itself"]]
           a: "Before sending, the worker inserts a row into a sent_reminders table keyed by customer id and reminder date with a unique constraint. If the insert fails, the reminder was already sent and the worker skips it. Later, move this check into the reminder service itself."
+    - title: Round 3. A real case
+      info: '**Scheduled GitHub Actions at the top of the hour.** GitHub''s documentation warns that scheduled workflows can be delayed during periods of high load, and that the start of every hour is especially busy. It suggests choosing a different minute, because so many schedules use minute zero.'
+      items:
+      - q: Why is the top of the hour busy?
+        opts: [Servers restart then, 'Many people pick minute zero, so jobs all start together', GitHub runs backups]
+        a: 1
+        why: Popular times create spikes in any scheduler.
+      - q: What should a scheduler design do about it?
+        opts: [Run everything at minute zero, 'Spread jobs with jitter, and make jobs safe to run late or twice', Drop late jobs silently]
+        a: 1
+        why: Jitter flattens spikes, and idempotent jobs tolerate delays.
   card: |
     - Store, index on status and run_at, poll due jobs.
     - Claim with one conditional update and a lease. Renew while running.
@@ -248,6 +259,7 @@ desk:
     - At least once. Jobs must be idempotent.
 
 refs:
+  - "GitHub Docs. Events that trigger workflows, schedule. [Source](https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#schedule)."
   - "PostgreSQL. [SELECT FOR UPDATE SKIP LOCKED](https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE)."
   - "AWS. [Amazon SQS visibility timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html)."
   - "AWS Builders' Library. [Timeouts, retries and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)."

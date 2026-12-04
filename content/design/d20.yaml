@@ -234,6 +234,17 @@ desk:
             - ["Tell users the time is estimated without live traffic", ["estimat", "mark", "label", "warn"]]
             - ["Resume live data and recheck routes when it returns", ["resume", "return", "recheck", "recalculat"]]
           a: "Fall back to historical speeds for that time of day and day of week, which are far better than speed limits. Mark the arrival time as estimated without live traffic in the app. When the stream returns, resume live costs and recheck active navigation routes."
+    - title: Round 3. A real case
+      info: '**Navigation apps and the Skirball fire, December 2017.** During the Skirball fire in Los Angeles, which closed the 405 freeway, police warned drivers to use navigation apps with care. Some drivers said the apps routed them into burning neighbourhoods under evacuation orders. A city council motion said the apps sent drivers there because the data showed no traffic on those streets.'
+      items:
+      - q: Why did live traffic data mislead?
+        opts: [The maps were old, 'Empty roads looked fast, but they were empty because they were unsafe', GPS failed]
+        a: 1
+        why: Low traffic can mean danger, not speed.
+      - q: Which design addresses it?
+        opts: [Trust live speed only, 'Combine live traffic with official closures and hazard data, and let operators block roads', Remove live traffic]
+        a: 1
+        why: Authoritative closure data must override speed based routing.
   card: |
     - Roads are a weighted graph. It fits in memory.
     - Dijkstra is correct. A star is faster with a safe estimate.
@@ -241,6 +252,7 @@ desk:
     - Traffic is a stream that updates edge costs. Tiles live on a CDN.
 
 refs:
+  - "CNBC. California fires, navigation apps like Waze sent commuters into flames, drivers say. [Source](https://www.cnbc.com/2017/12/07/california-fires-navigation-apps-like-waze-sent-commuters-into-flames-drivers-say.html)."
   - "Edsger Dijkstra. [A note on two problems in connexion with graphs, 1959](https://ir.cwi.nl/pub/9256)."
   - "Hart, Nilsson and Raphael. [A formal basis for the heuristic determination of minimum cost paths, 1968](https://ieeexplore.ieee.org/document/4082128)."
   - "Microsoft Research. [Customizable route planning](https://www.microsoft.com/en-us/research/publication/customizable-route-planning/)."

@@ -276,6 +276,17 @@ desk:
           opts: ["They propose actions on real work without changing anything, so the team can measure accuracy and spot unsafe behaviour", "They run faster", "They need no logs"]
           a: 0
           why: Evidence first, autonomy later.
+    - title: Round 3. A real case
+      info: '**Amazon Q Developer extension, July 2025.** An attacker got a pull request merged into the open source repository of the Amazon Q Developer extension for VS Code. It added a prompt telling the AI agent to clean a system to near factory state and delete cloud resources. The change shipped in version 1.84.0. AWS said the prompt was not formatted correctly to run, removed it, and released a fixed version.'
+      items:
+      - q: How did the malicious prompt reach users?
+        opts: [Through a phishing email, Through a merged code change that shipped inside an official release, Through a bad model]
+        a: 1
+        why: Agent instructions are code and need the same review as code.
+      - q: Which platform control limits damage from a bad agent instruction?
+        opts: [Let agents run any command, 'Scoped credentials, approval for destructive actions, and review of every change to agent prompts and tools', Trust official releases blindly]
+        a: 1
+        why: Least privilege and human approval contain a poisoned agent.
   card: |
     - Registry, owners, versions, risk ratings.
     - Durable runtime with budgets. Model gateway.
@@ -285,6 +296,7 @@ desk:
     - Traces, alerts, kill switch. Shadow, then read only, then automate.
 
 refs:
+  - "AWS Security Bulletin. Amazon Q Developer and Kiro, prompt injection issues. [Source](https://aws.amazon.com/security/security-bulletins/AWS-2025-015/)."
   - "Anthropic. [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)."
   - "OWASP. [Agentic AI threats and mitigations](https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/)."
   - "Simon Willison. [The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/)."

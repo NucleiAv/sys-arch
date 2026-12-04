@@ -232,6 +232,17 @@ desk:
             - ["Service discovery", ["discovery"]]
             - ["Each service owns its data", ["own data", "owns its own data", "own database"]]
           a: "A CI and deploy pipeline per service, centralized logging, distributed tracing, metrics and alerting, service discovery, and a clear rule that each service owns its own data."
+    - title: Round 3. A real case
+      info: '**Amazon''s API mandate, around 2002.** According to a widely read 2011 memo by Steve Yegge, Jeff Bezos told Amazon teams that they must expose their data and functions only through service interfaces, that no other kind of communication between teams was allowed, and that every interface must be designed so it could be offered to outside developers. This helped lead to Amazon''s service architecture and later to AWS.'
+      items:
+      - q: What was the core rule?
+        opts: [Use one big database, 'Teams talk only through service interfaces, never by reading each other''s data directly', Write everything in one language]
+        a: 1
+        why: Clear service boundaries let teams change their insides freely.
+      - q: What is the hidden cost of that rule?
+        opts: [None, 'Every call is now a network call, so you need monitoring, timeouts and careful versioning', Less code]
+        a: 1
+        why: Service boundaries add network and operations work.
   card: |
     - Start with a modular monolith.
     - Split for teams, scale or security needs.
@@ -239,6 +250,7 @@ desk:
     - Strangler fig, one piece at a time.
 
 refs:
+  - "Steve Yegge. Stevey's Google platforms rant. [Source](https://gist.github.com/chitchcock/1281611)."
   - "Martin Fowler. [Microservices](https://martinfowler.com/articles/microservices.html) and [MonolithFirst](https://martinfowler.com/bliki/MonolithFirst.html)."
   - "Shopify Engineering. [Deconstructing the monolith](https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity)."
   - "Chris Richardson. [Pattern, API gateway](https://microservices.io/patterns/apigateway.html)."

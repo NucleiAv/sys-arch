@@ -296,6 +296,17 @@ desk:
           ```
 
           Save it as `/etc/systemd/system/shop.service`, then run `sudo systemctl enable --now shop`.
+    - title: Round 4. A real case
+      info: '**MongoDB ransom wave, January 2017.** Attackers scanned the internet for MongoDB servers that accepted connections with no password. They copied or deleted the data and left a note asking for bitcoin. Within days, tens of thousands of databases had been wiped this way.'
+      items:
+      - q: What made these servers easy targets?
+        opts: [Slow disks, The database listened on the internet with no authentication, Old browsers]
+        a: 1
+        why: A service that needs no login and faces the internet will be found.
+      - q: Which hardening steps fit a new server?
+        opts: [Open every port to test, 'Listen only on private addresses, require authentication, and allow only the app''s IP in the firewall', Disable logs]
+        a: 1
+        why: Close what you do not need and require a login for what you do.
   card: |
     - ssh, systemctl, journalctl, ss, curl, df, free.
     - Keys not passwords, never run apps as root.
@@ -303,6 +314,7 @@ desk:
     - Check from the outside in.
 
 refs:
+  - "Wikipedia. MongoDB, security. [Source](https://en.wikipedia.org/wiki/MongoDB)."
   - "Ubuntu. [The Linux command line for beginners](https://ubuntu.com/tutorials/command-line-for-beginners)."
   - "systemd. [systemd.service manual](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html)."
   - "OpenSSH. [ssh-keygen manual](https://man.openbsd.org/ssh-keygen)."

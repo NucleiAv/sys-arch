@@ -250,6 +250,17 @@ desk:
           opts: ["Moving or deleting early adds early deletion charges", "They are optional", "They make reads faster"]
           a: 0
           why: Cool 30, Cold 90, Archive 180 days.
+    - title: Round 3. A real case
+      info: '**Azure Storage, 18 November 2014.** Microsoft deployed a performance change to Azure Storage. It was meant to roll out region by region, but it was applied to most regions at once. A bug in the change sent blob storage front ends into an infinite loop, and many Azure services that rely on storage were down for hours.'
+      items:
+      - q: What turned a bug into a global outage?
+        opts: [The bug was large, 'The change reached most regions at the same time, skipping the staged rollout', Customers used too much storage]
+        a: 1
+        why: Staged rollouts exist so one region finds the bug first.
+      - q: What does this mean for your own data design?
+        opts: [Storage never fails, Keep copies in another region and plan how your app behaves if storage is down, Use only one region]
+        a: 1
+        why: Redundancy across regions protects against a regional storage failure.
   card: |
     - Hot, Cool, Cold, Archive. Lifecycle rules. Rehydrate Archive.
     - LRS, ZRS, GRS, GZRS. Geo copies are asynchronous.
@@ -258,6 +269,7 @@ desk:
     - Private endpoints, Entra auth, immutability.
 
 refs:
+  - "Microsoft Azure. Final root cause analysis for the Nov 18 Azure Storage service interruption. [Source](https://azure.microsoft.com/en-us/blog/final-root-cause-analysis-and-improvement-areas-nov-18-azure-storage-service-interruption/)."
   - "Microsoft Learn. [Access tiers for blob data](https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview)."
   - "Microsoft Learn. [Azure Storage redundancy](https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy)."
   - "Microsoft Learn. [Consistency levels in Azure Cosmos DB](https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels)."

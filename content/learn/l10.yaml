@@ -290,6 +290,17 @@ desk:
           ```
 
           Delete on write, do not update the cache. The next reader fills it with fresh data. The TTL is the safety net if a delete is ever missed.
+    - title: Round 4. A real case
+      info: '**Facebook, 23 September 2010.** An automated system that checked configuration values found a bad value in the shared store. Every client that saw the bad value deleted its cached copy and asked the database for a fix. The database got hundreds of thousands of queries a second, failed, and caused more clients to retry. Facebook had to take the site down for about two and a half hours to stop the loop.'
+      items:
+      - q: Why did a cache problem take down the database?
+        opts: [The cache was too big, Every client fell through to the database at once and retried, The database had no indexes]
+        a: 1
+        why: A cache hides load. When it stops working, all the load lands on the database.
+      - q: Which protections fit?
+        opts: [More retries, 'Request coalescing, backoff and a limit on how many clients refill at once', Delete the cache]
+        a: 1
+        why: Let one request refill a key while the others wait or get a stale value.
   card: |
     - Cache aside, delete on write.
     - TTL on everything, with jitter.
@@ -297,6 +308,7 @@ desk:
     - Plan for the cache dying.
 
 refs:
+  - "Facebook Engineering, Robert Johnson. More details on today's outage. [Source](https://engineering.fb.com/2010/09/23/uncategorized/more-details-on-todays-outage/)."
   - "AWS. [Caching best practices](https://aws.amazon.com/caching/best-practices/)."
   - "Facebook. [Scaling Memcache at Facebook](https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf)."
   - "Redis. [Client side caching and eviction docs](https://redis.io/docs/latest/develop/reference/eviction/)."

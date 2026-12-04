@@ -339,6 +339,17 @@ desk:
           ```
 
           Zero rows changed means someone saved first. The app reloads the profile, shows the change and lets the user try again. No lock is held while the user types.
+    - title: Round 4. A real case
+      info: '**Flexcoin, March 2014.** Flexcoin, a small bitcoin bank, was emptied of 896 bitcoins. The attacker sent many withdrawal requests at the same moment. Each one checked the balance before any of them had reduced it, so all of them passed. Flexcoin shut down.'
+      items:
+      - q: What kind of bug was this?
+        opts: [A weak password, 'A race condition, read the balance then write it, without one atomic step', A slow network]
+        a: 1
+        why: Check then write in two steps lets parallel requests all pass.
+      - q: Which fix stops it?
+        opts: [Ask users to wait, 'One conditional update, or a row lock, so the check and the debit happen together', More logging]
+        a: 1
+        why: Atomic updates make two withdrawals see each other.
   card: |
     - ACID. All or nothing, rules hold, no half done views, survives crashes.
     - Log first, then apply. Commit means on disk.
@@ -346,6 +357,7 @@ desk:
     - Deadlock. Same lock order, short transactions, retry the victim.
 
 refs:
+  - "Wikipedia. Flexcoin. [Source](https://en.wikipedia.org/wiki/Flexcoin)."
   - "PostgreSQL. [Transaction isolation](https://www.postgresql.org/docs/current/transaction-iso.html)."
   - "MySQL. [InnoDB deadlocks](https://dev.mysql.com/doc/refman/8.0/en/innodb-deadlocks.html)."
   - "Martin Kleppmann. [Designing Data-Intensive Applications](https://dataintensive.net/), chapter 7 on transactions."

@@ -271,6 +271,17 @@ desk:
           opts: ["Stolen credentials cannot launch resources in regions you do not watch", "It makes the bill smaller every month", "It turns on MFA"]
           a: 0
           why: Smaller blast radius and fewer blind spots.
+    - title: Round 3. A real case
+      info: '**Capital One, 2019.** A former AWS employee found a misconfigured web application firewall in front of a Capital One server. Through it she made the server request its own instance metadata service, which handed back the temporary credentials of the server''s role. With them she copied data on about 100 million people from S3. In 2020 a US regulator fined Capital One 80 million dollars.'
+      items:
+      - q: How did the attacker get AWS credentials?
+        opts: [By phishing an engineer, Server side request forgery made the server fetch its own role credentials from the metadata service, By guessing the root password]
+        a: 1
+        why: SSRF to the metadata service is a classic cloud credential theft path.
+      - q: Which controls would have stopped or shrunk it?
+        opts: [A longer password, 'IMDSv2, a narrow role for the server, and alerts on unusual S3 access such as GuardDuty findings', More EC2 instances]
+        a: 1
+        why: Block the metadata trick, limit what the role can read, and watch for odd use.
   card: |
     - The API is the attack surface. Credentials are the prize.
     - Access, discovery, escalation, persistence, evasion, impact.
@@ -279,6 +290,7 @@ desk:
     - Practise only on labs or systems you own and may test.
 
 refs:
+  - "OCC. OCC assesses 80 million dollar civil money penalty against Capital One. [Source](https://www.occ.treas.gov/news-issuances/news-releases/2020/nr-occ-2020-101.html)."
   - "AWS. [Use IMDSv2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html)."
   - "AWS. [Security incident response guide](https://docs.aws.amazon.com/security-ir/latest/userguide/security-incident-response-guide.html)."
   - "AWS. [Penetration testing policy](https://aws.amazon.com/security/penetration-testing/)."

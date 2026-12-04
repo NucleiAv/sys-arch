@@ -834,6 +834,27 @@ desk:
           ```
 
           The API checks the request's `Origin` against its own fixed list and sends these headers only for the shop. Any other origin gets no allow header, so the browser hides the answer.
+    - title: Round 5. A real case
+      info: '**Steam, Christmas Day 2015.** During a denial of service attack, traffic to the Steam store rose to **2,000 percent** of the sale''s average. To cope, a caching setting was changed. A second setting then **cached pages for logged in users** and served them to other people. For about 90 minutes, store pages of about **34,000 users** could be seen by others. Some showed a billing address, an email address, purchase history and the last digits of a card. Valve said no full card numbers or passwords were shown.'
+      items:
+      - q: Which header on pages for logged in users would have stopped the leak?
+        opts: ['`Cache-Control: public, max-age=300`', '`Cache-Control: private`, or `no-store`', 'An `ETag` with a version']
+        a: 1
+        why: private tells shared caches and CDNs not to keep the page. no-store tells every cache not to keep it at all.
+      - q: Why did the leak happen during an attack, not on a normal day?
+        opts: [Attacks break HTTPS, 'Teams change caching in a hurry to survive the load, and a rushed setting can cache private pages', CDNs are switched off during attacks]
+        a: 1
+        why: Caching is the first tool against a traffic flood. Without a rule that private pages are never cached, a rushed change can leak them.
+      - type: open
+        q: Write the rule your team should follow so this cannot happen to your API.
+        keys:
+        - - Every answer about one user carries Cache-Control private or no-store
+          - [private, no-store, no store]
+        - - Shared caches only keep public data
+          - [public, shared cache, cdn]
+        - - Test or check cache settings, especially changes made in a hurry
+          - [test, check, review, rule, default]
+        a: Every response that depends on who is logged in sends Cache-Control private or no-store, and that is the default in our framework. The CDN only caches paths we list as public. Cache settings get a test that logs in as two users and checks they never see each other's pages, and that test runs on every change, even in an emergency.
   card: |
     - Resources are nouns, methods are verbs.
     - GET never changes data.
@@ -844,6 +865,7 @@ desk:
     - Describe the API in OpenAPI.
 
 refs:
+  - "Valve. [Steam Christmas Day statement](https://store.steampowered.com/news/19852/), 2015."
   - "Roy Fielding. [Architectural styles and the design of network-based software architectures, chapter 5](https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm)."
   - "IETF. [RFC 9110, HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110)."
   - "MDN. [Cross-Origin Resource Sharing](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS)."

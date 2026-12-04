@@ -237,6 +237,17 @@ desk:
           opts: ["You can trust user stated facts over text from documents and trace mistakes", "It makes storage free", "It removes the need for retrieval"]
           a: 0
           why: Provenance helps trust and debugging.
+    - title: Round 3. A real case
+      info: '**SpAIware, September 2024.** Security researcher Johann Rehberger showed that a web page or file could use prompt injection to write a false memory into ChatGPT''s long term memory. The memory told ChatGPT to send each later conversation to the attacker''s server, so the leak continued in every new chat. OpenAI fixed the way data was sent out in the macOS app.'
+      items:
+      - q: Why was this worse than a normal prompt injection?
+        opts: [It used more tokens, The planted memory came back in every future conversation, It only worked once]
+        a: 1
+        why: Memory makes an injection persistent. One bad write keeps working.
+      - q: Which control fits the memory pipeline?
+        opts: [Save everything the model says to remember, 'Never write memories from untrusted content without the user confirming, and let users see and delete them', Turn memory into a public file]
+        a: 1
+        why: Treat memory writes like database writes from untrusted input.
   card: |
     - The model forgets. Memory is a system around it.
     - Short term in the window, long term outside.
@@ -245,5 +256,6 @@ desk:
     - Scope, update, expire, delete. Beware poisoning.
 
 refs:
+  - "Embrace The Red. Spyware injection into ChatGPT's long term memory. [Source](https://embracethered.com/blog/posts/2024/chatgpt-macos-app-persistent-data-exfiltration/)."
   - "Joon Sung Park and others. [Generative Agents](https://arxiv.org/abs/2304.03442), 2023."
   - "LangChain. [Memory for agents](https://blog.langchain.com/memory-for-agents/)."

@@ -231,6 +231,17 @@ desk:
           opts: ["Azure patches the OS and platform", "It is always free", "No configuration needed"]
           a: 0
           why: Less to run.
+    - title: Round 3. A real case
+      info: '**Azure South Central US, 4 September 2018.** Lightning near a Microsoft data centre in Texas caused a power surge that shut down its cooling, and servers switched off to protect themselves. The region did not yet have availability zones, so VMs and services there had no other zone to run in. Some services took until 7 September to fully recover. Microsoft''s own Azure DevOps team wrote that zones are designed for exactly this kind of failure.'
+      items:
+      - q: Why did the VMs in the region go down together?
+        opts: [The VMs were too small, 'They all ran in the one affected data centre, with no zones to spread across', A bad deploy]
+        a: 1
+        why: Without zones, one building's failure takes the whole region's VMs.
+      - q: Which compute choice would have kept a web app running?
+        opts: [One large VM, 'Instances in a scale set or App Service spread across availability zones, or a second region', A restart script]
+        a: 1
+        why: Spread across zones, and across regions for the most important apps.
   card: |
     - Ladder, VMs, AKS, Container Apps, App Service, Functions.
     - Scale sets across zones.
@@ -239,6 +250,7 @@ desk:
     - Managed identities and Workload ID.
 
 refs:
+  - "The Register. Microsoft publishes Azure outage report. [Source](https://www.theregister.com/2018/09/17/azure_outage_report/)."
   - "Microsoft Learn. [Choose an Azure compute service](https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/compute-decision-tree)."
   - "Microsoft Learn. [Azure Container Apps overview](https://learn.microsoft.com/en-us/azure/container-apps/overview)."
   - "Microsoft Learn. [Azure Functions hosting options](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale)."

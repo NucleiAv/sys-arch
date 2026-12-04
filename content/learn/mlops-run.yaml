@@ -236,6 +236,17 @@ desk:
           opts: ["A drop in one group of users is not hidden by the average", "It makes training faster", "It removes drift"]
           a: 0
           why: Averages hide local problems.
+    - title: Round 3. A real case
+      info: '**Models in the pandemic, 2020.** MIT Technology Review reported that sudden changes in shopping during COVID-19 broke many models. Instacart said the accuracy of its model predicting whether items would be in stock fell from 93 percent to 61 percent, and it moved to retraining on much more recent data.'
+      items:
+      - q: What kind of problem is this?
+        opts: [A server crash, 'Data drift, real behaviour moved away from the training data', A security breach]
+        a: 1
+        why: The model did not change. The world did.
+      - q: Which practice catches it early?
+        opts: [Retrain once a year, 'Monitor live accuracy and input drift, and retrain on recent data', Hide the model]
+        a: 1
+        why: Watching outcomes and inputs tells you when to retrain.
   card: |
     - CI tests code, data and models. CT retrains. CD ships.
     - Online, batch or streaming serving.
@@ -244,5 +255,6 @@ desk:
     - AIOps models need MLOps too.
 
 refs:
+  - "MIT Technology Review. Our weird behavior during the pandemic is messing with AI models. [Source](https://www.technologyreview.com/2020/05/11/1001563/covid-pandemic-broken-ai-machine-learning-amazon-retail-fraud-humans-in-the-loop/)."
   - "Google Cloud. [MLOps, continuous delivery and automation pipelines in machine learning](https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning)."
   - "Chip Huyen. [Data distribution shifts and monitoring](https://huyenchip.com/2022/02/07/data-distribution-shifts-and-monitoring.html)."

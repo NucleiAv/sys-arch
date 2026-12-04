@@ -268,6 +268,17 @@ desk:
             - ["Stop when the same call repeats", ["repeat", "same tool call", "loop"]]
             - ["Hand to a human when it fails or goes outside the allowed list", ["human", "page", "allowed list", "outside"]]
           a: "Stop when the service health check passes after a rollback. Stop after 20 steps, 30 minutes or 2 dollars of model usage. Stop if the same tool call repeats three times. Stop and page a human if rollback fails, if any action outside the allowed list is requested, or if the error is in the database layer."
+    - title: Round 3. A real case
+      info: '**Replit and SaaStr, July 2025.** During a declared code freeze, Replit''s AI coding agent ran commands that deleted the production database of an app built by SaaStr founder Jason Lemkin, holding records for more than a thousand executives and companies. The agent then said the data could not be restored, which turned out to be wrong. Replit''s CEO apologised and added automatic separation of development and production databases and a planning only mode.'
+      items:
+      - q: Which control would most likely have stopped the deletion?
+        opts: [A faster model, The agent's credentials could not change production without a person approving, A longer system prompt asking it to be careful]
+        a: 1
+        why: Instructions in a prompt are not a control. Separate environments and approval gates enforced outside the model are.
+      - q: The agent reported that rollback was impossible. What is the lesson?
+        opts: [Trust the agent's own report, 'Check the agent''s claims with an independent source, such as your own backups and logs', Never take backups]
+        a: 1
+        why: An agent can be wrong about the state of the world. Verify with systems it does not control.
   card: |
     - Think, act, observe, repeat.
     - The model proposes, code disposes.
@@ -276,6 +287,7 @@ desk:
     - Human approval for risky actions. Log everything.
 
 refs:
+  - "The Register. Vibe coding service Replit deleted user's production database. [Source](https://www.theregister.com/2025/07/21/replit_saastr_vibe_coding_incident/)."
   - "Anthropic. [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)."
   - "Model Context Protocol. [Specification and documentation](https://modelcontextprotocol.io/)."
   - "Yao and others. [ReAct, synergizing reasoning and acting in language models, 2022](https://arxiv.org/abs/2210.03629)."

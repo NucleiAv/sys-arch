@@ -234,6 +234,17 @@ desk:
           opts: ["To see what would break before blocking it", "Audit is stronger", "Deny is not supported"]
           a: 0
           why: Safe rollout.
+    - title: Round 3. A real case
+      info: '**Midnight Blizzard, January 2024.** Microsoft said a Russian state backed group got into an old, non production test tenant by password spraying an account that had no multi factor authentication. From there it used an old test OAuth application with high privileges to read email of some Microsoft senior leaders and security staff.'
+      items:
+      - q: Which two weaknesses opened the door?
+        opts: [Slow servers and old browsers, 'A test account without MFA, and an old app with more access than it needed', Public storage and no logs]
+        a: 1
+        why: Forgotten accounts and over privileged apps are prime targets.
+      - q: Which identity controls fit?
+        opts: [Exclude test tenants from rules, 'MFA everywhere, remove unused accounts and apps, and give apps only the permissions they need', Share admin accounts]
+        a: 1
+        why: Identity hygiene must cover test and legacy tenants too.
   card: |
     - Tenant, management groups, subscriptions, resource groups.
     - Role assignment is who, role and scope. Inherited down.
@@ -242,6 +253,7 @@ desk:
     - Conditional Access, PIM, Key Vault, Azure Policy.
 
 refs:
+  - "Microsoft Security Response Center. Microsoft actions following attack by nation state actor Midnight Blizzard. [Source](https://msrc.microsoft.com/blog/2024/01/microsoft-actions-following-attack-by-nation-state-actor-midnight-blizzard/)."
   - "Microsoft Learn. [What is Azure role based access control?](https://learn.microsoft.com/en-us/azure/role-based-access-control/overview)."
   - "Microsoft Learn. [What are managed identities for Azure resources?](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview)."
   - "Microsoft Learn. [What is Privileged Identity Management?](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure)."

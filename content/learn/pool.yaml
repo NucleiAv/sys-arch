@@ -254,6 +254,17 @@ desk:
             - ["Slow query logs", ["slow query"]]
             - ["Alerts before the limit, such as 80 percent", ["alert", "80 percent", "threshold"]]
           a: "Active and idle connections on the database against max_connections, pool wait time and timeouts per service, and slow query logs. Alert when connections pass 80 percent of the limit, and when pool wait time goes above a few milliseconds."
+    - title: Round 3. A real case
+      info: '**Val Town, December 2024.** A burst of requests made many parallel edits to the same item, and some database queries deadlocked. The connection pool had no query timeouts, so the stuck connections held their pool slots for good, and most new requests waited forever for a free connection. The server''s health check did not look at the database pool, so it still looked healthy. The problem lasted about seven hours, until a user reported it.'
+      items:
+      - q: Which missing setting let stuck queries fill the pool?
+        opts: [A bigger database, 'Query and pool timeouts, so a stuck connection is given back', More servers]
+        a: 1
+        why: Without timeouts, one stuck query can hold a pool slot forever.
+      - q: What should health checks and monitoring watch for a pool?
+        opts: [Only that the process is running, 'Free connections and pool wait time, so a full pool shows as unhealthy', Only CPU]
+        a: 1
+        why: A full pool is an outage even when the process looks fine.
   card: |
     - Borrow, query, return. Never open a connection per request.
     - Busy connections = queries a second × seconds per query.
@@ -261,6 +272,7 @@ desk:
     - Fix slow queries before growing the pool. Fail fast with a timeout.
 
 refs:
+  - "Val Town. Post-mortem, exhausted host connection pool. [Source](https://blog.val.town/blog/post-mortem-exhausted-host-connection-pool)."
   - "PostgreSQL. [Connections and authentication, max_connections](https://www.postgresql.org/docs/current/runtime-config-connection.html)."
   - "PgBouncer. [Features and pool modes](https://www.pgbouncer.org/features.html)."
   - "HikariCP. [About pool sizing](https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing)."

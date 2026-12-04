@@ -268,6 +268,17 @@ desk:
           opts: ["A bad deploy or bad request affects only one cell's customers", "It removes the need for two regions", "It makes requests free"]
           a: 0
           why: Smaller blast radius.
+    - title: Round 3. A real case
+      info: '**TSB''s migration, April 2018.** The UK bank TSB moved its 5 million customers to a new IT platform over one weekend. Afterwards many customers could not log in, saw wrong balances or saw other people''s accounts. Problems lasted for weeks. In 2022, UK regulators fined TSB about 48.65 million pounds.'
+      items:
+      - q: What was the core mistake?
+        opts: [Using new software, 'A big bang switch over for all customers at once, without enough testing', Slow servers]
+        a: 1
+        why: Moving every customer at once leaves no safe way back.
+      - q: Which approach fits a mission critical payments system?
+        opts: [Switch everything in one weekend, 'Move in stages, test at real scale, and keep a tested rollback', Skip load tests]
+        a: 1
+        why: Gradual, tested change protects critical systems.
   card: |
     - Two active regions, each sized for full peak.
     - Any two AZs carry the region. Static stability.
@@ -277,6 +288,7 @@ desk:
     - Tokens, HSM, mTLS, WAF, no internet ingress.
 
 refs:
+  - "Wikipedia. TSB Bank, 2018 IT failure. [Source](https://en.wikipedia.org/wiki/TSB_Bank_(United_Kingdom))."
   - "AWS. [Disaster recovery options in the cloud](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html)."
   - "AWS. [Static stability using Availability Zones](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)."
   - "AWS. [Reducing the scope of impact with cell based architecture](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/reducing-scope-of-impact-with-cell-based-architecture.html)."

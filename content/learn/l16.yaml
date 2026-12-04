@@ -290,6 +290,17 @@ desk:
           ```
 
           Both rows commit together or not at all. A relay reads unsent outbox rows, publishes them, and marks them sent. Consumers must be idempotent, because a crash can publish one twice.
+    - title: Round 4. A real case
+      info: '**Jepsen tests Elasticsearch, 2014.** Kyle Kingsbury''s Jepsen project cut the network between Elasticsearch nodes during tests. The cluster could elect two primaries at once, a split brain, and lost writes it had already told clients were saved. Elastic later rebuilt its cluster coordination on a proper consensus design.'
+      items:
+      - q: What is split brain?
+        opts: [Two copies of the same index, Two nodes both acting as the leader during a network split, A slow node]
+        a: 1
+        why: Without a true majority rule, both sides can think they lead.
+      - q: Why does consensus need a majority?
+        opts: [It is faster, 'Two majorities always overlap, so two leaders cannot both be elected', It uses less memory]
+        a: 1
+        why: Quorums make sure only one side can make decisions.
   card: |
     - Majority decides. 2f plus 1 nodes survive f failures.
     - Use etcd or ZooKeeper, do not build consensus.
@@ -297,6 +308,7 @@ desk:
     - Outbox for save and publish together.
 
 refs:
+  - "Kyle Kingsbury. Jepsen, Elasticsearch. [Source](https://aphyr.com/posts/317-jepsen-elasticsearch)."
   - "Diego Ongaro and John Ousterhout. [In search of an understandable consensus algorithm, Raft](https://raft.github.io/raft.pdf), plus the [visual guide](https://raft.github.io/)."
   - "Microsoft. [Saga distributed transactions pattern](https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/saga/saga)."
   - "Chris Richardson. [Transactional outbox pattern](https://microservices.io/patterns/data/transactional-outbox.html)."

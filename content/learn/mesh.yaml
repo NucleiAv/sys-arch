@@ -231,6 +231,17 @@ desk:
           opts: ["Services without sidecars yet can still be reached during the move", "It is more secure", "It is faster forever"]
           a: 0
           why: Migrate first, then enforce.
+    - title: Round 3. A real case
+      info: '**Lyft and Envoy, 2016.** As Lyft moved to many services in several languages, debugging the network between them was hard, and each language had its own retry and timeout code. Lyft built Envoy, a proxy that runs next to each service and handles retries, timeouts, load balancing and metrics the same way for all of them, and released it as open source in 2016.'
+      items:
+      - q: What problem did Envoy solve?
+        opts: [Slow databases, Network behaviour coded differently in every service and language, Logins]
+        a: 1
+        why: One proxy gives every service the same retries, timeouts and metrics.
+      - q: What is a cost of a sidecar proxy?
+        opts: [None, An extra hop and extra memory and CPU for every service, No metrics]
+        a: 1
+        why: A mesh trades some latency and resources for consistency.
   card: |
     - Gateway for outside traffic, mesh for service to service.
     - Sidecar proxies are the data plane. The control plane configures them.
@@ -239,6 +250,7 @@ desk:
     - One retry budget. Strict mTLS at the end.
 
 refs:
+  - "Lyft Engineering. Announcing Envoy, C++ L7 proxy and communication bus. [Source](https://eng.lyft.com/announcing-envoy-c-l7-proxy-and-communication-bus-92520b6c8191)."
   - "Istio. [What is Istio](https://istio.io/latest/docs/overview/what-is-istio/)."
   - "Linkerd. [Overview](https://linkerd.io/2/overview/)."
   - "Envoy. [What is Envoy](https://www.envoyproxy.io/docs/envoy/latest/intro/what_is_envoy)."

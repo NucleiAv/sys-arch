@@ -233,6 +233,17 @@ desk:
             - ["A separate sender with retries and a dead letter queue", ["separate", "retr", "dead letter", "dlq"]]
             - ["The sender skips donations already thanked", ["skip", "already", "idempot", "duplicate"]]
           a: "The form Lambda only saves the donation and publishes to SNS, then answers at once. SNS delivers to an SQS email queue, and a separate Lambda sends emails at its own pace with retries and a dead letter queue. The email sender must skip donations it already thanked, because messages can repeat."
+    - title: Round 3. A real case
+      info: '**A 72,000 dollar test, 2020.** A small startup, Milkie Way, tested a web crawler on Google Cloud Run with Firebase. A loop in the code made the service call itself again and again, and Cloud Run scaled up to as many as 1,000 instances by default. In about two hours it ran up a bill of nearly 72,000 dollars. Google later waived it.'
+      items:
+      - q: Why did the bill grow so fast?
+        opts: [Prices went up, A serverless function that triggered itself kept scaling with no limit, The data was big]
+        a: 1
+        why: Serverless scales to match the load, including load you create by mistake.
+      - q: Which guardrails stop this?
+        opts: [Turn off logs, 'A maximum number of instances, budget alerts, and checks that stop a function calling itself', Larger instances]
+        a: 1
+        why: Caps and alerts turn a disaster into a small bill.
   card: |
     - Functions on events, pay per use.
     - 15 minute limit, cold starts, steady load costs.
@@ -240,6 +251,7 @@ desk:
     - Stateless, idempotent, dead letter queues.
 
 refs:
+  - "The Register. Google Cloud over run, how a free trial experiment ended with a 72,000 dollar bill. [Source](https://www.theregister.com/2020/12/10/google_cloud_over_run/)."
   - "AWS. [What is AWS Lambda?](https://docs.aws.amazon.com/lambda/latest/dg/welcome.html)"
   - "AWS. [Lambda quotas](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html)."
   - "AWS. [Amazon SQS visibility timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html)."

@@ -853,6 +853,17 @@ desk:
           ```
 
           `author` has no `!`, because a deleted account leaves a recipe with no author. `[Comment!]!` still allows an empty list.
+    - title: Round 5. A real case
+      info: '**Facebook, 2012.** Facebook rebuilt its iOS app as a native app. The News Feed needed posts, the people who wrote them, comments, likes and photos, all nested. The existing APIs were not shaped for this, so the app made many calls and joined the data on the phone, over slow mobile networks. The team built **GraphQL** so the app could ask for the whole nested feed in one query, with exactly the fields it shows. Facebook released it as open source in 2015.'
+      items:
+      - q: Which problem was GraphQL first built to solve?
+        opts: [Slow databases, A phone app making many calls and joining nested data itself over slow networks, Storing photos]
+        a: 1
+        why: Under fetching across many round trips was the pain. One query with exactly the needed fields removed it.
+      - q: Why did mobile make this pain much worse than on the web?
+        opts: [Phones cannot run JSON, 'Each round trip on a mobile network is slow, so many calls add up to seconds', Mobile networks block REST]
+        a: 1
+        why: Latency per round trip, not bandwidth alone, made many small calls slow on phones.
   card: |
     - One endpoint, one query, exact fields.
     - Resolvers per field, batch with DataLoader.
@@ -862,6 +873,7 @@ desk:
     - N+1 is 1 + N queries. A DataLoader makes it 1 + B.
 
 refs:
+  - "Facebook Engineering, Lee Byron. [GraphQL, a data query language](https://engineering.fb.com/2015/09/14/core-infra/graphql-a-data-query-language/), 2015."
   - "GraphQL Foundation. [Introduction to GraphQL](https://graphql.org/learn/)."
   - "GraphQL Foundation. [GraphQL specification](https://spec.graphql.org/)."
   - "GitHub Docs. [Rate limits and query limits for the GraphQL API](https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api)."

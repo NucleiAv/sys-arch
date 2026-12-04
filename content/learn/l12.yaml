@@ -235,6 +235,17 @@ desk:
             - ["Features fail during partitions", ["partition", "fail", "unavailab", "fragile"]]
             - ["No real benefit for this data", ["no real benefit", "not needed", "benefit"]]
           a: "Strong consistency across regions means every write waits for a round trip between continents, often over 150 ms, and features fail during partitions. Reviews and recent views would become slow and fragile for no real benefit."
+    - title: Round 3. A real case
+      info: '**Amazon''s Dynamo, 2007.** Amazon''s Dynamo paper described the store behind the shopping cart. It chose to stay available during failures. Add to cart always worked, even if replicas disagreed, and conflicting versions were merged later. The paper notes that a merge could make a deleted item reappear in the cart, a cost Amazon accepted.'
+      items:
+      - q: Which side of CAP did the cart choose?
+        opts: ['Consistency, refuse writes during a split', 'Availability, always accept the add to cart', Neither]
+        a: 1
+        why: Losing a sale costs more than a rare odd cart.
+      - q: What was the price of that choice?
+        opts: [Slower writes, 'Rare anomalies, such as a deleted item coming back after a merge', No cart at all]
+        a: 1
+        why: Availability first means you must handle conflicts and odd results.
   card: |
     - Partitions happen, so pick C or A for each feature.
     - PACELC, latency versus consistency every day.
@@ -242,6 +253,7 @@ desk:
     - Always give users their own writes.
 
 refs:
+  - "DeCandia and others. Dynamo, Amazon's highly available key value store. [Source](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf)."
   - "Eric Brewer. [CAP twelve years later, how the rules have changed](https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/)."
   - "Daniel Abadi. [Consistency tradeoffs in modern distributed database design, PACELC](https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf)."
   - "Jepsen. [Consistency models map](https://jepsen.io/consistency)."

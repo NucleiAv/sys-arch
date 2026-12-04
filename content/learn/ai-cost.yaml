@@ -264,6 +264,17 @@ desk:
             - ["A check escalates failures to the large model", ["check", "escalat", "large model", "verif"]]
             - ["Evals compare quality per route", ["eval", "quality", "compar"]]
           a: "Requests under 300 characters that ask for a rewrite, shorten or fix go to the small model. A check validates the output length and format and runs a quick verifier, and failures escalate to the large model. Before launch, the eval set compares small and large model quality on rewrites, and the share of escalations is tracked daily."
+    - title: Round 3. A real case
+      info: '**Klarna, February 2024.** Klarna said its AI assistant handled 2.3 million conversations in its first month, two thirds of its customer service chats, doing the work of about 700 full time agents. Average time to resolve fell from 11 minutes to 2. In 2025 its CEO said the company would also invest again in human support, because quality matters as well as cost.'
+      items:
+      - q: What is the main lesson for cost engineering?
+        opts: [Cut cost at any price, 'Measure cost per task and quality together, and keep people for cases the model handles badly', AI is always cheaper and better]
+        a: 1
+        why: A cheaper answer that is wrong costs more later. Track quality next to cost.
+      - q: Resolution time fell from 11 minutes to 2. About how many times faster is that?
+        opts: [About 2 times, About 5 times, About 20 times]
+        a: 1
+        why: 11 divided by 2 is about 5.5.
   card: |
     - Cost per task, tagged by feature and team.
     - Route easy work to small models, cascade with checks.
@@ -272,6 +283,7 @@ desk:
     - Evals prove quality holds.
 
 refs:
+  - "Klarna. Klarna AI assistant handles two thirds of customer service chats in its first month. [Source](https://www.klarna.com/international/press/klarna-ai-assistant-handles-two-thirds-of-customer-service-chats-in-its-first-month/)."
   - "Chen, Zaharia and Zou. [FrugalGPT, how to use large language models while reducing cost and improving performance](https://arxiv.org/abs/2305.05176), 2023."
   - "Leviathan, Kalman and Matias. [Fast inference from transformers via speculative decoding](https://arxiv.org/abs/2211.17192), 2023."
   - "OpenAI Docs. [Batch API](https://platform.openai.com/docs/guides/batch)."

@@ -307,6 +307,17 @@ desk:
           ```
 
           Give the schema to the model's structured output setting, then validate the reply against it in code anyway. A reply that fails goes back to the model with the error, or to a person.
+    - title: Round 4. A real case
+      info: '**Lost in the middle, 2023.** Researchers from Stanford and others tested language models on questions where the one useful document sat at different places in a long context. Accuracy was highest when the useful text was at the start or the end, and dropped clearly when it was in the middle, even for models built for long contexts.'
+      items:
+      - q: Where should you put the most important instructions and evidence?
+        opts: ['In the middle, surrounded by filler', At the start or the end of the context, It does not matter where]
+        a: 1
+        why: Models use the edges of the context best, so put rules first and the question last.
+      - q: What does this say about stuffing in every retrieved document?
+        opts: [More is always better, Extra text can push the useful part into the middle and lower accuracy, Models ignore extra text completely]
+        a: 1
+        why: Trimming and ranking context is not only about cost. It also helps quality.
   card: |
     - Context is a budget, not free space.
     - Stable first for caching, question last.
@@ -314,6 +325,7 @@ desk:
     - Structured output plus validation in code.
 
 refs:
+  - "Liu and others. Lost in the Middle, how language models use long contexts. [Source](https://arxiv.org/abs/2307.03172)."
   - "Anthropic. [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), 2025."
   - "Liu and others. [Lost in the middle, how language models use long contexts](https://arxiv.org/abs/2307.03172), 2023."
   - "Anthropic Docs. [Prompt caching](https://docs.claude.com/en/docs/build-with-claude/prompt-caching)."

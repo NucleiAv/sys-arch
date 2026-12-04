@@ -308,6 +308,17 @@ desk:
           ```
 
           The install layer only changes when the package files change, so a code edit reuses it from the cache.
+    - title: Round 4. A real case
+      info: '**Backdoored images on Docker Hub, 2018.** Security researchers reported 17 images on Docker Hub, published by one account over about a year, that contained cryptocurrency miners and backdoors. Researchers estimated they had been pulled about 5 million times before Docker removed them in May 2018.'
+      items:
+      - q: What was the risk of pulling these images?
+        opts: [They were large, 'Running someone else''s code you never checked, with hidden miners and backdoors', They were slow to download]
+        a: 1
+        why: An image is code. Trust it only from a known publisher.
+      - q: Which practice reduces the risk?
+        opts: [Pull any image that matches your need, 'Use official or verified images, pin by digest, and scan images before use', Run as root to be safe]
+        a: 1
+        why: Known sources, fixed digests and scanning catch most bad images.
   card: |
     - Image is the template, container is the running copy.
     - Copy dependency files first for the cache.
@@ -315,6 +326,7 @@ desk:
     - Secrets at run time, version tags always.
 
 refs:
+  - "The Register. Docker Hub pulls dodgy container images. [Source](https://www.theregister.com/2018/06/14/docker_security_dodgy_container_images/)."
   - "Docker Docs. [Get started with Docker](https://docs.docker.com/get-started/)."
   - "Docker Docs. [Building best practices](https://docs.docker.com/build/building/best-practices/)."
   - "Docker Docs. [Multi-stage builds](https://docs.docker.com/build/building/multi-stage/)."

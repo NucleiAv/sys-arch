@@ -267,6 +267,17 @@ desk:
           ```
 
           `no-cache` does not mean do not store. It means check with the server before each use, so a new deploy shows at once, while the hashed files come from the cache.
+    - title: Round 4. A real case
+      info: '**Fastly, 8 June 2021.** A software update in May had left a hidden bug. On 8 June, one customer pushed a valid configuration change that triggered it, and about 85 percent of Fastly''s network began returning errors. Sites such as news outlets and online shops went down worldwide. Fastly found the cause within minutes and most of the network recovered within about 50 minutes.'
+      items:
+      - q: What does this show about CDNs?
+        opts: [They never fail, 'Many sites share one CDN, so its failure is everyone''s failure', CDNs only serve images]
+        a: 1
+        why: A CDN is a shared dependency, so plan for it to fail.
+      - q: Which plan helps a big site survive a CDN outage?
+        opts: [Hope it is short, A second CDN or a way to serve from origin when the CDN fails, Turn caching off]
+        a: 1
+        why: Multi CDN or an origin fallback keeps the site up.
   card: |
     - Files in object storage, pointers in the database.
     - Presigned URLs for uploads.
@@ -274,6 +285,7 @@ desk:
     - Version file names, short TTL on manifests.
 
 refs:
+  - "Fastly. Summary of June 8 outage. [Source](https://www.fastly.com/blog/summary-of-june-8-outage)."
   - "AWS. [Uploading objects with presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/PresignedUrlUploadObject.html)."
   - "Cloudflare. [What is a CDN?](https://www.cloudflare.com/learning/cdn/what-is-a-cdn/)"
   - "Netflix. [Open Connect overview](https://openconnect.netflix.com/en/)."

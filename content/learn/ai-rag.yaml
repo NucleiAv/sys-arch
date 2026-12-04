@@ -265,6 +265,17 @@ desk:
           opts: ["Users can check the source and spot wrong or outdated answers", "Answers become shorter", "The model gets faster"]
           a: 0
           why: Citations make errors visible and build trust.
+    - title: Round 3. A real case
+      info: '**Moffatt v. Air Canada, February 2024.** Air Canada''s website chatbot told a grieving customer he could buy a full price ticket and claim a bereavement discount within 90 days. The airline''s actual policy said no. A Canadian tribunal ruled Air Canada was responsible for what its chatbot said, and ordered it to pay the difference plus costs, about 812 Canadian dollars.'
+      items:
+      - q: What did the court decide about the chatbot?
+        opts: [The chatbot is a separate legal person, The company is responsible for what its chatbot tells customers, Customers must check every answer]
+        a: 1
+        why: Wrong answers from your assistant are your answers.
+      - q: Which RAG practice would have helped?
+        opts: [Answer from memory, 'Ground answers in the current policy text, cite it, and say I don''t know when unsure', Make answers longer]
+        a: 1
+        why: Grounded, cited answers can be checked against the real policy.
   card: |
     - Retrieve, then generate. Cite sources.
     - Same embedding model for documents and questions.
@@ -273,6 +284,7 @@ desk:
     - Permissions inside retrieval. Retrieved text is untrusted.
 
 refs:
+  - "CanLII. Moffatt v. Air Canada, 2024 BCCRT 149. [Source](https://www.canlii.org/en/bc/bccrt/doc/2024/2024bccrt149/2024bccrt149.html)."
   - "Lewis and others. [Retrieval-augmented generation for knowledge-intensive NLP tasks, 2020](https://arxiv.org/abs/2005.11401)."
   - "Malkov and Yashunin. [Efficient and robust approximate nearest neighbor search using HNSW graphs](https://arxiv.org/abs/1603.09320)."
   - "OWASP. [Top 10 for LLM Applications 2025](https://genai.owasp.org/llm-top-10/)."

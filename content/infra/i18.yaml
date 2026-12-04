@@ -248,6 +248,17 @@ desk:
           opts: ["Run the admission policy in audit mode to see what would fail", "Block everything unsigned today", "Delete all images"]
           a: 0
           why: Audit first, then enforce.
+    - title: Round 3. A real case
+      info: '**SolarWinds, 2020.** Attackers broke into SolarWinds'' build system and added a backdoor, Sunburst, to updates of its Orion network monitoring software. The updates were signed by SolarWinds and looked genuine. About 18,000 customers installed them, and the attackers then went further into a smaller number of targets, including US government agencies.'
+      items:
+      - q: Why did customers trust the bad update?
+        opts: [It was free, 'It was built and signed by the real vendor, because the build itself was compromised', It had no signature]
+        a: 1
+        why: A signature proves who built it, not that the build was clean.
+      - q: Which supply chain controls address this?
+        opts: [Skip updates, 'Hardened, isolated builds with provenance, so you can check how an artifact was made', Trust any signed file]
+        a: 1
+        why: SLSA style provenance and hardened builders protect the build step.
   card: |
     - SBOM, what is inside. Signature, who. Provenance, how.
     - cosign keyless, Fulcio certificate, Rekor log.
@@ -256,6 +267,7 @@ desk:
     - Pin by digest. Least privilege CI.
 
 refs:
+  - "Wikipedia. 2020 United States federal government data breach. [Source](https://en.wikipedia.org/wiki/2020_United_States_federal_government_data_breach)."
   - "SLSA. [Security levels, version 1.0](https://slsa.dev/spec/v1.0/levels)."
   - "Sigstore. [Overview](https://docs.sigstore.dev/about/overview/)."
   - "CISA. [Software bill of materials](https://www.cisa.gov/sbom)."

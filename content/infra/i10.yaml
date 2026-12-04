@@ -292,6 +292,17 @@ desk:
           ```
 
           Attach it to the app's role, not to a user with access keys.
+    - title: Round 4. A real case
+      info: '**Uber''s AWS keys, 2016.** Attackers found an AWS access key that an Uber engineer had posted on GitHub, a code sharing site. With it they downloaded data from Amazon S3 about 57 million riders and drivers. The US FTC later expanded its settlement with Uber, adding audits and penalties if it failed to report future breaches.'
+      items:
+      - q: What gave the attackers access to AWS?
+        opts: [A bug in S3, Long lived access keys stored in a code repository, A weak root password]
+        a: 1
+        why: Keys in code get copied, shared and leaked.
+      - q: Which setup removes that risk?
+        opts: [Rotate the same keys yearly, 'People sign in through SSO with MFA, and apps use roles with short lived credentials', Email keys to the team]
+        a: 1
+        why: No long lived keys means nothing to find in a repository.
   card: |
     - Regions contain zones. Use at least two zones.
     - AWS secures the cloud, you secure your settings.
@@ -299,6 +310,7 @@ desk:
     - Budget alarm on day one.
 
 refs:
+  - "Hunton Andrews Kurth. FTC revises its security settlement with Uber. [Source](https://www.hunton.com/privacy-and-cybersecurity-law-blog/ftc-revises-its-security-settlement-with-uber)."
   - "AWS. [Regions and availability zones](https://aws.amazon.com/about-aws/global-infrastructure/regions_az/)."
   - "AWS. [Shared responsibility model](https://aws.amazon.com/compliance/shared-responsibility-model/)."
   - "AWS. [Security best practices in IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html)."

@@ -255,6 +255,17 @@ desk:
           ```
 
           Ids sort by time, and two machines never clash because the machine id is part of every id.
+    - title: Round 4. A real case
+      info: '**Cloudflare and the leap second, 1 January 2017.** A leap second was added at midnight. Some of Cloudflare''s DNS servers measured a time difference across it and got a negative number, because the clock went backwards. Code that assumed time only moves forward passed the negative value on and crashed, and some DNS lookups failed.'
+      items:
+      - q: What assumption broke?
+        opts: [Clocks are always in UTC, Time only moves forward, DNS is always fast]
+        a: 1
+        why: Wall clocks can jump back. Use a monotonic clock for durations.
+      - q: What should you use to measure how long something took?
+        opts: [The wall clock, A monotonic clock that never goes backwards, The database time]
+        a: 1
+        why: Monotonic clocks are made for measuring elapsed time.
   card: |
     - One counter does not scale.
     - Snowflake, time plus machine plus sequence.
@@ -262,6 +273,7 @@ desk:
     - Clocks drift, never fully trust timestamps.
 
 refs:
+  - "Cloudflare. How and why the leap second affected Cloudflare DNS. [Source](https://blog.cloudflare.com/how-and-why-the-leap-second-affected-cloudflare-dns/)."
   - "Twitter. [Announcing Snowflake](https://blog.x.com/engineering/en_us/a/2010/announcing-snowflake)."
   - "IETF. [RFC 9562, UUIDs including version 7](https://www.rfc-editor.org/rfc/rfc9562)."
   - "Leslie Lamport. [Time, clocks, and the ordering of events in a distributed system](https://lamport.azurewebsites.net/pubs/time-clocks.pdf)."

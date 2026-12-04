@@ -309,6 +309,17 @@ desk:
           opts: ["Use Systems Manager Session Manager, with IAM controlled access and logged sessions", "Keep port 22 open to the world", "Share one SSH key"]
           a: 0
           why: No open ports, and every session is audited.
+    - title: Round 3. A real case
+      info: '**Maersk and NotPetya, June 2017.** NotPetya malware, spread through a hacked Ukrainian accounting software update, moved quickly across Maersk''s mostly flat global network and wiped tens of thousands of computers and servers. Maersk rebuilt its network in about ten days. Its domain controllers had all been wiped, except one in Ghana that happened to be offline during a power cut.'
+      items:
+      - q: Why did the malware spread so far, so fast?
+        opts: [Maersk was the target, 'The network had few internal barriers, so it could move everywhere', The computers were old]
+        a: 1
+        why: A flat network lets one infection reach everything.
+      - q: Which VPC design limits that?
+        opts: [One big subnet, Segmented subnets and security groups that only allow needed traffic, Allow all inside the network]
+        a: 1
+        why: Segmentation contains an attack to a small area.
   card: |
     - VPC per region. Subnet per AZ.
     - Public for the edge, private for apps, isolated for data.
@@ -317,6 +328,7 @@ desk:
     - NACLs stateless. Flow logs on.
 
 refs:
+  - "Wired. The untold story of NotPetya, the most devastating cyberattack in history. [Source](https://www.wired.com/story/notpetya-cyberattack-ukraine-russia-code-crashed-the-world/)."
   - "AWS. [How Amazon VPC works](https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html)."
   - "AWS. [Subnet CIDR blocks and reserved addresses](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html)."
   - "AWS. [Security groups](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html) and [network ACLs](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html)."

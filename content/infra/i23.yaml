@@ -251,6 +251,17 @@ desk:
             - ["Move secrets to secret current values or Vault", ["vault", "current value", "secret"]]
             - ["Group requests into a collection with inherited auth and baseUrl", ["collection", "inherit", "baseurl", "folder"]]
           a: "First rotate the leaked key and delete it from the global initial value. Then keep tokens only as secret current values or in Postman Vault. Then move the 60 requests into one collection with folders, set auth and baseUrl at the collection level, and make dev, staging and production environments with honest names."
+    - title: Round 3. A real case
+      info: '**Leaks in public Postman workspaces, 2024.** CloudSEK reported finding more than 30,000 public Postman workspaces that exposed access tokens, API keys and refresh tokens for services such as GitHub, Slack and Salesforce. Many had been made public by mistake, with real secrets saved in environments and collections.'
+      items:
+      - q: How did so many secrets leak?
+        opts: [Postman was hacked, Workspaces were set to public with real secrets saved in them, The keys were weak]
+        a: 1
+        why: Sharing a workspace shares everything saved in it.
+      - q: Which habit keeps secrets safe in Postman?
+        opts: [Save real tokens as initial values, 'Keep secrets as current values or in a vault, and check workspace visibility', Paste tokens into descriptions]
+        a: 1
+        why: Initial values sync and share. Current values and vaults do not.
   card: |
     - Request, collection, folder, environment, workspace.
     - "`{{baseUrl}}` everywhere, one environment per server."
@@ -258,6 +269,7 @@ desk:
     - Secrets in current values or Vault, never in initial values.
 
 refs:
+  - "CloudSEK. Exposed secrets in public Postman workspaces. [Source](https://www.cloudsek.com/blog/postman-data-leaks-the-hidden-risks-lurking-in-your-workspaces)."
   - "Postman Docs. [Store and reuse values using variables](https://learning.postman.com/docs/sending-requests/variables/variables/)."
   - "Postman Docs. [Group requests in collections](https://learning.postman.com/docs/collections/collections-overview/)."
   - "Postman Docs. [Store secrets in your Postman Vault](https://learning.postman.com/docs/sending-requests/postman-vault/postman-vault-secrets/)."

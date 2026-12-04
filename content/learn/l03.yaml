@@ -42,6 +42,51 @@ walk:
     try:
     - 1 million DAU, each sending 50 messages a day. Messages per second?
     - 50 million a day, so about 500 a second.
+  - t: Reads versus writes
+    b: |
+      Requests come in two kinds.
+
+      - A **read** fetches data that already exists. Opening a feed, viewing a post, reading comments.
+      - A **write** creates or changes data. Posting a photo, editing a caption, liking a post, deleting a comment.
+
+      The **read to write ratio** says how many reads happen for each write.
+
+      | What the user does | Kind |
+      | --- | --- |
+      | Upload a photo | Write |
+      | Edit a caption | Write |
+      | Like a post | Write, it changes the like count |
+      | Scroll the feed | Read |
+      | Open a profile | Read |
+      | View a post | Read |
+      | Read the comments | Read |
+
+      **Work it out.** A small photo app has 1,000 users. Today they upload 100 posts, so 100 writes. Each of the 1,000 users then views all 100 posts.
+
+      - Reads = 1,000 users x 100 posts = **100,000**.
+      - Ratio = 100,000 reads / 100 writes = **1,000 to 1**.
+
+      If only 100 of the users viewed all 100 posts, reads would be 100 x 100 = 10,000, and the ratio would be 10,000 / 100 = 100 to 1. Always multiply the people by what each one reads.
+
+      Thousands of people see one post, but only one person wrote it. So social apps, news sites and shops are **read heavy**. A logging system or a fitness tracker that uploads every few minutes is **write heavy**.
+
+      | App | Usual shape |
+      | --- | --- |
+      | Social feed, news site, shop catalogue | Read heavy, often 100 to 1 or more |
+      | Bank payments | Many writes, each must be exactly right |
+      | Logs, metrics, sensors | Write heavy, few reads |
+
+      **Why it matters.** The ratio tells you where to spend effort.
+
+      | If the app is | Put effort into |
+      | --- | --- |
+      | Read heavy | Caches such as Redis, a CDN for images, read replicas of the database |
+      | Write heavy | A database built for fast writes, batching, queues, sharding |
+
+      !warn Count the same thing on both sides. One user opening a feed of 100 posts may be 1 request from the app, 1 database query, or 100 reads of 100 rows. Say which one you mean, user views, app requests or database reads.
+    try:
+    - 2,000 users each read 50 posts a day. 1,000 posts are written. What is the read to write ratio?
+    - Reads are 2,000 x 50 = 100,000. Writes are 1,000. So 100,000 / 1,000 is 100 to 1, read heavy.
   - t: Peaks are bigger than averages
     b: |
       Traffic is not flat. Evenings and sales are busier. Multiply the average by a **peak factor**, often 2 to 5, more for big events.
@@ -107,7 +152,11 @@ terms:
   - [DAU, "Daily active users. The usual starting number."]
   - [QPS or RPS, "Queries or requests per second."]
   - [Peak factor, "How much busier the busiest time is than the average. Usually 2 to 5."]
-  - [Read to write ratio, "How many reads for each write. Social apps are often 100 to 1 or more."]
+  - [Read to write ratio, "How many reads happen for each write. Social apps are often 100 to 1 or more, because many people read what one person wrote."]
+  - [Read, "A request that fetches data that already exists, such as viewing a post."]
+  - [Write, "A request that creates or changes data, such as posting, editing or liking."]
+  - [Read heavy, "Far more reads than writes. Caches, CDNs and read replicas help most."]
+  - [Write heavy, "Far more writes than reads, such as logs and sensors. Fast write storage and batching help most."]
   - [Order of magnitude, "The size in powers of ten. 3,000 and 7,000 are the same order, about thousands."]
 
 how: |
@@ -159,10 +208,19 @@ diagrams:
     nodes: [["Daily users", "box"], ["Actions a day", "raised"], ["Per second", "def"], ["Peak", "atk"], ["Storage a year", "raised"]]
     edges: ["times actions", "divide by 100k", "times 2 to 5", ""]
     caption: Write each step down out loud. Interviewers want to follow your thinking, not just see the final number.
+  - type: split
+    title: Where reads and writes go in a read heavy app
+    source: ["App traffic", "box"]
+    targets:
+      - ["Reads, most of the traffic", "def", "cache, CDN and read replicas answer them"]
+      - ["Writes, a small share", "atk", "go to the main database, often through a queue"]
+    caption: With 1,000 reads for each write, a cache that answers 99 percent of reads takes almost all the load off the database.
 
 life:
   - ["A startup buys 50 servers it does not need", "They guessed traffic from their dream number of users, not real numbers. A day of real traffic was 200 thousand requests, about 2 a second. One small server would do. Estimates protect money as well as uptime."]
   - ["A ticket site crashes at 10 AM", "Average traffic was tiny, so they sized for the average. But every fan arrived at 10:00 sharp, about 1,000 times the average. Always ask, what is the peak, and when?"]
+  - ["Twitter's record second", "On 3 August 2013 in Japan, viewers of the film Castle in the Sky all posted the same word at one moment. Twitter took 143,199 tweets in one second. Its daily average was about 5,700 a second, so the peak was about 25 times the average. Twitter had rebuilt its systems to survive bursts like this."]
+  - ["Pokemon GO's launch", "When Pokemon GO launched in July 2016, its traffic on Google Cloud reached 50 times the target the team planned for, and 10 times their worst case estimate. Google and the game team added capacity live, and the game stayed up through a launch far bigger than anyone expected."]
   - ["Picking the storage for a chat app", "500 million messages a day at 100 bytes is 50 GB a day, about 18 TB a year, times 3 copies is over 50 TB. That is too big for one SQL database, which tells you early to plan for a database that spreads data across machines."]
 
 tradeoffs:
@@ -205,9 +263,29 @@ quiz:
     tol: 0.5
     unit: TB
     why: 100,000 times 50 MB is 5,000,000 MB, which is 5,000 GB, which is 5 TB a day. About 1.8 PB a year before copies.
+  - type: num
+    q: 1,000 users each view all 100 posts written today. How many reads is that?
+    a: 100000
+    tol: 0
+    unit: reads
+    why: 1,000 users x 100 posts is 100,000 reads.
+  - type: num
+    q: Same app, 100 posts written today and 100,000 reads. What is the read to write ratio, as reads for each write?
+    a: 1000
+    tol: 0
+    unit: to 1
+    why: 100,000 reads divided by 100 writes is 1,000 reads for each write.
+  - q: A user likes a post. Is that a read or a write?
+    opts: ["A read, nothing new was posted", "A write, it changes the like count"]
+    a: 1
+    why: Anything that creates or changes stored data is a write, even a tiny one.
+  - q: An app stores a reading from 1 million sensors every 10 seconds, and people look at a dashboard a few times a day. What shape is it?
+    opts: ["Read heavy", "Write heavy", "Even"]
+    a: 1
+    why: 100 thousand writes a second against a few reads. Plan for fast writes and batching.
 
 interview:
-  - q: Estimate the storage needed for a year of tweets-like short posts for 200 million daily users.
+  - q: Estimate the storage needed for a year of tweets-like short posts for 200 million daily users. Use these assumptions, so your numbers can match the model answer. 1 in 5 daily users posts once a day. Each post is about 500 bytes with its metadata. Keep 3 copies. Leave images and videos out, because they go in object storage.
     keys:
       - ["State posts per user per day as an assumption", [assume, "per user", "a day", "per day", each]]
       - ["Posts a day from users times rate", [million, billion, "posts a day", total]]
@@ -219,13 +297,25 @@ interview:
     fb: Say each assumption out loud, keep the math to powers of ten, and remember copies and media. Interviewers forgive a wrong guess but not a hidden one.
   - q: Why do architects care more about the peak than the average?
     keys:
-      - ["Systems fail at the busiest moment, not the average", [fail, crash, break, overload, busiest]]
+      - ["Systems fail at the busiest moment, not the average", [fail, crash, break, overload, busiest, "pile up", "piles up", exhaust, "high latency", timeout, "go down", "peak hour", "busy hour"]]
       - ["Peaks are often several times the average", [times, "2", "5", spike, higher]]
       - ["Give a real example like sales, launches or the evening", [sale, launch, evening, event, ticket, match, black friday]]
-      - ["Use headroom or autoscaling to handle it", [headroom, autoscal, buffer, spare, capacity]]
+      - ["Use headroom or autoscaling to handle it", [headroom, autoscal, buffer, spare, capacity, "extra server", "more server", "add server", "scale out", "scale up", "over provision"]]
     a: |
       Because users feel the worst minute, not the average day. Traffic bunches up in the evening, during a sale or when a famous person posts. A system sized for the average will be overloaded exactly when the most people are watching. So I size for the expected peak with some headroom, often 2 to 3 times the average for normal apps and much more for flash sales, and use autoscaling so we do not pay for the peak all night.
     fb: A specific example like a ticket sale opening at 10 AM makes the point stick.
+  - q: What is the read to write ratio, and how does it change your design? Use a social app as the example.
+    keys:
+      - ["Reads fetch data, writes create or change it, and the ratio is reads for each write", [read, write, ratio, "for each"]]
+      - ["A worked number, such as 1,000 users reading 100 posts against 100 writes", ["1,000", "1000", "100,000", "100000", "100 to 1", "1,000 to 1"]]
+      - ["Social apps are read heavy because many people read what one person wrote", ["read heavy", many people, one person, feed, view]]
+      - ["Read heavy means caches, a CDN and read replicas", [cache, cdn, replica, redis]]
+      - ["Write heavy apps need fast writes, batching or queues", ["write heavy", batch, queue, shard, log, sensor]]
+    a: |
+      A read fetches data that exists, such as viewing a post. A write creates or changes data, such as posting or liking. The ratio is reads for each write. If 1,000 users each view all 100 posts written today, that is 100,000 reads against 100 writes, so 1,000 to 1.
+
+      Social apps are read heavy, because many people read what one person wrote. So I spend effort on reads, a Redis cache for hot posts, a CDN for images, and read replicas of the database. Writes go to the main database. A write heavy app, such as logging or sensors, is the other way round, so I would batch writes, use a queue and pick storage built for fast writes. I also say what I am counting, user views, app requests or database reads, because they differ.
+    fb: Working one number out loud, then naming what you would build because of it, is what interviewers want.
 
 desk:
   title: Size a fitness app
@@ -265,16 +355,59 @@ desk:
             - ["Batch steps on the phone and upload less often", ["batch", "every 30", "less often", "upload", "group"]]
             - ["Fewer writes, and steps are not urgent", ["fewer write", "six times", "not urgent", "cuts writes"]]
           a: "Let the phone batch steps and upload every 30 minutes, or when the app closes, instead of every 5 minutes. That cuts writes six times. Steps are not urgent, so nobody notices."
+    - title: Round 3. Reads and writes
+      items:
+        - type: num
+          q: Each of StepUp's 20 million users opens their history 5 times a day. How many reads a day, in millions?
+          a: 100
+          tol: 0
+          unit: million
+          why: 20 million x 5 is 100 million reads a day.
+        - type: num
+          q: With 240 million writes and 100 million reads a day, how many reads are there for each write? Round to one decimal.
+          a: 0.4
+          tol: 0.05
+          unit: reads per write
+          why: 100 divided by 240 is about 0.42. There are more writes than reads.
+        - q: So what shape is StepUp, and where should the team spend effort first?
+          opts: ["Read heavy, add a big cache", "Write heavy, batch uploads and pick storage built for fast writes", "Even, do nothing special"]
+          a: 1
+          why: Unlike a social feed, a tracker writes far more than it reads. A cache helps reads, but the pressure is on writes.
+    - title: Round 4. A real case
+      info: |
+        **Pokemon GO, July 2016.** The team planned capacity with a target and a worst case. On launch, traffic on Google Cloud reached **50 times the target** and **10 times the worst case**. Google and the game team added capacity while the game was live.
+      items:
+        - type: num
+          q: If the target was 1,000 requests a second, what did traffic reach at 50 times the target?
+          a: 50000
+          tol: 0
+          unit: per second
+          why: 1,000 x 50 is 50,000 a second.
+        - q: What is the main lesson for an estimate?
+          opts: ["Estimates are useless, skip them", "Give a range, plan headroom, and make it easy to add capacity fast", "Always buy 50 times what you need"]
+          a: 1
+          why: An estimate sets the starting size. A launch can blow past it, so the system must be able to grow quickly, such as with autoscaling and a cloud that can add machines.
+        - type: open
+          q: StepUp is about to be featured in a national TV advert. Write three things you would do before it airs.
+          keys:
+            - ["Estimate the peak from the advert, with a range", [estimate, peak, range, "times", spike]]
+            - ["Pre scale or set autoscaling limits high enough", [pre scale, prescale, autoscal, capacity, headroom, more server]]
+            - ["Load test at that level", [load test, test]]
+            - ["Protect the system, such as queues, rate limits or a waiting room", [queue, rate limit, waiting room, shed, degrade]]
+          a: "Estimate the spike, such as 10 to 50 times normal sign ups in the minutes after the advert, and give a range. Raise autoscaling limits and add capacity before it airs. Load test at the top of the range. Put sign ups behind a queue, and have rate limits or a waiting room ready, so the core app stays up even if the spike is bigger than planned."
   card: |
     - 1 day is about 100 thousand seconds.
     - Peak is 2 to 5 times average, more for events.
     - Storage times 3 for copies.
     - Memory 100 ns, SSD 100 us, world trip 200 ms.
+    - Reads for each write. Read heavy means cache. Write heavy means batch.
 
 refs:
   - "Jonas Boner. [Latency numbers every programmer should know](https://gist.github.com/jboner/2841832)."
   - "Jeff Dean. [Numbers everyone should know, Stanford talk slides](https://static.googleusercontent.com/media/research.google.com/en//people/jeff/stanford-295-talk.pdf)."
   - "Donne Martin. [Powers of two table and latency numbers](https://github.com/donnemartin/system-design-primer#appendix)."
+  - "Twitter Engineering. [New Tweets per second record, and how](https://blog.x.com/engineering/en_us/a/2013/new-tweets-per-second-record-and-how), 2013."
+  - "Google Cloud. [Bringing Pokemon GO to life on Google Cloud](https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud), 2016."
 
 security: |
   Estimates help security too.

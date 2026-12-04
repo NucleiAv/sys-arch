@@ -294,6 +294,17 @@ desk:
           ```
 
           `name^3` makes a match in the name count three times as much. Filters are cached and do not affect the score.
+    - title: Round 4. A real case
+      info: '**GitHub code search, 2023.** GitHub tried general search engines, including Elasticsearch, for searching code, and found they did not fit code well. It built its own engine, Blackbird, in Rust, with an index designed for code, so developers could search across tens of millions of repositories with exact matches and regular expressions.'
+      items:
+      - q: Why did GitHub build its own engine?
+        opts: [It was cheaper to write, Code search needs exact and pattern matching that word based engines handle poorly, Elasticsearch was banned]
+        a: 1
+        why: Pick or build the index that fits your data and queries.
+      - q: What stays the source of truth?
+        opts: [The search index, 'The repositories, the index is rebuilt from them', Nobody knows]
+        a: 1
+        why: A search index is a derived copy that can be rebuilt.
   card: |
     - EXPLAIN ANALYZE first. Read inside out.
     - Composite index. Equals columns, then sort or range.
@@ -301,6 +312,7 @@ desk:
     - Search engine for text. Database for truth.
 
 refs:
+  - "GitHub. The technology behind GitHub's new code search. [Source](https://github.blog/engineering/architecture-optimization/the-technology-behind-githubs-new-code-search/)."
   - "PostgreSQL. [Using EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html)."
   - "Use The Index, Luke. [A guide to database indexing](https://use-the-index-luke.com/)."
   - "Elastic. [How full text search works, text analysis](https://www.elastic.co/guide/en/elasticsearch/reference/current/analysis-overview.html)."

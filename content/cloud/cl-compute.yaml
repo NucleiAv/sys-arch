@@ -267,6 +267,17 @@ desk:
           opts: ["Instances are ready before the 10 am rush instead of starting during it", "It is free", "It removes health checks"]
           a: 0
           why: New instances need minutes to be ready.
+    - title: Round 3. A real case
+      info: '**Netflix and the AWS outage, April 2011.** A large failure of EBS storage in one AWS region took down many popular sites. Netflix kept streaming with little impact. It said this was because it had built for failure, with services spread over multiple Availability Zones, stateless servers, and tools such as Chaos Monkey that randomly shut down instances to make sure the system survived.'
+      items:
+      - q: Why did Netflix survive when others went down?
+        opts: [It used bigger servers, It spread across zones and designed every service to lose instances, It was lucky]
+        a: 1
+        why: Redundancy across zones plus stateless servers absorbs failures.
+      - q: What is Chaos Monkey for?
+        opts: [Saving money, Shutting down instances on purpose to prove the system recovers, Making servers faster]
+        a: 1
+        why: Practising failure finds weak spots before a real outage does.
   card: |
     - Pick the family, then the size. Graviton often saves money.
     - On Demand, Savings Plans, Spot, Dedicated.
@@ -275,6 +286,7 @@ desk:
     - Stateless, disposable instances.
 
 refs:
+  - "Netflix TechBlog. Lessons Netflix learned from the AWS outage. [Source](https://netflixtechblog.com/lessons-netflix-learned-from-the-aws-outage-deefe5fd0c04)."
   - "AWS. [Amazon EC2 instance types](https://aws.amazon.com/ec2/instance-types/)."
   - "AWS. [Spot Instance interruptions](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-interruptions.html)."
   - "AWS. [Elastic Load Balancing features](https://aws.amazon.com/elasticloadbalancing/features/)."

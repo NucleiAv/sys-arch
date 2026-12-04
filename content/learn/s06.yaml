@@ -250,6 +250,17 @@ desk:
             - ["Residual risk accepted by an owner", ["residual", "accepted", "owner"]]
             - ["A review date", ["review", "12 month"]]
           a: "Control gap. Incubators cannot run antivirus because of vendor certification. Compensating controls. Secure boot and signed firmware from the vendor, devices on an isolated segment that only the gateway can reach, USB ports sealed and checked monthly, and firewall alerts on new traffic. Residual risk is low and accepted by the head of biomedical engineering. Review in 12 months."
+    - title: Round 3. A real case
+      info: '**Abbott pacemakers, August 2017.** The FDA announced a firmware update for about 465,000 Abbott, formerly St. Jude Medical, pacemakers in the US, to reduce the risk that someone nearby could send unauthorized commands by radio. Patients had to visit a clinic for the update, and doctors weighed the small risk of updating against the risk of the flaw.'
+      items:
+      - q: Why was each update a decision, not automatic?
+        opts: [Doctors were busy, 'Updating a pacemaker has its own safety risk, which must be weighed against the security risk', Updates are illegal]
+        a: 1
+        why: In safety critical systems, controls must not create new harm.
+      - q: Which control did the update add?
+        opts: [Antivirus, Checks that only authorized devices can send commands, A longer battery]
+        a: 1
+        why: Authentication of commands is the key control for a wireless implant.
   card: |
     - Prevent, detect, correct. Deter and compensate.
     - Administrative, technical, physical.
@@ -257,6 +268,7 @@ desk:
     - Offline backups. Test controls. Write down gaps.
 
 refs:
+  - "American Hospital Association. Abbott updating pacemaker firmware to correct cybersecurity vulnerabilities. [Source](https://www.aha.org/news/headline/2017-09-05-abbott-updating-pacemaker-firmware-correct-cybersecurity-vulnerabilities)."
   - "CIS. [Critical Security Controls](https://www.cisecurity.org/controls)."
   - "NIST. [SP 800-53 Rev. 5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)."
   - "CISA. [Stop Ransomware guide](https://www.cisa.gov/stopransomware/ransomware-guide)."

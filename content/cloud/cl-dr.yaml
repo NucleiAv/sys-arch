@@ -259,6 +259,17 @@ desk:
           opts: ["Nobody, including attackers with admin rights, can delete backups before their retention ends", "Backups become free", "Restores are instant"]
           a: 0
           why: Immutable backups are the key ransomware defence.
+    - title: Round 3. A real case
+      info: '**GitLab, 31 January 2017.** While fighting a load problem, a GitLab engineer ran a delete command on the primary database server instead of a replica. When they turned to backups, five different backup and replication methods turned out to be broken or not set up. GitLab lost about six hours of data and restored from a copy that happened to exist.'
+      items:
+      - q: What was the deepest failure?
+        opts: [The typo, 'Backups that were never tested, so nobody knew they did not work', The load problem]
+        a: 1
+        why: A backup you have not restored is a hope, not a backup.
+      - q: Which practice would have helped most?
+        opts: [More backup tools, Regular restore tests that prove each backup works, Faster disks]
+        a: 1
+        why: Test restores, and alert when a backup job fails.
   card: |
     - RPO is data, RTO is time.
     - Backup and restore, pilot light, warm standby, active active.
@@ -267,6 +278,7 @@ desk:
     - Test restores and run drills. Seven Rs for migration.
 
 refs:
+  - "GitLab. Postmortem of database outage of January 31. [Source](https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/)."
   - "AWS. [Disaster recovery of workloads on AWS](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html)."
   - "AWS. [AWS Backup Vault Lock](https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html)."
   - "AWS. [About the migration strategies](https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html)."

@@ -272,6 +272,17 @@ desk:
           ```
 
           This works on one server. For many servers, keep the same numbers in Redis and update them in one atomic script.
+    - title: Round 4. A real case
+      info: '**GitHub, 28 February 2018.** GitHub was hit by a denial of service attack that peaked at 1.35 terabits per second, the largest seen at that time. Attackers abused memcached servers on the internet to amplify their traffic. GitHub moved its traffic to its DDoS protection provider, and was unreachable for about 10 minutes.'
+      items:
+      - q: Why could a rate limit in the app not stop this attack?
+        opts: [Rate limits are slow, The flood filled the network links before requests reached the app, The attack used real users]
+        a: 1
+        why: Volume attacks must be absorbed at the network edge, before your servers.
+      - q: Where do app level rate limits still help?
+        opts: [Against floods of legitimate looking API calls from a few clients, Against 1 terabit floods, Nowhere]
+        a: 0
+        why: Edge protection stops big floods. App limits stop abuse by individual clients.
   card: |
     - Token bucket for bursts, sliding window for fairness.
     - Shared atomic counters.
@@ -279,6 +290,7 @@ desk:
     - Decide fail open or closed.
 
 refs:
+  - "GitHub. February 28th DDoS incident report. [Source](https://github.blog/news-insights/company-news/ddos-incident-report/)."
   - "Stripe. [Scaling your API with rate limiters](https://stripe.com/blog/rate-limiters)."
   - "Cloudflare. [How we built rate limiting capable of scaling to millions of domains](https://blog.cloudflare.com/counting-things-a-lot-of-different-things/)."
   - "GitHub Docs. [Rate limits for the REST API](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)."

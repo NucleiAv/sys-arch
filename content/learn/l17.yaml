@@ -290,6 +290,17 @@ desk:
           ```
 
           Only retry calls that are safe to repeat, such as reads or writes with an idempotency key.
+    - title: Round 4. A real case
+      info: '**AWS us-east-1, 7 December 2021.** An automated scaling action in AWS''s internal network caused a surge of connections. The internal network became congested, and clients retried, which added more traffic and made the congestion worse. Many AWS services and their monitoring were affected for several hours.'
+      items:
+      - q: Why did retries make it worse?
+        opts: [Retries are always bad, They added more load to a network that was already overloaded, They used the wrong port]
+        a: 1
+        why: Retries help with brief faults but feed overload.
+      - q: Which retry practice limits this?
+        opts: [Retry immediately and forever, 'Exponential backoff with jitter, retry budgets and circuit breakers', No timeouts]
+        a: 1
+        why: Spread and cap retries so they cannot become a storm.
   card: |
     - Timeouts everywhere, with deadlines.
     - Retry 2 or 3 times, backoff, jitter, one layer.
@@ -297,6 +308,7 @@ desk:
     - Know your critical path, degrade the rest.
 
 refs:
+  - "AWS. Summary of the AWS service event in the Northern Virginia region. [Source](https://aws.amazon.com/message/12721/)."
   - "AWS Builders' Library. [Timeouts, retries and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)."
   - "Martin Fowler. [Circuit breaker](https://martinfowler.com/bliki/CircuitBreaker.html)."
   - "Michael Nygard. Release It!, design and deploy production-ready software."

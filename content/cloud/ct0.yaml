@@ -266,6 +266,17 @@ desk:
           opts: ["Small blast radius and clear cost and access boundaries", "Fewer accounts to manage", "No need for SSO"]
           a: 0
           why: Accounts are the strongest isolation boundary in AWS.
+    - title: Round 3. A real case
+      info: '**Azure Active Directory, 15 March 2021.** During an automated rotation of signing keys, a key that was still in use was removed. Sign ins that depended on Azure AD started failing, and Microsoft 365, Teams and many customer apps that used Azure AD for login were down for hours.'
+      items:
+      - q: Why did one identity bug break so many apps?
+        opts: [They all shared one database, They all depended on the same identity service to sign users in, It was a weekend]
+        a: 1
+        why: Shared foundation services are a dependency of every app on top.
+      - q: What does this mean for a tier 0 foundation?
+        opts: [It can be less reliable than apps, 'It must be more reliable than the most critical app, and changes to it need the most care', It does not matter]
+        a: 1
+        why: Foundation outages take every tier down.
   card: |
     - Tier by business impact. Numbers are company defined.
     - Tier 0, the foundation, must be the most available.
@@ -274,6 +285,7 @@ desk:
     - SCPs for residency and protection of logging.
 
 refs:
+  - "The Register. Microsoft customers locked out of Teams, Office, Xbox, Dynamics, Azure Active Directory breakdown blamed. [Source](https://www.theregister.com/2021/03/15/microsoft_azure_outage/)."
   - "AWS. [Disaster recovery of workloads on AWS](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-workloads-on-aws.html)."
   - "AWS. [Security Reference Architecture](https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/welcome.html)."
   - "AWS. [Building a scalable and secure multi VPC network infrastructure](https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/welcome.html)."

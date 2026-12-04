@@ -260,6 +260,17 @@ desk:
             - ["Password changed after each use", ["password", "changed", "after each use"]]
             - ["Local screen still shows readings", ["local", "readings", "alarm"]]
           a: "A break glass account. A sealed, strong emergency login kept by the charge nurse. Using it triggers an alert, every action is logged, and the password is changed after each use. The device's local screen still shows readings and alarms without network login, so care is not blocked."
+    - title: Round 3. A real case
+      info: '**Colonial Pipeline, May 2021.** Attackers got into Colonial Pipeline''s network with the password of an old VPN account that was no longer in use and did not need multi factor authentication. The ransomware attack led Colonial to shut down the largest fuel pipeline in the US for several days, and it paid a ransom of about 4.4 million dollars.'
+      items:
+      - q: Which two weaknesses let the attackers in?
+        opts: [Slow servers and old browsers, 'A leftover account, and a password with no second factor', A public bucket and no logs]
+        a: 1
+        why: Remove unused accounts and require MFA for remote access.
+      - q: What is authentication here?
+        opts: [Deciding what the user may do, Proving who is logging in, Encrypting the pipeline]
+        a: 1
+        why: MFA strengthens authentication, proof of identity.
   card: |
     - Encrypt to hide. Sign to prove. MAC when both sides share a key.
     - Crypto moves the problem to the keys.
@@ -267,6 +278,7 @@ desk:
     - Authentication is not authorization.
 
 refs:
+  - "Wikipedia. Colonial Pipeline ransomware attack. [Source](https://en.wikipedia.org/wiki/Colonial_Pipeline_ransomware_attack)."
   - "NIST. [SP 800-63B, Digital Identity Guidelines, Authentication](https://pages.nist.gov/800-63-4/sp800-63b.html)."
   - "NIST. [Attribute Based Access Control, SP 800-162](https://csrc.nist.gov/pubs/sp/800/162/upd2/final)."
   - "OWASP. [Cryptographic Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html)."

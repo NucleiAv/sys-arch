@@ -243,6 +243,17 @@ desk:
           opts: ["Teams can see the result of their choices and fix waste themselves", "It lowers prices automatically", "It removes the need for finance"]
           a: 0
           why: Ownership drives behaviour.
+    - title: Round 3. A real case
+      info: '**Pinterest''s AWS commitment, 2019.** Pinterest''s filing to go public showed that in 2017 it had signed a deal giving it lower AWS prices in return for spending at least 750 million dollars with AWS by July 2023. If it spent less, it would have to pay the difference. Commitments lower the price, but only if the forecast is right.'
+      items:
+      - q: What is the risk of a large spending commitment?
+        opts: [None, Paying for capacity you do not use if growth is slower than forecast, AWS will refuse it]
+        a: 1
+        why: Commitments trade flexibility for a discount.
+      - q: Which FinOps practice reduces that risk?
+        opts: [Commit to the peak, 'Commit only to the steady baseline, cover peaks with on demand, and review usage often', Never commit]
+        a: 1
+        why: Cover the base with commitments and the rest with flexible pricing.
   card: |
     - Compute, storage, data out and requests.
     - Inform, Optimize, Operate.
@@ -251,6 +262,7 @@ desk:
     - Watch NAT and data transfer. Track unit cost.
 
 refs:
+  - "GeekWire. Pinterest deal with AWS requires it to spend 750 million dollars by 2023. [Source](https://www.geekwire.com/2019/pinterest-cut-deal-amazon-web-services-requires-spend-750-million-cloud-leader-2023/)."
   - "FinOps Foundation. [The FinOps framework](https://www.finops.org/framework/)."
   - "AWS. [Cost optimization pillar](https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html)."
   - "AWS. [AWS Cost Explorer](https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html)."

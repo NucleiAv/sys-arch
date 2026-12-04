@@ -261,6 +261,17 @@ desk:
           opts: ["A leaked credential expires soon and is not stored for months on laptops or in code", "They are faster", "They cost less"]
           a: 0
           why: Short lived credentials shrink the window for misuse.
+    - title: Round 3. A real case
+      info: '**Leaked keys found in minutes.** Researchers at Comparitech put AWS keys in a public GitHub repository on purpose as a honeypot. The keys were found and tried by attackers within about a minute of being pushed. Bots scan public repositories all the time for secrets.'
+      items:
+      - q: How long can you assume a pushed key stays secret?
+        opts: [A few days, 'Almost no time, bots find it within minutes', Until someone reads the repo]
+        a: 1
+        why: Treat any pushed secret as stolen at once.
+      - q: What should a new account have from day one?
+        opts: [Root access keys for convenience, 'No root keys, MFA, secret scanning with push protection, and budget alerts', Public buckets for testing]
+        a: 1
+        why: Basic guardrails stop the most common first day disasters.
   card: |
     - Root has MFA, no keys, and stays locked away.
     - Named users with MFA, ideally SSO.
@@ -269,6 +280,7 @@ desk:
     - Production as code, not clicks.
 
 refs:
+  - "Comparitech. GitHub honeypot experiment. [Source](https://www.comparitech.com/blog/information-security/github-honeypot/)."
   - "AWS. [Root user best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html)."
   - "AWS. [Amazon Resource Names](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference-arns.html)."
   - "AWS. [Managing your costs with AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html)."

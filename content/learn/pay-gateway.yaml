@@ -281,6 +281,17 @@ desk:
           opts: ["Use the gateway's hosted fields so card numbers never reach your server", "Encrypt the logs", "Use a longer password"]
           a: 0
           why: If you never touch card data, most PCI requirements no longer apply to your servers.
+    - title: Round 3. A real case
+      info: '**British Airways, 2018.** Attackers changed a script on British Airways'' website and app payment pages, so card details typed by customers were also sent to the attackers. More than 400,000 customers and staff were affected over about two weeks. The UK regulator fined BA 20 million pounds in 2020.'
+      items:
+      - q: Why did the card details leak even though payments worked?
+        opts: [The bank was hacked, Code on BA's own payment page copied the details as they were typed, Customers used weak passwords]
+        a: 1
+        why: The page that collects card data is part of your security.
+      - q: Which gateway design reduces this risk?
+        opts: [Collect raw card numbers on your own page, 'Use the gateway''s hosted payment fields so card data never touches your page, plus a content security policy', Store cards in your database]
+        a: 1
+        why: Tokenisation and hosted fields keep raw card data off your systems.
   card: |
     - Authorize holds. Capture takes. Settlement moves money later.
     - Void before capture, refund after, chargeback by the bank.
@@ -289,6 +300,7 @@ desk:
     - Tokens, not card numbers.
 
 refs:
+  - "TechCrunch. UK ICO fines British Airways 20 million pounds for 2018 data breach. [Source](https://techcrunch.com/2020/10/16/uks-ico-downgrades-british-airways-data-breach-fine-to-20m-after-originally-setting-it-at-184m)."
   - "Stripe. [Place a hold on a payment method](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method)."
   - "Stripe. [Receive events with webhooks](https://docs.stripe.com/webhooks)."
   - "PCI Security Standards Council. [PCI DSS](https://www.pcisecuritystandards.org/standards/pci-dss/)."

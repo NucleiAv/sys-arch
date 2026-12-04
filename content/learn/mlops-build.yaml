@@ -231,6 +231,17 @@ desk:
           opts: ["Any decision can be traced to the exact model and its lineage", "It makes predictions faster", "It replaces monitoring"]
           a: 0
           why: Auditability.
+    - title: Round 3. A real case
+      info: '**The Apple Card review, 2019 to 2021.** In 2019 people reported that the Apple Card gave some women much lower credit limits than their husbands. New York''s financial regulator investigated Goldman Sachs, the issuing bank, and in 2021 found no unlawful discrimination. It still said customers deserve clear explanations of credit decisions.'
+      items:
+      - q: What did the bank need to answer the regulator?
+        opts: [Nothing, 'Records of which model, data and rules made each decision', A bigger model]
+        a: 1
+        why: Lineage and decision logs let you explain and defend decisions.
+      - q: Why do model cards and versioned data matter here?
+        opts: [They look professional, 'They let you show what the model was trained on and tested for, at the time of each decision', They speed up training]
+        a: 1
+        why: Governance means you can reconstruct how a decision was made.
   card: |
     - A model is code plus data plus config.
     - Version data with snapshots or hashes.
@@ -239,6 +250,7 @@ desk:
     - Registry with lineage, stages, model cards and approvals.
 
 refs:
+  - "New York DFS. Report on Apple Card investigation. [Source](https://www.dfs.ny.gov/reports_and_publications/press_releases/pr202103231)."
   - "Google Cloud. [MLOps, continuous delivery and automation pipelines in machine learning](https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning)."
   - "MLflow. [Model Registry](https://mlflow.org/docs/latest/model-registry.html)."
   - "Margaret Mitchell and others. [Model cards for model reporting](https://arxiv.org/abs/1810.03993), 2019."

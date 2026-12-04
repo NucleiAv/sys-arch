@@ -277,6 +277,17 @@ desk:
           ```
 
           A plain `DEL` could remove a lock that expired and was taken by another worker. For writes to storage, also pass a fencing token.
+    - title: Round 4. A real case
+      info: '**How to do distributed locking, 2016.** Martin Kleppmann showed how a lock with an expiry can fail. A client takes a lock, then pauses, for example for garbage collection, longer than the lock lasts. Another client takes the lock. The first client wakes up, still thinks it holds the lock, and writes, so both write. He argued storage should check a fencing token that grows with each lock.'
+      items:
+      - q: Why is a lock with an expiry not enough on its own?
+        opts: [Locks are slow, A paused holder can wake after the lock expired and still write, Expiry is not allowed]
+        a: 1
+        why: Time based locks cannot tell a paused client to stop.
+      - q: What does a fencing token do?
+        opts: [Encrypts the data, Lets storage reject writes that carry an older token than one it has already seen, Makes the lock last longer]
+        a: 1
+        why: Storage enforces the order, so the late writer is refused.
   card: |
     - Every lock needs a lease. Renew while working.
     - Release only your own lock.
@@ -284,6 +295,7 @@ desk:
     - Prefer transactions, queues or idempotency when they fit.
 
 refs:
+  - "Martin Kleppmann. How to do distributed locking. [Source](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html)."
   - "Martin Kleppmann. [How to do distributed locking](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html)."
   - "Redis. [Distributed locks with Redis](https://redis.io/docs/latest/develop/use/patterns/distributed-locks/)."
   - "Kubernetes. [Leases](https://kubernetes.io/docs/concepts/architecture/leases/)."

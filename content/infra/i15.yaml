@@ -227,6 +227,17 @@ desk:
           opts: ["Revoke and rotate it, then check its use in logs", "Delete the commit only", "Nothing if the repo is private"]
           a: 0
           why: Removing it from Git does not make it safe.
+    - title: Round 3. A real case
+      info: '**Google''s single repository, 2016.** Google described keeping most of its code, billions of lines, in one repository used by tens of thousands of engineers. Nearly everyone works on the main line, trunk based development, with small changes reviewed and tested before they merge, and unfinished features hidden behind flags.'
+      items:
+      - q: How do so many engineers avoid painful merges?
+        opts: [Long lived branches, 'Small changes merged into the main line often, with tests and review', No reviews]
+        a: 1
+        why: Short branches mean small, easy merges.
+      - q: How is unfinished work kept out of users' way?
+        opts: [A separate branch for months, Feature flags that keep it switched off, Deleting it]
+        a: 1
+        why: Flags separate deploying code from releasing a feature.
   card: |
     - Short branches, merged daily. Feature flags.
     - GitFlow only for several supported versions.
@@ -235,6 +246,7 @@ desk:
     - Pin Actions to commit SHAs.
 
 refs:
+  - "Communications of the ACM. Why Google stores billions of lines of code in a single repository. [Source](https://cacm.acm.org/research/why-google-stores-billions-of-lines-of-code-in-a-single-repository/)."
   - "Paul Hammant. [Trunk based development](https://trunkbaseddevelopment.com/)."
   - "Vincent Driessen. [A successful Git branching model](https://nvie.com/posts/a-successful-git-branching-model/), with the 2020 note."
   - "GitHub Docs. [About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)."

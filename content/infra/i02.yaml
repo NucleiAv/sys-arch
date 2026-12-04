@@ -254,12 +254,24 @@ desk:
             - ["Update from main often", ["update", "main", "rebase", "pull", "every day"]]
             - ["Talk when touching the same area", ["talk", "communicat", "same area", "coordinat"]]
           a: "Keep branches short, merge small changes often, update your branch from main every day, and talk when two people plan to change the same area."
+    - title: Round 3. A real case
+      info: '**The birth of Git, 2005.** The Linux kernel team used a commercial version control tool, BitKeeper, for free. In April 2005 that free licence was withdrawn. Linus Torvalds wrote Git in about two weeks to replace it, with fast branching and merging as core goals, because thousands of developers were merging work every day.'
+      items:
+      - q: Why did Git need very fast branching and merging?
+        opts: [To look modern, Thousands of kernel developers merged their work all the time, Disks were small]
+        a: 1
+        why: Git was built for a huge project with constant merges.
+      - q: What does the Linux kernel's history teach about merges?
+        opts: [Never branch, 'Merge often and keep each branch focused, so conflicts stay small', Rebase the public main branch]
+        a: 1
+        why: Small, frequent merges avoid painful conflicts.
   card: |
     - One short branch per change.
     - Merge for shared history, rebase only private work.
     - Conflicts, choose, clean, add, commit.
 
 refs:
+  - "Wikipedia. Git, history. [Source](https://en.wikipedia.org/wiki/Git)."
   - "Pro Git book. [Git branching](https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell)."
   - "Atlassian. [Merging versus rebasing](https://www.atlassian.com/git/tutorials/merging-vs-rebasing)."
   - "Git. [git switch documentation](https://git-scm.com/docs/git-switch)."

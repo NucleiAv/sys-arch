@@ -233,6 +233,17 @@ desk:
           opts: ["One source of names, owners and dependencies to enrich events", "It removes the need for logs", "It lowers latency"]
           a: 0
           why: Shared context for every event.
+    - title: Round 3. A real case
+      info: '**LinkedIn ThirdEye, open sourced 2019.** LinkedIn built ThirdEye to find anomalies in thousands of business and system metrics and help explain them. It joins metric data with dimensions, such as country and device, and with events, such as deploys and holidays, so a drop can be traced to its cause instead of only raising an alert.'
+      items:
+      - q: Why did ThirdEye join metrics with events such as deploys?
+        opts: [To make the charts prettier, Because many anomalies are explained by a change or event at the same time, To save storage]
+        a: 1
+        why: Change data turns an alert into a likely cause.
+      - q: What does this say about an AIOps data foundation?
+        opts: [Metrics alone are enough, 'Collect metrics, dimensions and change events together, with the same names and times', Only keep logs]
+        a: 1
+        why: Correlation needs the data joined up first.
   card: |
     - AIOps helps notice, group, diagnose, predict and fix.
     - Data first, metrics, logs, traces, change data, topology.
@@ -241,6 +252,7 @@ desk:
     - Mask sensitive data.
 
 refs:
+  - "LinkedIn Engineering. Analyzing anomalies with ThirdEye. [Source](https://engineering.linkedin.com/blog/2019/01/introducing-thirdeye--linkedins-business-wide-monitoring-platfor)."
   - "Gartner. [AIOps platform definition](https://www.gartner.com/en/information-technology/glossary/aiops-platform)."
   - "Google SRE book. [Introduction](https://sre.google/sre-book/introduction/)."
   - "OpenTelemetry. [What is OpenTelemetry](https://opentelemetry.io/docs/what-is-opentelemetry/)."

@@ -278,6 +278,17 @@ desk:
           opts: ["Send level 150 and expect a 400 error and no change", "Send level 50 and expect volume 50", "Check that the response is JSON"]
           a: 0
           why: It checks that a bad input is refused.
+    - title: Round 3. A real case
+      info: '**Heartbleed, April 2014.** A bug in OpenSSL''s heartbeat feature, CVE-2014-0160, let anyone ask a server to echo back more data than they sent. The server copied up to 64 kilobytes of its memory into the reply, which could include passwords and private keys. The code trusted a length field from the request without checking it.'
+      items:
+      - q: What was the root cause?
+        opts: [A weak password, Missing a bounds check on a length the attacker controlled, A slow network]
+        a: 1
+        why: Never trust a length or size from input without checking it.
+      - q: Which testing would most likely have found it?
+        opts: [Only unit tests with normal input, Fuzzing with unexpected lengths and inputs, Manual clicking]
+        a: 1
+        why: Fuzzing hunts for exactly these unchecked inputs.
   card: |
     - Hygiene. Update, no secrets in code, review every change.
     - SAST reads code, DAST pokes the running app, SCA checks libraries.
@@ -286,6 +297,7 @@ desk:
     - Every high threat gets a test.
 
 refs:
+  - "Synopsys. The Heartbleed bug. [Source](https://heartbleed.com/)."
   - "NIST. [SP 800-218, Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final)."
   - "OWASP. [Top 10](https://owasp.org/www-project-top-ten/) and [SAMM](https://owaspsamm.org/)."
   - "CISA. [Software Bill of Materials](https://www.cisa.gov/sbom)."

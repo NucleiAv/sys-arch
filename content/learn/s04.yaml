@@ -244,6 +244,17 @@ desk:
             - ["Warn when data is old", ["message", "old", "stale", "warn"]]
             - ["Parents are not the alarm channel", ["not a safety", "nurses", "alarm"]]
           a: "Readings in the app are a few seconds behind and depend on the cloud being up. Show the time of the last reading in the app and a clear message when data is old. Parents are not a safety alarm channel, nurses are, so a delay is acceptable."
+    - title: Round 3. A real case
+      info: '**Jeep Cherokee hack, 2015.** Security researchers Charlie Miller and Chris Valasek showed they could take control of a Jeep Cherokee on a highway from miles away. They got in through the cellular connection of the car''s entertainment system, then reached the internal network that controls steering and brakes. Chrysler recalled about 1.4 million vehicles.'
+      items:
+      - q: Which architecture flaw made it possible?
+        opts: [A weak radio, No strong boundary between the internet connected system and the driving controls, Bad paint]
+        a: 1
+        why: Trust boundaries must separate exposed parts from safety critical ones.
+      - q: Which fix fits secure by design?
+        opts: [A longer password on the radio, 'Separate the networks, and allow only narrow, checked messages across the boundary', Turn off the car]
+        a: 1
+        why: Segmentation and filtered gateways keep a break in from reaching safety functions.
   card: |
     - Plan security on the first drawing.
     - Find trust boundaries and the attack surface.
@@ -251,6 +262,7 @@ desk:
     - Fail safe. Say "yes, if".
 
 refs:
+  - "Wired. Hackers remotely kill a Jeep on the highway. [Source](https://www.wired.com/2015/07/hackers-remotely-kill-jeep-highway/)."
   - "CISA. [Secure by Design](https://www.cisa.gov/securebydesign)."
   - "NIST. [SP 800-207, Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final)."
   - "NIST. [SP 800-160 Vol. 1, Engineering Trustworthy Secure Systems](https://csrc.nist.gov/pubs/sp/800/160/v1/r1/final)."

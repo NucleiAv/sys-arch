@@ -294,6 +294,17 @@ desk:
           ```
 
           A ratio pages on what users feel, not on raw counts that grow with traffic.
+    - title: Round 4. A real case
+      info: '**Amazon S3, 28 February 2017.** An engineer ran a command to remove a few servers from an S3 billing system, but a typo removed many more, including servers that other S3 parts depended on. S3 in us-east-1 was down for about four hours. The AWS service health dashboard could not show the problem at first, because it depended on S3 itself.'
+      items:
+      - q: Why could the status page not show the outage?
+        opts: [Nobody updated it, It depended on the system that was down, It was turned off]
+        a: 1
+        why: Your monitoring and status page must not depend on the thing they watch.
+      - q: Which observability rule does this teach?
+        opts: [Host monitoring in the same region and service, Run monitoring and alerting on separate infrastructure, Check dashboards weekly]
+        a: 1
+        why: Independent monitoring still works when production fails.
   card: |
     - OTel produces, Prometheus scrapes, Grafana shows.
     - Counter, gauge, histogram, summary.
@@ -303,6 +314,7 @@ desk:
     - Chaos with steady state, small blast radius, stop condition.
 
 refs:
+  - "AWS. Summary of the Amazon S3 service disruption. [Source](https://aws.amazon.com/message/41926/)."
   - "Prometheus. [Overview](https://prometheus.io/docs/introduction/overview/)."
   - "Prometheus. [Metric types](https://prometheus.io/docs/concepts/metric_types/)."
   - "Google. [The Site Reliability Workbook, alerting on SLOs](https://sre.google/workbook/alerting-on-slos/)."

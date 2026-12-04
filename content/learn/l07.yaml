@@ -249,6 +249,17 @@ desk:
           ```
 
           The index keeps each city's orders already sorted by time. The database jumps to the city, reads the first 20 entries and stops. An index on `created_at` alone would read many rows from other cities.
+    - title: Round 4. A real case
+      info: '**Uber, 2016.** Uber moved its main data from PostgreSQL to MySQL. One reason was write amplification. In Uber''s setup, updating one field of a row could mean writing a new row version and updating every index on it, which also made replication traffic large. MySQL''s InnoDB, with secondary indexes that point to the primary key, wrote less for their pattern.'
+      items:
+      - q: What is write amplification?
+        opts: [Writes getting louder, 'One small change causing many more bytes written, such as to every index', Writing to two databases]
+        a: 1
+        why: Each index is another structure to update on a write.
+      - q: What should you check before adding many indexes to a busy table?
+        opts: ['Nothing, indexes are free', The extra cost on every write and on replication, Only the disk size]
+        a: 1
+        why: Indexes speed reads and slow writes. Measure both.
   card: |
     - EXPLAIN first.
     - Filter column first, sort column second.
@@ -256,6 +267,7 @@ desk:
     - B-tree for reads, LSM for write floods.
 
 refs:
+  - "Uber Engineering. Why Uber Engineering switched from Postgres to MySQL. [Source](https://www.uber.com/blog/postgres-to-mysql-migration/)."
   - "Use The Index, Luke. [A guide to database performance for developers](https://use-the-index-luke.com/)."
   - "PostgreSQL. [Using EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html)."
   - "Martin Kleppmann. Designing Data-Intensive Applications, chapter 3, storage and retrieval."

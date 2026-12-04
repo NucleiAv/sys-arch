@@ -256,6 +256,17 @@ desk:
           opts: ["Admins in workload accounts cannot delete or change the audit logs", "Logs become free", "Logs load faster"]
           a: 0
           why: Separation of duties protects evidence.
+    - title: Round 3. A real case
+      info: '**Code Spaces, June 2014.** After a denial of service attack, an attacker got into Code Spaces'' AWS console and demanded money. When the company tried to lock them out, the attacker deleted its machines, storage and most backups, all of which lived in the same account. Code Spaces said it could not recover and shut down.'
+      items:
+      - q: Why could the attacker destroy the backups too?
+        opts: [Backups were on paper, Backups were in the same account the attacker controlled, AWS deleted them]
+        a: 1
+        why: One account is one blast radius.
+      - q: Which account structure would have saved the business?
+        opts: [Everything in one account, 'Separate accounts for backups, with locked, write once copies and SCPs that block deletion', More passwords]
+        a: 1
+        why: Separate accounts and immutable backups survive a compromised account.
   card: |
     - Accounts are walls. Many accounts, one organization.
     - OUs and SCPs. SCPs only limit.
@@ -264,6 +275,7 @@ desk:
     - Control Tower for a ready landing zone.
 
 refs:
+  - "InfoWorld. Murder in the Amazon cloud. [Source](https://www.infoworld.com/article/2608076/murder-in-the-amazon-cloud.html)."
   - "AWS. [AWS Organizations](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html) and [SCPs](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html)."
   - "AWS. [Organizing your AWS environment using multiple accounts](https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html)."
   - "AWS. [IAM Identity Center](https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html)."

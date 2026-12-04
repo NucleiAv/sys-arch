@@ -255,6 +255,17 @@ desk:
           opts: ["A compromised CI job can no longer change the cluster directly", "Builds are faster", "No benefit"]
           a: 0
           why: Smaller blast radius.
+    - title: Round 3. A real case
+      info: '**Spotify''s Backstage, 2020.** Spotify open sourced Backstage, the developer portal it built in house. It holds a catalogue of every service with its owner, docs and tools, and templates that create a new service with CI, monitoring and standards already set up. Spotify built it because finding owners and starting services had become slow as it grew.'
+      items:
+      - q: What problem did Backstage solve first?
+        opts: [Slow databases, Engineers could not find who owned what or how to start a service the right way, Bad music]
+        a: 1
+        why: A catalogue with owners and golden path templates removes that friction.
+      - q: What makes a golden path template useful?
+        opts: [It is mandatory, 'It sets up the right CI, security and monitoring by default, so the easy way is the right way', It is long]
+        a: 1
+        why: Platforms work when the paved road is the fastest one.
   card: |
     - Platform as a product. Golden paths, not walls.
     - Backstage catalog and templates.
@@ -263,6 +274,7 @@ desk:
     - DORA metrics. Review AI output like any change.
 
 refs:
+  - "Backstage. Announcing Backstage. [Source](https://backstage.io/blog/2020/03/16/announcing-backstage/)."
   - "CNCF Platforms Working Group. [Platforms white paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/)."
   - "OpenGitOps. [Principles](https://opengitops.dev/)."
   - "Argo CD. [Automated sync policy](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)."

@@ -260,6 +260,17 @@ desk:
           opts: ["Queue with backpressure, retry with backoff, and fall back to a smaller model", "Retry instantly in a tight loop", "Show a blank page"]
           a: 0
           why: Graceful degradation keeps the feature useful.
+    - title: Round 3. A real case
+      info: '**ChatGPT''s growth, early 2023.** An analyst report in February 2023 estimated ChatGPT reached 100 million monthly users about two months after launch, the fastest growing consumer app at the time. OpenAI often showed an at capacity message and added a paid plan with priority access.'
+      items:
+      - q: What does at capacity mean for an LLM service?
+        opts: [The website is down, 'There are not enough GPUs to serve every request at once, so some must wait or be refused', The model is too small]
+        a: 1
+        why: GPU capacity is the hard limit. Queues, limits and plans decide who gets served.
+      - q: Which tool helps most when demand passes capacity?
+        opts: [Remove all limits, 'Rate limits, priority tiers and routing simple requests to smaller models', Restart the servers]
+        a: 1
+        why: You cannot add GPUs instantly, so you shape and spread the demand.
   card: |
     - Tokens drive latency, capacity and cost.
     - Prefill sets the first token. Decode sets the rest.
@@ -268,6 +279,7 @@ desk:
     - One model gateway with keys, limits, fallbacks and logs.
 
 refs:
+  - "Reuters. ChatGPT sets record for fastest growing user base. [Source](https://www.reuters.com/technology/chatgpt-sets-record-fastest-growing-user-base-analyst-note-2023-02-01/)."
   - "Kwon and others. [Efficient memory management for LLM serving with PagedAttention, 2023](https://arxiv.org/abs/2309.06180)."
   - "vLLM. [Documentation](https://docs.vllm.ai/)."
   - "Anthropic. [Prompt caching](https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching)."

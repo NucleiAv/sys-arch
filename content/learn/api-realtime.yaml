@@ -319,6 +319,15 @@ desk:
           ```
 
           Check the signature on the raw bytes before parsing. A repeat of the same event id gets `200` with no work, because providers retry. The slow work runs in a worker, so the answer goes back in milliseconds.
+    - title: Round 4. A real case
+      info: '**WhatsApp, January 2012.** Every phone with WhatsApp open keeps a connection to the servers, so new messages can be pushed at once. WhatsApp''s team wrote that one server held **over 2 million TCP connections** at the same time. It ran FreeBSD and Erlang, on a machine with 24 CPU cores and about 96 GB of memory. Holding many idle connections cheaply is what makes push messaging affordable at scale.'
+      items:
+      - {type: num, q: '200 million phones are online at once. If each server holds 2 million connections, how many servers do you need, before spares?', a: 100, tol: 0, unit: servers, why: '200 million divided by 2 million is 100. Add spares, so a server can fail or restart without dropping users, such as 120 or more.'}
+      - {type: num, q: 'About 96 GB of memory and 2 million connections. Roughly how many KB of memory is there per connection?', a: 48, tol: 4, unit: KB, why: '96 GB is about 96 million KB. Divided by 2 million is about 48 KB per connection, so each idle connection must stay small.'}
+      - q: Why did this need connections that stay open, not polling?
+        opts: [Polling is not allowed on phones, Push over an open connection delivers at once without each phone asking again and again, Open connections use no memory]
+        a: 1
+        why: Polling wastes battery and server work, and adds delay. An open connection lets the server push the moment a message arrives.
   card: |
     - Server only talks, use SSE.
     - Both talk, use WebSocket with pub sub.
@@ -326,6 +335,7 @@ desk:
     - Verify, deduplicate, answer fast.
 
 refs:
+  - "WhatsApp. [1 million is so 2011](https://blog.whatsapp.com/1-million-is-so-2011), 2012."
   - "IETF. [RFC 6455, the WebSocket protocol](https://www.rfc-editor.org/rfc/rfc6455)."
   - "MDN. [Using server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events)."
   - "GitHub Docs. [Validating webhook deliveries](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries)."

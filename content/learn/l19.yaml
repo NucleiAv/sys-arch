@@ -296,6 +296,17 @@ desk:
           ```
 
           PyJWT also checks the expiry by default. After this, the API still checks that the user may touch the order they asked for.
+    - title: Round 4. A real case
+      info: '**Equifax, 2017.** A patch for a flaw in Apache Struts was released in March 2017. Equifax did not apply it to an online dispute portal, and attackers broke in in May and stayed for months. Data on about 147 million people was stolen. An expired certificate on a traffic inspection device meant the stolen data leaving was not seen for many months.'
+      items:
+      - q: Which two failures made this so bad?
+        opts: [Bad passwords and no backups, 'A known patch not applied, and monitoring that was silently broken', Slow servers and old code]
+        a: 1
+        why: Patch fast, and check that your detection tools are actually working.
+      - q: Which architecture control limits damage after a break in?
+        opts: [One flat network, 'Segmentation and least privilege, so one portal cannot reach every database', More firewalls at the edge only]
+        a: 1
+        why: Defence in depth means one hole does not open everything.
   card: |
     - Authenticate once, authorize everywhere.
     - Short lived tokens, slow password hashes.
@@ -303,6 +314,7 @@ desk:
     - Least privilege for people and services.
 
 refs:
+  - "Wikipedia. 2017 Equifax data breach. [Source](https://en.wikipedia.org/wiki/2017_Equifax_data_breach)."
   - "OWASP. [Top 10 web application security risks](https://owasp.org/www-project-top-ten/)."
   - "OWASP. [Password storage cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)."
   - "OAuth. [OAuth 2.0 simplified](https://www.oauth.com/)."

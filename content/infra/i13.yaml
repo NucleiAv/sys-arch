@@ -342,6 +342,17 @@ desk:
           ```
 
           Run `terraform plan` in CI and review it before `apply`.
+    - title: Round 4. A real case
+      info: '**Atlassian, April 2022.** Atlassian ran a script to remove an old app from customer sites. The script was given the ids of whole sites instead of the app, and it deleted the sites of about 775 customers. Some customers waited up to 14 days for their sites to be restored.'
+      items:
+      - q: What went wrong in the change?
+        opts: [A server crash, A destructive change ran with the wrong ids and no check of what it would delete, A hacker]
+        a: 1
+        why: A plan step that shows what will be deleted would have caught it.
+      - q: Which Terraform practice matches the lesson?
+        opts: [Run apply without a plan, 'Review the plan before apply, and protect important resources from deletion', Delete state files]
+        a: 1
+        why: terraform plan and prevent_destroy exist for exactly this.
   card: |
     - Declare the end state, plan, review, apply.
     - Remote state with locking, never in Git.
@@ -349,6 +360,7 @@ desk:
     - No clicking in the console.
 
 refs:
+  - "Atlassian. Post incident review on the Atlassian April 2022 outage. [Source](https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage)."
   - "HashiCorp. [What is Terraform?](https://developer.hashicorp.com/terraform/intro)"
   - "HashiCorp. [Backend type s3](https://developer.hashicorp.com/terraform/language/backend/s3)."
   - "OpenTofu. [Introduction](https://opentofu.org/docs/intro/)."

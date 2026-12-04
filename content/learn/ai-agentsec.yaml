@@ -267,6 +267,17 @@ desk:
           opts: ["Auto send only template emails with fields from the CRM, and require approval for free text", "Auto send everything", "Turn off logging to speed it up"]
           a: 0
           why: Limit automation to low risk, predictable actions first.
+    - title: Round 3. A real case
+      info: '**EchoLeak, Microsoft 365 Copilot, June 2025.** Researchers at Aim Security showed that one crafted email, never opened by the victim, could make Copilot pull private data from the user''s mailbox and files into a link that sent it to the attacker. It was a zero click attack, tracked as CVE-2025-32711, and Microsoft fixed it on the server side.'
+      items:
+      - q: Which three things together made the leak possible?
+        opts: ['A slow network, a big model and long prompts', 'Access to private data, untrusted content in the email, and a way to send data out', 'A weak password, a public bucket and no logs']
+        a: 1
+        why: This is the lethal trifecta. Remove any one leg for a task and the attack fails.
+      - q: Which defence breaks the attack even if the injection succeeds?
+        opts: [Tell the model to ignore instructions in emails, Block the assistant from rendering links and images to unknown hosts, Use a bigger model]
+        a: 1
+        why: Cutting the way out stops the data leaving, whatever the model was tricked into writing.
   card: |
     - Assume the model can be tricked. Design the blast radius.
     - Own identity, short lived scoped tokens, narrow tools.
@@ -275,6 +286,7 @@ desk:
     - Break the lethal trifecta. Budgets, logs, kill switch.
 
 refs:
+  - "NIST NVD. CVE-2025-32711. [Source](https://nvd.nist.gov/vuln/detail/CVE-2025-32711)."
   - "Simon Willison. [The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/)."
   - "Debenedetti and others. [Defeating prompt injections by design, CaMeL, 2025](https://arxiv.org/abs/2503.18813)."
   - "OWASP. [LLM06, Excessive agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/)."

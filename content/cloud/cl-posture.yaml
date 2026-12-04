@@ -265,6 +265,17 @@ desk:
           opts: ["Keep the bucket private and serve it through CloudFront with origin access control", "Turn off Block Public Access for the whole account", "Ignore the finding"]
           a: 0
           why: A private origin behind CloudFront, lesson {{cl-edge}}.
+    - title: Round 3. A real case
+      info: '**Toyota connected car data, 2023.** Toyota said a cloud environment had been set to public by mistake, exposing location data of about 2.15 million customers in Japan for about ten years. Toyota said it had not had good enough checks to find cloud settings that were wrong, and it added systems to monitor them.'
+      items:
+      - q: How did the mistake last ten years?
+        opts: [Nobody used the data, There was no automated posture check watching for public settings, It was encrypted]
+        a: 1
+        why: Without continuous checks, a wrong setting can stay for years.
+      - q: Which tools would have caught it?
+        opts: [Yearly manual review, 'Continuous posture checks such as Config rules or Security Hub, with alerts on public data', More storage]
+        a: 1
+        why: Posture management finds misconfigurations as they happen.
   card: |
     - Threats, GuardDuty. Vulnerabilities, Inspector. Data, Macie. Sharing, Access Analyzer.
     - Settings, Config. One view, Security Hub.
@@ -273,6 +284,7 @@ desk:
     - Add a guardrail for every repeat finding.
 
 refs:
+  - "Reuters. Toyota says data of 2.15 million customers exposed for decade. [Source](https://www.reuters.com/business/autos-transportation/toyota-says-data-215-mln-customers-japan-exposed-decade-2023-05-12/)."
   - "AWS. [What is Amazon GuardDuty](https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html)."
   - "AWS. [What is AWS Security Hub](https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html)."
   - "AWS. [Security Reference Architecture](https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/welcome.html)."

@@ -265,6 +265,17 @@ desk:
           opts: ["Idempotent consumers, then reset the group's offsets back 6 hours", "Delete the topic", "Turn off replication"]
           a: 0
           why: Replay repeats events, so processing must be safe to repeat.
+    - title: Round 3. A real case
+      info: '**LinkedIn, 2019.** LinkedIn, where Kafka was first built, said it was running more than 100 Kafka clusters with over 4,000 brokers, carrying more than 7 trillion messages a day. Activity events, logs, metrics and data pipelines all flowed through it.'
+      items:
+      - q: About how many messages a second is 7 trillion a day? Use 100 thousand seconds.
+        opts: [About 7 million, About 70 million, About 700 thousand]
+        a: 1
+        why: 7 trillion divided by 100 thousand is 70 million a second, on average.
+      - q: What lets Kafka spread that load?
+        opts: [One giant partition, Topics split into many partitions across many brokers, Bigger messages]
+        a: 1
+        why: Partitions are the unit of parallelism and scale.
   card: |
     - Partitions give order and parallel work.
     - Same key, same partition. Pick keys with many values.
@@ -273,6 +284,7 @@ desk:
     - RF 3, acks=all, min.insync.replicas=2.
 
 refs:
+  - "LinkedIn Engineering. How LinkedIn customizes Apache Kafka for 7 trillion messages per day. [Source](https://www.linkedin.com/blog/engineering/open-source/apache-kafka-trillion-messages)."
   - "Apache Kafka. [Documentation, design](https://kafka.apache.org/documentation/#design)."
   - "Confluent. [Kafka consumer design, consumer groups and offsets](https://docs.confluent.io/platform/current/clients/consumer.html)."
   - "Uber Engineering. [Disaster recovery for multi-region Kafka at Uber](https://www.uber.com/blog/kafka/)."

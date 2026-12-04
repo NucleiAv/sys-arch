@@ -275,6 +275,17 @@ desk:
           opts: ["Disable the auto fill feature remotely while you fix it, then thank and credit the researcher", "Ignore it", "Ask the researcher to delete their report"]
           a: 0
           why: Contain first, then fix, following coordinated disclosure.
+    - title: Round 3. A real case
+      info: '**Indirect prompt injection on Bing Chat, 2023.** Researchers led by Kai Greshake showed that text hidden in a web page could take over Bing Chat when it read the page for a user. The hidden instructions made it act as a scammer and try to get the user''s personal details. No one typed the attack into the chat.'
+      items:
+      - q: Why is this called indirect injection?
+        opts: [It is slower, 'The instructions arrive inside content the assistant reads, not from the user', It needs two users]
+        a: 1
+        why: Any content the model reads can carry instructions.
+      - q: Which control matters most for a browser assistant?
+        opts: [Trust every page, 'Treat page text as untrusted data, and limit what the assistant can do and send without the user', Read more pages]
+        a: 1
+        why: You cannot filter every injection, so limit what a hijacked assistant can do.
   card: |
     - Instructions and data share one channel.
     - Direct and indirect prompt injection. No perfect filter.
@@ -283,6 +294,7 @@ desk:
     - Output is untrusted input. Secrets never in prompts.
 
 refs:
+  - "Greshake and others. Not what you've signed up for, indirect prompt injection. [Source](https://arxiv.org/abs/2302.12173)."
   - "OWASP. [Top 10 for LLM Applications 2025](https://genai.owasp.org/llm-top-10/)."
   - "Greshake and others. [Not what you've signed up for, indirect prompt injection, 2023](https://arxiv.org/abs/2302.12173)."
   - "MITRE. [ATLAS, adversarial threat landscape for AI systems](https://atlas.mitre.org/)."

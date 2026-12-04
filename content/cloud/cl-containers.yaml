@@ -260,6 +260,17 @@ desk:
           opts: ["A failing release is rolled back automatically", "Images get smaller", "It removes the need for tests"]
           a: 0
           why: Bad deploys stop before they take the service down.
+    - title: Round 3. A real case
+      info: '**Docker Hub breach, April 2019.** Docker reported unauthorised access to a Docker Hub database that exposed data on about 190,000 accounts, including some GitHub and Bitbucket tokens used for automated builds. Docker revoked those tokens and asked users to check their repositories.'
+      items:
+      - q: Why were the build tokens the most dangerous part?
+        opts: [They were long, They could let attackers change source code and images that others run, They were public anyway]
+        a: 1
+        why: Tokens that build images can poison everything built from them.
+      - q: Which practice limits the damage of a registry breach?
+        opts: [Pull images by tag only, 'Scan and sign images, pin by digest, and give build tokens minimal scope', Share tokens across teams]
+        a: 1
+        why: Signed, pinned images and narrow tokens limit what a stolen token can do.
   card: |
     - ECS simple and AWS native. EKS is Kubernetes.
     - Fargate removes servers. EC2 nodes give control and cost savings.
@@ -268,6 +279,7 @@ desk:
     - Least operations heavy option that fits.
 
 refs:
+  - "Help Net Security. Attackers breached Docker Hub, grabbed keys and tokens. [Source](https://www.helpnetsecurity.com/2019/04/29/docker-hub-breach/)."
   - "AWS. [Choosing an AWS container service](https://docs.aws.amazon.com/decision-guides/latest/containers-on-aws-how-to-choose/choosing-aws-container-service.html)."
   - "AWS. [Amazon ECS task IAM roles](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html)."
   - "AWS. [EKS best practices guide](https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html)."

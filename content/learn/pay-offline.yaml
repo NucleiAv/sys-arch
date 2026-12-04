@@ -227,6 +227,17 @@ desk:
             - ["Write off within the loss budget", ["write off", "written off", "loss budget"]]
             - ["Check stalls with unusual failures for fraud", ["fraud", "unusual", "stall", "device"]]
           a: "The server lists the failed payments with the customer accounts and amounts. Customers with a linked account are charged again when funds are available or contacted. Remaining amounts are written off within the accepted loss budget. The stall totals and failed counts are reviewed, and any stall or device with an unusual share of failures is checked for fraud."
+    - title: Round 3. A real case
+      info: '**Visa Europe, 1 June 2018.** A rare partial failure of a network switch in one of Visa''s data centres, whose backup did not take over, stopped many card payments in the UK and Europe for about ten hours. Visa later told UK lawmakers that about 5.2 million of 51.2 million transactions failed, about 2.4 million of them in the UK. Many shops could take cash only.'
+      items:
+      - q: What did shops need during the outage?
+        opts: [A faster card reader, 'A way to keep selling, such as cash or offline approval within limits', A new bank]
+        a: 1
+        why: Plan how you take payments when the network is down.
+      - q: Why do offline payments need limits?
+        opts: [To save paper, 'Because they cannot be checked live, so each one carries risk', They are illegal]
+        a: 1
+        why: Per payment and total limits cap the loss from payments that later fail.
   card: |
     - Decide locally, settle later. Store and forward.
     - Per payment limit and total offline limit.
@@ -234,5 +245,6 @@ desk:
     - Worst case loss = limit × devices. Make it a number.
 
 refs:
+  - "Computer Weekly. Visa reveals rare datacentre switch fault as root cause of June 2018 outage. [Source](https://www.computerweekly.com/news/252443325/Visa-reveals-rare-datacentre-switch-fault-as-root-cause-of-June-2018-outage)."
   - "Reserve Bank of India. [Framework for facilitating small value digital payments in offline mode, 2022](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12215)."
   - "EMVCo. [EMV chip specifications](https://www.emvco.com/specifications/)."

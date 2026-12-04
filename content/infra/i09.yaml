@@ -326,6 +326,17 @@ desk:
           ```
 
           The startup probe gives 12 times 5, which is 60 seconds, before liveness starts. Liveness only restarts a stuck process. Readiness takes the pod out of traffic while a dependency is down, without a restart.
+    - title: Round 4. A real case
+      info: '**Reddit''s Pi Day outage, 14 March 2023.** Reddit upgraded a Kubernetes cluster from version 1.23 to 1.24. A label on control plane nodes had been renamed in the new version, and Reddit''s network setup still selected nodes by the old label. Routing between pods broke, and Reddit was down for about 314 minutes. Restoring from backup took a long, manual process.'
+      items:
+      - q: What caused the outage?
+        opts: [A traffic spike, An upgrade that changed a node label that the network configuration still depended on, A database bug]
+        a: 1
+        why: Upgrades can change small details that other config relies on.
+      - q: Which practice would have helped most?
+        opts: [Upgrade every cluster at once, 'Read the change notes, test the upgrade in a matching staging cluster, and practise rollback', Never upgrade]
+        a: 1
+        why: A rehearsed upgrade and rollback turns hours of outage into minutes.
   card: |
     - Ingress in, Service, ready pods.
     - Liveness restarts, readiness removes from traffic.
@@ -334,6 +345,7 @@ desk:
     - rollout undo is your friend.
 
 refs:
+  - "Reddit Engineering. You broke Reddit, the Pi Day outage. [Source](https://www.reddit.com/r/RedditEng/comments/11xx5o0/you_broke_reddit_the_piday_outage/)."
   - "Kubernetes Docs. [Configure liveness, readiness and startup probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)."
   - "Kubernetes Docs. [Horizontal Pod Autoscaling](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/)."
   - "Kubernetes Docs. [Secrets](https://kubernetes.io/docs/concepts/configuration/secret/)."

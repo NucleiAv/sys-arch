@@ -271,6 +271,17 @@ desk:
           opts: ["Share of devices running a supported, patched version", "Number of slides in the report", "Lines of code"]
           a: 0
           why: Field exposure is the risk you still own.
+    - title: Round 3. A real case
+      info: '**Uber''s former security chief, 2022.** In 2016 attackers stole data on 57 million Uber riders and drivers and demanded money. Uber''s chief security officer had the payment made as a bug bounty and had the attackers sign agreements, instead of reporting the breach. In October 2022 a US jury convicted him of obstruction and concealment.'
+      items:
+      - q: What was the core failure of the security leader?
+        opts: [Weak encryption, Hiding a breach instead of reporting it through the proper path, Paying bug bounties at all]
+        a: 1
+        why: Security leaders must escalate honestly, even when the news is bad.
+      - q: What should a security architect do with a serious risk they cannot fix?
+        opts: [Hide it, 'Document it, explain the impact clearly, and escalate to the owner with authority', Fix it quietly later]
+        a: 1
+        why: Clear, documented escalation protects the company and you.
   card: |
     - Risk continues after the product stops selling.
     - Publish support periods. Decommission safely.
@@ -279,6 +290,7 @@ desk:
     - Decision report. Requirements, threats, tests, residual risk, compliance.
 
 refs:
+  - "US Department of Justice. Former Uber chief security officer found guilty. [Source](https://www.justice.gov/usao-ndca/pr/former-chief-security-officer-uber-convicted-federal-charges-covering-data-breach)."
   - "NIST. [SP 800-88 Rev. 1, Guidelines for Media Sanitization](https://csrc.nist.gov/pubs/sp/800/88/r1/final)."
   - "Nancy Leveson. [An Investigation of the Therac-25 Accidents](https://web.stanford.edu/class/cs240/old/sp2014/readings/therac-25.pdf)."
   - "OWASP. [Security Champions Guide](https://owasp.org/www-project-security-champions-guidebook/)."

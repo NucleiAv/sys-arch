@@ -228,12 +228,24 @@ desk:
             - ["Block force pushes and deletion", ["force push", "deletion", "delete"]]
             - ["Resolved conversations or CODEOWNERS", ["conversation", "codeowners", "owner"]]
           a: "Require a pull request before merging, at least one approval, passing status checks, and block force pushes and deletion. Optionally require that conversations are resolved and add a CODEOWNERS file for sensitive folders."
+    - title: Round 3. A real case
+      info: '**The xz backdoor, March 2024.** Over about two years, a contributor called Jia Tan gained the trust of the tired sole maintainer of xz, a compression library used by many Linux systems, and became a co-maintainer. They then hid a backdoor in release files that could let them log in through SSH. Andres Freund, an engineer at Microsoft, noticed SSH logins taking about half a second too long and found it just before it reached major Linux releases.'
+      items:
+      - q: Why did review not catch the backdoor?
+        opts: [There were too many reviewers, 'The malicious parts were in release files and test data, not in the normal code that people reviewed', It was written in Rust]
+        a: 1
+        why: Review what you ship, not only the source diff.
+      - q: Which repository practice helps here?
+        opts: [Let one person merge anything, 'Required reviews by more than one trusted person, and builds made from the reviewed source by CI', Disable branch protection]
+        a: 1
+        why: Two person review and reproducible builds raise the bar for a lone insider.
   card: |
     - Clone, branch, push, pull request, merge.
     - Small pull requests, fast reviews.
     - Protect main with required checks and approvals.
 
 refs:
+  - "Wikipedia. XZ Utils backdoor. [Source](https://en.wikipedia.org/wiki/XZ_Utils_backdoor)."
   - "GitHub Docs. [GitHub flow](https://docs.github.com/en/get-started/using-github/github-flow)."
   - "GitHub Docs. [About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)."
   - "Google. [Engineering practices, code review](https://google.github.io/eng-practices/review/)."

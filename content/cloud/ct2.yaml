@@ -251,6 +251,17 @@ desk:
           opts: ["You find the weakest part while there is still time to fix it", "It lowers the AWS bill", "It replaces monitoring"]
           a: 0
           why: Find limits before customers do.
+    - title: Round 3. A real case
+      info: '**Amazon Prime Day, July 2018.** Shortly after Prime Day began, Amazon''s site struggled, and many shoppers saw error pages with pictures of dogs for about an hour. Reports later said traffic was higher than expected and that Amazon added servers manually as automatic scaling did not keep up.'
+      items:
+      - q: What does even Amazon's Prime Day show?
+        opts: [Big sales never fail, 'Peak events can outrun scaling, so you need headroom and a plan', Error pages are fine]
+        a: 1
+        why: Plan capacity above the expected peak and practise the response.
+      - q: Which preparation fits a business critical store before a sale?
+        opts: [Scale only when errors start, 'Pre scale, load test above the forecast, and have queues and fallback pages ready', Turn off monitoring]
+        a: 1
+        why: Prepare for more than the forecast and degrade gracefully.
   card: |
     - CloudFront and WAF, ALB, Fargate in three AZs.
     - Aurora Multi AZ, cache, search, in data subnets.
@@ -259,6 +270,7 @@ desk:
     - Runbook tested twice a year, RTO 1 hour.
 
 refs:
+  - "CNBC. Amazon's Prime Day glitches, internal documents show. [Source](https://www.cnbc.com/2018/07/19/amazon-internal-documents-what-caused-prime-day-crash-company-scramble.html)."
   - "AWS. [Disaster recovery options, warm standby](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html)."
   - "AWS. [High availability for Amazon Aurora](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Concepts.AuroraHighAvailability.html)."
   - "AWS. [Using Amazon Aurora Global Database](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html)."

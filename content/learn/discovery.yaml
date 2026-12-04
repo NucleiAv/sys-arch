@@ -239,6 +239,17 @@ desk:
             - ["Finish requests in progress", ["finish", "in progress", "drain"]]
             - ["Close connections and exit", ["close", "connection", "exit"]]
           a: "Receive the stop signal. Start failing readiness so the registry and load balancers stop sending new requests. Wait a few seconds longer than the discovery delay. Finish the requests already in progress. Close database connections and exit."
+    - title: Round 3. A real case
+      info: '**AWS us-east-1, October 2025.** A race condition in the automation that manages DynamoDB''s DNS records left the regional DynamoDB endpoint with an empty DNS record. Clients could not find DynamoDB, and many AWS services that depend on it failed too, for many hours across the region.'
+      items:
+      - q: What did clients actually lose?
+        opts: [Their data, 'The ability to find the service''s address, because the name pointed nowhere', Their passwords]
+        a: 1
+        why: The service was there, but discovery failed, so nothing could reach it.
+      - q: Which lesson fits service discovery?
+        opts: [DNS never fails, 'Guard the system that publishes addresses, and check a change never leaves a name empty', Use only IP addresses]
+        a: 1
+        why: The address book is critical infrastructure. Validate its updates.
   card: |
     - Register, heartbeat, look up.
     - Liveness restarts. Readiness routes.
@@ -246,6 +257,7 @@ desk:
     - Retry elsewhere. Drain before you exit.
 
 refs:
+  - "AWS. Summary of the Amazon DynamoDB service disruption in us-east-1. [Source](https://aws.amazon.com/message/101925/)."
   - "Kubernetes. [Service](https://kubernetes.io/docs/concepts/services-networking/service/) and [probes](https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/)."
   - "HashiCorp. [Consul service discovery](https://developer.hashicorp.com/consul/docs/concepts/service-discovery)."
   - "Netflix. [Eureka](https://github.com/Netflix/eureka)."

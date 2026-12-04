@@ -351,6 +351,17 @@ desk:
           ```
 
           The scheduler uses the requests to place pods. The readiness probe keeps a pod out of the Service until it can serve.
+    - title: Round 4. A real case
+      info: '**Tesla''s Kubernetes console, 2018.** Researchers at RedLock found that a Kubernetes admin console belonging to Tesla was open to the internet with no password. Attackers had used it to run cryptocurrency mining pods, and the pods'' environment exposed credentials to an AWS account. Tesla fixed it within hours of being told.'
+      items:
+      - q: What was the first mistake?
+        opts: [Too many pods, An admin console reachable from the internet without a password, An old Kubernetes version]
+        a: 1
+        why: Cluster admin tools must never be public.
+      - q: Why did attackers also reach AWS?
+        opts: [AWS was down, Cloud credentials were available inside the cluster, Tesla shared its password]
+        a: 1
+        why: Secrets in pod environments are reachable by anyone who controls the pods.
   card: |
     - Declare desired state, Kubernetes reconciles.
     - Deployment, ReplicaSet, pods.
@@ -358,6 +369,7 @@ desk:
     - Never use pod IPs.
 
 refs:
+  - "Wired. Hackers hijacked Tesla's cloud system to mine cryptocurrency. [Source](https://www.wired.com/story/cryptojacking-tesla-amazon-cloud/)."
   - "Kubernetes Docs. [Kubernetes components](https://kubernetes.io/docs/concepts/overview/components/)."
   - "Kubernetes Docs. [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)."
   - "Kubernetes Docs. [Service](https://kubernetes.io/docs/concepts/services-networking/service/)."

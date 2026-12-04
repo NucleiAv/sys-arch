@@ -286,6 +286,17 @@ desk:
           ```
 
           Adding a server only takes the keys that fall just before its new points. Every other key stays where it was.
+    - title: Round 4. A real case
+      info: '**Notion, 2021.** Notion''s single PostgreSQL database was close to its limits. Notion split its blocks table into 480 logical shards, spread across 32 physical databases, using the workspace id as the shard key, so all of a workspace''s blocks live together. It moved data with a double write and backfill plan, then switched over.'
+      items:
+      - q: Why shard by workspace id?
+        opts: [It is random, 'Most queries stay inside one workspace, so they hit one shard', It makes ids shorter]
+        a: 1
+        why: A good shard key matches the main query pattern.
+      - q: Why 480 logical shards on only 32 machines?
+        opts: [To waste space, So shards can later move to new machines without splitting the data again, Because 480 is fast]
+        a: 1
+        why: Many small logical shards make resharding a move, not a rewrite.
   card: |
     - Shard key from the main query.
     - High cardinality, even traffic.
@@ -294,6 +305,7 @@ desk:
     - Shard last.
 
 refs:
+  - "Notion. Herding elephants, lessons learned from sharding Postgres at Notion. [Source](https://www.notion.com/blog/sharding-postgres-at-notion)."
   - "Instagram Engineering. [Sharding and IDs at Instagram](https://instagram-engineering.com/sharding-ids-at-instagram-1cf5a71e5a5c)."
   - "David Karger and others. [Consistent hashing and random trees](https://www.akamai.com/site/en/documents/research-paper/consistent-hashing-and-random-trees-distributed-caching-protocols-for-relieving-hot-spots-on-the-world-wide-web-technical-publication.pdf)."
   - "Martin Kleppmann. Designing Data-Intensive Applications, chapter 6, partitioning."

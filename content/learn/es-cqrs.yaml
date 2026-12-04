@@ -249,6 +249,17 @@ desk:
           opts: ["It can be built by replaying past events, including old history", "It needs no code", "It makes writes faster"]
           a: 0
           why: Replay fills new views.
+    - title: Round 3. A real case
+      info: '**LMAX, 2011.** The LMAX financial exchange ran its business logic on a single thread that kept all state in memory and processed about 6 million orders a second. Every input was stored as an event first. After a restart, it rebuilt its state by replaying the events, and it also used snapshots to replay faster.'
+      items:
+      - q: How did LMAX recover state after a restart?
+        opts: [From a nightly report, 'By replaying the stored events, starting from a snapshot', It did not need to]
+        a: 1
+        why: Events are the source of truth. State can always be rebuilt.
+      - q: What else does an event log give an exchange?
+        opts: [Smaller servers, A full history for audits and the ability to replay a past day to find a bug, No need for tests]
+        a: 1
+        why: Replayable history is why finance likes event sourcing.
   card: |
     - Events are facts in the past tense. Commands can be refused.
     - State is replayed from events. Snapshots speed it up.
@@ -257,6 +268,7 @@ desk:
     - Costs, lag, event versioning, deleting personal data.
 
 refs:
+  - "Martin Fowler. The LMAX Architecture. [Source](https://martinfowler.com/articles/lmax.html)."
   - "Martin Fowler. [Event Sourcing](https://martinfowler.com/eaaDev/EventSourcing.html)."
   - "Martin Fowler. [CQRS](https://martinfowler.com/bliki/CQRS.html)."
   - "Microsoft. [Event Sourcing pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing)."

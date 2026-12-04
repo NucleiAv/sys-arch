@@ -266,6 +266,17 @@ desk:
             - ["Detect it and switch automatically", ["detect", "automatic", "switch"]]
             - ["Peer to peer only saves bandwidth, it is not the only path", ["bandwidth", "not the only"]]
           a: "Fall back to the CDN for those players, or to relay servers. Let the client detect when no inbound or outbound peer connections work within a minute and switch automatically. Peer to peer is a bandwidth saver, not the only path."
+    - title: Round 3. A real case
+      info: '**Skype, December 2010.** Skype used a peer to peer network where some users'' computers acted as supernodes that helped others connect. A bug in one Windows client version made many clients crash under load, and many supernodes went down. The network could not route calls, and Skype was down for about a day while it added its own supernodes.'
+      items:
+      - q: Why did a client bug take down the whole network?
+        opts: [Skype's servers failed, 'Users'' computers were the network''s routing layer, so their crashes removed it', The internet was down]
+        a: 1
+        why: In peer to peer systems, the peers are the infrastructure.
+      - q: How did Skype recover?
+        opts: [It waited, It ran many dedicated supernodes of its own to rebuild routing, It shut down]
+        a: 1
+        why: A stable backbone of known nodes helps a peer network recover.
   card: |
     - Name data by its hash. Check every piece.
     - DHT with XOR distance. About log n steps.
@@ -273,6 +284,7 @@ desk:
     - Hashes protect data, not discovery. Sign the source.
 
 refs:
+  - "Wikipedia. Skype, outages. [Source](https://en.wikipedia.org/wiki/Skype)."
   - "Petar Maymounkov and David Mazieres. [Kademlia, a peer to peer information system based on the XOR metric, 2002](https://pdos.csail.mit.edu/~petar/papers/maymounkov-kademlia-lncs.pdf)."
   - "BitTorrent.org. [The BitTorrent protocol specification, BEP 3](https://www.bittorrent.org/beps/bep_0003.html) and [DHT protocol, BEP 5](https://www.bittorrent.org/beps/bep_0005.html)."
   - "Bram Cohen. [Incentives build robustness in BitTorrent, 2003](https://www.bittorrent.org/bittorrentecon.pdf)."

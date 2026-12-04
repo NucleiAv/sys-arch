@@ -261,6 +261,17 @@ desk:
             - ["Volunteer moderators", ["moderator", "volunteer"]]
             - ["Build the filter later from reports", ["later", "after launch", "training data", "report"]]
           a: "Hold link posts from accounts younger than 24 hours or with low karma for moderator review, rate limit posts per new account, add a CAPTCHA at sign up, and recruit a few trusted volunteer moderators. Build the filter after launch using the reports and removals as training data."
+    - title: Round 3. A real case
+      info: '**Digg version 4, August 2010.** The news site Digg launched a full rewrite on a new database at once. The new site was slow and broken for weeks, and users disliked changes to how stories were promoted. Many users moved to Reddit, which soon passed Digg in traffic.'
+      items:
+      - q: What made the launch so risky?
+        opts: [A small change, A full rewrite and a new database launched to everyone at once, Too many tests]
+        a: 1
+        why: Big bang launches leave no gradual way to find problems.
+      - q: Which launch plan fits a forum?
+        opts: [Switch everyone in one night, 'Launch to a small share of users first, keep the old system ready, and listen to feedback', Ignore users]
+        a: 1
+        why: Gradual launches protect both the system and the community.
   card: |
     - Reads dominate. CDN and cache first.
     - Materialized paths for nested replies.
@@ -269,6 +280,7 @@ desk:
     - Sanitize posts, rate limit new accounts, log moderator actions.
 
 refs:
+  - "Wikipedia. Digg, version 4. [Source](https://en.wikipedia.org/wiki/Digg)."
   - "Discourse. [Open source forum software](https://github.com/discourse/discourse), a real Rails and PostgreSQL forum you can read."
   - "PostgreSQL. [ltree, a data type for tree paths](https://www.postgresql.org/docs/current/ltree.html)."
   - "OWASP. [Cross Site Scripting Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)."

@@ -249,6 +249,17 @@ desk:
           opts: ["Central routing and segmentation instead of a mesh of 66 peering links", "It is free", "It encrypts everything automatically"]
           a: 0
           why: 12 VPCs fully meshed need 66 peerings.
+    - title: Round 3. A real case
+      info: '**Rogers, 8 July 2022.** During a planned network update, Rogers removed a routing filter. Its core routers were then flooded with routes, and its network failed. About 12 million mobile and internet customers in Canada lost service for most of a day, including payment and emergency call services.'
+      items:
+      - q: What turned a routine change into a national outage?
+        opts: [A storm, 'A change that removed a safety filter, so routers were overwhelmed with routes', Too many customers]
+        a: 1
+        why: Route filters protect routers from floods of routes.
+      - q: Which hybrid network practice fits?
+        opts: [Change core routing with no review, 'Staged changes with route limits, filters and a separate management path to recover', One link only]
+        a: 1
+        why: Limits and out of band access help you recover when routing breaks.
   card: |
     - Peering for a few, not transitive.
     - Transit Gateway for many, with route tables for segments.
@@ -257,6 +268,7 @@ desk:
     - PrivateLink for one service across accounts.
 
 refs:
+  - "Wikipedia. 2022 Rogers Communications outage. [Source](https://en.wikipedia.org/wiki/2022_Rogers_Communications_outage)."
   - "AWS. [Amazon VPC to Amazon VPC connectivity options](https://docs.aws.amazon.com/whitepapers/latest/aws-vpc-connectivity-options/amazon-vpc-to-amazon-vpc-connectivity-options.html)."
   - "AWS. [Gateway endpoints](https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html)."
   - "AWS. [What is AWS PrivateLink](https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html)."

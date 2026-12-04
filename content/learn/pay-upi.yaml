@@ -256,6 +256,17 @@ desk:
           opts: ["You can always tell if the sale is already paid, so you never ask for a second payment", "It makes QR codes prettier", "It is required for cash"]
           a: 0
           why: One id gives one truth to check.
+    - title: Round 3. A real case
+      info: '**UPI outages, March and April 2025.** UPI in India had several outages in 2025. NPCI, which runs UPI, said the outage on 12 April came from an unusually high volume of requests from some banks, including repeated checks on the status of payments. NPCI later set limits on how often apps may check a payment''s status.'
+      items:
+      - q: What made the status API overload?
+        opts: [Too few users, Apps asking for payment status too often while payments were pending, A power cut]
+        a: 1
+        why: Aggressive polling multiplies load exactly when the system is slow.
+      - q: What is the right way to poll a pending payment?
+        opts: [As fast as possible, 'A few times with growing gaps, then wait for the callback or reconcile later', Never check]
+        a: 1
+        why: Backoff and limits keep polling from becoming a flood.
   card: |
     - App, NPCI, payer bank, payee bank.
     - Debited plus timeout means pending.
@@ -263,6 +274,7 @@ desk:
     - Ship on success. Reconcile. Reverse failed debits on time.
 
 refs:
+  - "Outlook Money. UPI outage attributed to surge in API calls from banks, says NPCI. [Source](https://www.outlookmoney.com/banking/upi-outage-attributed-to-surge-in-api-calls-from-banks-says-npci)."
   - "NPCI. [National Payments Corporation of India](https://www.npci.org.in/), which runs UPI and publishes monthly statistics."
   - "Wikipedia. [Unified Payments Interface](https://en.wikipedia.org/wiki/Unified_Payments_Interface)."
   - "Reserve Bank of India. [Harmonisation of turn around time and customer compensation for failed transactions, 2019](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693)."

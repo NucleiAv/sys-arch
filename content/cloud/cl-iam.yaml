@@ -361,6 +361,17 @@ desk:
           ```
 
           No long lived keys exist anywhere. A pull request from a fork has a different subject, so it cannot assume the role.
+    - title: Round 4. A real case
+      info: '**LastPass, 2022.** After an earlier breach, an attacker targeted one of four senior DevOps engineers who held the keys to LastPass''s cloud backup storage. The attacker hacked the engineer''s home computer through outdated media software, captured the master password, and used the keys to copy backups of customer vaults from Amazon S3.'
+      items:
+      - q: Why did one engineer's laptop matter so much?
+        opts: [It was fast, Very few people held keys that opened all the backups, Laptops store the cloud]
+        a: 1
+        why: Powerful keys concentrated on a few machines are a prime target.
+      - q: Which IAM practice reduces this risk?
+        opts: [Long lived keys on home machines, 'Short lived, role based access with MFA, used from managed devices', Shared admin passwords]
+        a: 1
+        why: Temporary, device bound access is much harder to steal and reuse.
   card: |
     - Default deny. Explicit deny wins. SCPs and boundaries only limit.
     - Roles and temporary credentials over keys.
@@ -369,6 +380,7 @@ desk:
     - IMDSv2 on EC2.
 
 refs:
+  - "LastPass. Incident 1 and 2, additional details. [Source](https://blog.lastpass.com/posts/incident-2-additional-details-of-the-attack)."
   - "AWS. [Policy evaluation logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html)."
   - "AWS. [Security best practices in IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html)."
   - "AWS. [IAM Access Analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html)."

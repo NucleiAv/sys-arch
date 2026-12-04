@@ -240,6 +240,17 @@ desk:
           opts: ["Containment starts in seconds, even at night", "It replaces logging", "It is free"]
           a: 0
           why: Automation speeds response.
+    - title: Round 3. A real case
+      info: '**ChaosDB, August 2021.** Wiz found that a notebook feature in Azure Cosmos DB, turned on by default for many accounts, let a researcher reach the primary keys of other customers'' databases. Microsoft disabled the feature and asked thousands of customers to rotate their keys.'
+      items:
+      - q: What did customers have to do after the warning?
+        opts: [Nothing, Rotate their database keys and check access logs, Delete their databases]
+        a: 1
+        why: A leaked key must be rotated, and logs show whether it was used.
+      - q: Which operations practice makes that response fast?
+        opts: [Keys in code, 'Keys in Key Vault with a rotation runbook, and logs sent to a central workspace', Never rotate keys]
+        a: 1
+        why: Practised rotation and central logs turn a scary advisory into routine work.
   card: |
     - Diagnostic settings to Log Analytics. KQL.
     - Activity Log 90 days by default, export it.
@@ -249,6 +260,7 @@ desk:
     - Bicep with what if.
 
 refs:
+  - "Wiz. ChaosDB, how we hacked thousands of Azure customers' databases. [Source](https://www.wiz.io/blog/chaosdb-how-we-hacked-thousands-of-azure-customers-databases)."
   - "Microsoft Learn. [Azure Monitor overview](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview)."
   - "Microsoft Learn. [What is Microsoft Defender for Cloud?](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction)."
   - "Microsoft Learn. [What is Microsoft Sentinel?](https://learn.microsoft.com/en-us/azure/sentinel/overview)."

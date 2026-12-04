@@ -250,6 +250,17 @@ desk:
           opts: ["Engineers can verify it quickly and trust the tool", "It removes the need for engineers", "It makes alerts louder"]
           a: 0
           why: Trust comes from checkable evidence.
+    - title: Round 3. A real case
+      info: '**Target, 2013.** Attackers put malware on Target''s checkout systems before the holidays. Target''s FireEye tool raised alerts, and its monitoring team in Bangalore passed them on, but the team in Minneapolis did not act. About 40 million card numbers were stolen.'
+      items:
+      - q: What went wrong with detection?
+        opts: [There were no alerts, Real alerts were raised but lost among the rest and not acted on, The malware was invisible]
+        a: 1
+        why: The tools worked. Triage and response did not.
+      - q: Which AIOps idea fits?
+        opts: [Send more alerts, Group and rank alerts so the few real ones reach an owner with evidence, Turn off the security tool]
+        a: 1
+        why: Less noise and clear ownership make the important alert stand out.
   card: |
     - Deduplicate, then correlate by time, topology and text.
     - Dynamic baselines beat fixed thresholds for seasonal metrics.
@@ -258,5 +269,6 @@ desk:
     - Evidence for people, feedback for models.
 
 refs:
+  - "Bloomberg. Missed alarms and 40 million stolen credit card numbers. [Source](https://www.bloomberg.com/news/articles/2014-03-13/target-missed-warnings-in-epic-hack-of-credit-card-data)."
   - "Google SRE workbook. [Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/)."
   - "Rob Hyndman and George Athanasopoulos. [Forecasting, principles and practice](https://otexts.com/fpp3/)."

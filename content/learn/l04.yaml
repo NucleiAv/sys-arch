@@ -232,6 +232,17 @@ desk:
           opts: ["Run peak servers all week", "Scheduled scaling before 8 PM plus autoscaling on CPU", "Buy one huge server"]
           a: 1
           why: You know when the peak comes, so scale ahead of it, and let autoscaling handle surprises.
+    - title: Round 3. A real case
+      info: '**HealthCare.gov, October 2013.** The US government''s health insurance site launched on 1 October 2013. About 250,000 people tried to use it on the first day, several times what was expected, and the site was mostly unusable. Only about six people completed enrollment on day one. A rescue team rebuilt key parts over the next two months.'
+      items:
+      - q: What was the first scaling mistake?
+        opts: [Too many servers, 'Planning for far less traffic than came, and not testing at that load', Using HTTPS]
+        a: 1
+        why: Estimate the peak and load test at it before launch.
+      - q: Which design choice makes adding servers quick in a crisis?
+        opts: [Keep sessions in each server's memory, Stateless servers with sessions in a shared store, One big server]
+        a: 1
+        why: Stateless servers can be added behind the load balancer at once.
   card: |
     - Out needs stateless.
     - Sessions to Redis or tokens, files to object storage.
@@ -239,6 +250,7 @@ desk:
     - Scale the database up first, split it later.
 
 refs:
+  - "Wikipedia. HealthCare.gov. [Source](https://en.wikipedia.org/wiki/HealthCare.gov)."
   - "The Twelve-Factor App. [Processes, execute the app as stateless processes](https://12factor.net/processes)."
   - "Wikipedia. [Scalability, horizontal and vertical scaling](https://en.wikipedia.org/wiki/Scalability)."
   - "Stack Exchange. [Stack Overflow, the architecture](https://nickcraver.com/blog/2016/02/17/stack-overflow-the-architecture-2016-edition/)."

@@ -267,6 +267,17 @@ desk:
           opts: ["A breach in dev cannot be used to read or change prod", "It is cheaper", "It is faster"]
           a: 0
           why: Separation limits the blast radius.
+    - title: Round 3. A real case
+      info: '**Codecov, 2021.** An error in how Codecov built its Docker image let an attacker extract a credential from the image. The attacker used it to change Codecov''s Bash Uploader script, used in many customers'' CI pipelines, so it sent their CI environment variables, often full of secrets, to the attacker for about two months.'
+      items:
+      - q: Where was the secret that started the attack?
+        opts: [In a password manager, Inside a container image that others could download, On paper]
+        a: 1
+        why: Anything in an image can be pulled out by whoever has the image.
+      - q: Which practice would have prevented it?
+        opts: [Bake secrets into images, 'Read secrets at runtime from a secrets manager, and scan images for secrets', Use longer secrets]
+        a: 1
+        why: Secrets belong in the runtime, not in build artifacts.
   card: |
     - KMS holds keys. Envelope encryption protects data keys.
     - Decrypt is a separate, logged permission.
@@ -275,6 +286,7 @@ desk:
     - ACM for TLS certificates.
 
 refs:
+  - "Codecov. Bash Uploader security update. [Source](https://about.codecov.io/security-update/)."
   - "AWS. [AWS KMS concepts](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html)."
   - "AWS. [Protecting data with server side encryption in S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/serv-side-encryption.html)."
   - "AWS. [Choosing between Secrets Manager and Parameter Store](https://docs.aws.amazon.com/secretsmanager/latest/userguide/integrating_parameterstore.html)."

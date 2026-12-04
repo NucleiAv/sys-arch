@@ -264,6 +264,27 @@ desk:
             - ["What was rejected", ["rejected", "alternative", "instead"]]
             - ["Consequences, both good and bad", ["consequence", "late", "monitor", "fast"]]
           a: "Context. Reminder emails use an outside provider that is sometimes slow. Decision. The API puts a reminder message on a queue and a worker sends it. Rejected. Calling the provider inside the reservation request. Consequences. Reservations stay fast. Reminders can arrive a few minutes late. We must run and monitor a queue."
+    - title: Round 3. A real case
+      info: '**Segment, 2018.** Segment sends each customer''s events to more than a hundred outside tools, called destinations. To stop one slow destination from blocking the rest, the team gave **each destination its own service and its own queue**. Over time that became well over a hundred services. Shared code drifted into many versions, every shared change meant deploying dozens of services, and three full time engineers spent most of their time keeping it alive. In 2018 they moved the destinations back into **one service** with one code base, and wrote about it in a post called Goodbye Microservices.'
+      items:
+      - q: What was the first reason Segment split into one service per destination?
+        opts: [To use more programming languages, So one slow destination would not hold up events for all the others, To lower the cloud bill]
+        a: 1
+        why: With one shared queue, retries for a slow destination flooded the queue and delayed everyone. Separate queues fixed that, but brought new costs.
+      - q: Which cost of many small services hurt them most?
+        opts: [Each service was too fast, 'Keeping shared code, tests and deploys in step across a hundred services', They ran out of service names]
+        a: 1
+        why: Every change to shared code had to be rolled out to many services, so versions drifted and a small team spent its time on upkeep.
+      - type: open
+        q: Is the lesson that microservices are bad? Answer in two or three sentences, as an architect.
+        keys:
+        - - The design must fit the problem and the team
+          - [fit, team, size, depends, context]
+        - - Splitting has costs, such as deploys, shared code and operations
+          - [cost, deploy, shared, operat, upkeep, overhead]
+        - - Record the decision and revisit it when things change
+          - [decision, adr, revisit, trade, measure]
+        a: No. Splitting solved a real problem, but the cost of running a hundred services grew past the benefit for that team. The lesson is to choose structure from the problem and the team you have, count the running costs, and record the decision so you can revisit it when the facts change.
   card: |
     - Architecture is parts, links and hard to change rules.
     - Design is how each part works.
@@ -271,6 +292,7 @@ desk:
     - Write an ADR for every big decision.
 
 refs:
+  - "Segment, Alexandra Noonan. [Goodbye Microservices, from 100s of problem children to 1 superstar](https://www.twilio.com/en-us/blog/developers/best-practices/goodbye-microservices), 2018."
   - "ISO/IEC/IEEE. [42010, architecture description](https://www.iso.org/standard/74393.html)."
   - "Simon Brown. [The C4 model for visualising software architecture](https://c4model.com/)."
   - "Michael Nygard. [Documenting architecture decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)."

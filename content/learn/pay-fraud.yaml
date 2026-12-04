@@ -243,6 +243,17 @@ desk:
             - ["Allow list good long standing customers", ["allow list", "good history", "long standing", "trusted"]]
             - ["Keep the rules that catch attackers", ["keep", "velocity", "attacker"]]
           a: "Measure the false positive rate per rule. Move rules that block many honest customers from block to step up, such as 3-D Secure, instead of a hard decline. Add an allow list for long standing customers with good history. Keep the strict velocity rule, which hits attackers far more than real people."
+    - title: Round 3. A real case
+      info: '**Bangladesh Bank, February 2016.** Attackers used Bangladesh Bank''s SWIFT access to send 35 payment orders worth about 951 million dollars from its account at the New York Fed. Most were stopped, but 101 million dollars went out and 81 million of it was lost through the Philippines. One transfer was stopped partly because the payee was spelled Fandation instead of Foundation.'
+      items:
+      - q: What kind of signal stopped part of the theft?
+        opts: [A firewall, An unusual detail in a payment that a person checked, A slow network]
+        a: 1
+        why: Odd details and unusual patterns are the heart of fraud checks.
+      - q: Which control fits very large outgoing payments?
+        opts: [Approve automatically, 'Extra checks and a second approval for unusual size, payee or timing', Hide them from the logs]
+        a: 1
+        why: Risk based checks spend effort where loss would be biggest.
   card: |
     - Signals, score, then two lines. Approve, review or step up, block.
     - Velocity catches card testing.
@@ -251,5 +262,6 @@ desk:
     - Labels arrive late. Feed them back.
 
 refs:
+  - "Wikipedia. Bangladesh Bank robbery. [Source](https://en.wikipedia.org/wiki/Bangladesh_Bank_robbery)."
   - "Stripe. [Radar, how it works](https://docs.stripe.com/radar)."
   - "Stripe. [Protect yourself from card testing](https://docs.stripe.com/disputes/prevention/card-testing)."

@@ -481,6 +481,17 @@ desk:
           ```
 
           `bearerAuth` and `NotePage` live once under `components` and are reused by every path.
+    - title: Round 4. A real case
+      info: '**Stripe''s API versions.** Stripe has kept old integrations working since 2011 by pinning each account to the API version it first used. A change that could break clients becomes a new dated version, and Stripe converts requests and replies between versions inside its servers. Developers upgrade on their own schedule, with a changelog for each version.'
+      items:
+      - q: How does Stripe avoid breaking old clients?
+        opts: [It never changes the API, 'Each account stays on its version, and breaking changes come as a new dated version', It emails every customer first]
+        a: 1
+        why: Versioning lets the API move forward without breaking anyone.
+      - q: What should a team do with a breaking change to its OpenAPI contract?
+        opts: [Ship it quietly, 'Detect it in CI, then version it and publish a changelog and a deprecation plan', Delete the old version at once]
+        a: 1
+        why: Contract checks plus versioning keep clients safe.
   card: |
     - OpenAPI is the contract, design first.
     - Shared schemas in components, separate create and read shapes.
@@ -488,6 +499,7 @@ desk:
     - Breaking means an old correct client fails.
 
 refs:
+  - "Stripe. APIs as infrastructure, future proofing Stripe with versioning. [Source](https://stripe.com/blog/api-versioning)."
   - "OpenAPI Initiative. [OpenAPI Specification 3.1](https://spec.openapis.org/oas/v3.1.0)."
   - "OpenAPI Initiative. [Learn OpenAPI](https://learn.openapis.org/)."
   - "Stoplight. [Spectral](https://github.com/stoplightio/spectral)."

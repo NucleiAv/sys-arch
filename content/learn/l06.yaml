@@ -292,6 +292,17 @@ desk:
           ```
 
           The database itself now refuses an order for a customer who does not exist.
+    - title: Round 4. A real case
+      info: '**Discord''s messages.** Discord started with MongoDB, moved its messages to Cassandra in 2017, and by 2022 ran about 177 Cassandra nodes holding trillions of messages. Hot channels caused uneven load and garbage collection pauses. In 2023 it moved to ScyllaDB, a Cassandra compatible database, on 72 nodes, and its slowest reads became much faster.'
+      items:
+      - q: Why did Discord pick a wide column store for messages?
+        opts: [It needed joins across many tables, 'Huge write volume, data read by channel and time, and easy scaling across nodes', It was the cheapest]
+        a: 1
+        why: The access pattern, messages per channel in time order, fits this kind of database.
+      - q: What does the 2023 move show?
+        opts: [Never change databases, Even a good choice can be revisited as scale and pain points change, SQL is always best]
+        a: 1
+        why: Database choice follows the workload, and the workload grows.
   card: |
     - Pick by access pattern.
     - SQL is the safe default.
@@ -299,6 +310,7 @@ desk:
     - Search engines are helpers, not the truth.
 
 refs:
+  - "Discord. How Discord stores trillions of messages. [Source](https://discord.com/blog/how-discord-stores-trillions-of-messages)."
   - "Martin Kleppmann. Designing Data-Intensive Applications, chapter 2, data models and query languages."
   - "MongoDB. [NoSQL explained](https://www.mongodb.com/resources/basics/databases/nosql-explained)."
   - "Discord Engineering. [How Discord stores trillions of messages](https://discord.com/blog/how-discord-stores-trillions-of-messages)."

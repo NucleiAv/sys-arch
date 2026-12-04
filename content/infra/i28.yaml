@@ -301,6 +301,17 @@ desk:
             - ["Check Asha's password still works", ["asha", "still", "login"]]
             - ["Run it in CI", ["ci", "newman", "every"]]
           a: "Log in as Ravi and send PUT /users/asha/password with Ravi's token. The test expects 403 or 404. Then log in as Asha with her old password and expect 200, proving it did not change. Add both requests to the collection that runs in CI on every pull request."
+    - title: Round 3. A real case
+      info: '**Dell partner portal, 2024.** An attacker said they registered fake partner accounts on a Dell portal, which were approved within two days, then sent about 5,000 requests a minute for nearly three weeks, pulling names and addresses linked to about 49 million purchase records. The portal reportedly had no rate limiting.'
+      items:
+      - q: Which OWASP API risks fit this attack?
+        opts: [Only injection, 'Weak authorization and unrestricted resource consumption, with no limit on volume', Only cross site scripting]
+        a: 1
+        why: Accounts that were too easy to create, and no rate limit, let the scraping run.
+      - q: Which test would show the problem before an attacker did?
+        opts: [Testing one request, Sending requests at high volume from one account and checking that limits and alerts fire, Testing only the login page]
+        a: 1
+        why: Abuse tests prove that limits and monitoring really work.
   card: |
     - API1 BOLA is number one. Test every id with two users.
     - Allow list fields, return only needed fields.
@@ -309,6 +320,7 @@ desk:
     - Test only what you own or have permission for.
 
 refs:
+  - "TechCrunch. Threat actor scraped Dell customer addresses. [Source](https://techcrunch.com/2024/05/10/threat-actor-scraped-49m-dell-customer-addresses-before-the-company-found-out)."
   - "OWASP. [API Security Top 10, 2023](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)."
   - "OWASP. [crAPI, completely ridiculous API](https://github.com/OWASP/crAPI)."
   - "erev0s. [VAmPI, vulnerable REST API](https://github.com/erev0s/VAmPI)."

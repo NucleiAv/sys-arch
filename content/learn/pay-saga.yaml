@@ -265,6 +265,17 @@ desk:
           opts: ["Keep retrying with backoff and alert a human if it keeps failing", "Skip the refund", "Charge the card again"]
           a: 0
           why: Compensations must eventually succeed, so they are retried, never dropped.
+    - title: Round 3. A real case
+      info: '**Taylor Swift''s Eras Tour presale, November 2022.** Ticketmaster said the presale drew about 3.5 billion total system requests, four times its previous peak, and that bots and people without codes added huge load. Many fans waited for hours, holds expired and checkouts failed, and the general sale was cancelled.'
+      items:
+      - q: Why do holds with an expiry matter in a sale like this?
+        opts: [They look nice, Seats held by people who fail to pay must return to the pool, They speed up the database]
+        a: 1
+        why: Expiring holds stop seats being locked forever by abandoned checkouts.
+      - q: Which design helps most with a demand spike this large?
+        opts: [Let everyone in at once, A waiting room that admits people at the rate the checkout can handle, Turn off bot checks]
+        a: 1
+        why: Admission control protects the inventory system from the spike.
   card: |
     - No global transaction. A saga of local ones.
     - On failure, compensate finished steps, newest first.
@@ -272,6 +283,7 @@ desk:
     - Hold with one conditional update. Expire and release.
 
 refs:
+  - "Ticketmaster. Taylor Swift, The Eras Tour onsale explained. [Source](https://business.ticketmaster.com/business-solutions/taylor-swift-the-eras-tour-onsale-explained/)."
   - "Hector Garcia-Molina and Kenneth Salem. [Sagas, 1987](https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf)."
   - "Chris Richardson. [Pattern, Saga](https://microservices.io/patterns/data/saga.html) and [Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html)."
   - "Temporal. [Saga pattern made easy](https://temporal.io/blog/saga-pattern-made-easy)."

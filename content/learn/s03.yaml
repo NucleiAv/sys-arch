@@ -241,6 +241,17 @@ desk:
           opts: ["The traceability matrix", "The marketing plan", "The git log"]
           a: 0
           why: The matrix links SR-13 to the threat and the test.
+    - title: Round 3. A real case
+      info: '**UK product security law, April 2024.** The UK''s Product Security and Telecommunications Infrastructure regime came into force on 29 April 2024. Makers of consumer connected products sold in the UK must not use universal default passwords, must publish how to report security problems, and must state how long the product will get security updates.'
+      items:
+      - q: Which kind of requirement is no universal default passwords?
+        opts: [A business wish, A testable security requirement that comes from law, A design pattern]
+        a: 1
+        why: Laws turn good practice into requirements you must meet and show.
+      - q: How would you test that requirement?
+        opts: [Ask the team, Check that every unit ships with a unique credential or forces one to be set, Count the lines of code]
+        a: 1
+        why: A good requirement is specific enough to test.
   card: |
     - Shall, one idea, testable.
     - Four sources. Law, standards, threats, business.
@@ -248,6 +259,7 @@ desk:
     - Trace every requirement to a test.
 
 refs:
+  - "UK Government. The UK product security and telecommunications infrastructure regime. [Source](https://www.gov.uk/government/publications/the-uk-product-security-and-telecommunications-infrastructure-product-security-regime)."
   - "NIST. [SP 800-53 Rev. 5, Security and Privacy Controls](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)."
   - "NIST. [Cybersecurity Framework 2.0](https://www.nist.gov/cyberframework)."
   - "OWASP. [Application Security Verification Standard](https://owasp.org/www-project-application-security-verification-standard/)."

@@ -240,6 +240,17 @@ desk:
             - ["Restore backups regularly and check data", ["restore", "backup"]]
             - ["Write up results and fixes", ["written", "write", "shared", "report", "fixes"]]
           a: "We run a failover game day every quarter, moving real traffic to the second region and measuring actual RTO and RPO. We restore backups to a test environment every month and check the data. Results and fixes are written up and shared."
+    - title: Round 3. A real case
+      info: '**OVHcloud, 10 March 2021.** A fire destroyed one of OVHcloud''s data centers in Strasbourg, SBG2, and damaged another next to it. Millions of websites went offline. Customers whose backups were stored in the same site lost their data for good, while those with copies in another region could recover.'
+      items:
+      - q: Which customers recovered?
+        opts: [Those with backups in the same building, Those with copies in another site or region, Those with bigger servers]
+        a: 1
+        why: A backup that shares a building with the data shares its disaster.
+      - q: What is the first question for a disaster plan?
+        opts: [Which server is fastest, 'Where are the copies, and how long will a restore take from there', What color is the dashboard]
+        a: 1
+        why: RPO and RTO depend on where copies live and how fast you can restore.
   card: |
     - RPO is data, RTO is time.
     - Backup, pilot light, warm standby, active active.
@@ -247,6 +258,7 @@ desk:
     - Test failovers and restores for real.
 
 refs:
+  - "Wikipedia. OVHcloud. [Source](https://en.wikipedia.org/wiki/OVHcloud)."
   - "AWS. [Disaster recovery options in the cloud](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html)."
   - "Google Cloud. [Disaster recovery planning guide](https://cloud.google.com/architecture/dr-scenarios-planning-guide)."
   - "Netflix. [Active active for multi-regional resiliency](https://netflixtechblog.com/active-active-for-multi-regional-resiliency-c47719f6685b)."

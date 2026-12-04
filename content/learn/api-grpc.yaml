@@ -996,6 +996,18 @@ desk:
             ```
 
             `timeout=0.3` sets a 300 ms deadline for each try. NOT_FOUND, INVALID_ARGUMENT and the rest are raised at once, because asking again will not help. For a whole screen budget, also stop retrying when the screen's own time is nearly used up.
+    - title: Round 5. A real case
+      info: '**Kubernetes and gRPC, 2018.** Many teams moved services to gRPC on Kubernetes and found one server pod doing all the work while the others sat idle. A Kubernetes Service balances **connections**, not requests. gRPC keeps **one long lived HTTP/2 connection** and sends every call down it. So once the connection opens, every request goes to the same pod. A widely read post on the Kubernetes blog described the problem and the fixes. Balance each request in the client, or put a layer 7 proxy or a service mesh such as Linkerd in between.'
+      items:
+      - q: Why did all requests land on one pod?
+        opts: [gRPC is slower than REST, 'The Service chose a pod once per connection, and gRPC reused one connection for every call', The other pods were broken]
+        a: 1
+        why: Layer 4 balancing picks a target when a connection opens. HTTP/2 multiplexing then sends every call on that one connection.
+      - q: Which fix balances each gRPC call?
+        opts: [Add more pods, 'A layer 7 proxy or service mesh, or client side balancing over all pod addresses', Raise the CPU limit]
+        a: 1
+        why: Adding pods does nothing while one connection carries everything. The balancer must see each call, at layer 7 or in the client.
+      - {type: num, q: 'Three pods, and one gRPC client with one connection. How many of the three pods get traffic?', a: 1, tol: 0, unit: pods, why: One connection goes to one pod. The other two get nothing until more connections are opened or calls are balanced at layer 7.}
   card: |
     - One .proto contract, generated code.
     - Unary, server, client and bidirectional streaming.
@@ -1006,6 +1018,7 @@ desk:
     - Add fields, never reuse numbers.
 
 refs:
+  - "Kubernetes blog, William Morgan. [gRPC load balancing on Kubernetes without tears](https://kubernetes.io/blog/2018/11/07/grpc-load-balancing-on-kubernetes-without-tears/), 2018."
   - "gRPC. [Introduction to gRPC](https://grpc.io/docs/what-is-grpc/introduction/) and [core concepts](https://grpc.io/docs/what-is-grpc/core-concepts/)."
   - "Protocol Buffers. [Language guide, proto3](https://protobuf.dev/programming-guides/proto3/)."
   - "gRPC Blog. [gRPC on HTTP/2, engineering a robust, high performance protocol](https://grpc.io/blog/grpc-on-http2/)."

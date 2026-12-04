@@ -331,6 +331,17 @@ desk:
           ```
 
           Many APIs use the older `X-RateLimit-*` names. Either works, as long as you document them.
+    - title: Round 4. A real case
+      info: '**Twitter''s API changes, 2023.** In January 2023, Twitter cut off popular third party Twitter apps such as Tweetbot without warning, and later said it was enforcing long standing rules. In February it announced the end of free API access, with paid tiers. Many apps, bots and research projects that relied on the API shut down.'
+      items:
+      - q: What made the change so painful for developers?
+        opts: [The new API was slow, No notice period and no clear deprecation plan, The docs were long]
+        a: 1
+        why: Breaking access with no warning leaves no time to adapt.
+      - q: What does a good deprecation look like?
+        opts: [Remove it overnight, 'Announce a date, send Deprecation and Sunset headers, track usage per key, and contact users', Hide the change]
+        a: 1
+        why: Clear notice and tracking let clients move safely.
   card: |
     - Gateway does who and how much. Services do which data.
     - Rate limits short window, quotas long window, shared counters.
@@ -338,6 +349,7 @@ desk:
     - Version in the path, add do not change, retire with Deprecation and Sunset.
 
 refs:
+  - "MacRumors. Twitter officially bans all third party apps. [Source](https://www.macrumors.com/2023/01/20/twitter-bans-third-party-apps/)."
   - "Kong. [Rate limiting plugin](https://developer.konghq.com/plugins/rate-limiting/)."
   - "AWS Docs. [Throttle requests to your REST APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html)."
   - "AWS Docs. [Usage plans and API keys](https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-api-usage-plans.html)."

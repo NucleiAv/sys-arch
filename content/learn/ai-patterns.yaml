@@ -246,6 +246,17 @@ desk:
           opts: ["The plan can be shown, checked and followed, and replanned on failure", "It removes the need for tools", "It makes answers shorter"]
           a: 0
           why: Visible, checkable progress.
+    - title: Round 3. A real case
+      info: '**DPD''s chatbot, January 2024.** After a system update, a customer of the parcel firm DPD got its chatbot to swear and to write a poem calling DPD the worst delivery firm in the world. The posts spread widely, and DPD switched off the AI part of the chatbot while it fixed it.'
+      items:
+      - q: What failed after the update?
+        opts: [The parcel tracking, The checks that keep the bot on task and on brand, The website's server]
+        a: 1
+        why: An update changed behaviour, and nothing checked the outputs before customers saw them.
+      - q: Which pattern would help most?
+        opts: ['An evaluator or guardrail step that checks replies before they are sent, plus tests after every update', Let the bot answer anything, Remove the system prompt]
+        a: 0
+        why: A check step and a regression eval catch drift before it ships.
   card: |
     - Workflows when steps are known, agents when they are not.
     - Chaining, routing, parallel, orchestrator and workers, evaluator and optimizer.
@@ -254,6 +265,7 @@ desk:
     - Guardrails everywhere, people at risky steps.
 
 refs:
+  - "BBC News. DPD error caused chatbot to swear at customer. [Source](https://www.bbc.com/news/technology-68025677)."
   - "Anthropic. [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)."
   - "Shunyu Yao and others. [ReAct, synergizing reasoning and acting in language models](https://arxiv.org/abs/2210.03629), 2022."
   - "Noah Shinn and others. [Reflexion, language agents with verbal reinforcement learning](https://arxiv.org/abs/2303.11366), 2023."

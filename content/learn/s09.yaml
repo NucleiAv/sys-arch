@@ -267,6 +267,17 @@ desk:
           opts: ["Ship a 2.9 fix or an upgrade path, and keep the network workaround until then", "Leave 2.8 devices as they are", "Tell hospitals to throw them away"]
           a: 0
           why: You own the risk of every version in the field.
+    - title: Round 3. A real case
+      info: '**Log4Shell, December 2021.** A flaw in the widely used Java logging library Log4j, CVE-2021-44228, let an attacker run code on a server just by getting it to log a crafted string, such as in a chat message or a user agent. It was rated 10 out of 10, and teams worldwide spent weeks finding every place Log4j was used.'
+      items:
+      - q: Why was finding affected systems so hard?
+        opts: [Log4j was rare, It was buried deep inside many products and dependencies, The fix was secret]
+        a: 1
+        why: Without an SBOM, you cannot quickly answer where is this library.
+      - q: What did teams do first, before every system was patched?
+        opts: [Wait, 'Block the attack pattern at the edge and switch off the risky feature where possible, then patch', Delete all logs]
+        a: 1
+        why: Mitigate quickly, then patch everything properly.
   card: |
     - Plan updates before launch.
     - Sign, block rollback, A and B slots, staged rings.
@@ -275,6 +286,7 @@ desk:
     - Know reporting deadlines in advance.
 
 refs:
+  - "Wikipedia. Log4Shell. [Source](https://en.wikipedia.org/wiki/Log4Shell)."
   - "NIST. [SP 800-61 Rev. 3, Incident Response Recommendations](https://csrc.nist.gov/pubs/sp/800/61/r3/final)."
   - "The Update Framework. [TUF](https://theupdateframework.io/) and [Uptane](https://uptane.org/)."
   - "CISA. [Coordinated Vulnerability Disclosure Process](https://www.cisa.gov/coordinated-vulnerability-disclosure-process)."

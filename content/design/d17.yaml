@@ -248,6 +248,17 @@ desk:
             - ["Isolate devices on their own segment", ["isolat", "segment", "vlan"]]
             - ["Plan unique certificates and record the risk", ["unique", "residual risk", "risk", "next firmware"]]
           a: "Bind each connection to an allow list of device serial numbers and MAC addresses at the gateway, alert on two connections with the same serial, rotate the shared certificate now and keep it on devices only, and isolate devices on a segment so only the gateway can reach them. Plan unique certificates in the next firmware release and record the residual risk with an owner."
+    - title: Round 3. A real case
+      info: '**Hospira Symbiq, July 2015.** The US FDA told hospitals to stop using the Hospira Symbiq infusion pump, the first time it advised dropping a device because of cybersecurity. Researchers showed the pump could be reached through the hospital''s network, so an unauthorised person could change the dose it delivered. No patient harm was reported.'
+      items:
+      - q: What made the pump dangerous?
+        opts: [Its battery, It accepted commands over the hospital network without strong authentication, Its screen]
+        a: 1
+        why: A device that trusts its network trusts anyone on it.
+      - q: Which platform design addresses this?
+        opts: [Put devices on the main hospital network, 'Segment devices, give each a unique identity, authenticate every command and sign updates', Turn off logging]
+        a: 1
+        why: Identity, segmentation and signed updates are the core of a device platform.
   card: |
     - Small scale, big trust problems. Lead with boundaries.
     - Unique device identity. Mutual TLS.
@@ -256,6 +267,7 @@ desk:
     - Safety never depends on security. Evidence by design.
 
 refs:
+  - "American Hospital Association. FDA alerts health care facilities to infusion pump cybersecurity. [Source](https://www.aha.org/news/headline/2015-08-03-fda-alerts-health-care-facilities-infusion-pump-cybersecurity)."
   - "US FDA. [Cybersecurity in Medical Devices guidance](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/cybersecurity-medical-devices-quality-system-considerations-and-content-premarket-submissions)."
   - "The Update Framework. [TUF specification](https://theupdateframework.io/)."
   - "NIST. [IoT device cybersecurity, NISTIR 8259A](https://csrc.nist.gov/pubs/ir/8259/a/final)."

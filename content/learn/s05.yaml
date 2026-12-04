@@ -269,6 +269,17 @@ desk:
             - ["An owner", ["owner", "lead"]]
             - ["A test", ["test"]]
           a: "T3. An attacker on the hospital network replays an old acknowledgement to silence a new alarm. Letter, Spoofing and Tampering. Response, mitigate. Each alarm has a random id and expires in 60 seconds, acknowledgements are signed by the pager service and must match the id. Owner, the device software lead. Test, ST-31 replays an old acknowledgement and checks the alarm stays on."
+    - title: Round 3. A real case
+      info: '**Medtronic insulin pumps, June 2019.** The US FDA warned that some Medtronic MiniMed insulin pumps could be reached over their wireless link by someone nearby, who could change settings or stop insulin. The pumps could not be patched, and Medtronic offered patients replacement models.'
+      items:
+      - q: Which STRIDE threats fit an attacker changing pump settings over radio?
+        opts: [Only information disclosure, Spoofing a trusted remote and tampering with settings, Only denial of service]
+        a: 1
+        why: Unauthenticated commands allow spoofing and tampering.
+      - q: Why does threat modeling before release matter so much for devices like this?
+        opts: [Devices are cheap, Fixing a design flaw after release may mean replacing devices in patients, It is faster]
+        a: 1
+        why: Medical devices are hard to patch, so threats must be found early.
   card: |
     - Four questions. Working on, go wrong, do about, good job.
     - Draw the DFD with trust boundaries first.
@@ -276,6 +287,7 @@ desk:
     - Every threat gets a response, an owner and a test.
 
 refs:
+  - "American Hospital Association. FDA, certain Medtronic insulin pumps recalled due to cybersecurity risk. [Source](https://www.aha.org/news/headline/2019-06-28-fda-certain-medtronic-insulin-pumps-recalled-due-cybersecurity-risk)."
   - "Adam Shostack. [Threat Modeling, Designing for Security](https://shostack.org/books/threat-modeling-book), and the [Four Question Framework](https://github.com/adamshostack/4QuestionFrame)."
   - "OWASP. [Threat Modeling Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html) and [Threat Dragon](https://owasp.org/www-project-threat-dragon/)."
   - "LINDDUN. [Privacy threat modeling](https://linddun.org/)."

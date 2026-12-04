@@ -237,6 +237,17 @@ desk:
           opts: ["You can see which agent did what in one run when debugging or auditing", "It lowers token cost", "It removes the need for logs"]
           a: 0
           why: End to end visibility.
+    - title: Round 3. A real case
+      info: '**The Making of a Fly, April 2011.** A biology book on Amazon was listed by two sellers whose pricing bots watched each other. One priced just below the other, and the other priced about 27 percent above the first. Each reacted to the other once a day, and the price climbed to more than 23 million dollars before someone noticed.'
+      items:
+      - q: Why did the price explode?
+        opts: [Demand for the book rose, Two automated agents fed each other's output back with no limit, Amazon had a bug]
+        a: 1
+        why: Each rule was sensible alone. Together they formed a loop with no stop.
+      - q: Which control would stop this in a multi-agent system?
+        opts: [More agents, Bounds on each agent's actions and a check that flags values far outside normal, Faster reactions]
+        a: 1
+        why: Limits and sanity checks stop agents from amplifying each other.
   card: |
     - One agent first. Several for parallel or varied work.
     - Orchestrator and workers, handoffs, hierarchy, shared workspace.
@@ -245,6 +256,7 @@ desk:
     - MCP for tools, A2A for agents. Outside agents are untrusted.
 
 refs:
+  - "Michael Eisen. Amazon's 23,698,655.93 dollar book about flies. [Source](http://www.michaeleisen.org/blog/?p=358)."
   - "Anthropic. [How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)."
   - "A2A Project. [Agent2Agent protocol](https://a2a-protocol.org/)."
   - "Anthropic. [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)."

@@ -262,6 +262,17 @@ desk:
           opts: ["One tool and workflow to define resources in both clouds, with reviews and history", "It makes Azure identical to AWS", "It removes the need for security"]
           a: 0
           why: Portable workflow, not portable resources.
+    - title: Round 3. A real case
+      info: '**Dropbox''s Magic Pocket, 2016.** Dropbox moved about 90 percent of its users'' files from Amazon S3 to its own storage system, Magic Pocket, in its own data centers. It kept using AWS for some workloads and regions. Dropbox said owning storage at its scale gave it more control over cost and performance.'
+      items:
+      - q: Why could moving off a cloud make sense for Dropbox?
+        opts: [Cloud is always worse, 'At huge, steady scale, building its own storage was cheaper and more controllable', AWS asked it to leave]
+        a: 1
+        why: The right home depends on scale, steadiness and skills.
+      - q: What did Dropbox keep in AWS?
+        opts: [Nothing, Some workloads and regions where the cloud still fit best, Only email]
+        a: 1
+        why: Mixing providers per workload is common and sensible.
   card: |
     - Same building blocks, different names.
     - AWS accounts, Azure subscriptions, Google projects.
@@ -271,6 +282,7 @@ desk:
     - One identity, one SIEM, same baseline everywhere.
 
 refs:
+  - "Wired. The epic story of Dropbox's exodus from the Amazon cloud empire. [Source](https://www.wired.com/2016/03/epic-story-dropboxs-exodus-amazon-cloud-empire/)."
   - "Microsoft. [AWS to Azure services comparison](https://learn.microsoft.com/en-us/azure/architecture/aws-professional/)."
   - "Google Cloud. [Compare AWS and Azure services to Google Cloud](https://cloud.google.com/docs/get-started/aws-azure-gcp-service-comparison)."
   - "Google Cloud. [VPC networks](https://cloud.google.com/vpc/docs/vpc)."

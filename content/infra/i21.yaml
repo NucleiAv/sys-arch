@@ -327,6 +327,17 @@ desk:
             ```
 
             The token comes from the SHIP_TOKEN environment variable, so it never appears in the command text. `-i` shows the status and headers. `--json` sends the body with JSON headers.
+    - title: Round 3. A real case
+      info: '**The Facebook SDK crash, May 2020.** On 6 May 2020, many popular iOS apps, including Spotify, TikTok and Pinterest, crashed on launch. The cause was a change on Facebook''s server. A field that the Facebook iOS SDK expected as one type came back as another, and the SDK, built into those apps, crashed when it read the reply.'
+      items:
+      - q: Why did one server change crash other companies' apps?
+        opts: [Apple changed iOS, Their apps trusted the exact shape of a reply from a server they did not control, The apps were old]
+        a: 1
+        why: Code must handle replies that are not shaped as expected.
+      - q: Which habit helps when you debug an API problem?
+        opts: [Guess from the docs, 'Look at the actual raw response, its status, headers and body, with curl and jq', Restart the app]
+        a: 1
+        why: The real reply, not the documented one, tells you what changed.
   card: |
     - Method, URL, headers, body.
     - Status first, 4xx is you, 5xx is them.
@@ -334,6 +345,7 @@ desk:
     - jq to read JSON. Tokens in variables, never in commands.
 
 refs:
+  - "MacRumors. Facebook SDK issue causing some iOS apps to crash. [Source](https://www.macrumors.com/2020/05/06/facebook-sdk-issue-causing-some-ios-apps-to-crash)."
   - "curl. [Everything curl](https://everything.curl.dev/)."
   - "jq. [jq manual](https://jqlang.org/manual/)."
   - "MDN. [HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)."

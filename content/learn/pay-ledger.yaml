@@ -280,6 +280,17 @@ desk:
             - ["Post a balanced reversal or adjustment, never edit", ["reversal", "adjustment", "balanced", "never edit", "nobody edits"]]
             - ["Daily review of adjustments", ["daily", "report", "review"]]
           a: "Support raises an adjustment request with the reason and the ticket id. A second person approves it. The system posts a balanced reversal or adjustment transaction, against a system account such as corrections, with the approver's id. Nobody edits entries. Daily reports list all adjustments for review."
+    - title: Round 3. A real case
+      info: '**Citibank and Revlon, August 2020.** Citibank meant to send about 7.8 million dollars of interest to Revlon''s lenders. Because of how its loan software screen was filled in, it sent almost 900 million dollars, the whole loan, even though three people approved the payment. A court first let some lenders keep about 500 million dollars, before an appeal court reversed that in 2022.'
+      items:
+      - q: What does this show about approvals?
+        opts: [Three approvals make mistakes impossible, 'Approvers checked a confusing screen, so the control failed', Approvals are not needed]
+        a: 1
+        why: Controls only work if people can see clearly what they approve.
+      - q: Which ledger practice helps catch it?
+        opts: [Edit the balance afterwards, 'Automatic checks that compare a payment with what is owed, before it leaves', No checks]
+        a: 1
+        why: Validate amounts against the expected amount, not only against approval.
   card: |
     - Store movements, not just balances.
     - Every transaction sums to zero.
@@ -288,6 +299,7 @@ desk:
     - Check the books every night.
 
 refs:
+  - "Al Jazeera. 900 million dollar gaffe, US judge says Citigroup cannot recoup Revlon payout. [Source](https://www.aljazeera.com/economy/2021/2/16/900m-gaffe-citigroup-cant-recoup-payout-to-revlon-judge-rules)."
   - "Martin Fowler. [Accounting patterns](https://martinfowler.com/eaaDev/AccountingNarrative.html)."
   - "Modern Treasury. [Accounting for developers](https://www.moderntreasury.com/journal/accounting-for-developers-part-i)."
   - "Square Engineering. [Books, an immutable double-entry accounting database service](https://developer.squareup.com/blog/books-an-immutable-double-entry-accounting-database-service/)."

@@ -123,7 +123,7 @@
         });
       } else if (it.type === "num") {
         const inp = $("input", q);
-        $(".check-btn", q).addEventListener("click", () => {
+        const check = () => {
           const v = parseFloat(String(inp.value).replace(/[, $%]/g, ""));
           const tol = it.tol != null ? it.tol : Math.abs(it.a) * 0.01;
           const ok = !isNaN(v) && Math.abs(v - it.a) <= tol;
@@ -132,7 +132,9 @@
           $(".res", q).className = "res " + (ok ? "good" : "bad");
           q.classList.add("done");
           if (!isNaN(v)) mark(box, qid, ok);
-        });
+        };
+        $(".check-btn", q).addEventListener("click", check);
+        inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); check(); } });
       } else if (it.type === "fill") {
         const inp = $("input", q), res = $(".res", q);
         const ok = v => it.a.some(x => norm(x) === norm(v));

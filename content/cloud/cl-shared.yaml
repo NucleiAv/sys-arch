@@ -271,6 +271,17 @@ desk:
           opts: ["AWS, in the chosen maintenance window", "The team by SSH", "Nobody"]
           a: 0
           why: Use the managed service's patching instead of doing it by hand.
+    - title: Round 3. A real case
+      info: '**Twilio, July 2020.** One of Twilio''s Amazon S3 buckets served its TaskRouter JavaScript library to customers'' websites. Since 2015 its policy had let anyone on the internet write to that path. Attackers changed the library file, so sites that loaded it ran the injected code. Twilio replaced the file within about an hour, locked down the bucket, and checked all its other buckets.'
+      items:
+      - q: Whose side of the shared responsibility model was the bucket policy on?
+        opts: [AWS's, 'Twilio''s, the customer decides who may read and write its buckets', The attackers']
+        a: 1
+        why: AWS runs S3 securely. Who can write to a bucket is the customer's setting.
+      - q: Which control catches this kind of mistake?
+        opts: [Trust old settings, 'Block Public Access, plus alerts and regular review of bucket policy changes', Bigger buckets]
+        a: 1
+        why: Guardrails and monitoring stop an old wrong setting from lasting years.
   card: |
     - AWS secures OF the cloud. You secure IN the cloud.
     - The line moves with the service.
@@ -278,6 +289,7 @@ desk:
     - Review, record risks, plan, repeat.
 
 refs:
+  - "The Register. Twilio JavaScript SDK code injection. [Source](https://www.theregister.com/2020/07/21/twilio_javascript_sdk_code_injection/)."
   - "AWS. [Shared responsibility model](https://aws.amazon.com/compliance/shared-responsibility-model/)."
   - "AWS. [Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)."
   - "AWS. [Well-Architected Tool](https://aws.amazon.com/well-architected-tool/)."

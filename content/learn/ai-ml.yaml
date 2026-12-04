@@ -253,6 +253,17 @@ desk:
           opts: ["One feature definition for training and serving removes skew", "It makes the model larger", "It replaces monitoring"]
           a: 0
           why: Shared logic means the model sees the same numbers online as offline.
+    - title: Round 3. A real case
+      info: '**Zillow Offers, 2021.** Zillow used its price model to buy homes, fix them and resell them. In 2021 the model and the market moved apart, and Zillow paid more than it could sell for. In November it closed the business, wrote down hundreds of millions of dollars of homes and cut about a quarter of its staff.'
+      items:
+      - q: What kind of failure was this?
+        opts: [A server outage, A model whose predictions drifted from reality while the business bet heavily on them, A security breach]
+        a: 1
+        why: The model kept running fine. Its answers stopped matching the market.
+      - q: Which safeguard fits a model that spends real money?
+        opts: [Let it run fully automatic, 'Monitor outcomes against predictions, set limits on exposure, and keep people able to pause it', Retrain once a year]
+        a: 1
+        why: When mistakes are expensive, watch real outcomes and cap how much the model can commit.
   card: |
     - Training offline, inference online. Keep features the same.
     - Test on a later time period. Beat a baseline.
@@ -260,6 +271,7 @@ desk:
     - Shadow, canary, rollback.
 
 refs:
+  - "Wikipedia. Zillow, Zillow Offers. [Source](https://en.wikipedia.org/wiki/Zillow)."
   - "Google. [Rules of Machine Learning](https://developers.google.com/machine-learning/guides/rules-of-ml)."
   - "Sculley and others. [Hidden technical debt in machine learning systems, 2015](https://papers.nips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html)."
   - "Uber Engineering. [Meet Michelangelo, Uber's machine learning platform](https://www.uber.com/blog/michelangelo-machine-learning-platform/)."

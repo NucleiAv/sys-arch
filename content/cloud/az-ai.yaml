@@ -229,6 +229,17 @@ desk:
           opts: ["An evaluation set that includes permission tests", "More documents", "A new logo"]
           a: 0
           why: Prove the fix.
+    - title: Round 3. A real case
+      info: '**Microsoft AI researchers, 2023.** Microsoft''s AI research team shared open source training data on GitHub with a link to an Azure storage account. The link used a shared access signature token that was set to give full control of the whole storage account, not just the files, and to last for decades. Wiz found it exposed 38 terabytes of private data, including backups of two employees'' computers and internal Teams messages.'
+      items:
+      - q: What made the share far bigger than intended?
+        opts: [A slow link, A token scoped to the whole account with full permissions and a very long expiry, The files were large]
+        a: 1
+        why: One overly broad token exposed everything in the account.
+      - q: Which practice would have kept the share safe?
+        opts: [Account wide tokens for convenience, 'Narrow, read only, short lived access to only the files meant for sharing, in a separate account', Email the files instead]
+        a: 1
+        why: Scope, permissions and expiry should be as small as the job needs.
   card: |
     - Foundry, model deployments, Azure OpenAI.
     - AI Search, hybrid, semantic ranker, security filters.
@@ -238,6 +249,7 @@ desk:
     - Evaluate and monitor.
 
 refs:
+  - "Wiz. 38 terabytes of private data accidentally exposed by Microsoft AI researchers. [Source](https://www.wiz.io/blog/38-terabytes-of-private-data-accidentally-exposed-by-microsoft-ai-researchers)."
   - "Microsoft Learn. [What is Microsoft Foundry?](https://learn.microsoft.com/en-us/azure/ai-foundry/what-is-azure-ai-foundry)."
   - "Microsoft Learn. [Retrieval augmented generation in Azure AI Search](https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview)."
   - "Microsoft Learn. [Security filters for trimming results in Azure AI Search](https://learn.microsoft.com/en-us/azure/search/search-security-trimming-for-azure-search)."

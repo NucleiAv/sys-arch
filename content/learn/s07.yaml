@@ -261,6 +261,17 @@ desk:
           opts: ["Record your recommendation, explain the safety impact, and escalate if the owner still accepts", "Quietly fix it without telling anyone", "Refuse to release and resign"]
           a: 0
           why: Your job is to make the risk clear and the decision recorded. The owner decides, and you escalate safety concerns through the agreed path.
+    - title: Round 3. A real case
+      info: '**Marriott, disclosed 2018.** Marriott bought Starwood in 2016. In 2018 it found that attackers had been in Starwood''s guest database since 2014, before the purchase. Data on up to about 339 million guest records was affected, and the UK regulator fined Marriott 18.4 million pounds in 2020.'
+      items:
+      - q: Which risk did Marriott take on when it bought Starwood?
+        opts: [None, Starwood's unknown security weaknesses and any breach already in progress, Only the hotels]
+        a: 1
+        why: Acquisitions bring in the other company's risks too.
+      - q: Which risk practice fits an acquisition?
+        opts: [Merge the networks at once, Assess the acquired systems' security and keep them separate until checked, Ignore old systems]
+        a: 1
+        why: Due diligence and isolation limit inherited risk.
   card: |
     - Risk = likelihood × impact.
     - Avoid, mitigate, transfer, accept.
@@ -269,6 +280,7 @@ desk:
     - Owners accept in writing, with a date.
 
 refs:
+  - "Infosecurity Magazine. Marriott fined 18.4 million pounds over data breach. [Source](https://www.infosecurity-magazine.com/news/marriott-fined-184m-over-data/)."
   - "NIST. [SP 800-30 Rev. 1, Guide for Conducting Risk Assessments](https://csrc.nist.gov/pubs/sp/800/30/r1/final)."
   - "FIRST. [CVSS v4.0](https://www.first.org/cvss/) and [EPSS](https://www.first.org/epss/)."
   - "CISA. [Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)."

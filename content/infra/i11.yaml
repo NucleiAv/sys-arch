@@ -243,6 +243,17 @@ desk:
           opts: ["DynamoDB with partition key user_id and sort key timestamp", "S3 only", "One huge RDS table with no index"]
           a: 0
           why: The access pattern is by key and time range, which DynamoDB serves well.
+    - title: Round 3. A real case
+      info: '**Verizon customer records, 2017.** UpGuard found an Amazon S3 bucket set to public that held records of about 14 million Verizon customers who had called customer service, including names, addresses and account PINs. The bucket belonged to NICE Systems, a vendor working for Verizon.'
+      items:
+      - q: What single setting caused the exposure?
+        opts: [A slow network, A storage bucket that allowed public access, An old database]
+        a: 1
+        why: One public setting on a bucket can expose millions of records.
+      - q: Which control stops it across an account?
+        opts: [Ask vendors to be careful, 'Block Public Access at the account level, and review vendor access to your data', Use bigger buckets]
+        a: 1
+        why: Account wide guardrails beat per bucket good intentions.
   card: |
     - Public subnets for load balancers only.
     - Chain security groups by reference.
@@ -251,6 +262,7 @@ desk:
     - DynamoDB keys come from queries.
 
 refs:
+  - "UpGuard. Verizon cloud leak. [Source](https://www.upguard.com/breaches/verizon-cloud-leak)."
   - "AWS. [How Amazon VPC works](https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html)."
   - "AWS. [Security group rules](https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html)."
   - "AWS. [Blocking public access to your S3 storage](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html)."

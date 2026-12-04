@@ -254,6 +254,17 @@ desk:
           opts: ["Each session is tied to a person through IAM and fully logged, with no open port", "It is faster", "It removes the need for IAM"]
           a: 0
           why: Accountability and a smaller attack surface.
+    - title: Round 3. A real case
+      info: '**Storm-0558, 2023.** Attackers forged tokens to read email in Microsoft cloud accounts of US government agencies. The State Department spotted it because it had a premium logging tier that recorded MailItemsAccessed events, and it alerted on unusual access. Many other customers did not have that log. Microsoft later made more logging free for all customers.'
+      items:
+      - q: How was the attack found?
+        opts: [Microsoft found it first, A customer alerted on detailed mail access logs it was already collecting, The attackers announced it]
+        a: 1
+        why: You can only detect what you log.
+      - q: What lesson fits your own cloud account?
+        opts: [Basic logs are enough, 'Turn on the detailed audit logs that matter, keep them centrally, and alert on unusual access', Log only errors]
+        a: 1
+        why: Rich logs plus alerts are what catch quiet attacks.
   card: |
     - CloudWatch, how it runs. CloudTrail, who did what. Config, how it is set up.
     - Traces show where. Logs show why.
@@ -262,6 +273,7 @@ desk:
     - Session Manager instead of SSH.
 
 refs:
+  - "CISA. Enhanced monitoring to detect APT activity targeting Outlook Online. [Source](https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-193a)."
   - "AWS. [What is AWS CloudTrail](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html)."
   - "AWS. [What is AWS Config](https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html)."
   - "AWS. [AWS Systems Manager Session Manager](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html)."

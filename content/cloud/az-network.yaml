@@ -229,6 +229,17 @@ desk:
           opts: ["An Azure Policy that denies public network access", "A yearly reminder", "Rename the server"]
           a: 0
           why: Guardrails beat memory.
+    - title: Round 3. A real case
+      info: '**Power Apps portals, 2021.** UpGuard found that many Microsoft Power Apps portals exposed data through OData APIs that were reachable by anyone on the internet, because the setting that kept the lists private was off by default. About 38 million records were exposed across 47 organisations, including COVID-19 contact tracing data. Microsoft then changed the default.'
+      items:
+      - q: Why was data reachable from the internet?
+        opts: [Attackers broke the encryption, A default setting left the data API open to anonymous access, The data was on paper]
+        a: 1
+        why: Defaults decide what most people ship.
+      - q: Which network principle fits?
+        opts: ['Open by default, close later', 'Private by default, and make public access an explicit, reviewed choice', Trust the internet]
+        a: 1
+        why: Private endpoints and deny by default stop surprise exposure.
   card: |
     - VNet per region, subnets span zones.
     - NSGs with priorities, application security groups.
@@ -238,6 +249,7 @@ desk:
     - Explicit outbound, Bastion, ExpressRoute.
 
 refs:
+  - "UpGuard. By design, how default permissions on Microsoft Power Apps exposed millions. [Source](https://www.upguard.com/breaches/power-apps)."
   - "Microsoft Learn. [What is Azure Virtual Network?](https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview)."
   - "Microsoft Learn. [What is a private endpoint?](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview)."
   - "Microsoft Learn. [Hub and spoke network topology in Azure](https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke)."

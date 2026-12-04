@@ -234,6 +234,17 @@ desk:
             - ["Alert when lag goes above 2 seconds", "Spot trouble early"]
           opts: ["Vanishing posts", "Lost likes", "Spot trouble early"]
           why: Each fix targets one cause. Monitoring lag makes the others measurable.
+    - title: Round 3. A real case
+      info: '**GitHub, 21 October 2018.** A network link between GitHub''s US East Coast data center and its main hub was lost for 43 seconds. Automated failover promoted database primaries on the West Coast. When the link returned, both coasts held writes the other did not have. GitHub chose to keep data safe over speed, and was degraded for about 24 hours while it reconciled.'
+      items:
+      - q: Why could the two sides not just merge?
+        opts: [The disks were full, Each side had accepted writes the other never saw during the split, The network was too slow]
+        a: 1
+        why: Failover during a partition can create two diverging primaries.
+      - q: What did GitHub change afterwards?
+        opts: [Fail over faster, 'Make cross region failover need more care, so a short blip cannot trigger it', Remove replicas]
+        a: 1
+        why: Fast automatic failover is not always right across regions.
   card: |
     - Leader writes, followers read.
     - Lag is real, read your own writes.
@@ -242,6 +253,7 @@ desk:
     - Replicas are not backups.
 
 refs:
+  - "GitHub. October 21 post incident analysis. [Source](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/)."
   - "Martin Kleppmann. Designing Data-Intensive Applications, chapter 5, replication."
   - "GitHub. [October 21 post-incident analysis](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/)."
   - "Amazon. [Dynamo, Amazon's highly available key value store](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf)."

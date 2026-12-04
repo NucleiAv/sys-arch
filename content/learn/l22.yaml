@@ -244,6 +244,17 @@ desk:
             - ["The map may show a delivery late for a while", ["briefly", "show", "map"]]
             - ["Monthly batch reads all events, so pay is exact", ["batch", "exact", "all events", "lake"]]
           a: "The live map uses event time with a watermark of a few minutes, so very late scans miss their live window, and the map may briefly show a delivery as late. The monthly batch reads all events from the lake by event time, so pay is exact. That is why money uses the batch path."
+    - title: Round 3. A real case
+      info: '**Uber and Hudi, 2017.** Uber''s data lake was refreshed by large batch jobs that rewrote big tables, so new trips took hours to appear in analytics. Uber built Hudi, now Apache Hudi, to apply only the new and changed records to tables in the lake, so data became available in minutes instead of waiting for the next daily batch.'
+      items:
+      - q: What problem did Hudi solve?
+        opts: [Storing images, 'Slow freshness, because whole tables were rewritten in batch', Login security]
+        a: 1
+        why: Incremental updates bring data in faster than full rewrites.
+      - q: When is plain daily batch still fine?
+        opts: [Never, 'For reports where yesterday''s numbers are good enough, such as monthly pay', For live maps]
+        a: 1
+        why: Pick freshness by need. Batch is cheaper and simpler when slow is fine.
   card: |
     - Batch for exact and can wait, stream for now.
     - Event time and watermarks for late data.
@@ -251,6 +262,7 @@ desk:
     - Keep raw events to recompute.
 
 refs:
+  - "Uber Engineering. Hudi, Uber Engineering's incremental processing framework. [Source](https://www.uber.com/blog/hoodie/)."
   - "Jeffrey Dean and Sanjay Ghemawat. [MapReduce, simplified data processing on large clusters](https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/)."
   - "Tyler Akidau. [Streaming 101](https://www.oreilly.com/radar/the-world-beyond-batch-streaming-101/)."
   - "Apache Flink. [Timely stream processing](https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/)."

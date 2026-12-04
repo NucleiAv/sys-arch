@@ -304,6 +304,17 @@ desk:
           opts: ["It buffers bursts, retries failures and isolates a slow worker", "It makes files smaller", "It removes the need for IAM"]
           a: 0
           why: Queues absorb spikes and failures.
+    - title: Round 3. A real case
+      info: '**AWS Lambda recursive loop detection, July 2023.** AWS added a feature that stops Lambda functions caught in an endless loop with SQS or SNS, for example a function that writes to the same queue that triggers it. AWS said these loops had caused unexpected bills for customers, and that it now stops them after about 16 rounds.'
+      items:
+      - q: Why are recursive loops a serverless risk?
+        opts: [Functions are slow, 'Serverless scales automatically, so a loop can run many times and cost a lot', Queues are unsafe]
+        a: 1
+        why: Automatic scaling turns a logic bug into a big bill.
+      - q: Which design avoids the loop?
+        opts: [Write output back to the trigger queue, 'Send output to a different queue or bucket than the trigger, and set concurrency and budget limits', Remove dead letter queues]
+        a: 1
+        why: Separate inputs and outputs, and cap concurrency.
   card: |
     - Lambda, 15 minutes, up to 10 GB memory, cold starts.
     - API Gateway for the front door, 29 second integration timeout.
@@ -312,6 +323,7 @@ desk:
     - Idempotent handlers, visibility timeout, DLQ.
 
 refs:
+  - "AWS. AWS Lambda now detects and stops recursive loops in Lambda functions. [Source](https://aws.amazon.com/about-aws/whats-new/2023/07/aws-lambda-detects-recursive-loops-lambda-functions/)."
   - "AWS. [Lambda quotas](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html)."
   - "AWS. [Amazon SQS visibility timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html)."
   - "AWS. [Choosing between messaging services](https://docs.aws.amazon.com/decision-guides/latest/sns-or-sqs-or-eventbridge/sns-or-sqs-or-eventbridge.html)."

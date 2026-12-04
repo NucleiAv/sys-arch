@@ -558,6 +558,26 @@ desk:
           ```
 
           `$1` and `$2` are the `created_at` and `id` of the last post on the page before. The database jumps straight to that point in the index, so page 40 is as fast as page 1. Return the last row's values as `next_cursor`.
+    - title: Round 5. A real case
+      info: '**T-Mobile, January 2023.** T-Mobile reported that an attacker had used **a single API** to pull data on about **37 million** current customer accounts. It started around 25 November 2022 and was found on 5 January 2023, about six weeks later. The data included names, billing addresses, email addresses, phone numbers, dates of birth and account numbers. T-Mobile said no passwords, payment card details or government ID numbers were taken.'
+      items:
+      - {type: num, q: 'About how many days passed between 25 November 2022 and 5 January 2023?', a: 41, tol: 1, unit: days, why: '25 November to 1 December is 6 days, December adds 31, and 1 to 5 January adds 4. That makes 41 days. Abuse that runs this long is a monitoring problem as well as a security one.'}
+      - q: Which control would most likely have spotted the abuse sooner?
+        opts: [A bigger database, Rate limits and alerts on unusual volume per caller, Returning XML instead of JSON]
+        a: 1
+        why: Pulling millions of records needs a huge number of calls. Per caller limits and volume alerts make that stand out within hours.
+      - type: open
+        q: Write three controls every customer data API should have.
+        keys:
+        - - Strong authentication on every call
+          - [authent, token, login, oauth]
+        - - Authorization per object, so a caller only sees their own records
+          - [authoriz, owner, own record, per object, bola, idor]
+        - - Rate limits, page size limits and alerts on unusual volume
+          - [rate limit, page size, alert, monitor, volume, anomal]
+        - - Return only the fields needed
+          - [only the fields, minimi, fields needed, less data]
+        a: Authenticate every call. Check authorization on each record, so a caller only sees their own records, not just that they are logged in. Limit rate and page size per caller, and alert when one caller pulls far more than normal. Return only the fields the screen needs, so a leak exposes less.
   card: |
     - Nouns in paths, verbs in methods.
     - Honest status codes.
@@ -568,6 +588,7 @@ desk:
     - gRPC, a shared .proto menu, a stub and a context per call.
 
 refs:
+  - "T-Mobile. [Customer information statement](https://www.t-mobile.com/news/business/customer-information), January 2023."
   - "Microsoft. [Web API design best practices](https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design)."
   - "Stripe. [Idempotent requests](https://docs.stripe.com/api/idempotent_requests)."
   - "MDN. [The WebSocket API](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API) and [Server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events)."

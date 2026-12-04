@@ -249,6 +249,17 @@ desk:
           opts: ["Analysts get only the tables, columns and rows their role allows, managed in one place", "It makes queries free", "It replaces encryption"]
           a: 0
           why: Central fine grained access.
+    - title: Round 3. A real case
+      info: '**SmartNews, 2024.** The news app SmartNews moved its main processing workload to Amazon EC2 Spot Instances and reported about 50 percent cost savings, plus a further 15 percent on machine learning work by moving to Graviton processors. Spot is spare AWS capacity that AWS can take back with a two minute warning, so the work must cope with interruptions.'
+      items:
+      - q: Why is Spot so much cheaper than On-Demand?
+        opts: [It is slower hardware, It is spare capacity that AWS can take back at short notice, It has no support]
+        a: 1
+        why: You trade guaranteed capacity for a large discount.
+      - q: What makes a nightly batch safe to run on Spot?
+        opts: [One instance type in one zone, 'Small steps that can rerun safely, many instance types and zones, and a fallback to On-Demand', No retries]
+        a: 1
+        why: Design for interruption and the discount comes almost free.
   card: |
     - Tier 4, best effort, rerun next day.
     - Spot with many instance types, two minute notice.
@@ -257,6 +268,7 @@ desk:
     - Lake Formation, masking, KMS. Same data care as tier 1.
 
 refs:
+  - "AWS. SmartNews case study. [Source](https://aws.amazon.com/solutions/case-studies/smartnews-graviton-case-study/)."
   - "AWS. [Spot Instance interruptions](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-interruptions.html)."
   - "AWS. [What is AWS Lake Formation](https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html)."
   - "AWS. [Best practices for Amazon Athena performance](https://docs.aws.amazon.com/athena/latest/ug/performance-tuning.html)."

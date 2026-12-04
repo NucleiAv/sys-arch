@@ -274,6 +274,17 @@ desk:
             - ["Rerank to a short list", ["rerank", "cross encoder", "top 5"]]
             - ["Answer with citations", ["citation", "cite", "source"]]
           a: "Rewrite the user's question into a clear query. Run BM25 and vector search in parallel and merge the top 50 with RRF. Rerank them with a cross encoder and keep the top 5. Send those to the model and require citations to each chunk used."
+    - title: Round 3. A real case
+      info: '**Google AI Overviews, May 2024.** Soon after launch, Google''s AI summaries in search told some users to add glue to pizza sauce, based on an old joke post on Reddit, and that people should eat a small rock each day, based on a satire site. Google said it limited satire and user posts in some answers and improved its detection of nonsense queries.'
+      items:
+      - q: Where did the bad answers come from?
+        opts: [The model invented them, Retrieval pulled in jokes and satire as if they were facts, Users typed them in]
+        a: 1
+        why: Good generation on bad sources still gives bad answers.
+      - q: Which retrieval fix fits?
+        opts: [Retrieve more documents of any kind, Rank sources by trust and drop satire and jokes before they reach the model, Make answers shorter]
+        a: 1
+        why: Quality and trust signals in retrieval matter as much as relevance.
   card: |
     - Hybrid search, BM25 plus vectors, merged with RRF.
     - Rerank 20 to 100 candidates with a cross encoder.
@@ -281,6 +292,7 @@ desk:
     - Measure retrieval and generation separately, the RAG triad.
 
 refs:
+  - "Google. AI Overviews, about last week. [Source](https://blog.google/products/search/ai-overviews-update-may-2024/)."
   - "Anthropic. [Introducing contextual retrieval](https://www.anthropic.com/news/contextual-retrieval), 2024."
   - "Cormack, Clarke and Buettcher. [Reciprocal rank fusion outperforms Condorcet and individual rank learning methods](https://dl.acm.org/doi/10.1145/1571941.1572114), 2009."
   - "RAGAS. [Metrics documentation](https://docs.ragas.io/en/stable/concepts/metrics/)."

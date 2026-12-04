@@ -245,6 +245,17 @@ desk:
             - ["A fast priority queue for the thumbnail", ["priority", "fast queue"]]
             - ["Scale workers out", ["scale", "more worker", "add worker"]]
           a: "Show the post with a lower quality placeholder, such as a small thumbnail made first in a fast priority queue, then swap in full sizes when ready. Scale workers out, and give the thumbnail step priority over larger sizes."
+    - title: Round 3. A real case
+      info: '**Instagram''s early scale, 2011.** Instagram''s small team described how it scaled its fast growing app. It stored metadata in PostgreSQL split into thousands of logical shards over a few machines, and generated unique 64 bit ids inside the database, 41 bits of time, 13 bits of shard id and a 10 bit sequence, so ids sort by time.'
+      items:
+      - q: Why did Instagram use many logical shards on few machines?
+        opts: [To waste space, So shards can move to new machines later without splitting data, Because Postgres requires it]
+        a: 1
+        why: Logical shards make growth a move, not a rewrite.
+      - q: Why put time first in the id?
+        opts: [It is required, 'So ids sort roughly by creation time, which suits feeds', To make ids short]
+        a: 1
+        why: Time ordered ids make the newest posts easy to fetch.
   card: |
     - Presigned URLs. Bytes go phone to storage.
     - Resize in the background. Several sizes and formats.
@@ -252,6 +263,7 @@ desk:
     - CDN with versioned URLs. Strip GPS data.
 
 refs:
+  - "Instagram Engineering. Sharding and IDs at Instagram. [Source](https://medium.com/instagram-engineering/sharding-ids-at-instagram-1cf5a71e5a5c)."
   - "Instagram Engineering. [Sharding and IDs at Instagram](https://medium.com/instagram-engineering/sharding-ids-at-instagram-1cf5a71e5a5c)."
   - "AWS. [Uploading objects with presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/PresignedUrlUploadObject.html)."
   - "web.dev. [Use modern image formats](https://web.dev/articles/serve-images-webp)."

@@ -253,6 +253,17 @@ desk:
           opts: ["A problem affects only a small share of users and can be rolled back fast", "It is cheaper per token", "It removes the need for evals"]
           a: 0
           why: Canaries limit the blast radius of a bad change.
+    - title: Round 3. A real case
+      info: '**Google Bard''s first demo, February 2023.** In its launch advert, Google''s Bard said the James Webb Space Telescope took the very first pictures of a planet outside our solar system. That was wrong, an earlier telescope did. Astronomers pointed it out within hours, and Alphabet''s market value fell by about 100 billion dollars that day.'
+      items:
+      - q: Which practice would most likely have caught the error?
+        opts: [A faster model, 'An eval set of factual questions checked against trusted sources, run before launch', More marketing review]
+        a: 1
+        why: Evals with known answers catch confident mistakes before customers do.
+      - q: Why are confident wrong answers dangerous?
+        opts: [They are slow, 'They look the same as right answers, so people believe them', They cost more tokens]
+        a: 1
+        why: Fluency is not accuracy. Grade facts, not style.
   card: |
     - Evals before changes. Grow them with every bug.
     - Code checks, model graders, people. Check the graders.
@@ -261,6 +272,7 @@ desk:
     - Version, canary, roll back.
 
 refs:
+  - "Wikipedia. Gemini, formerly Bard, chatbot. [Source](https://en.wikipedia.org/wiki/Gemini_(chatbot))."
   - "OpenTelemetry. [Semantic conventions for generative AI](https://opentelemetry.io/docs/specs/semconv/gen-ai/)."
   - "Zheng and others. [Judging LLM-as-a-judge with MT-Bench and Chatbot Arena, 2023](https://arxiv.org/abs/2306.05685)."
   - "CBC News. [Air Canada found liable for chatbot's bad advice](https://www.cbc.ca/news/canada/british-columbia/air-canada-chatbot-lawsuit-1.7116416)."

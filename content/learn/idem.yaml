@@ -313,6 +313,17 @@ desk:
           ```
 
           If a row comes back, this request owns the key and does the work, then saves the response. If nothing comes back, return the saved response, or `409` while the first request is still running.
+    - title: Round 4. A real case
+      info: '**Stripe''s idempotency keys.** Stripe lets every API request that creates or changes something carry an Idempotency-Key header. If a network error hides the result, the client can safely send the same request again with the same key, and Stripe returns the first result instead of charging twice. Stripe described the design in 2017.'
+      items:
+      - q: What does Stripe do when it sees a key it has already processed?
+        opts: [Charges again, Returns the saved result of the first request, Rejects every retry]
+        a: 1
+        why: Same key, same result, no second charge.
+      - q: When should a client make a new key?
+        opts: [On every retry, 'Only for a new intended action, and reuse it on retries', Never]
+        a: 1
+        why: A new key means a new payment. Reuse the key to retry safely.
   card: |
     - Twice has the same effect as once.
     - Client makes one key per action, reuses it on retries.
@@ -320,6 +331,7 @@ desk:
     - Exactly once effect = at least once + idempotent.
 
 refs:
+  - "Stripe. Designing robust and predictable APIs with idempotency. [Source](https://stripe.com/blog/idempotency)."
   - "Stripe. [Idempotent requests](https://docs.stripe.com/api/idempotent_requests)."
   - "IETF. [The Idempotency-Key HTTP header field, draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)."
   - "Brandur Leach. [Implementing Stripe-like idempotency keys in Postgres](https://brandur.org/idempotency-keys)."

@@ -241,6 +241,17 @@ desk:
             - ["Refunds or support tickets", ["refund", "support", "ticket"]]
             - ["Wait long enough, including a busy period", ["long enough", "hours", "busy", "wait"]]
           a: "Payment success rate for provider B compared with provider A at the same time, payment latency, error and decline rates by reason, and refunds or support tickets. Hold for long enough to see real traffic, such as a few hours that include a busy period."
+    - title: Round 3. A real case
+      info: '**Knight Capital, 1 August 2012.** Knight deployed new trading code to eight servers but missed one. The new code reused an old flag, and on the server that was not updated, the flag woke up long dead code. In 45 minutes it sent millions of orders and lost about 440 million dollars. The firm was sold soon after.'
+      items:
+      - q: What made the deploy dangerous?
+        opts: [The market was busy, 'A manual deploy that missed a server, plus a reused flag that activated old code', Too much testing]
+        a: 1
+        why: Partial deploys and reused flags make old code run in production.
+      - q: Which release practice would have limited the loss?
+        opts: [Deploy by hand faster, 'Automated deploys that check every server matches, a canary, and a kill switch', Turn off alerts]
+        a: 1
+        why: Consistency checks and a fast stop limit a bad release.
   card: |
     - Deploy is not release.
     - Rolling, blue green, canary.
@@ -249,6 +260,7 @@ desk:
     - GitOps, Git is the truth.
 
 refs:
+  - "US SEC. Order against Knight Capital Americas. [Source](https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf)."
   - "Martin Fowler. [Blue green deployment](https://martinfowler.com/bliki/BlueGreenDeployment.html) and [Canary release](https://martinfowler.com/bliki/CanaryRelease.html)."
   - "Pete Hodgson. [Feature toggles](https://martinfowler.com/articles/feature-toggles.html)."
   - "Argo CD. [Automated sync policy](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)."

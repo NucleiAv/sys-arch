@@ -284,6 +284,17 @@ desk:
           opts: ["stdio", "Streamable HTTP", "FTP"]
           a: 0
           why: Local process, no network exposure.
+    - title: Round 3. A real case
+      info: '**GitHub MCP server, May 2025.** Invariant Labs showed that a malicious issue in a public repository could carry instructions to an AI agent using the GitHub MCP server. When the user asked the agent to look at open issues, it followed the hidden instructions, read the user''s private repositories, and published their contents in a pull request on the public repository.'
+      items:
+      - q: Why did the agent leak private code?
+        opts: [The MCP server had a bug in its code, The agent read untrusted text and had access to both private and public repositories in one session, GitHub was hacked]
+        a: 1
+        why: The tools worked as designed. The agent mixed untrusted input with broad access.
+      - q: Which fix limits the damage?
+        opts: ['Allow one repository per session, and ask a person before writing to a public repository', Use a longer system prompt, Turn off logging]
+        a: 0
+        why: Least privilege per task and approval for risky writes stop the data leaving.
   card: |
     - Host, one client per server, server.
     - JSON-RPC 2.0. initialize, reply, notifications/initialized.
@@ -292,6 +303,7 @@ desk:
     - stdio locally, Streamable HTTP with OAuth 2.1 remotely.
 
 refs:
+  - "Invariant Labs. GitHub MCP exploited, accessing private repositories via MCP. [Source](https://invariantlabs.ai/blog/mcp-github-vulnerability)."
   - "Model Context Protocol. [Specification](https://modelcontextprotocol.io/specification)."
   - "Model Context Protocol. [Lifecycle, 2025-06-18](https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle)."
   - "Anthropic. [Introducing the Model Context Protocol](https://www.anthropic.com/news/model-context-protocol)."
