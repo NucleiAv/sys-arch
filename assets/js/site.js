@@ -371,7 +371,7 @@
     if (!area || !topic || !raw) return;
     const AREAS = JSON.parse(raw.textContent);
     const groups = $$(".iv-group");
-    const bar = $("#iv-pickbar");
+    const bar = $("#iv-pickbar"), clr = $("#iv-clear");
     const KEY = "bna.interview.choice";
     let pick = null;   /* {g: group id, i: question index} while one random question is shown */
     let base = null;   /* the topic the person chose, which random draws from */
@@ -391,6 +391,7 @@
         qsOf(g).forEach((q, i) => { q.hidden = !!pick && on && i !== pick.i; q.classList.toggle("pick", !!pick && on && i === pick.i); });
       });
       if (bar) bar.hidden = !pick;
+      if (clr) clr.hidden = !area.value && !pick;
     };
     const fill = a => {
       const A = AREAS.find(x => x.id === a);
@@ -460,6 +461,7 @@
       if (!restore(k)) set("", "");
       if (!pick) base = { a: area.value, v: topic.value };
     }, 0);
+    if (clr) clr.addEventListener("click", () => { pick = null; base = null; set("", ""); area.parentElement.querySelector(".dd-btn")?.focus(); });
     const sa = $("#iv-showall");
     if (sa) sa.addEventListener("click", () => { pick = null; base = { a: area.value, v: topic.value }; show(); save(); });
     const rb = $("#iv-random");

@@ -1374,10 +1374,10 @@ body[data-track="algorithms"] .foot { display: none; }
 .md-hl .md-b { background: color-mix(in srgb, var(--def) 26%, transparent); }
 
 .iv-picks { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 8px 0 6px; }
-.iv-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; flex: 1 1 300px; min-width: 0; }
+.iv-pick { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; flex: 1 1 210px; min-width: 0; }
 .iv-pick[hidden] { display: none; }
-.iv-pick > span { font: 500 13px/1 var(--mono); color: var(--ink-3); width: 44px; }
-.iv-pick .dd { flex: 1 1 220px; min-width: 0; }
+.iv-pick > span { font: 500 13px/1 var(--mono); color: var(--ink-3); width: 44px; flex: 0 0 auto; }
+.iv-pick .dd { flex: 1 1 auto; min-width: 0; }
 .dd-list li.dd-head { font-weight: 600; border-top: 1px solid var(--line); }
 .dd-list li.dd-sr { position: sticky; top: -6px; z-index: 1; margin: -6px -6px 6px !important; padding: 6px; background: var(--card); border-bottom: 1px solid var(--line); border-radius: 12px 12px 0 0; cursor: default; }
 .dd-search { width: 100%; height: 34px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--paper); color: var(--ink); font: 400 14px var(--sans); }
@@ -1387,3 +1387,5 @@ body[data-track="algorithms"] .foot { display: none; }
 .iv-pickbar[hidden] { display: none; }
 .linkish { padding: 0; border: 0; background: none; color: var(--def); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .q[hidden] { display: none !important; }
+.iv-clear { align-self: center; flex: 0 0 auto; height: 40px; }
+.iv-clear[hidden] { display: none; }

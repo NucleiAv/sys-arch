@@ -24,7 +24,7 @@ from synonyms import expand  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-V = "20261204i"
+V = "20261204k"
 E = lambda s: html.escape(str(s), quote=True)
 
 
@@ -925,7 +925,8 @@ def build_interview(tracks, design):
     aopts = '<option value="">Choose an area</option>' + "".join(f'<option value="{x["id"]}">{E(x["label"])} ({x["n"]})</option>' for x in areas)
     data = json.dumps(areas, ensure_ascii=False).replace("</", "<\\/")
     filt = (f'<div class="iv-picks"><label class="iv-pick"><span>Area</span><select id="iv-area" data-search="1">{aopts}</select></label>'
-            '<label class="iv-pick" id="iv-topic-row" hidden><span>Topic</span><select id="iv-topic" data-search="1"><option value="">Choose a topic</option></select></label></div>'
+            '<label class="iv-pick" id="iv-topic-row" hidden><span>Topic</span><select id="iv-topic" data-search="1"><option value="">Choose a topic</option></select></label>'
+            '<button type="button" class="btn btn-quiet btn-sm iv-clear" id="iv-clear" hidden>Clear selection</button></div>'
             '<p class="small muted iv-pickbar" id="iv-pickbar" hidden>One random question from this topic. <button type="button" class="linkish" id="iv-showall">Show every question in this topic</button></p>'
             f'<script type="application/json" id="iv-data">{data}</script>')
     main = (f'<main id="main"><section class="page-head"><div class="wrap"><div class="eyebrow">Interview prep · {n_all} questions with feedback</div>'
