@@ -355,6 +355,14 @@ desk:
             - ["Batch steps on the phone and upload less often", ["batch", "every 30", "less often", "upload", "group"]]
             - ["Fewer writes, and steps are not urgent", ["fewer write", "six times", "not urgent", "cuts writes"]]
           a: "Let the phone batch steps and upload every 30 minutes, or when the app closes, instead of every 5 minutes. That cuts writes six times. Steps are not urgent, so nobody notices."
+        - type: open
+          q: StepUp is about to be featured in a national TV advert. Write three things you would do before it airs.
+          keys:
+            - ["Estimate the peak from the advert, with a range", [estimate, peak, range, "times", spike]]
+            - ["Pre scale or set autoscaling limits high enough", [pre scale, prescale, autoscal, capacity, headroom, more server]]
+            - ["Load test at that level", [load test, test]]
+            - ["Protect the system, such as queues, rate limits or a waiting room", [queue, rate limit, waiting room, shed, degrade]]
+          a: "Estimate the spike, such as 10 to 50 times normal sign ups in the minutes after the advert, and give a range. Raise autoscaling limits and add capacity before it airs. Load test at the top of the range. Put sign ups behind a queue, and have rate limits or a waiting room ready, so the core app stays up even if the spike is bigger than planned."
     - title: Round 3. Reads and writes
       items:
         - type: num
@@ -387,14 +395,6 @@ desk:
           opts: ["Estimates are useless, skip them", "Give a range, plan headroom, and make it easy to add capacity fast", "Always buy 50 times what you need"]
           a: 1
           why: An estimate sets the starting size. A launch can blow past it, so the system must be able to grow quickly, such as with autoscaling and a cloud that can add machines.
-        - type: open
-          q: StepUp is about to be featured in a national TV advert. Write three things you would do before it airs.
-          keys:
-            - ["Estimate the peak from the advert, with a range", [estimate, peak, range, "times", spike]]
-            - ["Pre scale or set autoscaling limits high enough", [pre scale, prescale, autoscal, capacity, headroom, more server]]
-            - ["Load test at that level", [load test, test]]
-            - ["Protect the system, such as queues, rate limits or a waiting room", [queue, rate limit, waiting room, shed, degrade]]
-          a: "Estimate the spike, such as 10 to 50 times normal sign ups in the minutes after the advert, and give a range. Raise autoscaling limits and add capacity before it airs. Load test at the top of the range. Put sign ups behind a queue, and have rate limits or a waiting room ready, so the core app stays up even if the spike is bigger than planned."
   card: |
     - 1 day is about 100 thousand seconds.
     - Peak is 2 to 5 times average, more for events.
