@@ -466,6 +466,7 @@ figure.diagram figcaption { margin-top: 10px; font-size: 14px; color: var(--ink-
 .crumbs a:hover { text-decoration: underline; }
 .doc-head { padding-bottom: 24px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
 .doc-head h1 { font: 400 clamp(34px, 4.4vw, 48px)/1.08 var(--serif); letter-spacing: -0.02em; margin: 8px 0 12px; }
+.round h2.case-head { font: 400 clamp(34px, 4.4vw, 48px)/1.08 var(--serif); letter-spacing: -0.02em; }
 .doc-head .lede { font-size: 18px; color: var(--ink-2); line-height: 1.55; margin: 0; }
 .doc-meta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 20px; }
 .donebox { display: inline-flex; gap: 10px; align-items: center; font-size: 14px; cursor: pointer; padding: 6px 12px 6px 8px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--card); }

@@ -24,7 +24,7 @@ from synonyms import expand  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-V = "20261204a"
+V = "20261204c"
 E = lambda s: html.escape(str(s), quote=True)
 
 
@@ -664,10 +664,19 @@ def render_part(kind, L, sid):
     return ""
 
 
+def is_case(t):
+    return t.endswith("A real case")
+
+
+def rtitle(t):
+    return "A real case" if is_case(t) else t
+
+
 def rounds_html(dk, sid):
     inner = md(dk.get("situation"))
     for r_i, rnd in enumerate(dk["rounds"]):
-        inner += f'<section class="block round" id="r{r_i + 1}"><h2>{E(rnd["title"])}</h2>{md(rnd.get("info"))}{qset(rnd["items"], f"{sid}-r{r_i + 1}")}</section>'
+        h = f'<h2 class="case-head">A real case</h2>' if is_case(rnd["title"]) else f'<h2>{E(rnd["title"])}</h2>'
+        inner += f'<section class="block round" id="r{r_i + 1}">{h}{md(rnd.get("info"))}{qset(rnd["items"], f"{sid}-r{r_i + 1}")}</section>'
     if dk.get("card"):
         inner += section("card", "Pocket card. Keep this", md(dk["card"]))
     return inner
@@ -676,7 +685,7 @@ def rounds_html(dk, sid):
 def desk_body(dk, sid, crumbs, eyebrow, kind):
     return (crumbs + f'<header class="doc-head"><div class="eyebrow"><span class="tag {kind}"><span class="dot {kind}"></span>{E(eyebrow)}</span></div>'
             f'<h1>{E(dk["title"])}</h1><p class="lede">{inline(dk["lede"])}</p></header>'
-            + '<nav class="doc-toc" aria-label="Rounds">' + "".join(f'<a href="#r{i + 1}">{E(r["title"])}</a>' for i, r in enumerate(dk["rounds"])) + "</nav>"
+            + '<nav class="doc-toc" aria-label="Rounds">' + "".join(f'<a href="#r{i + 1}">{E(rtitle(r["title"]))}</a>' for i, r in enumerate(dk["rounds"])) + "</nav>"
             + rounds_html(dk, sid + "-desk"))
 
 
@@ -738,7 +747,7 @@ def track_side(lessons, levels, cur, track):
         here = cur in (L["slug"], L["slug"] + "-desk")
         base = "" if cur == L["slug"] else f'{L["slug"]}.html'
         if L.get("kind") == "practice":
-            items = [(f"{base}#r{i + 1}", r["title"], "Q", False) for i, r in enumerate(L["rounds"])]
+            items = [(f"{base}#r{i + 1}", rtitle(r["title"]), "Q", False) for i, r in enumerate(L["rounds"])]
         else:
             items = [(f"{base}#{a}", (L.get("headings") or {}).get(a, t), "#", False) for a, t, k in PARTS["design" if L.get("kind") == "design" else track] if L.get(k) and k != "desk"]
         if L.get("desk"):
@@ -779,7 +788,7 @@ def build_track(track):
         if L.get("kind") == "practice":
             body = (crumbs + f'<header class="doc-head"><div class="eyebrow"><span class="tag {kind}"><span class="dot {kind}"></span>{crumb} · Level {L["level"]} practice</span>{lvl}<span>{E(L.get("time", ""))}</span></div>'
                     f'<h1>{E(L["title"])}</h1><p class="lede">{inline(L["lede"])}</p></header>'
-                    + '<nav class="doc-toc" aria-label="Rounds">' + "".join(f'<a href="#r{j + 1}">{E(r["title"])}</a>' for j, r in enumerate(L["rounds"])) + "</nav>"
+                    + '<nav class="doc-toc" aria-label="Rounds">' + "".join(f'<a href="#r{j + 1}">{E(rtitle(r["title"]))}</a>' for j, r in enumerate(L["rounds"])) + "</nav>"
                     + rounds_html(L, sid) + donefoot(track, sid, "Mark this practice done") + pager(prev, nxt))
             page(f"{track}/{sid}.html", jt(L["title"], f'{crumb} level {L["level"]} practice'), L["lede"][:155], track, side, body)
             continue
