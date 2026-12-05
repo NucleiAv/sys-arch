@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/site.css?v=20261204k">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261205b">
 </head>
 <body data-root="../" data-track="infra">
 <a class="skip" href="#main">Skip to content</a>
@@ -27,12 +27,12 @@
       - &quot;3306:3306&quot;
     environment:
       MYSQL_ROOT_PASSWORD: root</code></pre><div class="qset" data-id="i07-desk-r1"></div><script type="application/json" data-for="i07-desk-r1">[{"q": "The web app cannot connect to the database. Why?", "opts": ["MySQL 8 is too new", "DB_HOST is localhost, which inside web means the web container itself. It must be mysql", "The port is wrong"], "a": 1, "why": "Use the service name as the host.", "type": "mcq"}, {"q": "Where does MySQL store its data now?", "opts": ["In a named volume", "Inside the container, so it is lost when the container is removed", "On GitHub"], "a": 1, "why": "Add a named volume for /var/lib/mysql.", "type": "mcq"}, {"q": "Why is the ports line for mysql risky on a server?", "opts": ["It publishes the database to the host network, maybe to the internet", "It slows MySQL", "It is required"], "a": 0, "why": "Only web needs to reach mysql, through the private network.", "type": "mcq"}]</script></section><section class="block round" id="r2"><h2>Round 2. Write the code</h2><div class="qset" data-id="i07-desk-r2"></div><script type="application/json" data-for="i07-desk-r2">[{"type": "open", "q": "Write a compose.yaml with a web service built from this folder on port 8080, and a PostgreSQL 16 database that keeps its data in a named volume. Web starts after the database.", "tool": "code", "lang": "yaml", "checks": [["A services block", ["\\bservices\\s*:"], "Start with services."], ["Web built from this folder", ["build\\s*:\\s*\\."], "Give the web service build with a dot."], ["Port 8080 published", ["ports\\s*:[\\s\\S]*8080"], "Add ports with 8080 mapped."], ["A PostgreSQL 16 image", ["image\\s*:\\s*[\"\\']?postgres:16"], "Use image postgres:16."], ["Web depends on the database", ["depends_on\\s*:"], "Add depends_on to the web service."], ["A named volume for the data", [":\\s*/var/lib/postgresql/data[\\s\\S]*\\nvolumes\\s*:", "\\nvolumes\\s*:[\\s\\S]*:\\s*/var/lib/postgresql/data"], "Mount a named volume at /var/lib/postgresql/data and list it under the top level volumes."]], "a": "<pre class=\"code\"><code>services:\n  web:\n    build: .\n    ports:\n      - &quot;8080:8080&quot;\n    environment:\n      DATABASE_URL: postgres://app:app@db:5432/app\n    depends_on:\n      - db\n  db:\n    image: postgres:16\n    environment:\n      POSTGRES_USER: app\n      POSTGRES_PASSWORD: app\n      POSTGRES_DB: app\n    volumes:\n      - dbdata:/var/lib/postgresql/data\nvolumes:\n  dbdata:<\/code><\/pre>\n<p>The password here is only for a laptop. The web service reaches the database by its service name, <code>db<\/code>.<\/p>"}]</script></section><section class="block round" id="r3"><h2 class="case-head">A real case</h2><p><b>Graboid, 2019.</b> Palo Alto Networks&#x27; Unit 42 found Graboid, the first known cryptojacking worm that spread through containers. It searched the internet for Docker Engines whose API was open with no authentication, started containers on them to mine Monero, and used each one to find more. It had reached more than 2,000 hosts.</p><div class="qset" data-id="i07-desk-r3"></div><script type="application/json" data-for="i07-desk-r3">[{"q": "What did the worm abuse?", "opts": ["A bug in Monero", "Docker Engine APIs exposed to the internet with no authentication", "Weak SSH keys"], "a": 1, "why": "The Docker API gives root on the host. Never expose it openly.", "type": "mcq"}, {"q": "Which compose and host setting matters most here?", "opts": ["Bind the Docker socket and API only locally, and publish only the ports a service needs", "Publish every port", "Run every container privileged"], "a": 0, "why": "Keep the control API private and expose as little as possible.", "type": "mcq"}]</script></section><section class="block" id="card"><h2>Pocket card. Keep this</h2><ul><li>One file, one command.</li><li>Service names are host names.</li><li>Named volumes for data.</li><li>Health checks for real readiness.</li></ul></section><nav class="pager" aria-label="Lesson pages"><a class="pg prev" href="i07.html"><span class="mono">Previous</span>Docker Compose, many containers on one machine</a><a class="pg next" href="i08.html"><span class="mono">Next</span>Kubernetes basics, pods, deployments and services</a></nav></main></div><footer id="foot"></footer>
-<script src="../assets/js/site.js?v=20261204k"></script>
-<script src="../assets/js/sketch.js?v=20261204k"></script>
-<script src="../assets/js/endpoints.js?v=20261204k"></script>
-<script src="../assets/js/sequence.js?v=20261204k"></script>
-<script src="../assets/js/codepad.js?v=20261204k"></script>
-<script src="../assets/js/learn.js?v=20261204k"></script>
-<script src="../assets/js/scene.js?v=20261204k"></script>
+<script src="../assets/js/site.js?v=20261205b"></script>
+<script src="../assets/js/sketch.js?v=20261205b"></script>
+<script src="../assets/js/endpoints.js?v=20261205b"></script>
+<script src="../assets/js/sequence.js?v=20261205b"></script>
+<script src="../assets/js/codepad.js?v=20261205b"></script>
+<script src="../assets/js/learn.js?v=20261205b"></script>
+<script src="../assets/js/scene.js?v=20261205b"></script>
 </body>
 </html>

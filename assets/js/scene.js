@@ -57,6 +57,14 @@
     for (let x = gx0; x <= gx1; x++) { const a = iso(x - 0.5, gy0 - 0.5), b = iso(x - 0.5, gy1 + 0.5); el("line", { x1: a[0], y1: a[1] + TH, x2: b[0], y2: b[1] + TH }, floor); }
     for (let y = gy0; y <= gy1; y++) { const a = iso(gx0 - 0.5, y - 0.5), b = iso(gx1 + 0.5, y - 0.5); el("line", { x1: a[0], y1: a[1] + TH, x2: b[0], y2: b[1] + TH }, floor); }
 
+    /* grid cells that hold a box, and the cells a straight grid segment passes between its ends */
+    const occupied = new Set(ids.map(id => spec.nodes[id].x + "," + spec.nodes[id].y));
+    const cells = (x1, y1, x2, y2) => {
+      const out = [];
+      if (x1 === x2) for (let y = Math.min(y1, y2) + 1; y < Math.max(y1, y2); y++) out.push([x1, y]);
+      else if (y1 === y2) for (let x = Math.min(x1, x2) + 1; x < Math.max(x1, x2); x++) out.push([x, y1]);
+      return out;
+    };
     /* links: every pair used by any step */
     const pairs = new Map();
     (spec.links || []).forEach(l => pairs.set(l[0] + ">" + l[1], l));
@@ -68,7 +76,16 @@
       const [ax, ay] = P[l[0]], [bx, by] = P[l[1]];
       let d;
       if (a.x === b.x || a.y === b.y) d = `M${ax} ${ay} L${bx} ${by}`;
-      else { const [cx, cy] = iso(b.x, a.y); d = `M${ax} ${ay} L${cx} ${cy} L${bx} ${by}`; }
+      else {
+        /* An L shaped link has two possible corners. Take the one whose path crosses fewer other boxes,
+           so a fan of links from one node never seems to run through a neighbour. */
+        const hits = (cx, cy) => cells(a.x, a.y, cx, cy).concat(cells(cx, cy, b.x, b.y), [[cx, cy]])
+          .filter(([x, y]) => !(x === a.x && y === a.y) && !(x === b.x && y === b.y) && occupied.has(x + "," + y)).length;
+        const c1 = [b.x, a.y], c2 = [a.x, b.y];
+        const [gx, gy] = hits(...c2) < hits(...c1) ? c2 : c1;
+        const [cx, cy] = iso(gx, gy);
+        d = `M${ax} ${ay} L${cx} ${cy} L${bx} ${by}`;
+      }
       const p = el("path", { d, class: "lk" }, linkG);
       paths[k] = p;
       if (l[2]) {

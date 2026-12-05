@@ -113,6 +113,32 @@ walk:
     try:
     - You need `/admin` requests to go to a separate group of servers. Layer 4 or 7?
     - Layer 7, because only it reads the path.
+  - t: One balancer or two?
+    b: |
+      Do you need one layer 4 balancer and one layer 7 balancer? Usually not. You pick by the traffic you have.
+
+      **Does one balancer do both?** It depends on the product.
+
+      - Software such as **HAProxy**, **Nginx** and **Envoy** can do both. HAProxy has a TCP mode and an HTTP mode. Nginx balances HTTP, and its stream module balances plain TCP and UDP.
+      - Cloud products are often one or the other. On AWS, the Network Load Balancer is layer 4 and the Application Load Balancer is layer 7. You pick the one that fits.
+      - **Caddy** is mainly a layer 7 reverse proxy for web traffic.
+
+      **Which one is used most?** For websites, web apps and REST or gRPC APIs, layer 7. It is the usual default, and one layer 7 balancer is enough.
+
+      **Can layer 7 do the job of layer 4?** For HTTP traffic, yes. A layer 7 balancer still opens and spreads TCP connections underneath, so you do not need a layer 4 balancer in front just to share HTTP requests. But it cannot replace layer 4 for traffic that is not HTTP. A database, a game server, a video call using UDP, or MQTT for devices needs a layer 4 balancer. Use layer 4 too when you want TLS to pass through to the servers untouched.
+
+      **When do teams use both?** At large scale, a layer 4 balancer often sits in front of several layer 7 proxies.
+
+      1. The layer 4 balancer spreads TCP connections over many copies of the layer 7 proxy. It is fast and can give the site fixed IP addresses.
+      2. Each layer 7 proxy ends TLS, routes by path, checks limits and runs the WAF.
+      3. The layer 7 proxies send requests to the app servers.
+
+      This lets you add more layer 7 proxies when traffic grows. On AWS, you can put a Network Load Balancer in front of an Application Load Balancer, for example when customers need fixed IP addresses to put on their firewall allow lists. Google's front end works in a similar way, with its Maglev layer 4 balancers in front of its layer 7 web front ends.
+
+      Think of layer 4 as spreading connections and layer 7 as spreading requests. Neither is better. They solve different problems.
+    try:
+    - Your company runs a web shop and a PostgreSQL cluster that apps outside the private network must reach. One balancer type or two?
+    - Two. A layer 7 balancer for the web shop's HTTP traffic, and a layer 4 balancer for the database's TCP connections, because a layer 7 balancer only understands HTTP.
   - t: Firewalls and WAFs are not load balancers
     b: |
       Three jobs are easy to mix up.
@@ -412,6 +438,8 @@ terms:
   - [Egress proxy, "An outbound proxy that controls which outside hosts your servers may call."]
   - [Sidecar proxy, "A proxy that runs next to each service, such as Envoy in a service mesh."]
   - [Caddy, "A web server and reverse proxy that gets TLS certificates by itself and can balance load."]
+  - [Layer 4 in front of layer 7, "A layer 4 balancer that spreads connections over many layer 7 proxies, common at very large scale."]
+  - [Nginx stream module, "The part of Nginx that balances plain TCP and UDP, so Nginx can work at layer 4 as well as layer 7."]
 
 how: |
   ### How it picks a server
@@ -460,6 +488,26 @@ how: |
   | Traffic | Any TCP or UDP, such as games, databases and MQTT | HTTP, HTTPS, gRPC and WebSockets |
   | WAF | Cannot use an HTTP WAF | A WAF can attach to it |
   | Product names | AWS Network Load Balancer, Azure Load Balancer, Google Cloud Network Load Balancer | AWS Application Load Balancer, Azure Application Gateway, Google Cloud Application Load Balancer |
+
+  ### Which balancer for which traffic
+
+  | Traffic | Common choice | Why |
+  | --- | --- | --- |
+  | Websites and web apps | Layer 7 | Route by path and host, end TLS, add a WAF |
+  | REST, GraphQL and gRPC APIs | Layer 7 | Reads HTTP, retries, per route limits |
+  | Plain TCP or UDP, such as games and MQTT | Layer 4 | Not HTTP, so layer 7 cannot read it |
+  | Databases | Layer 4, or a database proxy | TCP connections, and a database proxy also pools them |
+  | TLS that must pass through untouched | Layer 4 | It never decrypts |
+  | Very large sites | Both | Layer 4 spreads connections over many layer 7 proxies |
+
+  | Product | Layer 4 | Layer 7 |
+  | --- | --- | --- |
+  | AWS Network Load Balancer | Yes | No |
+  | AWS Application Load Balancer | No | Yes |
+  | HAProxy | Yes, TCP mode | Yes, HTTP mode |
+  | Nginx | Yes, stream module | Yes |
+  | Envoy | Yes | Yes |
+  | Caddy | Mainly no | Yes |
 
   ### Firewall, WAF and load balancer
 
@@ -627,6 +675,19 @@ diagrams:
       - [lb, a, "GET /ready", ink]
       - [a, lb, "200, still ready", def]
     caption: Routing uses the shallow readiness check, so servers stay in rotation. The deep check lives in monitoring and alerts people.
+  - type: flow
+    title: Layer 4 in front of layer 7 at scale
+    nodes: [["Internet", "box"], ["Layer 4 balancer", "raised", "spreads TCP connections, fixed IPs"], ["Layer 7 proxies", "def", "end TLS, route, WAF, limits"], ["App servers", "def"]]
+    edges: ["TCP", "TCP to many proxies", "HTTP by path"]
+    caption: The layer 4 balancer shares connections among many layer 7 proxies. Each proxy reads the requests and routes them. Add more proxies as traffic grows.
+  - type: split
+    title: One company, two kinds of traffic
+    source: ["Company traffic", "box"]
+    targets:
+      - ["Web shop, HTTPS", "def", "layer 7 balancer, routes /api and /images"]
+      - ["Database, TCP", "raised", "layer 4 balancer or a database proxy"]
+      - ["Game server, UDP", "raised", "layer 4 balancer"]
+    caption: Pick the balancer by the traffic. HTTP goes to layer 7. Anything that is not HTTP needs layer 4.
 
 life:
   - ["A deploy takes the site down for a minute", "The team restarted all servers at once. With connection draining and rolling deploys, servers are removed one at a time, finish their work, update, pass a health check and rejoin. Users notice nothing."]
@@ -720,6 +781,27 @@ quiz:
     opts: [Trust it and pass it on, 'Delete it, check the login itself, and add its own trusted header', Turn it into a cookie]
     a: 1
     why: Anyone can type any header. Only identity that the proxy checked itself can be trusted.
+  - q: A company runs only a web shop and a REST API over HTTPS. What does it usually need?
+    opts: [One layer 4 and one layer 7 balancer, One layer 7 balancer, Only a layer 4 balancer]
+    a: 1
+    why: Layer 7 handles HTTP traffic fully, so a second, layer 4 balancer is not needed for the same requests.
+  - q: Which traffic needs a layer 4 balancer, because a layer 7 balancer cannot read it?
+    opts: [A REST API, A UDP game server, A website]
+    a: 1
+    why: Layer 7 balancers understand HTTP. Plain TCP or UDP traffic, such as games, needs layer 4.
+  - type: sort
+    q: Match each product to what it can balance.
+    rows:
+    - [AWS Network Load Balancer, Layer 4 only]
+    - [AWS Application Load Balancer, Layer 7 only]
+    - [HAProxy, Layer 4 and layer 7]
+    - [Caddy, Mainly layer 7]
+    opts: [Layer 4 only, Layer 7 only, Layer 4 and layer 7, Mainly layer 7]
+    why: Cloud products often do one layer. Software proxies such as HAProxy, Nginx and Envoy can do both.
+  - q: Why do very large sites put a layer 4 balancer in front of layer 7 proxies?
+    opts: [Layer 7 cannot handle TCP at all, 'The layer 4 balancer spreads connections over many layer 7 proxies, so the proxy layer can grow', To remove TLS]
+    a: 1
+    why: Layer 4 is fast and spreads connections. The layer 7 proxies do the HTTP work. Each part scales on its own.
 
 interview:
   - q: How does a load balancer know which servers to send traffic to, and what goes wrong with health checks?
@@ -778,6 +860,20 @@ interview:
       - [redis, shared, jwt, token, stateless]
     a: Each server keeps logins in its own memory. When the load balancer sends a user's next request to another server, that server has no session, so the user looks logged out. A quick fix is sticky sessions, best with a cookie, because IP hash puts everyone behind one office IP on the same server. But sticky sessions do not save data, so if that server dies its users are logged out anyway. The real fix is to make the servers stateless. Keep sessions in a shared store such as Redis, or use signed JWTs that any server can check with the same key. Then any healthy server can take any request, and the balancer can use least connections or round robin freely.
     fb: Name the cause, the quick fix and its limits, then the stateless fix.
+  - q: Does a company need both a layer 4 and a layer 7 load balancer? Which is used most, and can layer 7 replace layer 4?
+    keys:
+    - - Usually one is enough, chosen by the traffic
+      - [usually, one, depends, traffic, not always]
+    - - Layer 7 is the default for websites and HTTP APIs
+      - [layer 7, http, website, api, default]
+    - - Layer 7 can replace layer 4 for HTTP, not for plain TCP or UDP such as databases or games
+      - [tcp, udp, database, game, mqtt, not http]
+    - - Some products do both, such as HAProxy, Nginx and Envoy, while AWS splits NLB and ALB
+      - [haproxy, nginx, envoy, nlb, alb, both]
+    - - At large scale, layer 4 in front of layer 7 proxies
+      - [in front, scale, proxies, fixed ip, maglev]
+    a: Usually one is enough, and you pick it by the traffic. For websites and HTTP APIs, a layer 7 balancer is the default. It ends TLS, routes by path and can run a WAF, and it still spreads the TCP connections underneath, so you do not need a layer 4 balancer in front just for HTTP. Layer 7 cannot replace layer 4 for traffic that is not HTTP, such as a database, MQTT or a UDP game server, or when TLS must pass through untouched. Some products do both, such as HAProxy, Nginx with its stream module, and Envoy. AWS splits them into the Network Load Balancer and the Application Load Balancer. At very large scale, teams use both, a layer 4 balancer in front that spreads connections over many layer 7 proxies, which also gives fixed IP addresses.
+    fb: Strong answers say it depends on the traffic, name what layer 7 cannot do, and describe layer 4 in front of layer 7 at scale.
 
 desk:
   title: Black Friday at the electronics store
@@ -808,6 +904,10 @@ desk:
           opts: [IP hash, Keep carts in a shared store such as Redis, Turn off the load balancer]
           a: 1
           why: A shared store lets any server read any cart, and carts survive a server crash. Sticky sessions only hide the problem.
+        - q: VoltMart also runs a stock sync service over plain TCP for its warehouses. Its layer 7 balancer serves the website. What should it add?
+          opts: ['Nothing, layer 7 reads TCP fine', A layer 4 balancer for the TCP sync service, A second layer 7 balancer]
+          a: 1
+          why: The sync service is not HTTP, so a layer 7 balancer cannot route it. A layer 4 balancer can.
     - title: Round 2. Plan capacity
       items:
         - type: num
@@ -846,6 +946,9 @@ refs:
   - "Cloudflare. [What is a proxy server?](https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/)"
   - "IETF. [RFC 1928, SOCKS protocol version 5](https://www.rfc-editor.org/rfc/rfc1928)"
   - "MDN. [429 Too Many Requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429)"
+  - "AWS. [Application Load Balancer type target group for Network Load Balancer](https://aws.amazon.com/blogs/networking-and-content-delivery/application-load-balancer-type-target-group-for-network-load-balancer/)"
+  - "NGINX. [The stream module for TCP and UDP](https://nginx.org/en/docs/stream/ngx_stream_core_module.html)"
+  - "Google Research. [Maglev, a fast and reliable software network load balancer](https://research.google/pubs/maglev-a-fast-and-reliable-software-network-load-balancer/)"
 
 security: |
   The load balancer is usually the front door, so it carries many controls.
