@@ -31,6 +31,14 @@ walk:
   - t: Hits, misses and the ratio
     b: |
       If the answer is in the cache, it is a **hit**. If not, a **miss**, and you ask the database. The **hit ratio** is hits divided by all reads. At a 95 percent hit ratio, the database sees only 5 percent of reads.
+
+      !formula h = hits ÷ (hits + misses) ;; R_db = R × (1 - h) ;; t_avg = h × t_cache + (1 - h) × t_db
+      - h is the hit ratio, from 0 to 1
+      - R is all reads per second, and R_db is the reads that reach the database
+      - t_cache is the time for a cache hit, and t_db the time for a miss that goes to the database
+      - t_avg is the average read time
+
+      At h = 0.95, 1 ms hits and 20 ms misses, t_avg = 0.95 × 1 + 0.05 × 20 = 1.95 ms.
     try:
     - 1,000 reads a second at a 90 percent hit ratio. How many reach the database?
     - 100 a second.

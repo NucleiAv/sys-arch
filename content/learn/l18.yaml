@@ -53,6 +53,14 @@ walk:
   - t: Error budgets
     b: |
       99.9 percent success allows 0.1 percent failure, the **error budget**. In 30 days that is about 43 minutes of full downtime. If the budget is left, ship features. If it is spent, slow down and fix reliability.
+
+      !formula budget = (1 - SLO) × window ;; burn rate = error rate ÷ (1 - SLO)
+      - SLO is the target as a fraction, such as 0.999
+      - window is the SLO period, such as 30 days
+      - error rate is the share of requests failing right now
+      - A burn rate of 1 spends the budget exactly by the end of the window
+
+      (1 - 0.999) × 30 days × 24 × 60 = about 43 minutes.
     try:
     - About how many minutes of downtime does 99.9 percent allow in 30 days?
     - About 43 minutes.
@@ -124,6 +132,14 @@ how: |
   | 99.9 percent | about 8.8 hours | about 43 minutes |
   | 99.99 percent | about 53 minutes | about 4.3 minutes |
   | 99.999 percent | about 5 minutes | about 26 seconds |
+
+  !formula downtime = (1 - A) × period ;; A_chain = A_1 × A_2 × ... × A_n ;; A_pair = 1 - (1 - A_1) × (1 - A_2)
+  - A is availability as a fraction, such as 0.999
+  - period is the time window, such as 8,760 hours in a year
+  - A_chain is the availability of parts that must all work, one after another
+  - A_pair is the availability of two redundant copies where either one is enough
+
+  A chain of 99.9 and 99.9 gives 0.999 × 0.999 ≈ 99.8 percent. Two 99 percent copies in parallel give 1 - 0.01 × 0.01 = 99.99 percent.
 
   Each extra nine costs a lot more. Users on mobile networks often cannot tell the difference above 99.9.
 

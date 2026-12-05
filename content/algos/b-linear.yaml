@@ -538,6 +538,11 @@
 
     The **load factor** is items divided by buckets. When it grows too high, chains or probe sequences get long. The table grows, often doubling, and **rehashes** every key. Like a dynamic array, this is amortized O(1) per insert.
 
+    !formula α = n ÷ m
+    - α (alpha) is the load factor
+    - n is the number of items stored
+    - m is the number of buckets
+
     ### Costs
 
     | Operation | Average | Worst |

@@ -150,10 +150,10 @@ diagrams:
 
 deep:
   - ["Dijkstra", "Published by Edsger Dijkstra in 1959. It keeps a priority queue of nodes by distance from the start and always expands the closest. With non negative edge costs it always finds the shortest path. On a big road network it explores a huge circle around the start."]
-  - ["A star", "Described by Hart, Nilsson and Raphael in 1968. It orders nodes by distance so far plus an estimate of the distance left. If the estimate never overestimates, it still finds the best path, but explores far fewer nodes. For travel time, straight line distance divided by the highest speed on the network is a safe estimate."]
+  - ["A star", "Described by Hart, Nilsson and Raphael in 1968. It orders nodes by distance so far plus an estimate of the distance left, `f(n) = g(n) + h(n)`, where g(n) is the cost from the start to n and h(n) is the estimate from n to the goal. If the estimate never overestimates, it still finds the best path, but explores far fewer nodes. For travel time, straight line distance divided by the highest speed on the network is a safe estimate."]
   - ["Precomputation", "Long trips are still too slow even with A*. Methods such as contraction hierarchies precompute shortcut edges, so a query climbs to important roads quickly and explores only a few thousand nodes. Answers come in milliseconds."]
   - ["Live traffic and shortcuts", "Precomputed shortcuts assume fixed costs. Engines handle traffic with methods that can update costs quickly without a full rebuild, such as customizable route planning, which splits preprocessing into a slow map based part and a fast cost based part."]
-  - ["Tiles", "The world is cut into square tiles at each zoom level. Zoom level z has 2 to the power z by 2 to the power z tiles. Tiles are prebuilt and cached on a CDN, so panning only fetches the few new tiles that come into view."]
+  - ["Tiles", "The world is cut into square tiles at each zoom level. Zoom level z has 2 to the power z by 2 to the power z tiles, `tiles = 2^z × 2^z = 4^z`. Tiles are prebuilt and cached on a CDN, so panning only fetches the few new tiles that come into view."]
   - ["Why A star is fast and still correct", "A star adds an estimate of the remaining distance, such as the straight line distance, so it explores toward the goal first. It still finds the shortest path if the estimate never overestimates the true remaining cost. Such an estimate is called admissible, a lower bound."]
 
 tradeoffs:

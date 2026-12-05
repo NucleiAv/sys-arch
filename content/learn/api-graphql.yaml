@@ -211,6 +211,12 @@ walk:
 
       Total, 1 plus 50, so **51 queries** for one page. With N friends it is **1 + N**. That is where the name **N+1** comes from. The 1 is the first query. The N is one more query per friend.
 
+      !formula Q = 1 + N ;; Q_batched = 1 + ⌈N ÷ b⌉
+      - Q is the number of database queries for one request
+      - N is the number of child items, such as friends
+      - b is the batch size, how many ids one batched query can take
+      - ⌈ ⌉ means round up
+
       Some apps find the friends in a separate query from your profile. Then it is 1 + 1 + 50, which is 52. Both are the N+1 problem. The count depends on how the first step is built.
 
       | Friends, N | Queries, 1 + N |

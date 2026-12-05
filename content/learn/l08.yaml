@@ -133,6 +133,13 @@ how: |
 
   With **N** copies, write to **W** of them and read from **R** of them. If **W + R > N**, every read overlaps at least one copy with the latest write. A common choice is N = 3, W = 2, R = 2.
 
+  !formula W + R > N
+  - N is the number of copies of each piece of data
+  - W is how many copies must confirm a write
+  - R is how many copies a read asks
+
+  If W + R > N, the read set and the write set always share at least one copy, so a read sees the latest write. N = 3, W = 2, R = 2 gives 4 > 3.
+
   ### Handling conflicts
 
   If two leaders change the same record, someone must win. **Last write wins** uses timestamps, simple but can silently drop a change. Better options merge the changes, like adding both items to a cart, or use special data types called **CRDTs** that always merge cleanly.

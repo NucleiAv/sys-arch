@@ -34,6 +34,13 @@ walk:
   - t: How big should a pool be
     b: |
       **Little's law** says busy connections equal requests per second times time per request. 200 queries a second at 10 ms each means 200 x 0.01 = **2** busy connections on average. A pool of 5 to 10 covers peaks. Bigger is not better, because the database slows down with too many active queries.
+
+      !formula L = λ × W
+      - L is the average number of busy connections
+      - λ (lambda) is queries per second
+      - W is the time per query, in seconds
+
+      200 queries a second × 0.01 seconds = 2 busy connections.
     try:
     - 500 queries a second at 20 ms each. How many connections are busy on average?
     - 500 x 0.02 = 10.

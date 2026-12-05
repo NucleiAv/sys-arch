@@ -51,6 +51,13 @@ walk:
   - t: Burn rate alerts
     b: |
       With a 99.9 percent monthly SLO, the error budget is 0.1 percent. A **burn rate** of 1 uses the budget exactly in 30 days. The Google SRE workbook suggests paging at a burn rate of 14.4 over one hour, which spends 2 percent of the month's budget in an hour, confirmed by a short 5 minute window so the alert also clears quickly.
+
+      !formula burn rate = error rate ÷ (1 - SLO) ;; time to empty = window ÷ burn rate
+      - error rate is the share of requests failing now
+      - SLO is the target as a fraction, such as 0.999
+      - window is the SLO period, such as 30 days
+
+      A burn rate of 14.4 empties a 30 day budget in 30 ÷ 14.4, about 2 days. Over one hour it spends 14.4 ÷ 720, which is 2 percent.
     try:
     - What does a burn rate of 1 mean?
     - The error budget would be used up exactly at the end of the SLO window.

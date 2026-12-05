@@ -121,6 +121,13 @@ how: |
   | You pay for | Number of requests, plus time multiplied by memory |
   | Default concurrency per account per region | 1,000, can be raised |
 
+  !formula cost = N × p_req + N × t × m × p_GBs
+  - N is the number of requests
+  - p_req is the price per request
+  - t is the run time of one request, in seconds
+  - m is the memory, in GB
+  - p_GBs is the price per GB second
+
   ### Queues, topics and buses
 
   | Service | Pattern | Example |

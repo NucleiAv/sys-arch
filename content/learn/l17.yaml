@@ -35,6 +35,13 @@ walk:
   - t: Retry with backoff and jitter
     b: |
       Many failures are short, so one retry often works. But retry only safe, idempotent calls, a few times, with **exponential backoff**, such as 100 ms, 200 ms, 400 ms, plus random **jitter** so clients do not retry in sync.
+
+      !formula d_n = min(cap, base × 2^n) ;; sleep = random(0, d_n)
+      - n is the retry number, starting at 0
+      - base is the first delay, such as 100 ms
+      - cap is the longest wait you allow, such as 10 seconds
+      - d_n is the backoff for retry n
+      - sleep is the real wait with full jitter, a random time between 0 and d_n
     try:
     - Why add random jitter to retry delays?
     - So thousands of clients do not all retry at the same moment and cause a retry storm.

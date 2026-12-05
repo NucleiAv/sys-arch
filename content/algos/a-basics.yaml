@@ -171,6 +171,10 @@
 
     gcd(a, b) = gcd(b, a mod b), and gcd(a, 0) = a. It shrinks fast, in O(log min(a, b)) steps. The least common multiple is a times b divided by gcd(a, b).
 
+    !formula gcd(a, b) = gcd(b, a mod b) ;; lcm(a, b) = a × b ÷ gcd(a, b)
+    - a and b are whole numbers
+    - mod is the remainder after division
+
     ### Modular arithmetic
 
     Working modulo m keeps numbers small. Sums and products can be reduced at each step.

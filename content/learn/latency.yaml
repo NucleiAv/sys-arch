@@ -28,6 +28,14 @@ walk:
   - t: Sort the times and read percentiles
     b: |
       Record every request's time and sort them. Out of 1,000 requests, p50 is the 500th, p95 the 950th, and p99 the 990th. If p99 is 900 ms, then 10 requests in every 1,000 took longer than 900 ms.
+
+      !formula i = ⌈(p ÷ 100) × n⌉ ;; t_(p50) ≤ t_(p95) ≤ t_(p99) ≤ t_max
+      - p is the percentile you want, such as 99
+      - n is the number of requests you recorded
+      - i is the position in the sorted list, so p99 of 1,000 is the 990th time
+      - t_(p50), t_(p95) and t_(p99) are the times at those positions
+
+      Why is the tail always slower? It is not a law of nature. It follows from the sorting. You sort from fastest to slowest, so a later position can never hold a smaller time than an earlier one. p99 sits after p50 in the list, so p99 is always equal to or slower than p50.
     try:
     - p95 is 300 ms. Out of 10,000 requests, about how many took longer than 300 ms?
     - About 500, which is 5 percent.
@@ -40,18 +48,42 @@ walk:
   - t: Fan out makes the tail common
     b: |
       One page calls 100 backend servers and waits for all of them. Each server is slow 1 percent of the time. The chance that at least one is slow is 1 minus 0.99 to the power 100, about 63 percent. A rare slow server becomes a common slow page.
+
+      !formula P(page slow) = 1 - (1 - p)^n ;; T_page = max(t_1, t_2, ..., t_n) + t_own
+      - p is the chance that one server is slow, such as 0.01 for 1 percent
+      - n is the number of servers the page waits for
+      - (1 - p)^n is the chance that all n are fast
+      - t_1 to t_n are the reply times of the servers called in parallel
+      - t_own is the page's own work, such as building the HTML
+
+      With p = 0.01 and n = 100, the page is slow 1 - 0.99 to the power 100, which is about 63 percent of the time.
     try:
     - A page waits for 10 servers, each slow 1 percent of the time. Roughly how often is the page slow?
     - About 10 percent, since 1 minus 0.99 to the power 10 is about 0.096.
   - t: Busy servers make queues
     b: |
       When a server is busy, new requests wait in a queue. As utilization nears 100 percent, the wait grows very fast, not slowly. A server at 50 percent busy has short waits. At 95 percent, waits can be many times longer. Teams keep headroom, often below about 70 percent.
+
+      !formula ρ = λ ÷ μ ;; W = (1 ÷ μ) ÷ (1 - ρ)
+      - ρ (rho) is utilization, how busy the server is, from 0 to 1
+      - λ (lambda) is the arrival rate, requests per second
+      - μ (mu) is the service rate, how many requests one server can finish per second
+      - W is the average time a request spends waiting and being served
+
+      This is the simplest queueing model, called M/M/1. It assumes requests arrive at random and take random times. Real systems differ, but the shape holds. If one request takes 10 ms of work, W is 20 ms at 50 percent busy, 100 ms at 90 percent, and 200 ms at 95 percent. The last few percent of utilization cost the most.
     try:
     - CPU is at 95 percent and p99 jumped. Why could adding one more server fix p99 even though p50 barely changed?
     - The extra capacity lowers utilization, so queues shrink, and queueing hurts the tail most.
   - t: Little's law ties it together
     b: |
       **Little's law** says the average number of requests in the system equals arrival rate times average time in the system. At 1,000 requests a second and 0.2 seconds each, about 200 are in flight at once. Use it to size thread pools and connection pools.
+
+      !formula L = λ × W ;; λ = L ÷ W
+      - L is the average number of requests in the system, in flight at once
+      - λ (lambda) is the average arrival rate, requests per second
+      - W is the average time each request spends in the system, in seconds
+
+      So 1,000 requests a second × 0.2 seconds = 200 requests in flight. Turned around, the second form says throughput equals concurrency divided by latency. A pool of 50 connections with 0.1 second queries can serve at most 50 ÷ 0.1 = 500 queries a second.
     try:
     - 500 requests a second, 40 ms each. How many are in flight on average?
     - 500 times 0.04, which is 20.
@@ -69,12 +101,12 @@ scenes:
     links: [[user, web], [web, a], [web, b], [web, c]]
     steps:
       - title: A normal request
-        text: The page service calls three servers in parallel. All answer in about 20 ms, so the page takes about 25 ms.
+        text: The page service calls three servers at the same time. Each answers in about 20 ms. The page waits for the slowest reply, then spends about 5 ms building the page, so it takes about 20 plus 5, which is 25 ms. These are example numbers, measured from the servers' own timings.
         on: [user, web, a, b, c]
         flow: [[user, web, ink], [web, a, ink], [web, b, ink], [web, c, ink]]
         stats: [Normal, "1,000 a second", 25 ms, 60 ms]
       - title: One server hiccups
-        text: Server C pauses for garbage collection. Its reply takes 800 ms. The page must wait for the slowest reply, so this page takes 800 ms.
+        text: Server C pauses for garbage collection. Its reply takes 800 ms. The page must wait for the slowest reply, so this page takes about 800 plus 5, which is about 805 ms.
         on: [web, c]
         flow: [[c, web, atk]]
         mark: {c: warn}
@@ -105,7 +137,8 @@ terms:
   - [Fan out, "One request calling many others in parallel."]
   - [Hedged request, "Sending a second copy of a slow request to another replica and taking the first answer."]
   - [Histogram, "Counts of requests in time buckets, used to compute percentiles accurately."]
-  - [Little's law, "Requests in flight equals arrival rate times time in the system."]
+  - [Little's law, "Requests in flight equals arrival rate times time in the system. L = λ × W."]
+  - [Queueing model, "Math for waiting lines. In the simple M/M/1 model, average time W = (1 ÷ μ) ÷ (1 - ρ)."]
 
 how: |
   ### Numbers worth knowing
@@ -193,6 +226,28 @@ quiz:
       - ["A dependency sometimes hangs", "Timeouts and deadlines"]
     opts: ["Add capacity to keep headroom", "Hedged requests to another replica", "Timeouts and deadlines"]
     why: Each cause needs a different fix.
+  - type: num
+    q: Little's law. 2,000 requests a second each spend 0.05 seconds in the service. How many are in flight on average?
+    a: 100
+    tol: 0
+    unit: requests
+    why: L = λ × W = 2,000 × 0.05 = 100.
+  - type: num
+    q: One request needs 10 ms of work, so μ is 100 a second. At 90 percent busy, what is the average time W in the M/M/1 model, in ms?
+    a: 100
+    tol: 0
+    unit: ms
+    why: W = (1 ÷ μ) ÷ (1 - ρ) = 10 ms ÷ 0.1 = 100 ms.
+  - q: Why is p99 never faster than p50?
+    opts: ["Because servers slow down over time", "Because the times are sorted, and p99 is later in the sorted list", "It can be faster on a good day"]
+    a: 1
+    why: Percentiles are positions in a sorted list, so a later position never holds a smaller time.
+  - type: num
+    q: A page calls three servers in parallel. They answer in 20, 35 and 25 ms, and the page needs 5 ms of its own work. How long does the page take, in ms?
+    a: 40
+    tol: 0
+    unit: ms
+    why: T_page = max(20, 35, 25) + 5 = 40 ms. Parallel calls cost the slowest one, not the sum.
 
 interview:
   - q: Your API's p50 is fine but p99 is ten times worse than last month. How do you investigate and fix it?
@@ -210,7 +265,7 @@ desk:
   title: The slow checkout
   lede: Shoppers say checkout feels slow, but the dashboard shows an average of 120 ms.
   situation: |
-    Checkout calls 12 services in parallel. Database CPU runs at 92 percent at peak. Alerts fire only when average latency passes 500 ms.
+    **CartNest** is an online store with about 2 million shoppers a month. Its checkout page calls 12 services at the same time, such as cart, stock, prices, delivery, coupons and payment, and waits for all of them. Database CPU runs at 92 percent at the evening peak. Alerts fire only when average latency passes 500 ms. Shoppers complain that checkout sometimes hangs for seconds.
   rounds:
     - title: Round 1. Read the signals
       items:

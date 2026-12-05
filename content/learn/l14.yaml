@@ -33,6 +33,14 @@ walk:
   - t: Token bucket allows short bursts
     b: |
       Picture a bucket that holds 20 tokens and refills at 10 tokens a second. Each request takes a token. No tokens, no request. A quiet client saves up tokens and can burst 20 at once, but the long run average stays at 10 a second.
+
+      !formula tokens = min(B, tokens + r × Δt) ;; max requests in T seconds = B + r × T
+      - B is the bucket size, the largest burst
+      - r is the refill rate, tokens per second
+      - Δt is the time since the last check, in seconds
+      - A request passes only if tokens ≥ 1, and then it takes one token
+
+      With B = 20 and r = 10, a full bucket lets 20 + 10 × 1 = 30 requests through in the first second.
     try:
     - Bucket size 20, refill 10 a second, empty bucket. How many requests can pass in the next second?
     - About 10, as tokens refill.

@@ -66,6 +66,15 @@ walk:
     b: |
       **Autoscaling** adds and removes servers automatically. It watches a metric, such as average CPU or requests per server, and keeps it near a target. If CPU stays above 60 percent, add servers. If it drops, remove some.
 
+      !formula servers = ⌈r_peak ÷ c⌉ + spares ;; desired = ⌈current × (m ÷ m_target)⌉
+      - r_peak is the peak requests per second
+      - c is how many requests per second one server handles
+      - spares are extra servers so one or two can fail, often 20 to 30 percent more
+      - current is the number of servers running now
+      - m is the metric now, such as 90 percent CPU, and m_target is its target, such as 60 percent
+
+      The second line is the rule the Kubernetes Horizontal Pod Autoscaler uses. With 4 servers at 90 percent CPU and a 60 percent target, desired = ⌈4 × 90 ÷ 60⌉ = 6.
+
       Set a minimum that survives losing one zone, and remember new servers take a minute or more to start, so scale a little early.
     try:
     - Why keep a minimum number of servers even at night?

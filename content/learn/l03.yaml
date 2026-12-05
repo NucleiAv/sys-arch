@@ -30,6 +30,11 @@ walk:
     b: |
       A day has 86,400 seconds. Round it to **100 thousand**, that is 10 to the power 5. Now dividing by a day is easy.
 
+      !formula r = N ÷ 86,400 ≈ N ÷ 10^5
+      - r is the average rate, per second
+      - N is the count per day, such as requests or posts
+      - 86,400 is the seconds in a day, rounded to 100,000 for easy maths
+
       1 million requests a day is 1,000,000 / 100,000 = **10 requests a second** on average.
     try:
     - 100 million requests a day is about how many per second?
@@ -50,6 +55,10 @@ walk:
       - A **write** creates or changes data. Posting a photo, editing a caption, liking a post, deleting a comment.
 
       The **read to write ratio** says how many reads happen for each write.
+
+      !formula ratio = reads ÷ writes
+      - reads is the number of reads in a period, such as a day
+      - writes is the number of writes in the same period
 
       | What the user does | Kind |
       | --- | --- |
@@ -91,6 +100,11 @@ walk:
     b: |
       Traffic is not flat. Evenings and sales are busier. Multiply the average by a **peak factor**, often 2 to 5, more for big events.
 
+      !formula r_peak = r_avg × f
+      - r_peak is the rate you plan for
+      - r_avg is the average rate
+      - f is the peak factor, often 2 to 5, more for big events
+
       2,000 a second on average with a peak factor of 3 means you plan for about 6,000 a second.
     try:
     - Average 500 writes a second, peak factor 4. What do you plan for?
@@ -100,6 +114,13 @@ walk:
       Storage is size per item times items per day times days.
 
       500 messages a second is about 50 million a day. At 200 bytes each, that is 10 GB a day, or about 3.6 TB a year. Add copies for replication, often 3, so about 11 TB.
+
+      !formula S = n × s × d × c
+      - S is the storage you need
+      - n is the number of items written per day
+      - s is the size of one item
+      - d is the number of days you keep them, 365 for a year
+      - c is the number of copies, often 3
     try:
     - 1 million photos a day at 2 MB each. Storage per day?
     - 2 TB a day, before copies.

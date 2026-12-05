@@ -55,6 +55,13 @@ walk:
   - t: Keeping data safe
     b: |
       Each partition has copies on several brokers, the **replication factor**, often 3. With `acks=all` and `min.insync.replicas=2`, a write counts only when at least 2 copies have it, so one broker can fail without losing data.
+
+      !formula partitions ≥ max(T ÷ p, T ÷ c) ;; storage = rate × size × retention × RF
+      - T is the target throughput, such as MB per second
+      - p is the throughput one partition can take from producers
+      - c is the throughput one consumer can process
+      - rate is messages per second, size is bytes per message, retention is seconds kept
+      - RF is the replication factor, often 3
     try:
     - Replication factor 3 and min in sync replicas 2. How many brokers can fail without losing acknowledged writes?
     - '1.'

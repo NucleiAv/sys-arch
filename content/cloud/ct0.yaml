@@ -193,7 +193,7 @@ deep:
   - ["Who decides the tier", "The business owner, with risk and IT, does a business impact analysis. How much money, how many customers and what legal duty is lost per hour of outage. The answer sets the tier and its RPO and RTO."]
   - ["Making the foundation more reliable than its apps", "Use only regional services in at least two AZs, deploy in both regions, keep Direct Connect redundant, and change the foundation slowly with staged rollouts and tested rollback. A bad SCP can break 900 accounts at once, so test changes in a sandbox OU first."]
   - ["Break glass", "If the identity provider is down, nobody can sign in. Keep a few emergency users in the management and security accounts, with hardware MFA keys in a safe, alerts on every use, and a tested procedure."]
-  - ["Availability multiplies", "If an app needs several parts to work at once, its availability is the product of theirs. An app at 99.99 percent on a foundation at 99.9 percent gives 0.9999 times 0.999, about 99.89 percent. Every weaker part in the chain lowers the combined result, so the foundation must be at least as available as its best app."]
+  - ["Availability multiplies", "If an app needs several parts to work at once, its availability is the product of theirs, `A = A1 × A2 × ... × An`. An app at 99.99 percent on a foundation at 99.9 percent gives 0.9999 times 0.999, about 99.89 percent. Every weaker part in the chain lowers the combined result, so the foundation must be at least as available as its best app."]
 
 tradeoffs:
   - ["Central inspection VPC", "One place for firewall rules and logs.", "Extra hop, cost, and a shared component to keep highly available."]

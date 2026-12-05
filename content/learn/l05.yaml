@@ -59,6 +59,11 @@ walk:
 
       **Weighted round robin** gives bigger servers more turns. If A has weight 5, B weight 3 and C weight 2, then out of every 10 requests, A gets about 5, B about 3 and C about 2. Use it when servers have different sizes.
 
+      !formula share_i = w_i ÷ (w_1 + w_2 + ... + w_n) ;; server = hash(key) mod N
+      - share_i is the part of the traffic server i gets
+      - w_i is the weight of server i
+      - hash(key) is a number made from the user's IP or id, and N is the number of servers, used by IP or key hash
+
       **Least connections** sends the new request to the server with the fewest requests still open. If A has 20 open, B has 5 and C has 10, the next one goes to B. Use it when some requests take 10 ms and others take 10 seconds, such as uploads and reports. Round robin cannot see that a server is stuck on slow work.
 
       **IP hash or key hash** runs a hash on something about the request, such as the user's IP address or user id. The same input always gives the same number, so the same user goes to the same server, as long as the server list does not change. Use it when each server keeps something for that user, such as a local cache or a session.

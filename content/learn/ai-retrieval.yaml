@@ -12,6 +12,13 @@ idea: |
   3. **Contextual chunks.** A chunk like "It costs 200 dollars a month" means nothing alone. Add a short line of context to each chunk before indexing, such as which document and section it comes from.
   4. **Evaluation.** Measure retrieval and generation separately, so you know which part to fix.
 
+  !formula BM25(D, Q) = Σ_q IDF(q) × f(q, D) × (k_1 + 1) ÷ (f(q, D) + k_1 × (1 - b + b × |D| ÷ avgdl))
+  - Q is the search query, and q is each word in it
+  - D is one document, and f(q, D) is how many times q appears in D
+  - IDF(q) is high for rare words and low for common ones
+  - |D| is the document length, and avgdl is the average length
+  - k_1, often 1.2, limits how much repeats count, and b, often 0.75, adjusts for long documents
+
   Anthropic reported that contextual embeddings plus contextual BM25 cut failed retrievals by 49 percent in its tests, and 67 percent with a reranker added.
 
   !eli5 Finding the right book in a library works best when you ask both the librarian who knows the topics and the catalogue that matches exact titles. Then an expert flips through the top 50 books and picks the 5 that really answer you. And every photocopied page has the book title written at the top, so you know where it came from.
@@ -31,6 +38,12 @@ walk:
   - t: Merge with reciprocal rank fusion
     b: |
       **RRF** merges ranked lists without comparing their scores. Each document gets the sum of 1 divided by k plus its rank in each list, with k often 60. Documents high in both lists rise to the top.
+
+      !formula RRF(d) = Σ_i 1 ÷ (k + rank_i(d))
+      - d is one document
+      - rank_i(d) is the document's position in list i, starting at 1
+      - k is a constant, often 60, that stops the very top ranks from counting too much
+      - Σ_i means add up over every list that contains d
     try:
     - Why use ranks instead of raw scores to merge?
     - BM25 and cosine scores are on different scales, ranks are comparable.

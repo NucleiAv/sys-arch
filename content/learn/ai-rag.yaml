@@ -129,6 +129,12 @@ how: |
   - **Retrieval.** For a set of test questions with known good passages, how often is a good passage in the top 5? This is often called recall at 5.
   - **Answer.** Is the answer correct, supported by the cited passages, and does it say "I don't know" when it should?
 
+  !formula recall@k = Q_hit ÷ Q_all ;; precision = relevant retrieved ÷ all retrieved
+  - k is how many top results you look at, such as 5
+  - Q_hit is the number of test questions with a good passage in the top k
+  - Q_all is all test questions
+  - precision checks how many of the returned passages are actually useful
+
   ### Common failure modes
 
   - The right passage exists but is split across two chunks, so neither matches well.

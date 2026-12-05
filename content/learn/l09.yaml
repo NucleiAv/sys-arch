@@ -52,6 +52,14 @@ walk:
   - t: Consistent hashing
     b: |
       With `hash(key) mod N`, adding one machine changes N, so almost every key moves. **Consistent hashing** places machines and keys on a ring. A key belongs to the next machine on the ring. Adding a machine moves only the keys next to it, about 1 over N of them. **Virtual nodes**, many points per machine, keep the load even.
+
+      !formula shard = hash(key) mod N ;; moved_mod ≈ K × N ÷ (N + 1) ;; moved_ring ≈ K ÷ (N + 1)
+      - K is the number of keys
+      - N is the number of machines before you add one
+      - moved_mod is how many keys move with plain mod N hashing
+      - moved_ring is how many keys move with consistent hashing
+
+      With K = 1,000,000 and N = 9, mod hashing moves about 900,000 keys, and consistent hashing about 100,000.
     try:
     - Why is `hash mod N` bad when you add servers?
     - Changing N moves almost every key to a different server.

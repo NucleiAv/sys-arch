@@ -167,7 +167,7 @@ diagrams:
     caption: Save the post first and answer the user. Everything else happens through the queue.
 
 deep:
-  - ["Hot ranking", "A hot score mixes votes and age, so new posts with some votes beat old posts with many. One classic formula is the log of the net votes plus the post time divided by a constant, which makes 10 times more votes worth a fixed amount of freshness. Recompute scores in the background and keep the top few hundred per community in a Redis sorted set."]
+  - ["Hot ranking", "A hot score mixes votes and age, so new posts with some votes beat old posts with many. One classic formula, `score = log10(max(|v|, 1)) × sign(v) + t ÷ 45,000`, where v is net votes and t is the post time in seconds, is the log of the net votes plus the post time divided by a constant, which makes 10 times more votes worth a fixed amount of freshness. Recompute scores in the background and keep the top few hundred per community in a Redis sorted set."]
   - ["Nested replies", "Materialized paths let you load a thread in tree order with one query. Load the top replies and a few levels deep, then load more on demand. For huge threads, page by top level reply."]
   - ["Vote counting", "Store each vote with a unique key on user and post, so a vote cannot count twice. Update counts in batches from a queue. Show counts that are a few seconds behind, which nobody notices."]
   - ["Caching thread pages", "Cache the page for logged out readers for a few seconds, which absorbs viral spikes. For logged in users, cache the shared thread data and add per user parts, like their own votes, separately."]

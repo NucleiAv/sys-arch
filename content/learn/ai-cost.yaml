@@ -28,6 +28,11 @@ walk:
   - t: Count the whole task
     b: |
       Cost per call is input tokens times the input price, plus output tokens times the output price. Cost per task adds every call, retries and embeddings. Tag every call with the feature and team, so you know who spends what.
+
+      !formula cost_call = t_in × p_in + t_out × p_out ;; cost_day = cost_task × tasks per day
+      - t_in and t_out are input and output tokens, often in millions
+      - p_in and p_out are the prices per million input and output tokens
+      - cost_task adds up every call in a task, with retries and embeddings
     try:
     - A task makes three calls and one retry. How many calls do you count?
     - Four.

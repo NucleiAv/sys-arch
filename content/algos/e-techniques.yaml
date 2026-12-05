@@ -173,6 +173,10 @@
     - Overflow in (lo plus hi) divided by 2 in fixed width languages. Use lo plus (hi minus lo) divided by 2.
     - Searching data that is not sorted.
 
+    !formula mid = lo + ⌊(hi - lo) ÷ 2⌋
+    - lo and hi are the ends of the range you are still searching
+    - This gives the same middle as (lo + hi) ÷ 2, but lo + hi cannot overflow
+
     ### In real systems
 
     - git bisect finds the commit that introduced a bug by binary search over history.
@@ -295,6 +299,12 @@
     ### Recurrences and the master theorem
 
     For T(n) = a T(n / b) plus f(n), compare f(n) with n to the power log_b a.
+
+    !formula T(n) = a × T(n ÷ b) + f(n) ;; compare f(n) with n^(log_b a)
+    - n is the input size
+    - a is how many smaller problems each call makes
+    - b is how much smaller each one is
+    - f(n) is the work done outside the smaller calls, such as merging
 
     | Recurrence | Result | Example |
     | --- | --- | --- |

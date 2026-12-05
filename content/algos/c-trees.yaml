@@ -205,6 +205,10 @@
     | Left child of i | 2i plus 1 |
     | Right child of i | 2i plus 2 |
 
+    !formula parent(i) = ⌊(i - 1) ÷ 2⌋ ;; left(i) = 2i + 1 ;; right(i) = 2i + 2
+    - i is the position of a node in the array, starting at 0
+    - ⌊ ⌋ means round down
+
     ### Operations
 
     - **Push**. Add at the end, then **sift up**, swapping with the parent while it is bigger.

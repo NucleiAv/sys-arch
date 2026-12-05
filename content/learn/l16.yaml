@@ -31,6 +31,14 @@ walk:
   - t: Majorities
     b: |
       A decision counts when a **majority**, a quorum, accepts it. With 5 nodes, 3 must agree. Two different majorities always share at least one node, so two conflicting decisions cannot both win. A 5 node cluster survives 2 failures, a 3 node cluster survives 1.
+
+      !formula q = ⌊N ÷ 2⌋ + 1 ;; f = ⌊(N - 1) ÷ 2⌋
+      - N is the number of nodes in the cluster
+      - q is the majority, the number of votes a decision needs
+      - f is the number of nodes that can fail while the cluster keeps working
+      - ⌊ ⌋ means round down
+
+      With N = 5, q = 3 and f = 2. With N = 4, q = 3 and f = 1, so an even size adds cost but no extra safety.
     try:
     - How many failures can a 5 node Raft cluster survive and keep working?
     - 2. The remaining 3 are still a majority.

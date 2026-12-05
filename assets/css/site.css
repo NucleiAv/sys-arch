@@ -1389,3 +1389,12 @@ body[data-track="algorithms"] .foot { display: none; }
 .q[hidden] { display: none !important; }
 .iv-clear { align-self: center; flex: 0 0 auto; height: 40px; }
 .iv-clear[hidden] { display: none; }
+
+.plain.formula { max-width: none; border-left-color: var(--pencil, var(--def)); }
+.plain.formula .k { color: var(--ink-3); }
+.f-eq { font: 500 19px/1.5 var(--mono); color: var(--ink); margin: 4px 0 6px; overflow-x: auto; white-space: nowrap; }
+.f-eq sup, .f-eq sub { font-size: 0.72em; }
+.plain.formula .f-where { margin: 8px 0 2px; font: 400 12px var(--mono); color: var(--ink-3); }
+.plain.formula ul { margin: 0; padding-left: 20px; }
+.plain.formula li { margin: 2px 0; color: var(--ink-2); }
+.plain.formula > p:not(.f-where) { margin: 8px 0 0; }

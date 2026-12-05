@@ -25,6 +25,12 @@ walk:
   - t: Version 2, unique short codes
     b: |
       Encode a unique number from an id generator in **base62**, letters and digits. 7 characters give over 3.5 trillion codes, with no clashes to check.
+
+      !formula codes = 62^L
+      - 62 is the number of symbols, 26 lowercase, 26 uppercase and 10 digits
+      - L is the code length
+
+      62 to the power 7 is about 3.5 trillion codes.
     try:
     - Why base62?
     - It uses letters and digits, so codes are short and URL safe.

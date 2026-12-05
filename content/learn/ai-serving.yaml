@@ -111,6 +111,13 @@ how: |
 
   Weights need about 2 bytes per parameter at 16 bit precision. A 7 billion parameter model needs about 14 GB just for weights. A 70 billion parameter model needs about 140 GB, more than one 80 GB GPU, so it is split across several. The KV cache then grows with context length and with the number of active requests. Quantization to 8 or 4 bits shrinks weights and lets more users share a GPU.
 
+  !formula M_weights = P × B
+  - M_weights is the memory for the model weights
+  - P is the number of parameters, such as 7 billion
+  - B is bytes per parameter, 2 at 16 bit, 1 at 8 bit, 0.5 at 4 bit
+
+  7 billion × 2 bytes = 14 GB. The KV cache comes on top.
+
   ### Batching makes GPUs pay off
 
   Decoding one request uses a GPU poorly. Serving many requests together in a **batch** uses it far better. **Continuous batching**, used by servers such as vLLM and TensorRT LLM, lets new requests join and finished ones leave at every step. **PagedAttention** in vLLM stores the KV cache in small blocks, like pages in an operating system, so memory is not wasted.

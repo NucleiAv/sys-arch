@@ -82,6 +82,13 @@ walk:
 
       **The tag formula.** Tag = field number x 8 + wire type. Why 8? The lowest 3 bits of the tag hold the wire type, and 3 bits can count 0 to 7. So the field number sits in the bits above them.
 
+      !formula tag = f × 8 + w = (f << 3) | w ;; f = ⌊tag ÷ 8⌋ ;; w = tag mod 8
+      - f is the field number from the .proto file
+      - w is the wire type, 0 to 7
+      - << 3 shifts left by 3 bits, the same as times 8, and | joins the bits
+
+      Field 2 with wire type 2 gives 2 × 8 + 2 = 18.
+
       Now find the tags in the Users contract from the step before.
 
       | Message | Field | Field number | Wire type | Working | Tag | Hex |

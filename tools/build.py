@@ -24,7 +24,7 @@ from synonyms import expand  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-V = "20261205b"
+V = "20261205c"
 E = lambda s: html.escape(str(s), quote=True)
 
 
@@ -104,6 +104,27 @@ def md_blocks(text):
     return blocks
 
 
+
+def formula_html(eq, where, rest):
+    """A formula box. eq uses ^x or ^(...) for powers and _x or _(...) for subscripts."""
+    def mathy(s):
+        s = E(s)
+        s = re.sub(r"\^\(([^)]*)\)", r"<sup>\1</sup>", s)
+        s = re.sub(r"\^([A-Za-z0-9.]+)", r"<sup>\1</sup>", s)
+        s = re.sub(r"_\(([^)]*)\)", r"<sub>\1</sub>", s)
+        s = re.sub(r"(?<=[A-Za-zα-ωΑ-Ω])_([A-Za-z0-9]+)", r"<sub>\1</sub>", s)
+        return s
+    eqs = "".join(f'<div class="f-eq">{mathy(x.strip())}</div>' for x in eq.split(" ;; "))
+    def wmath(h):
+        h = re.sub(r"_\(([^)]*)\)", r"<sub>\1</sub>", h)
+        h = re.sub(r"\^\(([^)]*)\)", r"<sup>\1</sup>", h)
+        h = re.sub(r"(?<=\))\^([A-Za-z0-9.]+)", r"<sup>\1</sup>", h)
+        h = re.sub(r"\b([A-Za-zα-ωΑ-Ω])_([A-Za-z0-9]+)\b", r"\1<sub>\2</sub>", h)
+        return h
+    w = ("<p class=\"f-where\">where</p><ul>" + "".join(f"<li>{wmath(inline(x))}</li>" for x in where) + "</ul>") if where else ""
+    more = f"<p>{inline(' '.join(rest))}</p>" if rest else ""
+    return f'<div class="plain formula"><span class="k">Formula</span>{eqs}{w}{more}</div>'
+
 def md(text):
     if not text:
         return ""
@@ -115,6 +136,11 @@ def md(text):
         if first.startswith("```"):
             code = "\n".join(lines[1:-1] if lines[-1].startswith("```") else lines[1:])
             out.append(f'<pre class="code"><code>{E(code)}</code></pre>')
+        elif tag == "!formula":
+            eq = first.split(" ", 1)[1] if " " in first else ""
+            where = [l.strip()[2:] for l in lines[1:] if l.strip().startswith("- ")]
+            rest = [l.strip() for l in lines[1:] if not l.strip().startswith("- ")]
+            out.append(formula_html(eq, where, rest))
         elif tag in BOX:
             cls, label = BOX[tag]
             body = " ".join([first.split(" ", 1)[1] if " " in first else ""] + lines[1:])
