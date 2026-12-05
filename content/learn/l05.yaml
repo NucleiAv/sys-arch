@@ -3,69 +3,219 @@ num: "05"
 level: 1
 short: Load balancers and proxies
 title: Load balancers and reverse proxies
-time: about 40 minutes
-tags: [load balancing, health checks, proxy]
-lede: A load balancer is the traffic police in front of your servers. It spreads requests, skips dead servers and hides your machines from the internet.
+time: about 75 minutes
+tags: [load balancing, health checks, proxy, TLS, WAF]
+lede: A load balancer is the traffic police in front of your servers. It spreads requests, skips dead servers and hides your machines from the internet. A proxy is any middleman that passes traffic on for someone else.
 
 idea: |
   Once you have many servers, someone must decide which server gets each request. That is the **load balancer**. Users only ever see one address, the load balancer's. Behind it, servers can come and go.
 
   A load balancer also checks on servers all the time with **health checks**. If a server stops answering, it gets no more traffic until it recovers.
 
-  !eli5 At a big bank, a greeter at the door sends each customer to a free counter. If a counter closes, the greeter stops sending people there. Customers never need to know which counters are open.
+  A **proxy** is a middleman. Instead of two computers talking directly, a third one sits between them and passes the messages on. A **forward proxy** works for the user. A **reverse proxy** works for the servers. A load balancer is a reverse proxy whose main job is to spread the work.
+
+  !eli5 At a big bank, a greeter at the door sends each customer to a free counter. If a counter closes, the greeter stops sending people there. Customers never need to know which counters are open. The greeter is the load balancer. A proxy is like a friend who posts a letter for you. The person who gets the letter sees your friend's address, not yours.
 
 walk:
   goals:
-  - Explain what a load balancer and a reverse proxy do.
-  - Pick between layer 4 and layer 7.
+  - Explain what a load balancer and a reverse proxy do, in one request.
+  - Compare round robin, weighted round robin, least connections and hashing.
+  - Explain sticky sessions, and why JWTs and shared session stores make them unneeded.
+  - Pick between a layer 4 network load balancer and a layer 7 application load balancer.
+  - Explain TLS termination, and how a firewall and a WAF differ from a load balancer.
+  - Name the kinds of proxy, who each one protects, and where each one sits.
   - Design health checks that do not cause outages.
   before: Read lesson {{l04}} on scaling out first.
   steps:
   - t: One address, many servers
     b: |
-      Users should see one address, such as `api.shop.example`. Behind it run many servers. The **load balancer** owns the address and passes each request to one server.
+      Say your shop runs on three servers, A, B and C. If every visitor went to server A, it would slow down and crash, while B and C sat idle.
 
-      Servers can be added, removed or replaced, and users never notice.
+      So users get one address, such as `shop.example`. The **load balancer** owns that address. Every request reaches it first, and it passes each request to one server behind it.
+
+      Servers can be added, removed or replaced, and users never notice. They only ever talk to the load balancer.
     try:
     - What address do users see when there are 20 app servers?
-    - Only the load balancer's address.
-  - t: Choosing a server
+    - Only the load balancer's address. The 20 servers stay in a private network behind it.
+  - t: One request, step by step
     b: |
-      The load balancer needs a rule.
+      Here is what happens when you open `shop.example`.
 
-      - **Round robin** takes turns, 1, 2, 3, 1, 2, 3.
-      - **Least connections** picks the server with the fewest open requests, good when requests take different times.
-      - **Hashing** sends the same user or key to the same server, useful for caches.
+      1. DNS turns `shop.example` into the load balancer's IP address.
+      2. Your browser connects to the load balancer.
+      3. The load balancer picks a healthy server, for example B.
+      4. It sends your request to B, over the private network.
+      5. B answers the load balancer, and the load balancer passes the answer to you.
+
+      Your browser never learns that server B exists. The sequence diagram under "How it works" shows the same trip.
     try:
-    - Some requests take 10 ms and others 5 seconds. Which rule spreads load better?
-    - Least connections, because it sees which servers are busy.
-  - t: Health checks
+    - In this trip, which machine does your browser actually connect to?
+    - The load balancer. Only the load balancer connects to server B.
+  - t: Four ways to pick a server
     b: |
-      Every few seconds the load balancer calls each server, for example `GET /health`. If a server fails a few checks in a row, it stops getting traffic. When it passes again, it comes back.
+      The load balancer needs a rule for "which server next". There are four common rules.
 
-      Keep this check **shallow**. It should only say "this process can serve". If it also checks the database, one database blip makes every server look dead at once.
+      **Round robin** means take turns. Request 1 goes to A, 2 to B, 3 to C, 4 to A again. It is like dealing cards around a table. It is fair when all servers are the same size and all requests take about the same time.
+
+      **Weighted round robin** gives bigger servers more turns. If A has weight 5, B weight 3 and C weight 2, then out of every 10 requests, A gets about 5, B about 3 and C about 2. Use it when servers have different sizes.
+
+      **Least connections** sends the new request to the server with the fewest requests still open. If A has 20 open, B has 5 and C has 10, the next one goes to B. Use it when some requests take 10 ms and others take 10 seconds, such as uploads and reports. Round robin cannot see that a server is stuck on slow work.
+
+      **IP hash or key hash** runs a hash on something about the request, such as the user's IP address or user id. The same input always gives the same number, so the same user goes to the same server, as long as the server list does not change. Use it when each server keeps something for that user, such as a local cache or a session.
     try:
-    - Why is checking the database in the load balancer's health check risky?
-    - A short database problem fails every server's check together, so the load balancer removes them all.
+    - Some requests take 10 ms and others take 5 seconds. Which rule spreads load better, and why?
+    - Least connections. It sees which servers are still busy with slow requests and sends new work to a quieter one. Round robin would keep giving the busy server its turn.
+  - t: Sticky sessions, state and JWTs
+    b: |
+      A **stateful** server keeps something about you in its own memory, such as "this user is logged in" or "this cart holds a laptop". If your next request goes to another server, that server does not have it. You look logged out, or your cart is empty.
+
+      **Sticky sessions**, also called session affinity, send the same user to the same server every time. There are two common ways.
+
+      - **IP hash.** The load balancer hashes your IP address. It is simple, but many people can share one IP, such as a whole office or a mobile network, and your IP can change when you move from Wi-Fi to mobile data.
+      - **A cookie.** On your first visit the load balancer sets a cookie such as `SERVERID=B`. Your browser sends it back each time, and the load balancer reads it. This tells apart each browser, even when users share an IP.
+
+      Sticky sessions keep routing steady, but they do not save your data if server B dies. The better fix is to move state off the servers.
+
+      - Keep sessions in a **shared store** such as Redis. Any server can read them.
+      - Or use a signed token such as a **JWT**. The token itself says who you are. Every server checks the signature with the same key, so any server can serve you. This is called **stateless** login, and it needs no sticky sessions.
+
+      A JWT only solves login. If the cart still lives in one server's memory, you still need a shared store for the cart. If you do want to hash by user, hash a stable value such as the user id inside a verified token, never the whole token. A token changes each time it is refreshed.
+    try:
+    - Your app uses JWTs for login and keeps carts in Redis. Do you need sticky sessions?
+    - No. Any server can check the JWT and read the cart from Redis, so any healthy server can take the next request.
+  - t: Health checks, shallow and deep
+    b: |
+      Every few seconds the load balancer calls each server, for example `GET /health`. If a server fails a few checks in a row, it stops getting traffic. When it passes a few checks again, it comes back.
+
+      There are three kinds of check. They answer different questions.
+
+      - A **liveness** check asks "is this process alive, or is it stuck". If it fails, the fix is to restart the process. In Kubernetes, a failed liveness probe restarts the container.
+      - A **readiness** check asks "can this server take customer traffic right now". A server that is still starting up, or still loading its config, is alive but not ready. In Kubernetes, a failed readiness probe takes the pod out of the list that gets traffic, without restarting it.
+      - A **deep** check also calls the database, the cache and other services that many servers share.
+
+      Use liveness to restart stuck processes. Use readiness to decide routing. Use deep checks for dashboards and alerts, not for routing.
+
+      Here is why. Your three servers share one database. The database blips for 10 seconds. If the load balancer used a deep check, all three servers fail at the same moment. The load balancer removes all of them and has nowhere to send traffic. A small database problem becomes a full outage that lasts longer than the blip.
+
+      There is one exception. If a dependency belongs to one server only, such as its own local disk, that server really cannot work without it, so it can be part of that server's readiness check.
+    try:
+    - When do you use a shallow check, and when a deep check?
+    - Use a shallow liveness or readiness check for restarts and routing. Use a deep check to monitor shared parts like the database and to alert people, not to take servers out of rotation.
   - t: Layer 4 and layer 7
     b: |
-      A **layer 4** balancer looks only at IP addresses and ports. It is very fast but cannot read the request.
+      These names come from the layers of the network model.
 
-      A **layer 7** balancer reads HTTP. It can route `/api` to one group and `/images` to another, add headers, and end TLS, called **TLS termination**.
+      A **layer 4** balancer works at the transport layer. It sees only the IP addresses, the ports, and whether it is TCP or UDP. It does not read what is inside. So it is very fast and works for any kind of traffic, such as games, video calls, databases and MQTT.
+
+      A **layer 7** balancer works at the application layer. It reads the HTTP request, the path, the method, the headers, the host name and the cookies. So it can send `/api` to API servers, `/images` to image servers and `/login` to the login service. It can also retry a failed request on another server and add headers. It does more work per request, so it is a little slower.
+
+      Are the names the same? Mostly, yes. AWS sells a **Network Load Balancer**, which is layer 4, and an **Application Load Balancer**, which is layer 7. Google Cloud uses the same two names. On Azure, the layer 4 one is called **Azure Load Balancer** and the layer 7 one is called **Application Gateway**. These are product names, not strict rules, and some products mix the two.
     try:
     - You need `/admin` requests to go to a separate group of servers. Layer 4 or 7?
-    - Layer 7, because it must read the path.
-  - t: Reverse proxies
+    - Layer 7, because only it reads the path.
+  - t: Firewalls and WAFs are not load balancers
     b: |
-      A **reverse proxy** sits in front of servers and handles requests for them, such as TLS, compression, caching and rate limits. Nginx and Envoy are common. A load balancer is a reverse proxy that also spreads load, so the two words overlap a lot.
+      Three jobs are easy to mix up.
+
+      - A **load balancer** decides **where** traffic goes.
+      - A **network firewall** decides **whether** traffic may pass, using IP addresses, ports and protocols. For example, allow TCP port 443 from anyone, allow port 22 only from the office, block everything else.
+      - A **web application firewall**, or **WAF**, reads HTTP requests and blocks web attacks, such as SQL injection like `?user=' OR 1=1--`, cross site scripting, and bad bots.
+
+      Does a layer 7 load balancer have a WAF? Not by itself. It can read HTTP, so it is a good place to attach one. On AWS you attach AWS WAF to an Application Load Balancer. On Azure, Application Gateway has a WAF option. AWS WAF cannot attach to a Network Load Balancer, because a layer 4 balancer does not read HTTP.
+
+      Does a layer 4 balancer have a firewall? It often works next to one. On AWS, security groups and network firewalls filter by IP and port in front of or around a Network Load Balancer. The firewall and the balancer are still two different jobs.
+
+      A common order for a website is network firewall, then WAF, then the load balancer, then the app servers.
     try:
-    - Name two jobs a reverse proxy can do besides spreading load.
-    - Ending TLS, compressing responses, caching, and rate limiting.
+    - Someone sends `/login?user=' OR 1=1--`. Which part should stop it, the load balancer, a network firewall or a WAF?
+    - The WAF. It reads the HTTP request and spots the SQL injection pattern. A network firewall only sees the IP and port, and a load balancer only decides where to send it.
+  - t: TLS termination
+    b: |
+      **TLS** is the lock in `https`. It encrypts traffic so that nobody on the network can read your password or card number.
+
+      **TLS termination** means the encrypted connection ends at the load balancer or proxy. It holds the certificate, decrypts the request, reads it, and sends it on.
+
+      Why do this?
+
+      - You manage certificates in one place, not on 100 servers.
+      - The servers skip the decrypt work.
+      - A layer 7 balancer must decrypt to read the path and headers at all.
+
+      What about the hop from the balancer to the server? There are three choices.
+
+      - **Terminate only.** The balancer sends plain HTTP to the server. This is only safe inside a private network you trust.
+      - **Re-encrypt.** The balancer opens a new TLS connection to the server. Traffic is encrypted on both hops. Use this for sensitive data and in zero trust designs.
+      - **Passthrough.** The balancer does not decrypt at all and passes the encrypted bytes to the server. A layer 4 balancer often works like this. The server holds the certificate, and the balancer cannot route by path.
+
+      Ending TLS does not mean turning security off. It means one encrypted connection ends there, and you choose how the next hop is protected.
+    try:
+    - Why must a layer 7 balancer end TLS before it can route `/api` and `/images`?
+    - The path is inside the encrypted request. The balancer can only read it after it decrypts.
+  - t: What else a reverse proxy does
+    b: |
+      A **reverse proxy** sits in front of your servers and handles requests for them. Beyond spreading load, it can do these jobs. Each one fixes a real problem.
+
+      - **Ending TLS.** Problem, every server needs certificates and spends CPU on decryption. Fix, the proxy does it once, in one place.
+      - **Compressing responses.** Problem, big text responses are slow on weak networks. Fix, the proxy shrinks HTML, CSS, JavaScript and JSON with gzip or Brotli before sending, for example from 1 MB to about 200 KB. The browser unpacks it. Skip images and videos, which are already compressed.
+      - **Caching.** Problem, 10,000 people ask for the same home page and every request hits your servers. Fix, the proxy keeps a copy and answers from it. Never cache private pages, such as a bank balance, or one user may see another user's data.
+      - **Rate limiting.** Problem, a bot sends 50,000 login attempts a minute. Fix, the proxy allows, for example, 10 login requests a minute per IP. Request 11 gets `429 Too Many Requests`.
+      - **Access control.** Problem, every app must check who the user is. Fix, the proxy checks the login token, checks the role, and returns `403 Forbidden` before the request reaches the app. Then it adds a trusted header, such as `X-User-Id`, for the app.
+
+      A big warning about headers. A user can type any header, such as `X-User-Role: admin`. So the proxy must delete any identity headers that come from the internet, and only add its own after it checks the login. The servers must accept traffic only from the proxy, so nobody can go around it. The app should still check permissions for sensitive actions.
+    try:
+    - Name two jobs a reverse proxy can do besides spreading load, and how each one helps.
+    - For example, compression sends less data so pages load faster on slow networks, and rate limiting returns 429 to a client that sends too many requests, so bots cannot overload the login page. Ending TLS, caching and access checks also count.
+  - t: Kinds of proxy
+    b: |
+      A proxy is a middleman. The kind depends on whom it works for and where it sits.
+
+      - **Forward proxy.** User, then proxy, then the internet. It works for the users. A company makes all staff traffic go through it to block bad sites, scan downloads and keep logs. Websites see the proxy's IP, not the user's. It protects the company and its staff.
+      - **Reverse proxy.** User, then proxy, then your servers. It works for the servers. It hides their addresses and adds TLS, limits and checks. Nginx, HAProxy, Envoy, Caddy and Cloudflare are examples. It protects the servers and the company that runs them.
+      - **Transparent proxy.** The user sets nothing up and may not know it is there. The network sends traffic through it. Hotel Wi-Fi that shows a login page first is a common example. It protects the network owner. It cannot read HTTPS content unless the device trusts the proxy's own certificate.
+      - **HTTP proxy.** Made for web traffic. For HTTPS, the browser asks it with the `CONNECT` method to open a tunnel, and then the proxy only passes encrypted bytes it cannot read.
+      - **SOCKS proxy.** A general relay for almost any TCP traffic, and for UDP in SOCKS5. It does not encrypt anything by itself. `ssh -D 1080` turns an SSH connection into a local SOCKS5 proxy. Tor also offers a SOCKS5 port on your own machine, usually `127.0.0.1:9050`, so apps can send traffic into the Tor network. It mainly protects the user, by hiding the user's IP from the website.
+
+      A VPN is not a proxy. A VPN, such as WireGuard or OpenVPN, makes an encrypted tunnel for all of a device's traffic. A SOCKS5 proxy relays only the apps you point at it, and does not encrypt. Some VPN services also offer SOCKS5 servers as an extra.
+    try:
+    - A school wants to block games sites for every student laptop. Which kind of proxy, and whom does it protect?
+    - A forward proxy, possibly a transparent one. It works for the users' side and protects the school and its students.
+  - t: Proxies between servers too
+    b: |
+      A proxy does not have to sit between a person and a server. Many sit between two servers.
+
+      - **Egress proxy.** Your payment service calls a bank's API through an outbound proxy. The proxy lets it reach only approved hosts, logs every call, and blocks the rest. If the service is hacked, it cannot send data to an unknown server.
+      - **Database proxy.** 100 app servers connect to one proxy, and the proxy keeps a small shared pool of real database connections. Amazon RDS Proxy and PgBouncer do this.
+      - **Sidecar proxy.** In a service mesh such as Istio, each service gets its own Envoy proxy next to it. The proxies encrypt traffic between services with mutual TLS, check which service may call which, and add retries and timeouts.
+    try:
+    - Your order service should only ever call the payment provider's API. Which proxy enforces that?
+    - An egress proxy, also called an outbound proxy, with an allow list of hosts.
+  - t: Load balancer or proxy?
+    b: |
+      A **proxy** is a middleman. A **load balancer** spreads traffic over many servers. A load balancer is one job that a reverse proxy can do.
+
+      - A reverse proxy in front of one server is not balancing anything. It still hides the server and adds TLS, compression and limits.
+      - A layer 4 load balancer spreads connections, but it does not read HTTP, so it is a thin proxy at most.
+      - A layer 7 load balancer, such as Nginx, HAProxy, Envoy, Caddy or an AWS Application Load Balancer, is both. It is a reverse proxy and a load balancer in one.
+
+      Not every proxy is a load balancer, and not every load balancer is a full proxy.
+
+      **Caddy** is a good small example. It is a web server and a reverse proxy, and it gets and renews TLS certificates for your domain by itself. These three lines put it in front of an app on port 3000, with HTTPS.
+
+      ```
+      shop.example {
+          reverse_proxy localhost:3000
+      }
+      ```
+
+      List more servers, such as `localhost:3000 localhost:3001`, and Caddy balances between them. Its `lb_policy` setting picks the rule, such as `round_robin`, `least_conn`, `ip_hash` or `cookie`.
+    try:
+    - Is Caddy a reverse proxy, a load balancer, or both?
+    - Both. It is a reverse proxy and web server, and it balances load when you give it more than one server.
   - t: Who balances the balancer?
     b: |
-      A single load balancer would be a single point of failure. Cloud load balancers run across several zones for you. On your own hardware you run two with a shared address that moves if one fails.
+      A single load balancer would be a single point of failure. Cloud load balancers run across several zones for you. On your own hardware you run two with a shared address that moves if one fails. DNS can also spread users across several load balancers or regions.
 
-      When removing a server, use **connection draining**. Stop new requests to it, let current ones finish, then shut it down.
+      When removing a server, use **connection draining**. Stop new requests to it, let current ones finish, then shut it down. AWS calls this the deregistration delay.
     try:
     - Why drain a server before stopping it?
     - So requests already in progress can finish instead of failing.
@@ -104,6 +254,129 @@ scenes:
         flow: [[user, lb, ink], [lb, a, def], [lb, b, def]]
         mark: {c: bad, a: ok, b: ok}
         stats: ["3 and 4", A and B, "2"]
+  - title: Least connections picks the quiet server
+    stats: [Open on A, Open on B, Open on C]
+    nodes:
+      user: {label: New request, x: 0, y: 1, kind: box}
+      lb: {label: Load balancer, x: 2, y: 1, kind: raised}
+      a: {label: A has uploads, x: 4, y: 0, kind: def}
+      b: {label: B has small pages, x: 4, y: 1, kind: def}
+      c: {label: C has a report, x: 4, y: 2, kind: def}
+    links: [[user, lb], [lb, a], [lb, b], [lb, c]]
+    steps:
+      - title: Count open requests
+        text: A is busy with 20 open requests, many of them slow uploads. B has 5. C has 10.
+        on: [lb]
+        mark: {a: warn}
+        stats: ["20", "5", "10"]
+      - title: Pick the fewest
+        text: The next request goes to B, because it has the fewest open requests. Round robin might have sent it to the busy A.
+        on: [lb, b]
+        flow: [[user, lb, ink], [lb, b, def]]
+        mark: {a: warn, b: ok}
+        stats: ["20", "6", "10"]
+      - title: A frees up
+        text: Uploads on A finish and its count drops to 3. Now A is the quietest, so A gets the next request.
+        on: [lb, a]
+        flow: [[user, lb, ink], [lb, a, def]]
+        mark: {a: ok}
+        stats: ["4", "6", "10"]
+  - title: Layer 7 routes by path
+    stats: [Request, Path, Goes to]
+    nodes:
+      user: {label: Browser, x: 0, y: 1, kind: box}
+      lb: {label: Layer 7 balancer, x: 2, y: 1, kind: raised}
+      api: {label: API servers, x: 4, y: 0, kind: def}
+      img: {label: Image servers, x: 4, y: 1, kind: def}
+      auth: {label: Login service, x: 4, y: 2, kind: def}
+    links: [[user, lb], [lb, api], [lb, img], [lb, auth]]
+    steps:
+      - title: Decrypt and read
+        text: The browser sends HTTPS. The balancer ends TLS, so it can read the path inside the request.
+        on: [user, lb]
+        flow: [[user, lb, ink]]
+        stats: [GET /images/cat.jpg, /images, reading]
+      - title: Images
+        text: The path starts with `/images`, so the request goes to the image servers.
+        on: [lb, img]
+        flow: [[lb, img, def]]
+        stats: [GET /images/cat.jpg, /images, Image servers]
+      - title: API
+        text: A request for `/api/cart` goes to the API servers.
+        on: [lb, api]
+        flow: [[user, lb, ink], [lb, api, def]]
+        stats: [GET /api/cart, /api, API servers]
+      - title: Login
+        text: A request for `/login` goes to the login service. A layer 4 balancer could not do any of this, because it never reads the path.
+        on: [lb, auth]
+        flow: [[user, lb, ink], [lb, auth, def]]
+        stats: [POST /login, /login, Login service]
+  - title: A deep health check takes the site down
+    stats: [Database, Servers in rotation, Site]
+    nodes:
+      lb: {label: Load balancer, x: 0, y: 1, kind: raised}
+      a: {label: Server A, x: 2, y: 0, kind: def}
+      b: {label: Server B, x: 2, y: 1, kind: def}
+      c: {label: Server C, x: 2, y: 2, kind: def}
+      db: {label: Shared database, x: 4, y: 1, kind: box}
+    links: [[lb, a], [lb, b], [lb, c], [a, db], [b, db], [c, db]]
+    steps:
+      - title: All healthy
+        text: The health check `/health/deep` asks each server to query the database. All pass.
+        on: [lb, a, b, c, db]
+        flow: [[lb, a, def], [lb, b, def], [lb, c, def]]
+        mark: {a: ok, b: ok, c: ok}
+        stats: [up, "3", up]
+      - title: The database blips
+        text: The database stops answering for 10 seconds. Every server's deep check fails at the same moment.
+        on: [db]
+        flow: [[a, db, atk], [b, db, atk], [c, db, atk]]
+        mark: {db: bad, a: warn, b: warn, c: warn}
+        stats: [down, "3", up]
+      - title: Everything is removed
+        text: The load balancer marks all three servers unhealthy. It has nowhere to send traffic, so every user gets an error.
+        on: [lb]
+        mark: {db: bad, a: bad, b: bad, c: bad}
+        stats: [down, "0", down]
+      - title: The fix
+        text: Route with a shallow readiness check that only asks "can this process serve". Watch the database with its own alert. Now a database blip slows some pages, but servers stay in rotation.
+        on: [lb, a, b, c]
+        flow: [[lb, a, def], [lb, b, def], [lb, c, def]]
+        mark: {a: ok, b: ok, c: ok, db: warn}
+        stats: [alert sent, "3", up]
+  - title: Forward proxy and reverse proxy
+    stats: [Proxy, Works for, Protects]
+    nodes:
+      staff: {label: Staff laptop, x: 0, y: 0, kind: box}
+      fwd: {label: Forward proxy, x: 2, y: 0, kind: raised}
+      net: {label: Internet, x: 4, y: 1, kind: box}
+      rev: {label: Reverse proxy, x: 6, y: 1, kind: raised}
+      app: {label: App servers, x: 8, y: 1, kind: def}
+      bad: {label: Malware site, x: 2, y: 2, kind: atk}
+    links: [[staff, fwd], [fwd, net], [fwd, bad], [net, rev], [rev, app]]
+    steps:
+      - title: Staff browse through the forward proxy
+        text: A company laptop asks for a website. The request goes to the company's forward proxy first. The website sees the proxy's IP, not the laptop's.
+        on: [staff, fwd, net]
+        flow: [[staff, fwd, ink], [fwd, net, ink]]
+        stats: [Forward, the users, the company and staff]
+      - title: The forward proxy blocks a bad site
+        text: The laptop tries to reach a known malware site. The proxy checks its block list and refuses.
+        on: [staff, fwd, bad]
+        flow: [[staff, fwd, ink], [fwd, bad, atk]]
+        mark: {bad: bad}
+        stats: [Forward, the users, the company and staff]
+      - title: A customer reaches the reverse proxy
+        text: A customer on the internet opens the shop. The request reaches the reverse proxy in front of the app servers. The customer never sees the servers' addresses.
+        on: [net, rev]
+        flow: [[net, rev, ink]]
+        stats: [Reverse, the servers, the servers and the company]
+      - title: The reverse proxy passes it on
+        text: The reverse proxy ends TLS, checks rate limits, then sends the request to an app server.
+        on: [rev, app]
+        flow: [[rev, app, def]]
+        mark: {app: ok}
+        stats: [Reverse, the servers, the servers and the company]
 
 terms:
   - [Load balancer, "Spreads requests over many servers and skips unhealthy ones."]
@@ -113,24 +386,62 @@ terms:
   - [Layer 7, "Balancing by reading the HTTP request, so it can route `/api` and `/images` to different servers."]
   - [TLS termination, "The load balancer decrypts HTTPS so servers behind it do not have to."]
   - [Connection draining, "Letting a server finish its current requests before it is removed."]
+  - [Network Load Balancer, "The common product name for a layer 4 load balancer, for example on AWS and Google Cloud."]
+  - [Application Load Balancer, "The common product name for a layer 7 load balancer that reads HTTP."]
+  - [Round robin, "Servers take turns, one request each, in order."]
+  - [Weighted round robin, "Round robin where bigger servers get more turns."]
+  - [Least connections, "Send the next request to the server with the fewest requests still open."]
+  - [IP hash, "Hash the user's IP address so the same IP keeps going to the same server."]
+  - [Key hash, "Hash a chosen key, such as a user id, so the same key keeps going to the same server."]
+  - [Sticky session, "Sending the same user to the same server every time. Also called session affinity."]
+  - [Stateful server, "A server that keeps user data, such as a login or cart, in its own memory."]
+  - [Stateless, "A server that keeps no user data of its own, so any server can take any request."]
+  - [JWT, "JSON Web Token. A signed token that says who the user is, so any server can check it without shared memory."]
+  - [Liveness check, "Asks whether the process is alive. If it fails, restart the process."]
+  - [Readiness check, "Asks whether the server can take traffic now. If it fails, stop sending it traffic, but do not restart it."]
+  - [Deep health check, "A check that also tests shared parts such as the database. Good for alerts, risky for routing."]
+  - [Firewall, "Allows or blocks traffic by IP address, port and protocol."]
+  - [WAF, "Web application firewall. Reads HTTP requests and blocks web attacks such as SQL injection."]
+  - [TLS passthrough, "The balancer passes encrypted traffic on without decrypting it. The server ends TLS."]
+  - [TLS re-encryption, "The balancer decrypts, reads the request, then opens a new TLS connection to the server."]
+  - [Compression, "Shrinking a response, often with gzip or Brotli, so less data travels."]
+  - [Rate limiting, "Allowing only a set number of requests per user or IP in a time window. Extra requests get 429."]
+  - [Forward proxy, "A middleman that works for users and sends their traffic out to the internet."]
+  - [Transparent proxy, "A proxy that the network sends traffic through, without the user setting anything up."]
+  - [SOCKS5, "A general proxy protocol that relays TCP and UDP traffic. It does not encrypt by itself."]
+  - [Egress proxy, "An outbound proxy that controls which outside hosts your servers may call."]
+  - [Sidecar proxy, "A proxy that runs next to each service, such as Envoy in a service mesh."]
+  - [Caddy, "A web server and reverse proxy that gets TLS certificates by itself and can balance load."]
 
 how: |
   ### How it picks a server
 
-  | Method | How it works | Good for |
+  | Method | How it works | Example | Good for | Weak spot |
+  | --- | --- | --- | --- | --- |
+  | Round robin | Take turns, A, B, C, A, B, C | Request 4 goes back to A | Servers and requests that are all alike | Cannot see that a server is busy |
+  | Weighted round robin | Bigger servers get more turns | Weights 5, 3 and 2 give about 50, 30 and 20 percent | Mixed server sizes | Weights must match real capacity |
+  | Least connections | Pick the server with the fewest open requests | Open counts 20, 5 and 10, so B wins | Requests that take very different times | Open requests are not the same as CPU load |
+  | IP or key hash | Hash the IP or a key, so the same user gets the same server | Hash of user 123 always picks B | Caches per server, sticky needs | Uneven when many users share an IP. Adding a server moves many users unless you use consistent hashing |
+
+  ### Do you need sticky sessions?
+
+  | Where state lives | Sticky sessions? | Better choice |
   | --- | --- | --- |
-  | Round robin | Take turns | Servers and requests that are all alike |
-  | Weighted round robin | Bigger servers get more turns | Mixed server sizes |
-  | Least connections | Pick the server with the fewest open requests | Requests that take very different times |
-  | IP or key hash | Same user always goes to the same server | Caches per server, sticky needs |
+  | Login and cart in one server's memory | Yes, with a cookie, or users lose their session | Move state to a shared store |
+  | Sessions in a shared Redis store | No | Any server reads the session |
+  | Login in a signed JWT | No, for login | Any server checks the signature |
+  | JWT login, but the cart in one server's memory | Yes, for the cart | Move the cart to a shared store too |
 
-  ### Layer 4 or layer 7
+  Sticky sessions keep routing steady. They do not keep data safe. If server B dies, its sessions die with it.
 
-  A **layer 4** balancer only sees addresses and ports. It is very fast and handles any kind of traffic. A **layer 7** balancer reads the HTTP request. It can send `/video` to video servers, check cookies, and retry on another server. Most web apps use layer 7.
+  ### Which health check for which job
 
-  ### Who balances the balancer?
-
-  A single load balancer is a single point of failure. Real setups run at least two, sharing a floating address, or use a managed cloud load balancer that is redundant by design. DNS can also spread users across several load balancers or regions.
+  | Question | Check | What happens on failure |
+  | --- | --- | --- |
+  | Is the process stuck or dead? | Liveness, shallow | Restart the process |
+  | Can this server take traffic right now? | Readiness | Stop routing to it, do not restart |
+  | Is the database or cache down? | Deep, dependency check | Alert the team, show on a dashboard |
+  | Does this server's own disk work? | Readiness, since only this server uses it | Stop routing to this one server |
 
   !key A deeper health check is not always better. If `/health` also checks the database, a database hiccup marks every server unhealthy at once and the whole site goes down. Check what the server itself controls.
 
@@ -138,17 +449,193 @@ how: |
 
   A shallow check, sometimes called liveness, only asks "is this process up and able to answer". A deep check also calls the database and other dependencies. If the load balancer uses deep checks and the database blips, every server fails its check at once and the load balancer has nowhere to send traffic. So use a shallow or readiness check for routing, and monitor dependencies separately with their own alerts.
 
+  ### Layer 4 or layer 7
+
+  | | Layer 4, network load balancer | Layer 7, application load balancer |
+  | --- | --- | --- |
+  | Sees | IP addresses, ports, TCP or UDP | The HTTP request, path, method, headers, host, cookies |
+  | Can route by path | No | Yes, `/api` here and `/images` there |
+  | TLS | Usually passes it through. Some, such as AWS NLB, can end it | Ends TLS so it can read the request |
+  | Speed | Very fast, little work per packet | A little slower, more work per request |
+  | Traffic | Any TCP or UDP, such as games, databases and MQTT | HTTP, HTTPS, gRPC and WebSockets |
+  | WAF | Cannot use an HTTP WAF | A WAF can attach to it |
+  | Product names | AWS Network Load Balancer, Azure Load Balancer, Google Cloud Network Load Balancer | AWS Application Load Balancer, Azure Application Gateway, Google Cloud Application Load Balancer |
+
+  ### Firewall, WAF and load balancer
+
+  | Part | Question it answers | Looks at | Example rule |
+  | --- | --- | --- | --- |
+  | Network firewall | May this traffic pass? | IP, port, protocol | Allow 443 from anyone, 22 only from the office |
+  | WAF | Is this web request an attack? | HTTP path, headers, body | Block `' OR 1=1--` in a query |
+  | Load balancer | Which server gets it? | IP and port, or the HTTP request | `/api` goes to the API servers |
+
+  ### Kinds of proxy
+
+  | Proxy | Path | Works for | Main job | Protects | Example |
+  | --- | --- | --- | --- | --- | --- |
+  | Forward | User, proxy, internet | Users | Filter, log and hide users | The company and its users | Squid at a company or school |
+  | Reverse | User, proxy, servers | Servers | TLS, routing, limits, caching | The servers and the company | Nginx, HAProxy, Caddy, Cloudflare |
+  | Transparent | User, proxy, internet, with no setup | The network owner | Filter or show a login page | The network owner | Hotel Wi-Fi login page |
+  | HTTP | Browser, proxy, website | Users | Web traffic, tunnels HTTPS with `CONNECT` | Users or the company | A browser proxy setting |
+  | SOCKS5 | App, proxy, any server | Users | Relay any TCP or UDP traffic | The user's IP address | `ssh -D 1080`, Tor on `127.0.0.1:9050` |
+  | Egress | Server, proxy, outside API | Your servers | Allow only approved outside hosts | Your servers and data | An outbound proxy with an allow list |
+  | Database | App servers, proxy, database | The database | Pool connections | The database | Amazon RDS Proxy, PgBouncer |
+  | Sidecar | Service, proxy, service | Each service | mTLS, retries, access rules | Service to service traffic | Envoy in Istio |
+
+  ### Load balancer or proxy?
+
+  | Feature | Proxy | Load balancer |
+  | --- | --- | --- |
+  | Main job | Middleman between two sides | Spread traffic over many servers |
+  | Hides backend addresses | A reverse proxy does | Usually |
+  | Ends TLS | Can | Many can |
+  | Caches and compresses | Some can | Some layer 7 ones can |
+  | Spreads load | Some can | Yes, that is its job |
+  | Works between servers | Yes | Yes |
+
+  ### Who balances the balancer?
+
+  A single load balancer is a single point of failure. Real setups run at least two, sharing a floating address, or use a managed cloud load balancer that is redundant by design. DNS can also spread users across several load balancers or regions.
+
 diagrams:
   - type: flow
     title: A typical web setup
     nodes: [["Users", "box"], ["DNS", "raised"], ["Load balancer pair", "def", "TLS ends here"], ["App servers", "def"], ["Database", "raised"]]
     edges: ["", "", "HTTP", ""]
     caption: The load balancer is the only public door. App servers live in a private network.
+  - type: seq
+    title: One request through a load balancer
+    note: you open shop.example
+    participants: [[br, Your browser, box], [dns, DNS, raised], [lb, Load balancer, raised], [b, Server B, def]]
+    messages:
+      - [br, dns, "Where is shop.example?", ink]
+      - [dns, br, "The load balancer's IP", def]
+      - [br, lb, "GET /cart over HTTPS", ink]
+      - "The balancer picks a healthy server with its rule, here B."
+      - [lb, b, "GET /cart over the private network", ink]
+      - [b, lb, "200 OK, your cart", def]
+      - [lb, br, "200 OK, your cart", def]
+    caption: The browser only talks to the load balancer. Server B's address never leaves the private network.
+  - type: seq
+    title: Layer 4 and layer 7 see different things
+    note: the same HTTPS request
+    participants: [[br, Browser, box], [l4, Layer 4 balancer, raised], [l7, Layer 7 balancer, raised], [srv, Server, def]]
+    messages:
+      - [br, l4, "TCP to IP 203.0.113.5, port 443", ink]
+      - "Layer 4 sees only the IP, the port and TCP. The request stays encrypted."
+      - [l4, srv, "Pass the encrypted bytes to a server", ink]
+      - [br, l7, "HTTPS GET /images/cat.jpg, Host shop.example", ink]
+      - [l7, l7, "End TLS, read path /images", def]
+      - [l7, srv, "Send to the image servers", def]
+    caption: Layer 4 routes connections without reading them. Layer 7 decrypts and reads the request, so it can route by path, host and header.
+  - type: split
+    title: A layer 7 balancer routes by path
+    source: ["Layer 7 load balancer", "raised"]
+    targets:
+      - ["/api", "def", "API servers"]
+      - ["/images", "def", "image servers or a CDN"]
+      - ["/login", "def", "login service"]
+    caption: One public address, three groups of servers. Only a balancer that reads HTTP can do this.
+  - type: layers
+    title: A common front door for a website
+    attack: an incoming request
+    layers:
+      - ["Network firewall", "Allows 443, blocks other ports and blocked IPs", "partial"]
+      - ["WAF", "Blocks SQL injection, cross site scripting and bad bots", "partial"]
+      - ["Load balancer", "Ends TLS, picks a healthy server, rate limits", "pass"]
+      - ["App server", "Checks login and permissions, does the work", "stop"]
+    caption: Each layer has one job. The firewall filters by IP and port, the WAF reads HTTP for attacks, the balancer picks a server, and the app still checks permissions.
+  - type: seq
+    title: Three ways to handle TLS
+    note: terminate, re-encrypt, passthrough
+    participants: [[br, Browser, box], [lb, Load balancer, raised], [srv, Server, def]]
+    messages:
+      - "Terminate"
+      - [br, lb, "HTTPS, encrypted", ink]
+      - [lb, lb, "Decrypt and read", def]
+      - [lb, srv, "Plain HTTP, only inside a trusted network", atk]
+      - "Re-encrypt"
+      - [br, lb, "HTTPS, encrypted", ink]
+      - [lb, lb, "Decrypt, read, route", def]
+      - [lb, srv, "New HTTPS connection", def]
+      - "Passthrough"
+      - [br, lb, "HTTPS, encrypted", ink]
+      - [lb, srv, "Same encrypted bytes, never decrypted", ink]
+      - [srv, srv, "The server ends TLS itself", def]
+    caption: Ending TLS at the balancer lets it read and route. Re-encrypting keeps the second hop safe too. Passthrough keeps it encrypted all the way, but the balancer cannot read the path.
+  - type: seq
+    title: A cookie keeps a user on one server
+    note: sticky session by cookie
+    participants: [[br, Browser, box], [lb, Load balancer, raised], [a, Server A, def], [b, Server B, def]]
+    messages:
+      - [br, lb, "First visit, no cookie", ink]
+      - [lb, b, "Pick B by the normal rule", ink]
+      - [b, lb, "200, login kept in B's memory", def]
+      - [lb, br, "200, Set-Cookie SERVERID=B", def]
+      - [br, lb, "Next request, Cookie SERVERID=B", ink]
+      - [lb, b, "Read the cookie, send to B again", def]
+      - "If B dies, the balancer must pick A, and A has no session. A shared store or a JWT avoids this."
+    caption: Sticky sessions keep routing steady, not data safe.
+  - type: seq
+    title: A reverse proxy checks access before the app
+    note: an admin page
+    participants: [[br, Browser, box], [px, Reverse proxy, raised], [idp, Login service, def], [app, App, def]]
+    messages:
+      - [br, px, "GET /admin, Authorization Bearer token, X-User-Role admin", ink]
+      - [px, px, "Delete X-User-Role, the user typed it", atk]
+      - [px, idp, "Is this token valid?", ink]
+      - [idp, px, "Valid, user 42, role staff", def]
+      - [px, br, "403 Forbidden, staff cannot open /admin", atk]
+      - "For an admin, the proxy passes it on."
+      - [px, app, "GET /admin, X-User-Id 42, added by the proxy", def]
+    caption: The proxy removes identity headers from the internet and adds its own only after checking. The app accepts traffic only from the proxy and still checks sensitive actions.
+  - type: seq
+    title: A forward proxy and a reverse proxy on one trip
+    note: a staff member opens a shop
+    participants: [[u, Staff laptop, box], [fp, Forward proxy, raised], [rp, Reverse proxy, raised], [s, Shop server, def]]
+    messages:
+      - [u, fp, "GET shop.example", ink]
+      - [fp, fp, "Company policy check, site allowed", def]
+      - [fp, rp, "Same request, from the proxy's IP", ink]
+      - [rp, rp, "End TLS, check rate limit", def]
+      - [rp, s, "Pass to a shop server", def]
+      - [s, rp, "200 OK", def]
+      - [rp, fp, "200 OK", def]
+      - [fp, u, "200 OK", def]
+    caption: The forward proxy works for the user's company. The reverse proxy works for the shop. Each one hides its own side.
+  - type: seq
+    title: An egress proxy between servers
+    note: outbound calls from your servers
+    participants: [[s, Payment service, def], [ep, Egress proxy, raised], [api, Payment provider API, box], [evil, Unknown server, atk]]
+    messages:
+      - [s, ep, "POST to the payment provider", ink]
+      - [ep, api, "Host is on the allow list, pass it on", def]
+      - [api, s, "200 OK, through the proxy", def]
+      - [s, ep, "POST to an unknown server", atk]
+      - [ep, s, "403, host not allowed, logged", atk]
+    caption: A proxy can sit between two servers. Here it stops a hacked service from sending data anywhere except approved hosts.
+  - type: seq
+    title: Shallow and deep health checks
+    note: the shared database blips
+    participants: [[lb, Load balancer, raised], [a, Server A, def], [db, Shared database, box], [mon, Monitoring, raised]]
+    messages:
+      - [lb, a, "GET /ready", ink]
+      - [a, lb, "200, I am up and ready", def]
+      - [mon, db, "Deep check, SELECT 1", ink]
+      - [db, mon, "Timeout", atk]
+      - [mon, mon, "Page the on call engineer", atk]
+      - [lb, a, "GET /ready", ink]
+      - [a, lb, "200, still ready", def]
+    caption: Routing uses the shallow readiness check, so servers stay in rotation. The deep check lives in monitoring and alerts people.
 
 life:
   - ["A deploy takes the site down for a minute", "The team restarted all servers at once. With connection draining and rolling deploys, servers are removed one at a time, finish their work, update, pass a health check and rejoin. Users notice nothing."]
   - ["One slow server drags everyone down", "Round robin kept sending a fair share to a server with a failing disk. Every third request was slow. Least connections, plus taking the server out when its latency was high, fixed it."]
   - ["A health check that killed a site", "A health endpoint checked the database. When the database had a 10 second hiccup, every server failed its check and the load balancer removed all of them. The site was down long after the database recovered."]
+  - ["Users keep getting logged out", "A small app kept logins in each server's memory. After it grew from one server to three, users were logged out every few clicks. A quick fix was a sticky cookie. The real fix was moving sessions to Redis, so any server could serve any user."]
+  - ["One office, one overloaded server", "An app used IP hash. A large company's 2,000 staff all reached the internet through one office IP, so they all landed on the same server. Switching to cookie based stickiness, and then to shared sessions, spread them out."]
+  - ["A side project gets HTTPS in five minutes", "A developer put Caddy in front of a Node app on port 3000 with a three line Caddyfile. Caddy got and renewed the TLS certificate by itself, and later balanced over two copies of the app."]
+  - ["A hacked server tries to phone home", "A payment service was hacked through a bad library. Its outbound calls had to go through an egress proxy that allowed only the payment provider's host. The attacker's call to an unknown server was blocked and logged."]
 
 tradeoffs:
   - ["Round robin", "Simple and fair for equal requests.", "Ignores how busy each server really is."]
@@ -156,12 +643,23 @@ tradeoffs:
   - ["Layer 4", "Very fast, any protocol.", "Cannot route by URL or header."]
   - ["Layer 7", "Smart routing, retries, TLS termination.", "More work per request, a little slower."]
   - ["Managed cloud balancer", "Redundant and scales by itself.", "Less control, costs money per request."]
+  - ["Sticky sessions", "Quick fix for state kept on one server.", "Uneven load, and sessions die with the server."]
+  - ["Shared session store", "Any server can serve any user.", "One more system to run and keep fast."]
+  - ["TLS termination at the balancer", "One place for certificates, and the balancer can read requests.", "The next hop needs its own protection, such as re-encryption."]
+  - ["TLS passthrough", "Encrypted all the way to the server.", "The balancer cannot read paths, headers or cookies."]
+  - ["Deep health checks for routing", "Catch broken dependencies fast.", "One shared failure removes every server at once."]
 
 mistakes:
   - Running only one load balancer.
   - Making health checks depend on shared parts like the database.
   - Restarting every server at the same time during a deploy.
   - Forgetting that WebSocket connections stay open for a long time, so new servers get little traffic until clients reconnect.
+  - Thinking a layer 7 load balancer is a WAF. Reading HTTP is not the same as blocking attacks.
+  - Trusting identity headers such as `X-User-Role` that came from the internet.
+  - Leaving app servers reachable directly, so people can go around the proxy and its checks.
+  - Using IP hash when many users share one IP, such as a big office.
+  - Caching private pages at the proxy, so one user sees another user's data.
+  - Hashing a whole JWT for stickiness. The token changes when it is refreshed. Hash a stable user id instead.
 
 quiz:
   - q: Requests to your app take anywhere from 5 ms to 5 seconds. Which method spreads load best?
@@ -180,6 +678,48 @@ quiz:
     q: Letting a server finish its current requests before removing it is called connection ____.
     a: ["draining"]
     why: Draining avoids cutting users off in the middle of a request.
+  - q: Which load balancer can send `/api` to one group of servers and `/images` to another?
+    opts: [A layer 4 network load balancer, A layer 7 application load balancer, Either one]
+    a: 1
+    why: Only a layer 7 balancer reads the HTTP path. Layer 4 sees only IP addresses and ports.
+  - q: Does every layer 7 load balancer come with a WAF?
+    opts: ['Yes, reading HTTP is the same as a WAF', 'No, a WAF is a separate job that can be attached to it', Only layer 4 balancers have WAFs]
+    a: 1
+    why: A layer 7 balancer reads HTTP to route it. A WAF reads HTTP to block attacks. You often attach one to the other, such as AWS WAF on an Application Load Balancer.
+  - q: What does TLS termination mean?
+    opts: [The site turns HTTPS off, 'The encrypted connection ends at the balancer or proxy, which decrypts it', The server restarts its TLS library]
+    a: 1
+    why: The balancer holds the certificate and decrypts. It can then send the request on as plain HTTP inside a trusted network, or re-encrypt it.
+  - type: fill
+    q: A server sends back status code ____ when a rate limit says the client sent too many requests.
+    a: ['429']
+    why: 429 means Too Many Requests. It often comes with a Retry-After header.
+  - q: A company makes all staff web traffic go through one server that blocks bad sites. What is that server?
+    opts: [A reverse proxy, A forward proxy, A database proxy]
+    a: 1
+    why: A forward proxy works for the users and sits between them and the internet.
+  - q: Your servers keep logins in a shared Redis store. Do you need sticky sessions?
+    opts: ['Yes, always', 'No, any server can read any session', Only for layer 4]
+    a: 1
+    why: Sticky sessions are for state kept on one server. A shared store lets any server serve any user.
+  - {q: 'Servers A, B and C have weights 5, 3 and 2. Out of 100 requests, about how many does A get?', type: num, a: 50, tol: 0, unit: requests, why: 'The weights add up to 10. A has 5 of 10, so about half, 50 requests.'}
+  - q: Which check should the load balancer use to decide routing?
+    opts: [A deep check that queries the shared database, A readiness check about this server only, No check at all]
+    a: 1
+    why: A readiness check asks whether this server can take traffic. Shared dependencies get their own monitoring and alerts.
+  - type: sort
+    q: Match each proxy to the job it does.
+    rows:
+    - [Forward proxy, Filters staff web traffic]
+    - [Reverse proxy, Ends TLS in front of your servers]
+    - [Egress proxy, Lets servers call only approved hosts]
+    - [Database proxy, Pools database connections]
+    opts: [Filters staff web traffic, Ends TLS in front of your servers, Lets servers call only approved hosts, Pools database connections]
+    why: Each proxy is a middleman. What changes is whom it works for and where it sits.
+  - q: 'A request arrives with the header `X-User-Role: admin`. What should the reverse proxy do?'
+    opts: [Trust it and pass it on, 'Delete it, check the login itself, and add its own trusted header', Turn it into a cookie]
+    a: 1
+    why: Anyone can type any header. Only identity that the proxy checked itself can be trusted.
 
 interview:
   - q: How does a load balancer know which servers to send traffic to, and what goes wrong with health checks?
@@ -200,6 +740,44 @@ interview:
     a: |
       A reverse proxy is any server that takes requests on behalf of your servers. It can end TLS, cache answers, compress responses, block bad traffic and hide your servers. A load balancer is a job, spreading requests across many servers and skipping unhealthy ones. Most reverse proxies, like Nginx, Envoy or HAProxy, also load balance, so in practice one box often does both. You can have a reverse proxy in front of a single server, and then it is not balancing anything.
     fb: The clean way to say it is "a load balancer is one job a reverse proxy can do".
+  - q: Compare a layer 4 network load balancer and a layer 7 application load balancer. When would you pick each, and where does TLS end?
+    keys:
+    - - Layer 4 sees IP addresses, ports and TCP or UDP only
+      - [ip, port, tcp, udp, transport]
+    - - Layer 7 reads HTTP, so it can route by path, host or header
+      - [http, path, header, host, /api, route]
+    - - Layer 4 is faster and works for any protocol
+      - [fast, any protocol, game, database, udp]
+    - - TLS ends at a layer 7 balancer so it can read the request, then plain or re-encrypted to servers
+      - [tls, terminat, decrypt, re-encrypt, certificate]
+    - - A WAF can attach to layer 7, and a firewall filters by IP and port
+      - [waf, firewall]
+    a: A layer 4 balancer, which AWS and Google Cloud call a Network Load Balancer, only sees IP addresses, ports and TCP or UDP. It does not read the request, so it is very fast and works for any protocol, such as games, databases or MQTT. A layer 7 balancer, an Application Load Balancer, reads the HTTP request, so it can send `/api` to API servers and `/images` to image servers, read cookies and retry on another server. To read the request it must end TLS. It holds the certificate, decrypts, then sends plain HTTP inside a trusted network or re-encrypts to the servers. A layer 4 balancer usually passes TLS through to the servers. I pick layer 7 for web apps and APIs, and attach a WAF to it for web attacks. I pick layer 4 for non HTTP traffic or very high volume, with a network firewall filtering by IP and port.
+    fb: Strong answers say what each layer can see, give a routing example, and say where TLS ends.
+  - q: Explain forward and reverse proxies. Whom does each protect, and can a proxy sit between two servers?
+    keys:
+    - - A forward proxy works for users and sits between them and the internet
+      - [forward, users, staff, outbound, internet]
+    - - A reverse proxy works for servers and sits in front of them
+      - [reverse, in front, servers, backend]
+    - - Forward protects the company and users. Reverse protects the servers
+      - [protect, hide, block, filter]
+    - - Yes, between servers, such as egress, database or sidecar proxies
+      - [egress, database proxy, sidecar, envoy, between servers, server to server]
+    a: A proxy is a middleman. A forward proxy works for users. A company sends all staff traffic through it to block bad sites, scan downloads and log use, and websites see the proxy's IP, not the user's. It protects the company and its staff. A reverse proxy works for servers. It sits in front of them, hides their addresses, ends TLS, rate limits and caches. It protects the servers and the company that runs them. Yes, proxies also sit between servers. An egress proxy lets your servers call only approved outside hosts. A database proxy such as RDS Proxy pools connections. A sidecar proxy such as Envoy in a service mesh adds mutual TLS and access rules between services.
+    fb: Say whom each proxy works for, whom it protects, and give one server to server example.
+  - q: Your app grew from one server to three and users keep getting logged out. Why, and how do you fix it?
+    keys:
+    - - Sessions live in one server's memory, so another server does not know the user
+      - [memory, local, stateful, session, another server]
+    - - Sticky sessions by cookie or IP hash are a quick fix
+      - [sticky, affinity, cookie, ip hash]
+    - - IP hash is uneven when users share an IP, and sessions die with the server
+      - [share, nat, office, dies, crash, uneven]
+    - - The real fix is a shared session store or stateless JWT
+      - [redis, shared, jwt, token, stateless]
+    a: Each server keeps logins in its own memory. When the load balancer sends a user's next request to another server, that server has no session, so the user looks logged out. A quick fix is sticky sessions, best with a cookie, because IP hash puts everyone behind one office IP on the same server. But sticky sessions do not save data, so if that server dies its users are logged out anyway. The real fix is to make the servers stateless. Keep sessions in a shared store such as Redis, or use signed JWTs that any server can check with the same key. Then any healthy server can take any request, and the balancer can use least connections or round robin freely.
+    fb: Name the cause, the quick fix and its limits, then the stateless fix.
 
 desk:
   title: Black Friday at the electronics store
@@ -222,6 +800,14 @@ desk:
           opts: ["Nothing", "All 8 servers fail their checks and the site goes fully down", "Only checkout is slow"]
           a: 1
           why: Every check depends on the same database, so they all fail together.
+        - q: VoltMart wants `/checkout` to go to a separate, bigger group of servers. What must it use?
+          opts: [A layer 4 load balancer, A layer 7 load balancer that ends TLS and reads the path, Two DNS names]
+          a: 1
+          why: Routing by path needs a balancer that can read the HTTP request.
+        - q: VoltMart's app keeps carts in each server's memory. Shoppers lose their carts when they move between servers. What is the best long term fix?
+          opts: [IP hash, Keep carts in a shared store such as Redis, Turn off the load balancer]
+          a: 1
+          why: A shared store lets any server read any cart, and carts survive a server crash. Sticky sessions only hide the problem.
     - title: Round 2. Plan capacity
       items:
         - type: num
@@ -230,6 +816,7 @@ desk:
           tol: 0
           unit: servers
           why: 10,000 divided by 500 is 20. Add spares, around 25, so one or two can fail.
+        - {type: num, q: 'Bots send 6,000 login attempts a minute from one IP. The proxy allows 10 a minute per IP. How many are blocked each minute?', a: 5990, tol: 0, unit: requests, why: '6,000 minus the 10 allowed is 5,990. Each blocked request gets a 429 answer and never reaches the servers.'}
     - title: Round 3. A real case
       info: '**Cloudflare, 2 July 2019.** Cloudflare deployed a new web firewall rule to all of its proxies at once. The rule held a regular expression that backtracked badly, and it pushed every CPU on every edge server to 100 percent. Visitors saw 502 errors for about 27 minutes, until the rule was turned off.'
       items:
@@ -252,12 +839,23 @@ refs:
   - "NGINX. [What is load balancing?](https://www.nginx.com/resources/glossary/load-balancing/)"
   - "AWS Builders' Library. [Implementing health checks](https://aws.amazon.com/builders-library/implementing-health-checks/)."
   - "Cloudflare. [What is a reverse proxy?](https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/)"
+  - "AWS. [What is a Network Load Balancer?](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html)"
+  - "AWS. [What is an Application Load Balancer?](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html)"
+  - "Kubernetes. [Liveness, readiness and startup probes](https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/)"
+  - "Caddy. [reverse_proxy directive and load balancing policies](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy)"
+  - "Cloudflare. [What is a proxy server?](https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/)"
+  - "IETF. [RFC 1928, SOCKS protocol version 5](https://www.rfc-editor.org/rfc/rfc1928)"
+  - "MDN. [429 Too Many Requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429)"
 
 security: |
   The load balancer is usually the front door, so it carries many controls.
 
-  - **TLS termination** with modern settings and automatic certificate renewal.
-  - A **web application firewall** for common attacks and bot rules.
-  - **Rate limits** and connection limits against floods.
+  - **TLS termination** with modern settings and automatic certificate renewal. Re-encrypt to the servers when data is sensitive or the network is not fully trusted.
+  - A **web application firewall** for common attacks and bot rules. A layer 7 balancer is not a WAF by itself.
+  - A **network firewall** or security group in front, so only the ports you need are open.
+  - **Rate limits** and connection limits against floods. Extra requests get `429`.
   - Trust `X-Forwarded-For` only from your own proxies. Otherwise attackers fake their IP.
+  - Delete identity headers such as `X-User-Id` or `X-User-Role` that arrive from the internet. Add them only after the proxy checks the login.
+  - Let app servers accept traffic only from the proxy, so nobody can go around it.
   - Hide internal server names and versions in responses.
+  - Use an **egress proxy** so servers can call only approved outside hosts.
