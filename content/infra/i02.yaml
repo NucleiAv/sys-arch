@@ -1,74 +1,362 @@
 short: Git branches and merging
 title: Git branches, merging and rebasing
-time: about 50 minutes
-tags: [branch, merge, rebase, conflicts]
-lede: Branches let you work on a new idea without breaking the main code. Learn to create branches, join them with merge or rebase, and fix conflicts calmly.
+time: about 90 minutes
+tags: [branch, merge, rebase, squash, stash, tag, conflicts]
+lede: Branches let you work on a new idea without breaking the main code. Learn to create branches, join them with merge, rebase or squash, fix conflicts calmly, put work aside with stash, and mark releases with tags.
 
 idea: |
   A **branch** is a movable label that points to a commit. When you make a new commit on a branch, the label moves forward. The main branch is usually called `main`.
 
   You make a branch for each new feature or fix. You work there safely. When it is ready, you **merge** it back into `main`.
 
-  Sometimes two branches change the same lines. Git cannot guess which one is right. That is a **merge conflict**. You choose the correct lines by hand.
+  Sometimes two branches change the same lines in different ways. Git cannot guess which one is right. That is a **merge conflict**. You choose the correct lines by hand.
+
+  Five words cover most everyday Git work.
+
+  - **Merge.** Bring two branches together.
+  - **Rebase.** Replay your commits on a new starting point.
+  - **Squash.** Combine many commits into one.
+  - **Stash.** Put unfinished work aside for a moment.
+  - **Tag.** Mark an important commit, such as a release.
 
   !eli5 A branch is like a copy of a story where you try a new ending. The original story stays safe. If you like the new ending, you add it to the original. If two people rewrote the same sentence, you must decide which sentence to keep.
 
 walk:
   goals:
-  - Create and switch branches.
-  - Merge, and know fast forward from a merge commit.
-  - Resolve a conflict and use rebase and stash.
+  - Create and switch branches, and read a commit graph.
+  - Tell a normal commit from a merge commit, and a fast forward from a real merge.
+  - Explain the common ancestor and the three way merge, and predict when a conflict happens.
+  - Read and fix conflict markers.
+  - Compare merge, rebase and squash, and the three pull request merge buttons.
+  - Use stash, and mark releases with tags.
+  - Name team habits that cause fewer conflicts.
   before: Read Git basics first.
   steps:
   - t: A branch is a line of work
     b: |
-      A **branch** lets you work on a feature without touching `main`. It is just a movable pointer to a commit, so branches are cheap.
+      A few words first.
+
+      - A **repository**, or repo, is your project folder that Git tracks.
+      - A **commit** is a saved checkpoint, like a save point in a game. It has an id called a **hash**, an author, a time, a message, and a link to its **parent**, the commit before it.
+      - A **branch** is a label that points to one commit. It moves forward each time you commit on it.
+      - **HEAD** means "where you are now". It usually points to the branch you are on.
+
+      Each feature gets its own branch, so you can work without touching `main`. Branches are cheap, because a branch is only a small label.
 
       ```bash
-      git switch -c login-page
+      git switch -c feat.login        # make a branch and move onto it
+      git branch --show-current       # print where HEAD is
       ```
     try:
     - What is a Git branch, underneath?
     - A pointer to a commit that moves forward as you commit.
-  - t: Merge it back
+  - t: Normal commits and merge commits
+    b: |
+      A **normal commit** has one parent. It records one change after another on one line of history.
+
+      ```text
+      A --- B --- C --- D        D's parent is C
+      ```
+
+      A **merge commit** has two parents. It joins two lines of history into one, like two roads joining.
+
+      ```text
+                   D --- E          feat.login
+                  /       \
+      A --- B --- C --- F --- M     main
+      ```
+
+      Here M's first parent is F, the old tip of `main`. Its second parent is E, the tip of the branch that came in.
+    try:
+    - How many parents does a merge commit have?
+    - Two. The tip of the branch you were on, and the tip of the branch you merged in.
+  - t: Merge it back, fast forward or merge commit
     b: |
       ```bash
       git switch main
-      git merge login-page
+      git merge feat.login
       ```
 
-      If `main` has no new commits, Git just moves the pointer, a **fast forward**. If both moved, Git makes a **merge commit** that joins them.
+      What Git does depends on whether `main` moved on.
+
+      - **Fast forward.** `main` has no new commits since the branch started. Git just slides the `main` label forward to the branch tip. No merge commit is made.
+      - **Merge commit.** Both `main` and the branch have new commits since they split. Git makes a merge commit with two parents.
+
+      ```text
+      Fast forward                       Merge commit
+      A --- B (main)                     A --- B --- F (main)
+             \                                  \
+              C --- D (feat)                     C --- D (feat)
+      becomes A --- B --- C --- D        becomes a new commit M with
+              (main and feat)            parents F and D
+      ```
+
+      You can choose. `git merge --no-ff` always makes a merge commit, so the branch stays visible in history. `git merge --ff-only` refuses unless a fast forward is possible.
     try:
     - When does a merge create a merge commit?
-    - When both branches have new commits since they split.
-  - t: Conflicts
+    - When both branches have new commits since they split. If only the branch moved, Git does a fast forward and makes no merge commit.
+  - t: The common ancestor and the three way merge
     b: |
-      If both branches changed the same lines, Git stops with a **merge conflict** and marks the file.
+      Git does not just compare the two final files. It also looks at the **common ancestor**, also called the **merge base**. That is the last commit both branches shared before they split.
+
+      ```text
+      A --- B --- C            main
+                   \
+                    D --- E    feat.blue
+      ```
+
+      Here C is the merge base. Git then does a **three way merge**. It compares three versions of each file.
+
+      1. **Base.** The file at the merge base, C.
+      2. **Ours.** The file on the branch you are on, `main`.
+      3. **Theirs.** The file on the branch you are merging in, `feat.blue`.
+
+      For each change, Git asks "which side changed this, compared with the base?" If only one side changed it, Git takes that change. If both changed it in different ways, that is a conflict.
+
+      ```bash
+      git merge-base main feat.blue      # prints the hash of the merge base
+      git log --oneline --graph --all    # draws where branches split
+      ```
+
+      Think of two people who each edit a copy of the same letter. The original letter tells you what they started with, so you can see what each person changed and where they disagree.
+    try:
+    - What three versions does Git compare in a three way merge?
+    - The base, the common ancestor. Ours, the current branch. Theirs, the branch being merged in.
+  - t: When does a conflict happen?
+    b: |
+      Start with `color = pink` at the merge base.
+
+      - **Only one side changed it.** `main` keeps pink, `feat.blue` makes it blue. Git takes blue. No conflict.
+      - **Both changed it the same way.** Both make it blue. Nothing to disagree on. No conflict.
+      - **Both changed it differently.** `main` makes it red, `feat.blue` makes it blue. Git cannot know which one you want. Conflict.
+      - **Different lines.** One side changes the color, the other changes the size further down. Usually no conflict.
+
+      So `main` having pink and the branch having blue is not a conflict by itself. What matters is who changed the line since the merge base.
+
+      Conflicts can also happen without editing the same line.
+
+      - One branch deletes a file while the other edits it.
+      - Both rename the same file to different names.
+      - Edits on lines right next to each other overlap.
+
+      A conflict does not mean the repository is broken. It means Git needs a person to decide.
+    try:
+    - The base has pink. main still has pink. The branch has blue. Is merging the branch a conflict?
+    - No. Only the branch changed the line, so Git takes blue.
+  - t: Reading conflict markers
+    b: |
+      You are on `feat.A` and run `git merge feat.B`. Both changed the same line. Git stops and writes both versions into the file.
 
       ```text
       <<<<<<< HEAD
       color = blue
       =======
       color = green
-      >>>>>>> login-page
+      >>>>>>> feat.B
       ```
 
-      Edit to the right result, remove the markers, then `git add` and `git commit`.
+      | Marker | Meaning |
+      | --- | --- |
+      | `<<<<<<< HEAD` | Start of your current branch's version, here `feat.A` |
+      | `color = blue` | The `feat.A` version |
+      | `=======` | The line between the two versions |
+      | `color = green` | The `feat.B` version |
+      | `>>>>>>> feat.B` | End of the incoming branch's version |
+
+      **HEAD** is always the branch you are on, not always `main`. The branch you name in `git merge` is the incoming one. If you were on `feat.B` and ran `git merge feat.A`, the sides would swap.
+
+      Tip. Run `git config --global merge.conflictStyle zdiff3`. Git then also shows the base version between `|||||||` and `=======`, so you can see what both sides started from.
+    try:
+    - You are on feat.B and run git merge feat.A. Which version sits under HEAD in the markers?
+    - The feat.B version, because HEAD is the branch you are on.
+  - t: Fixing a conflict
+    b: |
+      Git will not pick for you. You decide, then tell Git you are done.
+
+      First, open the file and choose one of these.
+
+      - **Keep your side**, `color = blue`.
+      - **Keep their side**, `color = green`.
+      - **Write something new**, such as `color = purple`.
+
+      Then finish.
+
+      1. Delete all three marker lines, `<<<<<<<`, `=======` and `>>>>>>>`.
+      2. Run `git add` on the file, to mark it resolved.
+      3. Run `git commit`, which records the merge commit with both histories joined.
+
+      ```bash
+      git status                          # lists the files with conflicts
+      git add theme.py
+      git commit -m "Merge feat.B, use purple"
+      ```
+
+      Shortcuts. `git checkout --ours theme.py` keeps your side, and `git checkout --theirs theme.py` keeps the incoming side. Changed your mind? `git merge --abort` puts everything back to before the merge.
     try:
     - What do you do after fixing the conflict markers?
     - '`git add` the file and `git commit` to finish the merge.'
   - t: Rebase for a straight line
     b: |
-      `git rebase main` replays your branch's commits on top of the latest `main`, giving a straight history. Never rebase commits others already pulled, because it rewrites them.
+      You made a branch from `main` at C and added D and E. Meanwhile a teammate added F and G to `main`.
+
+      ```text
+      A --- B --- C --- F --- G    main
+                   \
+                    D --- E        feat.login
+      ```
+
+      ```bash
+      git switch feat.login
+      git rebase main
+      ```
+
+      Git takes the changes in D and E and replays them, one by one, on top of G.
+
+      ```text
+      A --- B --- C --- F --- G --- D' --- E'    feat.login
+      ```
+
+      D' and E' are **new commits**. They hold the same changes as D and E, but they have new parents, so they get new hashes. That is the meaning of "rebase rewrites commits". The result is one straight line that is easy to read.
+
+      **The golden rule.** Never rebase commits that other people already pulled. Your teammate still has D and E. You now have D' and E'. Git sees two different histories, which leads to duplicate commits and confusion. Rebase only your own private work, unless the whole team agrees first.
+
+      If a rebase hits a conflict, fix the file, `git add` it, then run `git rebase --continue`. `git rebase --abort` gives up and restores the branch. Careful, during a rebase **ours** means the branch you rebase onto, and **theirs** means your own commits. It is the opposite of a merge.
     try:
     - Why not rebase a shared branch?
-    - Rebase rewrites commits, which breaks other people's copies.
+    - Rebase makes new commits with new hashes. Teammates still have the old ones, so their copies no longer match.
+  - t: Squash many commits into one
+    b: |
+      While you build a feature you make small commits.
+
+      ```text
+      Add login page
+      Fix login page
+      Fix typo
+      Fix another typo
+      Actually fix validation
+      ```
+
+      That is noisy forever. **Squash** combines several commits into one, such as "Add login with validation".
+
+      ```text
+      Before      A --- B --- C --- D --- E --- F
+      After       A --- B --- S        S holds C, D, E and F together
+      ```
+
+      Two ways to do it.
+
+      - **Interactive rebase** on your own branch, `git rebase -i HEAD~4`. An editor lists the last four commits. Keep `pick` on the first and change the others to `squash`. Git joins them and asks for one message. This rewrites history, so only do it before you share the commits.
+      - **Squash merge**, `git merge --squash feat.login` on `main`. Git puts all the branch's changes into your working folder but makes no commit. You then run `git commit` once. No merge commit is made.
+    try:
+    - What does squash do?
+    - It combines several commits into one new commit.
+  - t: Three ways to merge a pull request
+    b: |
+      On GitHub, a **pull request** asks to merge a branch into `main`. The merge button has three choices. Say the branch has commits C, D and E.
+
+      ```text
+      main         A --- B
+      feat.login          \
+                           C --- D --- E
+      ```
+
+      **1. Create a merge commit.** Keeps C, D and E and adds a merge commit M.
+
+      ```text
+      A --- B ----------------- M
+             \                 /
+              C --- D --- E ---
+      ```
+
+      **2. Squash and merge.** Makes one new commit S with all the changes.
+
+      ```text
+      A --- B --- S
+      ```
+
+      **3. Rebase and merge.** Replays C, D and E on top of `main` as new commits, with no merge commit.
+
+      ```text
+      A --- B --- C' --- D' --- E'
+      ```
+
+      | | Merge commit | Squash and merge | Rebase and merge |
+      | --- | --- | --- | --- |
+      | Keeps each commit on main | Yes | No, one commit | Yes, as new commits |
+      | Makes a merge commit | Yes | No | No |
+      | Straight history | No | Yes | Yes |
+      | Good for | Keeping the full story | One clean commit per change | A straight line with each step kept |
+
+      None is always right. Many teams pick squash and merge, so each pull request is one commit that is easy to find and easy to revert. The important part is that the team picks one and sticks to it.
+    try:
+    - Your team wants exactly one commit on main per pull request. Which button?
+    - Squash and merge.
   - t: Stash for a moment
     b: |
-      Need to switch branches with unfinished work? `git stash` saves it aside, and `git stash pop` brings it back.
+      You are halfway through the login feature. Three files are changed. A teammate says "payment is broken, fix it now". You do not want to commit half done work.
+
+      **Stash** puts your unfinished changes in a drawer and gives you a clean folder.
+
+      ```bash
+      git stash                 # put the changes aside
+      git switch fix.payment    # fix the bug, commit it
+      git switch feat.login
+      git stash pop             # take the changes back out
+      ```
+
+      | Command | What it does |
+      | --- | --- |
+      | `git stash` | Saves your changes to tracked files, staged or not, and cleans the folder |
+      | `git stash -u` | Also saves new files that Git does not track yet |
+      | `git stash list` | Shows every saved stash |
+      | `git stash pop` | Puts the latest stash back and removes it from the list |
+      | `git stash apply` | Puts the latest stash back but keeps a copy in the list |
+      | `git stash drop` | Deletes one stash |
+
+      A stash is a temporary pause, not a backup. It lives only on your local machine. For anything longer than a short pause, commit the work in progress on your own branch instead.
     try:
     - Which command saves unfinished changes so you can switch branches?
-    - '`git stash`.'
+    - '`git stash`, and `git stash pop` brings them back.'
+  - t: Tags and labels
+    b: |
+      A **tag** is a name stuck on one commit, usually a release, such as `v1.0`. A branch moves when you commit. A tag stays where you put it.
+
+      ```text
+      A --- B --- C --- D --- E    main
+                        |
+                       v1.0
+      ```
+
+      ```bash
+      git tag -a v1.0 -m "First release"    # an annotated tag, with author, date and message
+      git push origin v1.0                  # tags are not pushed by default
+      git switch --detach v1.0              # look at the code exactly as it was at v1.0
+      ```
+
+      | Branch | Tag |
+      | --- | --- |
+      | Moves forward with each commit | Stays on its commit |
+      | For ongoing work, such as `main` | For marking versions, such as `v2.1.0` |
+
+      People also say **label**. On GitHub, labels such as `bug`, `enhancement` or `priority high` sort issues and pull requests. They help organise work, but they are not part of Git history and do not mark commits.
+    try:
+    - You want to mark the exact commit you shipped as version 2.0. Branch or tag?
+    - A tag, such as v2.0, because it stays on that commit.
+  - t: Fewer conflicts as a team
+    b: |
+      Conflicts grow with time and size. Five people each editing the same files for two weeks means a painful merge. These habits keep them small.
+
+      1. **Small, short branches.** Split a big feature into parts, such as `feat.login-ui` and `feat.login-api`. Merge each in a day or two.
+      2. **Update from main often.** Merge or rebase `main` into your private branch every day, so you meet changes early while they are small.
+      3. **Clear ownership.** Split work by area, such as frontend, API and database. A `CODEOWNERS` file names who reviews each part.
+      4. **Talk before touching shared files.** "I am changing the auth part of config.py today" saves an hour of conflict.
+      5. **Pull requests with tests.** Review and CI catch clashes before they reach `main`.
+      6. **One code formatter.** If everyone's editor formats code the same way, spacing changes do not create fake conflicts.
+      7. **Feature flags.** Merge unfinished work hidden behind a switch, instead of keeping a long lived branch.
+      8. **Delete merged branches.** `git branch -d feat.login` and `git push origin --delete feat.login` keep the list short.
+    try:
+    - Name two habits that make conflicts rarer.
+    - For example, keep branches small and short lived, and update them from main every day. Clear ownership, talking first, one formatter and feature flags also help.
   next: The next lesson shares branches on GitHub and reviews them.
 
 scenes:
@@ -103,6 +391,125 @@ scenes:
         text: "`git branch -d feature` deletes the label. The commits stay in history through the merge."
         on: [m]
         stats: [git branch -d, merge commit]
+  - title: Fast forward, no merge commit needed
+    stats: [Command, main points to, Merge commit]
+    nodes:
+      a: {label: Commit A, x: 0, y: 1, kind: def}
+      b: {label: Commit B, x: 2, y: 1, kind: def, tag: main}
+      c: {label: Commit C, x: 4, y: 1, kind: raised}
+      d: {label: Commit D, x: 6, y: 1, kind: raised, tag: feat.login}
+    links: [[a, b], [b, c], [c, d]]
+    steps:
+      - title: main has not moved
+        text: You branched at B and added C and D. Nobody added anything to `main`, so it still points to B.
+        on: [b, c, d]
+        stats: [git commit, B, "-"]
+      - title: git merge feat.login
+        text: There is nothing to join. Git just slides the `main` label forward from B to D.
+        on: [d]
+        flow: [[b, c, def], [c, d, def]]
+        mark: {d: ok}
+        stats: [git merge, D, none]
+      - title: A straight line
+        text: The history is one line, A, B, C, D. Use `git merge --no-ff` if you want a merge commit anyway, to keep the branch visible.
+        on: [a, b, c, d]
+        mark: {a: ok, b: ok, c: ok, d: ok}
+        stats: [done, D, none]
+  - title: The three way merge decides
+    stats: [Line, Base, Ours on main, Theirs on feat.blue, Result]
+    nodes:
+      base: {label: Base C, x: 0, y: 1, kind: box}
+      ours: {label: main, x: 3, y: 0, kind: def}
+      theirs: {label: feat.blue, x: 3, y: 2, kind: raised}
+      res: {label: Merge result, x: 6, y: 1, kind: def}
+    links: [[base, ours], [base, theirs], [ours, res], [theirs, res]]
+    steps:
+      - title: Find the base
+        text: Git finds the merge base, the last commit both branches shared. There the line says `color = pink`.
+        on: [base]
+        stats: [color, pink, "?", "?", "?"]
+      - title: Only one side changed it
+        text: main left it pink. feat.blue made it blue. Only one side changed the line, so Git takes blue. No conflict.
+        on: [base, theirs, res]
+        flow: [[base, theirs, ink], [theirs, res, def]]
+        mark: {res: ok}
+        stats: [color, pink, pink, blue, blue]
+      - title: Both changed it differently
+        text: Now main made it red and feat.blue made it blue. Both sides changed the same line in different ways, so Git stops with a conflict.
+        on: [ours, theirs, res]
+        flow: [[ours, res, atk], [theirs, res, atk]]
+        mark: {res: bad}
+        stats: [color, pink, red, blue, conflict]
+      - title: Both made the same change
+        text: If both made it blue, there is nothing to disagree on. Git takes blue. No conflict.
+        on: [ours, theirs, res]
+        flow: [[ours, res, def], [theirs, res, def]]
+        mark: {res: ok}
+        stats: [color, pink, blue, blue, blue]
+  - title: Rebase replays your commits
+    stats: [Command, feat.login base, Commit ids]
+    nodes:
+      c: {label: C, x: 0, y: 1, kind: def}
+      f: {label: F, x: 2, y: 1, kind: def}
+      g: {label: G, x: 4, y: 1, kind: def, tag: main}
+      d: {label: D, x: 1, y: 3, kind: raised}
+      e: {label: E, x: 3, y: 3, kind: raised, tag: old}
+      d2: {label: "D'", x: 6, y: 1, kind: ok}
+      e2: {label: "E'", x: 8, y: 1, kind: ok, tag: feat.login}
+    links: [[c, f], [f, g], [c, d], [d, e], [g, d2], [d2, e2]]
+    steps:
+      - title: The branch is behind
+        text: You branched at C and made D and E. Your teammate added F and G to main.
+        show: [c, f, g, d, e]
+        on: [d, e]
+        stats: [before, C, "D, E"]
+      - title: git rebase main
+        text: Git copies the change in D on top of G. The copy is a new commit, D prime, with a new hash.
+        show: [c, f, g, d, e, d2]
+        on: [g, d2]
+        flow: [[d, d2, pen]]
+        stats: [git rebase main, G, "D', new hash"]
+      - title: Then E
+        text: Git copies E on top of D prime as E prime. The feat.login label moves to E prime.
+        on: [d2, e2]
+        flow: [[e, e2, pen], [d2, e2, def]]
+        mark: {e2: ok}
+        stats: [git rebase main, G, "D', E'"]
+      - title: The old commits are left behind
+        text: D and E still exist, and teammates who pulled them still have them. That is why you never rebase shared commits.
+        on: [d, e]
+        mark: {d: warn, e: warn}
+        stats: [done, G, "D', E' and old D, E"]
+  - title: Stash, fix the bug, come back
+    stats: [Branch, Working folder, Stash list]
+    nodes:
+      login: {label: feat.login, x: 0, y: 1, kind: raised}
+      drawer: {label: Stash, x: 3, y: 0, kind: box}
+      pay: {label: fix.payment, x: 3, y: 2, kind: def}
+      back: {label: feat.login again, x: 6, y: 1, kind: ok}
+    links: [[login, drawer], [login, pay], [pay, back], [drawer, back]]
+    steps:
+      - title: Half done work
+        text: You have changed three files on feat.login. An urgent bug needs you on another branch.
+        on: [login]
+        stats: [feat.login, 3 changed files, empty]
+      - title: git stash
+        text: Your changes go into the stash. The folder is clean, so you can switch branches.
+        on: [login, drawer]
+        flow: [[login, drawer, ink]]
+        stats: [feat.login, clean, "stash@{0}"]
+      - title: Fix the bug
+        text: You switch to fix.payment, fix it and commit. Your login work waits safely in the stash.
+        on: [pay]
+        flow: [[login, pay, ink]]
+        mark: {pay: ok}
+        stats: [fix.payment, bug fixed, "stash@{0}"]
+      - title: git stash pop
+        text: Back on feat.login, `git stash pop` puts the three changed files back and removes the stash from the list.
+        on: [back]
+        flow: [[pay, back, ink], [drawer, back, def]]
+        mark: {back: ok}
+        stats: [feat.login, 3 changed files, empty]
 
 terms:
   - [Branch, "A movable label that points to a commit."]
@@ -113,6 +520,24 @@ terms:
   - [Rebase, "Replaying your commits on top of another branch, which makes a straight history and new commit ids."]
   - [Merge conflict, "Both branches changed the same lines. You must choose by hand."]
   - [git stash, "Puts your unfinished changes aside so you can switch branches, and gives them back later."]
+  - [Repository, "A project folder whose history Git tracks."]
+  - [Commit, "A saved checkpoint with an id, author, time, message and parent."]
+  - [Hash, "The unique id of a commit, such as a1b2c3d."]
+  - [HEAD, "Where you are now. Usually the branch you are on."]
+  - [Normal commit, "A commit with one parent."]
+  - [Common ancestor, "The last commit two branches shared before they split. Also called the merge base."]
+  - [Merge base, "Another name for the common ancestor. Find it with git merge-base."]
+  - [Three way merge, "A merge that compares the base, our version and their version of each file."]
+  - [Ours and theirs, "In a merge, ours is the branch you are on and theirs is the branch coming in. During a rebase they swap."]
+  - [Conflict markers, "The lines starting with <<<<<<<, ======= and >>>>>>> that Git writes into a file with a conflict."]
+  - [Squash, "Combining several commits into one new commit."]
+  - [Squash and merge, "A pull request option that turns all the branch's commits into one commit on main."]
+  - [Rebase and merge, "A pull request option that replays the branch's commits onto main with no merge commit."]
+  - [Interactive rebase, "git rebase -i, which lets you squash, reorder, edit or drop your own commits."]
+  - [Tag, "A fixed name on one commit, often a release such as v1.0."]
+  - [GitHub label, "A tag word such as bug or enhancement used to sort issues and pull requests. Not part of Git history."]
+  - [Pull request, "A request on GitHub or GitLab to review and merge a branch."]
+  - [CODEOWNERS, "A file that names who must review changes to each part of the code."]
 
 how: |
   ### Everyday branch commands
@@ -137,6 +562,28 @@ how: |
 
   !warn The golden rule. Do not rebase commits that other people already pulled. Rebase rewrites them, and their copies no longer match.
 
+  ### When to use merge, rebase or squash
+
+  | Situation | Use |
+  | --- | --- |
+  | Bring a finished branch into shared `main` | Merge, through a pull request |
+  | Update your own private branch with the latest `main` | Rebase, or merge if you prefer |
+  | Tidy your own small commits before review | Interactive rebase with squash |
+  | One clean commit per pull request on `main` | Squash and merge |
+  | Keep each commit but a straight line | Rebase and merge |
+  | Any branch other people already pulled | Merge only, never rebase |
+
+  ### Will it conflict?
+
+  | What happened since the merge base | Conflict? |
+  | --- | --- |
+  | Only one branch changed a line | No |
+  | Both changed different lines far apart | Usually no |
+  | Both changed lines right next to each other | Often yes |
+  | Both changed the same line differently | Yes |
+  | Both changed the same line to the same text | No |
+  | One deleted a file, the other edited it | Yes |
+
   ### Fixing a conflict
 
   Git marks the clash in the file.
@@ -153,6 +600,24 @@ how: |
   2. Run `git add` on the file.
   3. Run `git commit` to finish the merge, or `git rebase --continue` during a rebase.
 
+  ### Git command cheat sheet
+
+  | Situation | Command |
+  | --- | --- |
+  | Save changes for good | `git commit` |
+  | Bring another branch into yours | `git merge branch-name` |
+  | Put your commits on top of the latest main | `git rebase main` |
+  | Combine several of your commits into one | `git rebase -i HEAD~n` |
+  | Combine a branch into one change on main | `git merge --squash branch-name`, then `git commit` |
+  | Give up on a merge | `git merge --abort` |
+  | Put unfinished work aside | `git stash` |
+  | Get it back | `git stash pop` |
+  | See saved stashes | `git stash list` |
+  | Mark a release | `git tag -a v1.0 -m "First release"` |
+  | Find the common ancestor | `git merge-base main feature` |
+  | See the commit graph | `git log --oneline --graph --all` |
+  | See the current branch | `git branch --show-current` |
+
   ### A simple team flow
 
   Keep `main` always working. Make short branches for each change. Merge them through pull requests, which you learn in the next lesson.
@@ -166,22 +631,77 @@ diagrams:
       - ["fix/login-error", "box", "bug fix"]
       - ["docs/readme", "box", "documentation"]
     caption: Short lived branches with clear names. Each one merges back into main.
+  - type: flow
+    title: The three way merge
+    nodes: [["Base, pink", "box", "common ancestor"], ["Ours, red", "def", "main"], ["Theirs, blue", "raised", "feat.blue"], ["Git compares each change with the base", "raised"], ["Conflict, you decide", "atk"]]
+    edges: ["", "", "", "both changed it"]
+    caption: Git looks at what each branch changed since the base. Only changes that disagree become conflicts.
+  - type: seq
+    title: Resolving a conflict, step by step
+    note: on feat.A, merging feat.B
+    participants: [[you, You, box], [git, Git, raised], [file, theme.py, def]]
+    messages:
+      - [you, git, "git merge feat.B", ink]
+      - [git, file, "Write both versions with conflict markers", atk]
+      - [git, you, "CONFLICT in theme.py, fix and commit", atk]
+      - [you, file, "Keep blue, green, or write purple. Delete the markers", ink]
+      - [you, git, "git add theme.py", ink]
+      - [you, git, "git commit", ink]
+      - [git, you, "Merge commit made, both histories joined", def]
+    caption: Git stops and asks. You choose, clean up, stage and commit. git merge --abort undoes the whole merge.
+  - type: split
+    title: Three ways to merge a pull request
+    source: ["Pull request with commits C, D and E", "box"]
+    targets:
+      - ["Create a merge commit", "def", "keeps C, D, E and adds M"]
+      - ["Squash and merge", "raised", "one new commit S"]
+      - ["Rebase and merge", "raised", "new C', D', E' in a straight line"]
+    caption: Same code in the end. Different history on main. Pick one rule for the team.
+  - type: seq
+    title: Stash while you fix an urgent bug
+    note: unfinished work on feat.login
+    participants: [[you, You, box], [git, Git, raised], [stash, Stash, def]]
+    messages:
+      - [you, git, "git stash", ink]
+      - [git, stash, "Save 3 changed files", ink]
+      - [git, you, "Folder is clean", def]
+      - [you, git, "git switch fix.payment, fix, commit", ink]
+      - [you, git, "git switch feat.login", ink]
+      - [you, git, "git stash pop", ink]
+      - [stash, git, "Give back the 3 files", def]
+      - [git, you, "Your changes are back, stash removed", def]
+    caption: Stash is a short pause, not a backup. It lives only on your machine.
+  - type: flow
+    title: Habits for fewer conflicts
+    nodes: [["Small branches", "def"], ["Update from main daily", "def"], ["Clear ownership", "raised"], ["Pull requests with CI", "raised"], ["Small, easy merges", "def"]]
+    caption: Every habit shrinks how far branches drift apart, so merges stay small.
 
 life:
   - ["Two developers, one price", "Two people changed the same price line on different branches. The second merge stopped with a conflict. They talked for one minute, kept the new price and merged."]
   - ["A rebase that confused a team", "A developer rebased a shared branch and force pushed it. Teammates then had commits that no longer matched. The team agreed to rebase only private branches."]
+  - ["The urgent bug mid feature", "A developer was halfway through a feature when production broke. git stash put the work aside, the fix went out on its own branch in twenty minutes, and git stash pop brought the feature work back untouched."]
+  - ["A noisy history cleaned up", "A team saw main fill with commits like fix typo and try again. They switched the repository to allow only squash and merge, so each pull request became one clear commit that was easy to revert."]
+  - ["Finding the release that broke it", "A bug appeared for customers on Monday. The team had tagged every release, so they compared tag v3.4.0 with v3.4.1 and found the change in minutes."]
 
 tradeoffs:
   - ["Merge commits", "True history, safe.", "History looks busy."]
   - ["Rebase before merging", "Clean straight history.", "Rewrites commits, risky on shared branches."]
   - ["Long lived branches", "Big features stay isolated.", "Many conflicts when you finally merge."]
   - ["Short branches", "Small, easy merges.", "Big features need feature flags to hide unfinished work."]
+  - ["Squash and merge", "One clean commit per change, easy to revert.", "Loses the small steps inside the change."]
+  - ["Rebase and merge", "Straight history that keeps each step.", "New commit ids, and every commit should build and pass tests."]
+  - ["Stash", "Quick pause without a commit.", "Easy to forget, and only on your machine."]
 
 mistakes:
   - Working directly on main.
   - Branches that live for weeks and drift far from main.
   - Rebasing a branch that others use.
   - Leaving conflict markers in the file and committing them.
+  - Thinking HEAD always means main. It is the branch you are on.
+  - Forgetting that ours and theirs swap during a rebase.
+  - Using a stash as long term storage, then forgetting it.
+  - Expecting git push to send tags. Push them with git push origin v1.0.
+  - Mixing up Git tags with GitHub labels.
 
 quiz:
   - type: fill
@@ -212,6 +732,54 @@ quiz:
     q: "To put unfinished changes aside so you can switch branches, run `git ____`."
     a: ["stash"]
     why: git stash pop gives the changes back.
+  - q: How many parents does a merge commit have?
+    opts: [One, Two, None]
+    a: 1
+    why: It joins two lines of history, the branch you were on and the branch you merged in.
+  - q: The merge base has `color = pink`. main still has pink. feat.blue has blue. What happens when you merge feat.blue into main?
+    opts: [A conflict, Git takes blue with no conflict, Git keeps pink]
+    a: 1
+    why: Only one side changed the line since the merge base, so Git takes that change.
+  - q: The merge base has pink. main changed it to red and feat.blue changed it to blue. What happens?
+    opts: [Git takes red, Git takes blue, A merge conflict]
+    a: 2
+    why: Both sides changed the same line in different ways, so Git needs you to decide.
+  - type: fill
+    q: The command that prints the common ancestor of two branches is `git ____ main feat.blue`.
+    a: [merge-base]
+    why: git merge-base prints the hash of the best common ancestor.
+  - q: You are on feat.B and run `git merge feat.A`. In the conflict markers, what is under `<<<<<<< HEAD`?
+    opts: [The feat.A version, The feat.B version, The main version]
+    a: 1
+    why: HEAD is the branch you are on. The branch you name in git merge is the incoming one.
+  - q: What does squash do?
+    opts: [Deletes a branch, Combines several commits into one new commit, Puts work aside for later]
+    a: 1
+    why: Squash joins commits, either with git rebase -i or as squash and merge.
+  - type: sort
+    q: Match each pull request button to what it leaves on main.
+    rows:
+    - [Create a merge commit, The branch's commits plus a merge commit]
+    - [Squash and merge, One new commit]
+    - [Rebase and merge, Copies of each commit in a straight line]
+    opts: [The branch's commits plus a merge commit, One new commit, Copies of each commit in a straight line]
+    why: Same code in the end, different history.
+  - q: What is the difference between `git stash pop` and `git stash apply`?
+    opts: ['pop keeps the stash, apply removes it', 'pop restores and removes the stash, apply restores and keeps it', They are the same]
+    a: 1
+    why: Use apply when you want to put the same changes on more than one branch.
+  - q: You want to mark the exact commit you shipped as version 2.0. What do you create?
+    opts: [A branch, A tag, A stash]
+    a: 1
+    why: A tag stays on its commit. A branch moves with new commits.
+  - q: Which is a GitHub label, not a Git tag?
+    opts: [v1.0 on a commit, bug on an issue, release-2026 on a commit]
+    a: 1
+    why: GitHub labels sort issues and pull requests. They are not part of Git history.
+  - q: During a rebase, which side is `ours`?
+    opts: [Your own commits being replayed, The branch you are rebasing onto, It does not exist]
+    a: 1
+    why: During a rebase the sides swap. Ours is the new base, and theirs is your replayed work.
 
 interview:
   - q: What is the difference between merge and rebase, and when do you use each?
@@ -223,6 +791,46 @@ interview:
     a: |
       Merge joins two branches. If both moved on, it creates a merge commit with two parents and keeps the real history. Rebase takes my commits and replays them on top of the other branch, which gives a straight history but creates new commit ids. Because it rewrites commits, I rebase only my own local or private branch, for example to update it with main before opening a pull request. Shared branches like main are only ever merged into. Many teams also squash merge pull requests, so main gets one clean commit per change.
     fb: State the golden rule clearly. It is the point interviewers check.
+  - q: What is a merge base, and how does Git use it to decide whether there is a conflict?
+    keys:
+    - - The merge base is the last commit both branches shared
+      - [last commit, shared, common ancestor, split]
+    - - Git does a three way merge of base, ours and theirs
+      - [three way, base, ours, theirs]
+    - - A change on only one side is taken automatically
+      - [one side, only one, automatic, takes]
+    - - A conflict happens when both sides changed the same lines differently
+      - [both, same line, different, conflict]
+    - - git merge-base prints it
+      - [merge-base, git log]
+    a: The merge base, or common ancestor, is the last commit both branches shared before they split. Git finds it with the same logic as git merge-base. Then it does a three way merge. For each part of each file it compares the base, ours, which is the branch I am on, and theirs, which is the branch coming in. If only one side changed something since the base, Git takes that change automatically. If both made the same change, there is nothing to decide. If both changed the same lines in different ways, Git stops with a conflict and writes conflict markers so a person can choose. That is why main having pink and a branch having blue is not a conflict by itself. What matters is who changed the line since the base.
+    fb: The key insight is that Git compares changes since the base, not just the two final files.
+  - q: A pull request has 12 small commits. Compare create a merge commit, squash and merge, and rebase and merge. Which would you pick?
+    keys:
+    - - Merge commit keeps all 12 and adds a merge commit
+      - [merge commit, keeps, all, preserve]
+    - - Squash makes one new commit
+      - [squash, one commit, single]
+    - - Rebase and merge replays them as new commits in a straight line
+      - [rebase, replay, straight, new commit, linear]
+    - - A reasoned choice and a team rule
+      - [team, revert, rule, consistent, depends]
+    a: Create a merge commit keeps all 12 commits and adds a merge commit, so the full story stays, but main looks busy. Squash and merge turns the 12 into one new commit on main, which is easy to read and easy to revert, but the small steps are lost on main. Rebase and merge replays the 12 as new commits on top of main in a straight line with no merge commit, which keeps each step but every commit should build on its own. For 12 small fix ups I would pick squash and merge, so main gets one clear commit per change. The bigger point is that the team picks one rule and uses it every time.
+    fb: Show you know what each leaves on main, then give a reason and a team rule.
+  - q: You are halfway through a feature when an urgent bug comes in. Walk through what you do in Git.
+    keys:
+    - - Stash the unfinished work
+      - [stash]
+    - - Switch to a fix branch from main
+      - [switch, branch, main, fix]
+    - - Fix, commit and open a pull request
+      - [commit, pull request, merge]
+    - - Come back and stash pop
+      - [pop, apply, back]
+    - - Stash is temporary, or commit work in progress instead
+      - [temporary, backup, work in progress, wip, local]
+    a: I run git stash to put my unfinished changes aside, adding -u if I have new files. I switch to main, pull, and make a fix branch with git switch -c. I fix the bug, commit, and open a pull request so it is reviewed and tested. Then I switch back to my feature branch and run git stash pop to get my work back. A stash only lives on my machine, so for anything longer than a short pause I would commit the work in progress on my own branch instead.
+    fb: Mention that a stash is local and temporary. That shows real experience.
 
 desk:
   title: The release day conflict
@@ -245,6 +853,14 @@ desk:
             - ["git commit to finish the merge", "Step 4"]
           opts: ["Step 1", "Step 2", "Step 3", "Step 4"]
           why: Choose, clean, stage, commit.
+        - q: Before the conflict, Leo's branch changed only the button colour and Mina's changed only the button text, on different lines. Would that merge conflict?
+          opts: ['Yes, always', 'Usually no, because they changed different lines', Only on Fridays]
+          a: 1
+          why: Git merges changes to different lines on its own. Conflicts come from the same or touching lines.
+        - q: Mina is on main and runs `git merge copy-update`. In the conflict markers, which version is under HEAD?
+          opts: [Mina's copy-update text, 'main''s text, which has Leo''s change', Neither]
+          a: 1
+          why: HEAD is the branch you are on, main. copy-update is the incoming branch.
     - title: Round 2. Next time
       items:
         - type: open
@@ -254,6 +870,14 @@ desk:
             - ["Update from main often", ["update", "main", "rebase", "pull", "every day"]]
             - ["Talk when touching the same area", ["talk", "communicat", "same area", "coordinat"]]
           a: "Keep branches short, merge small changes often, update your branch from main every day, and talk when two people plan to change the same area."
+        - q: The team wants one commit on main per pull request, easy to revert. Which merge button should they require?
+          opts: [Create a merge commit, Squash and merge, Rebase and merge]
+          a: 1
+          why: Squash and merge turns each pull request into one commit.
+        - q: After the release, how should the team mark the exact commit that shipped?
+          opts: [A GitHub label called release, 'A tag such as v2.3.0, pushed to the remote', A stash]
+          a: 1
+          why: A tag stays on the commit. Remember git push origin v2.3.0, because tags are not pushed by default.
     - title: Round 3. A real case
       info: '**The birth of Git, 2005.** The Linux kernel team used a commercial version control tool, BitKeeper, for free. In April 2005 that free licence was withdrawn. Linus Torvalds wrote Git in about two weeks to replace it, with fast branching and merging as core goals, because thousands of developers were merging work every day.'
       items:
@@ -275,6 +899,12 @@ refs:
   - "Pro Git book. [Git branching](https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell)."
   - "Atlassian. [Merging versus rebasing](https://www.atlassian.com/git/tutorials/merging-vs-rebasing)."
   - "Git. [git switch documentation](https://git-scm.com/docs/git-switch)."
+  - "Git. [git merge-base documentation](https://git-scm.com/docs/git-merge-base)"
+  - "Git. [git stash documentation](https://git-scm.com/docs/git-stash)"
+  - "Git. [git tag documentation](https://git-scm.com/docs/git-tag)"
+  - "Pro Git book. [Rewriting history, squashing commits](https://git-scm.com/book/en/v2/Git-Tools-Rewriting-History)"
+  - "GitHub Docs. [About merge methods on GitHub](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/about-merge-methods-on-github)"
+  - "GitHub Docs. [Managing labels](https://docs.github.com/en/issues/using-labels-and-milestones-to-track-work/managing-labels)"
 
 security: |
   Branch rules are security controls.
@@ -282,3 +912,4 @@ security: |
   - Protect the main branch. No direct pushes, reviews required.
   - Force pushes rewrite history and can hide changes. Block them on shared branches.
   - Rebasing a branch with a leaked secret does not delete it from remotes or forks. Rotate the secret.
+  - A tag can be moved or deleted on the remote. Protect release tags with tag rules, and sign them with `git tag -s` when releases must be trusted.
